@@ -1,4 +1,5 @@
 import { getFirestore } from 'firebase-admin/firestore';
+import * as logger from 'firebase-functions/logger';
 import type { DocumentSnapshot, Firestore } from 'firebase-admin/firestore';
 import { getOwnerUid } from './get-owner-uid';
 
@@ -17,6 +18,9 @@ const COUNT_CONFIGS = {
 } as const;
 
 type CountedCollection = keyof typeof COUNT_CONFIGS;
+
+// a run normally writes at most once; more means the docs keep changing
+const MAX_COUNT_WRITES = 10;
 
 // counts the docs owned by the user with aggregation queries
 const countUserDocs = async (
@@ -40,24 +44,35 @@ const countUserDocs = async (
 
 // Counts again from the source instead of incrementing: triggers run at least
 // once, and recounting twice gives the same result.
+// No transaction: importing many gears runs this many times at once, and locking
+// userMeta makes most of those runs fail. Instead, every write is followed by
+// counting and comparing again, until userMeta matches. So whoever writes last
+// also checks last, and an older count which overwrote a newer one is fixed.
+// Later changes of the docs have their own trigger runs.
 const recountUserDocs = async (
     uid: string,
     collectionName: CountedCollection,
 ) => {
     const db = getFirestore();
     const userMetaRef = db.collection('userMeta').doc(uid);
-    await db.runTransaction(async (transaction) => {
-        // Locks userMeta, so concurrent runs count and write one at a time, and
-        // an older count never overwrites a newer one. The counts are read
-        // outside the transaction on purpose, to not lock any gear or trip.
-        await transaction.get(userMetaRef);
+    for (let writes = 0; ; writes++) {
         const counts = await countUserDocs(db, uid, collectionName);
-        transaction.set(
-            userMetaRef,
-            { userId: uid, ...counts },
-            { merge: true },
+        const userMeta = (await userMetaRef.get()).data();
+        const isUpToDate = Object.entries(counts).every(
+            ([field, count]) => userMeta?.[field] === count,
         );
-    });
+        if (isUpToDate) {
+            return;
+        }
+        if (writes === MAX_COUNT_WRITES) {
+            logger.warn('Gave up recounting, counts keep changing.', {
+                uid,
+                collectionName,
+            });
+            return;
+        }
+        await userMetaRef.set({ userId: uid, ...counts }, { merge: true });
+    }
 };
 
 // recounts only if the write can change a count

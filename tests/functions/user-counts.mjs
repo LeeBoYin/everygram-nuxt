@@ -8,7 +8,7 @@ const require = createRequire(
     new URL('../../functions/package.json', import.meta.url),
 );
 const { initializeApp } = require('firebase-admin/app');
-const { getFirestore } = require('firebase-admin/firestore');
+const { DocumentReference, getFirestore } = require('firebase-admin/firestore');
 
 // refuse to run against a real project
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Firestore emulator not set');
@@ -18,6 +18,41 @@ const db = getFirestore();
 
 const roleOf = (uid) => ({ [uid]: 'owner' });
 const readMeta = async (uid) => (await db.doc(`userMeta/${uid}`).get()).data();
+
+// calls the built function in this process: the emulator runs the triggers one
+// at a time, so they never compete with each other
+const recountGear = (uid) => {
+    const { recountOnWrite } = require('./lib/utils/user-counts.js');
+    const ref = { path: 'gear/direct' };
+    return recountOnWrite(
+        'gear',
+        { exists: false, ref, data: () => undefined },
+        { exists: true, ref, data: () => ({ role: roleOf(uid) }) },
+    );
+};
+
+// runs `overwrite` right after every write of `userMeta` made by this process,
+// like an older run writing late. Returns the number of those writes.
+const recountWithLateWrites = async (uid, overwrite) => {
+    const { set } = DocumentReference.prototype;
+    let writes = 0;
+    DocumentReference.prototype.set = async function (...args) {
+        const result = await set.apply(this, args);
+        if (this.path === `userMeta/${uid}`) {
+            writes++;
+            await overwrite(writes, (data) =>
+                set.call(this, data, { merge: true }),
+            );
+        }
+        return result;
+    };
+    try {
+        await recountGear(uid);
+    } finally {
+        DocumentReference.prototype.set = set;
+    }
+    return writes;
+};
 
 const assertCounts = async (uid, expected) => {
     let meta;
@@ -99,5 +134,38 @@ describe('userMeta counts', { timeout: 300_000 }, () => {
         }
         await batch.commit();
         await assertCounts('gina', { gearCount: 200, archivedGearCount: 50 });
+    });
+
+    test('succeeds when 200 recounts run at the same time', async () => {
+        // let the triggers of the import finish
+        await sleep(5000);
+        await db.doc('userMeta/gina').update({ gearCount: -1 });
+        const results = await Promise.allSettled(
+            Array.from({ length: 200 }, () => recountGear('gina')),
+        );
+        assert.deepEqual(
+            results.filter(({ status }) => status === 'rejected'),
+            [],
+        );
+        const meta = await readMeta('gina');
+        assert.equal(meta.gearCount, 200);
+        assert.equal(meta.archivedGearCount, 50);
+    });
+
+    test('writes again if an older count overwrites its write', async () => {
+        const writes = await recountWithLateWrites('hank', async (n, write) => {
+            if (n === 1) {
+                await write({ gearCount: 99 });
+            }
+        });
+        assert.equal(writes, 2);
+        assert.equal((await readMeta('hank')).gearCount, 0);
+    });
+
+    test('stops writing if userMeta never matches', async () => {
+        const writes = await recountWithLateWrites('iris', (n, write) =>
+            write({ gearCount: 99 }),
+        );
+        assert.equal(writes, 10);
     });
 });
