@@ -67,7 +67,8 @@ const onCellEditComplete = async (e: {
             await userGearsStore.updateGear({
                 id: data.id,
                 gearData: {
-                    weight: newValue,
+                    // a cleared input gives null
+                    weight: newValue ?? 0,
                 },
             });
             break;

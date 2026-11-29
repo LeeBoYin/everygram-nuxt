@@ -10,7 +10,8 @@
         "deploy": "firebase deploy --only functions",
         "logs": "firebase functions:log",
         "admin:set-owner": "node scripts/set-admin-owner.mjs",
-        "check:roles": "node scripts/check-invalid-roles.mjs"
+        "check:roles": "node scripts/check-invalid-roles.mjs",
+        "check:fields": "node scripts/check-doc-fields.mjs"
     },
     "engines": {
         "node": "24"
