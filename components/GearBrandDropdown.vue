@@ -3,6 +3,7 @@
         v-model="value"
         :options="options"
         editable
+        :inputProps="{ maxlength: constants.LIMIT.maxNameLength }"
         optionValue="value"
         optionLabel="label"
         :optionDisabled="(option) => !option.value"

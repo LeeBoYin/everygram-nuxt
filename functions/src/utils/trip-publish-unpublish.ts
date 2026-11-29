@@ -4,6 +4,7 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import _ from 'lodash';
 import { getOwnerUid } from './get-owner-uid';
 import { toTripShareGear } from './trip-share-gear';
+import { toTripShareTrip } from './trip-share-trip';
 
 export const publishTrip = async (tripId: string) => {
     // get trip data from firestore
@@ -82,7 +83,8 @@ export const publishTrip = async (tripId: string) => {
 
     // build trip share data
     const tripShare: TripShare = {
-        ...trip,
+        ...toTripShareTrip(trip),
+        id: tripId,
         gears: tripShareGears,
         wornGears: tripShareWornGears,
         owner: {

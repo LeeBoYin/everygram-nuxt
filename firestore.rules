@@ -31,12 +31,152 @@ service cloud.firestore {
 		return ['gearCount', 'archivedGearCount', 'tripCount', 'tripShareCount'];
 	}
 
+	// Field validation. `keys` are the fields written by this request: all of them
+	// on create, only added or changed ones on update. Untouched legacy values and
+	// removed fields are never checked, so old docs stay editable.
+	function writtenKeys() {
+		return resource == null
+			? request.resource.data.keys().toSet()
+			: request.resource.data.diff(resource.data).addedKeys()
+				.union(request.resource.data.diff(resource.data).changedKeys());
+	}
+
+	// `size()` of a string counts UTF-16 units, same as `maxlength` of the forms
+	function isShortString(value, max) {
+		return value is string && value.size() <= max;
+	}
+
+	function validString(keys, field, max) {
+		return !(field in keys) || isShortString(request.resource.data[field], max);
+	}
+
+	function validEnum(keys, field, values) {
+		return !(field in keys) || request.resource.data[field] in values;
+	}
+
+	// also rejects NaN
+	function validNumber(keys, field, min, max) {
+		return !(field in keys) || (
+			request.resource.data[field] is number
+			&& request.resource.data[field] >= min
+			&& request.resource.data[field] <= max
+		);
+	}
+
+	function validBool(keys, field) {
+		return !(field in keys) || request.resource.data[field] is bool;
+	}
+
+	function validTimestamp(keys, field) {
+		return !(field in keys) || request.resource.data[field] is timestamp;
+	}
+
+	// maps keyed by ids: rules can't iterate them, so their values are unchecked
+	function validIdMap(keys, field) {
+		return !(field in keys) || (
+			request.resource.data[field] is map
+			&& request.resource.data[field].size() <= 500
+		);
+	}
+
+	function hasOnlyKeys(value, fields) {
+		return value is map && value.keys().hasOnly(fields);
+	}
+
+	function hasOptionalString(value, field, max) {
+		return !(field in value) || isShortString(value[field], max);
+	}
+
+	// `gear.photo` and `trip.bannerImage`
+	function isStorageImage(image) {
+		return hasOnlyKeys(image, ['url', 'fileName', 'thumbnails'])
+			&& hasOptionalString(image, 'url', 2048)
+			&& hasOptionalString(image, 'fileName', 200)
+			&& (!('thumbnails' in image) || image.thumbnails is map);
+	}
+
+	function validImage(keys, field) {
+		return !(field in keys) || isStorageImage(request.resource.data[field]);
+	}
+
+	function isGearBrand(brand) {
+		return hasOnlyKeys(brand, ['key', 'custom'])
+			&& hasOptionalString(brand, 'key', 100)
+			&& hasOptionalString(brand, 'custom', 100);
+	}
+
+	function isImgUrl(imgUrl) {
+		return hasOnlyKeys(imgUrl, ['sm', 'lg'])
+			&& hasOptionalString(imgUrl, 'sm', 2048)
+			&& hasOptionalString(imgUrl, 'lg', 2048);
+	}
+
+	// limits follow `LIMIT` in utils/constants.ts, enums follow types/types.d.ts
+	function hasValidGearFields() {
+		let data = request.resource.data;
+		let keys = writtenKeys();
+		return keys.hasOnly([
+				'name', 'role', 'weight', 'brand', 'category', 'isForOneTrip',
+				'isArchived', 'archiveReason', 'archiveNote', 'created', 'updated',
+				'archived', 'photo', 'description', 'privateNote', 'price',
+				'currency', 'acquiredDate', 'imgUrl', 'source'
+			])
+			&& validString(keys, 'name', 100)
+			&& validNumber(keys, 'weight', 0, 100000)
+			&& validEnum(keys, 'category', [
+				'accessories', 'packs', 'clothing', 'cooking', 'electronics',
+				'photography', 'hydration', 'shelter', 'sleeping', 'tools', 'others'
+			])
+			&& (!('brand' in keys) || isGearBrand(data.brand))
+			&& validBool(keys, 'isForOneTrip')
+			&& validBool(keys, 'isArchived')
+			&& validEnum(keys, 'archiveReason', [
+				'unused', 'sold', 'given', 'trashed', 'lost', 'broken', 'other'
+			])
+			&& validString(keys, 'archiveNote', 50)
+			&& validTimestamp(keys, 'created')
+			&& validTimestamp(keys, 'updated')
+			&& validTimestamp(keys, 'archived')
+			&& validImage(keys, 'photo')
+			&& validString(keys, 'description', 200)
+			&& validString(keys, 'privateNote', 200)
+			&& validNumber(keys, 'price', 0, 1000000000000)
+			&& validString(keys, 'currency', 3)
+			&& validString(keys, 'acquiredDate', 40)
+			&& (!('imgUrl' in keys) || isImgUrl(data.imgUrl))
+			&& validEnum(keys, 'source', ['csv', 'lp']);
+	}
+
+	function hasValidTripFields() {
+		let keys = writtenKeys();
+		return keys.hasOnly([
+				'title', 'description', 'dateMode', 'startDate', 'endDate',
+				'created', 'updated', 'published', 'role', 'gears', 'wornGears',
+				'consumables', 'isPublished', 'bannerImage'
+			])
+			&& validString(keys, 'title', 100)
+			&& validString(keys, 'description', 2000)
+			&& validEnum(keys, 'dateMode', ['single', 'multi'])
+			&& validString(keys, 'startDate', 40)
+			&& validString(keys, 'endDate', 40)
+			&& validTimestamp(keys, 'created')
+			&& validTimestamp(keys, 'updated')
+			&& validTimestamp(keys, 'published')
+			&& validIdMap(keys, 'gears')
+			&& validIdMap(keys, 'wornGears')
+			&& validIdMap(keys, 'consumables')
+			&& validBool(keys, 'isPublished')
+			&& validImage(keys, 'bannerImage');
+	}
+
 	match /databases/{database}/documents {
 		// gear
 		match /gear/{gearID} {
-			allow create: if isAuthenticated() && isCreatingOwnDoc();
+			allow create: if isAuthenticated() && isCreatingOwnDoc()
+				&& request.resource.data.keys().hasAll(['name', 'weight', 'category'])
+				&& hasValidGearFields();
 			allow read, delete: if isOwner();
-			allow update: if isOwner() && isRoleUnchanged();
+			allow update: if isOwner() && isRoleUnchanged() && hasValidGearFields();
 		}
 		
 		// user gears
@@ -47,9 +187,11 @@ service cloud.firestore {
 		
 		// trip
 		match /trip/{tripID} {
-			allow create: if isAuthenticated() && isCreatingOwnDoc();
+			allow create: if isAuthenticated() && isCreatingOwnDoc()
+				&& request.resource.data.keys().hasAll(['title'])
+				&& hasValidTripFields();
 			allow read, delete: if isOwner();
-			allow update: if isOwner() && isRoleUnchanged();
+			allow update: if isOwner() && isRoleUnchanged() && hasValidTripFields();
 		}
 		
 		// trip share, only admin is allowed to write

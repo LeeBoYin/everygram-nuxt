@@ -14,10 +14,12 @@ import {
     getDoc,
     getDocs,
     query,
+    serverTimestamp,
     setDoc,
     setLogLevel,
     updateDoc,
     where,
+    writeBatch,
 } from 'firebase/firestore';
 
 const ALICE = 'alice';
@@ -52,10 +54,22 @@ const seed = (path, data) =>
         setDoc(doc(context.firestore(), path), data),
     );
 
-for (const name of ['gear', 'trip']) {
+// the required fields of each collection, `label` is the one with the name
+const COLLECTIONS = {
+    gear: { label: 'name', fields: { weight: 100, category: 'others' } },
+    trip: { label: 'title', fields: {} },
+};
+
+for (const [name, { label: labelField, fields }] of Object.entries(
+    COLLECTIONS,
+)) {
     describe(name, () => {
         const path = `${name}/doc1`;
-        const ownDoc = { title: 'old', role: { [ALICE]: 'owner' } };
+        const ownDoc = {
+            ...fields,
+            [labelField]: 'old',
+            role: { [ALICE]: 'owner' },
+        };
 
         describe('create', () => {
             const create = (db, data) => setDoc(doc(db, path), data);
@@ -77,12 +91,13 @@ for (const name of ['gear', 'trip']) {
             };
             for (const [label, role] of Object.entries(invalidRoles)) {
                 test(`with role of ${label} fails`, async () => {
-                    await assertFails(create(dbOf(ALICE), { role }));
+                    await assertFails(create(dbOf(ALICE), { ...ownDoc, role }));
                 });
             }
 
             test('without role fails', async () => {
-                await assertFails(create(dbOf(ALICE), { title: 'x' }));
+                const { role, ...data } = ownDoc;
+                await assertFails(create(dbOf(ALICE), data));
             });
 
             test('without signing in fails', async () => {
@@ -97,12 +112,12 @@ for (const name of ['gear', 'trip']) {
             const update = (uid, data) => updateDoc(doc(dbOf(uid), path), data);
 
             test('other fields succeeds', async () => {
-                await assertSucceeds(update(ALICE, { title: 'new' }));
+                await assertSucceeds(update(ALICE, { [labelField]: 'new' }));
             });
 
             test('other fields with the same role succeeds', async () => {
                 await assertSucceeds(
-                    update(ALICE, { title: 'new', role: ownDoc.role }),
+                    update(ALICE, { [labelField]: 'new', role: ownDoc.role }),
                 );
             });
 
@@ -121,13 +136,14 @@ for (const name of ['gear', 'trip']) {
             test('by overwriting the doc with another role fails', async () => {
                 await assertFails(
                     setDoc(doc(dbOf(ALICE), path), {
+                        ...ownDoc,
                         role: { [ALICE]: 'owner', [BOB]: 'owner' },
                     }),
                 );
             });
 
             test('by a non-owner fails', async () => {
-                await assertFails(update(BOB, { title: 'new' }));
+                await assertFails(update(BOB, { [labelField]: 'new' }));
             });
         });
 
@@ -259,6 +275,272 @@ describe('userMeta', () => {
 
         test('deleting fails', async () => {
             await assertFails(deleteDoc(doc(dbOf(ALICE), path)));
+        });
+    });
+});
+
+// the writes below have the same shape as the ones of stores/user-gears.ts
+describe('gear fields', () => {
+    const role = { [ALICE]: 'owner' };
+    const image = { url: 'https://example.com/a.jpg', fileName: 'a' };
+    // every field a client can set
+    const fullGear = () => ({
+        name: 'n'.repeat(100),
+        role,
+        weight: 100000,
+        brand: { custom: 'b'.repeat(100) },
+        category: 'packs',
+        isForOneTrip: false,
+        isArchived: false,
+        created: serverTimestamp(),
+        photo: image,
+        description: 'd'.repeat(200),
+        privateNote: 'p'.repeat(200),
+        price: 0,
+        currency: 'TWD',
+        acquiredDate: '2026-01-01',
+        imgUrl: { sm: 'https://x/s', lg: 'https://x/l' },
+        source: 'lp',
+    });
+    const create = (data) => setDoc(doc(dbOf(ALICE), 'gear/g1'), data);
+    const update = (data) => updateDoc(doc(dbOf(ALICE), 'gear/g1'), data);
+
+    const invalidValues = {
+        'a name too long': { name: 'n'.repeat(101) },
+        'a name not a string': { name: 1 },
+        'a negative weight': { weight: -1 },
+        'a weight too large': { weight: 100001 },
+        'a weight of null': { weight: null },
+        'a weight of NaN': { weight: NaN },
+        'a weight as string': { weight: '1' },
+        'an unknown category': { category: 'food' },
+        'a brand with unknown keys': { brand: { custom: 'a', x: 1 } },
+        'a brand too long': { brand: { custom: 'b'.repeat(101) } },
+        'a brand not a map': { brand: 'a' },
+        'a flag not a bool': { isArchived: 'yes' },
+        'an unknown archive reason': { archiveReason: 'x' },
+        'an archive note too long': { archiveNote: 'a'.repeat(51) },
+        'a timestamp as string': { updated: '2026-01-01' },
+        'a photo with unknown keys': { photo: { ...image, x: 1 } },
+        'a photo url too long': { photo: { url: 'u'.repeat(2049) } },
+        'a description too long': { description: 'd'.repeat(201) },
+        'a private note too long': { privateNote: 'p'.repeat(201) },
+        'a negative price': { price: -1 },
+        'a price of NaN': { price: NaN },
+        'a currency too long': { currency: 'TWDD' },
+        'an acquired date too long': { acquiredDate: '1'.repeat(41) },
+        'an imgUrl with unknown keys': { imgUrl: { sm: 's', x: 'x' } },
+        'an unknown source': { source: 'x' },
+        'an unknown field': { evil: true },
+    };
+
+    describe('create', () => {
+        test('with every field succeeds', async () => {
+            await assertSucceeds(create(fullGear()));
+        });
+
+        for (const field of ['name', 'weight', 'category']) {
+            test(`without ${field} fails`, async () => {
+                const data = fullGear();
+                delete data[field];
+                await assertFails(create(data));
+            });
+        }
+
+        for (const [label, data] of Object.entries(invalidValues)) {
+            test(`with ${label} fails`, async () => {
+                await assertFails(create({ ...fullGear(), ...data }));
+            });
+        }
+
+        // LIMIT.importLimit gears and userGears in one batch
+        test('of 200 gears in a batch succeeds', async () => {
+            const db = dbOf(ALICE);
+            const batch = writeBatch(db);
+            const gears = {};
+            for (let i = 0; i < 200; i++) {
+                batch.set(doc(db, `gear/g${i}`), fullGear());
+                gears[`g${i}`] = { ...fullGear(), id: `g${i}` };
+            }
+            batch.set(
+                doc(db, `userGears/${ALICE}`),
+                { gears },
+                { merge: true },
+            );
+            await assertSucceeds(batch.commit());
+        });
+    });
+
+    describe('update', () => {
+        beforeEach(() => seed('gear/g1', { ...fullGear(), created: null }));
+
+        for (const [label, data] of Object.entries(invalidValues)) {
+            test(`with ${label} fails`, async () => {
+                await assertFails(update(data));
+            });
+        }
+
+        test('of archiving and unarchiving succeeds', async () => {
+            await assertSucceeds(
+                update({
+                    isArchived: true,
+                    archiveReason: 'sold',
+                    archiveNote: 'a'.repeat(50),
+                    archived: serverTimestamp(),
+                    updated: serverTimestamp(),
+                }),
+            );
+            await assertSucceeds(
+                update({
+                    isArchived: deleteField(),
+                    archiveReason: deleteField(),
+                    archiveNote: deleteField(),
+                    archived: deleteField(),
+                    updated: serverTimestamp(),
+                }),
+            );
+        });
+
+        test('replacing the photo and removing imgUrl succeeds', async () => {
+            await assertSucceeds(
+                update({
+                    photo: { ...image, fileName: 'b' },
+                    imgUrl: deleteField(),
+                }),
+            );
+        });
+    });
+
+    describe('update of a legacy doc', () => {
+        beforeEach(() =>
+            seed('gear/g1', {
+                name: 'old',
+                role,
+                weight: null,
+                description: 'd'.repeat(999),
+                legacy: 1,
+            }),
+        );
+
+        test('of other fields succeeds', async () => {
+            await assertSucceeds(update({ name: 'new' }));
+        });
+
+        test('resending the unchanged values succeeds', async () => {
+            await assertSucceeds(
+                update({
+                    name: 'new',
+                    weight: null,
+                    description: 'd'.repeat(999),
+                }),
+            );
+        });
+
+        test('removing a legacy field succeeds', async () => {
+            await assertSucceeds(update({ legacy: deleteField() }));
+        });
+
+        test('changing a legacy field fails', async () => {
+            await assertFails(update({ legacy: 2 }));
+        });
+
+        test('to another invalid value fails', async () => {
+            await assertFails(update({ description: 'd'.repeat(998) }));
+        });
+    });
+});
+
+// the writes below have the same shape as the ones of stores/user-trips.ts
+describe('trip fields', () => {
+    const role = { [ALICE]: 'owner' };
+    const emptyTrip = () => ({
+        title: 't'.repeat(100),
+        description: '',
+        role,
+        gears: {},
+        wornGears: {},
+        consumables: {},
+        created: serverTimestamp(),
+    });
+    const create = (data) => setDoc(doc(dbOf(ALICE), 'trip/t1'), data);
+    const update = (data) => updateDoc(doc(dbOf(ALICE), 'trip/t1'), data);
+    const manyIds = Object.fromEntries(
+        Array.from({ length: 501 }, (_, i) => [`g${i}`, {}]),
+    );
+
+    const invalidValues = {
+        'a title too long': { title: 't'.repeat(101) },
+        'a description too long': { description: 'd'.repeat(2001) },
+        'an unknown date mode': { dateMode: 'x' },
+        'a start date too long': { startDate: '1'.repeat(41) },
+        'an end date not a string': { endDate: 1 },
+        'a timestamp as string': { published: '2026-01-01' },
+        'gears not a map': { gears: [] },
+        'too many worn gears': { wornGears: manyIds },
+        'consumables not a map': { consumables: 'x' },
+        'a flag not a bool': { isPublished: 'yes' },
+        'a banner image with unknown keys': { bannerImage: { x: 1 } },
+        'an unknown field': { evil: true },
+    };
+
+    describe('create', () => {
+        test('of an empty trip succeeds', async () => {
+            await assertSucceeds(create(emptyTrip()));
+        });
+
+        test('without title fails', async () => {
+            const { title, ...data } = emptyTrip();
+            await assertFails(create(data));
+        });
+
+        for (const [label, data] of Object.entries(invalidValues)) {
+            test(`with ${label} fails`, async () => {
+                await assertFails(create({ ...emptyTrip(), ...data }));
+            });
+        }
+    });
+
+    describe('update', () => {
+        beforeEach(() => seed('trip/t1', { ...emptyTrip(), created: null }));
+
+        for (const [label, data] of Object.entries(invalidValues)) {
+            test(`with ${label} fails`, async () => {
+                await assertFails(update(data));
+            });
+        }
+
+        test('of info, gears, consumables and publishing succeeds', async () => {
+            await assertSucceeds(
+                update({
+                    description: 'd'.repeat(2000),
+                    dateMode: 'multi',
+                    startDate: '2026-01-01',
+                    endDate: '2026-01-02',
+                    bannerImage: {
+                        url: 'https://example.com/b.jpg',
+                        fileName: 'b',
+                    },
+                    updated: serverTimestamp(),
+                }),
+            );
+            await assertSucceeds(
+                update({
+                    'gears.g1': { id: 'g1', quantity: 1 },
+                    'consumables.c1': { id: 'c1', name: 'w', weight: 1 },
+                }),
+            );
+            await assertSucceeds(
+                update({
+                    'gears.g1': deleteField(),
+                    isPublished: true,
+                    published: serverTimestamp(),
+                }),
+            );
+        });
+
+        test('of a legacy doc succeeds', async () => {
+            await seed('trip/t1', { role, viewCount: 3, title: 1 });
+            await assertSucceeds(update({ description: 'new' }));
         });
     });
 });
