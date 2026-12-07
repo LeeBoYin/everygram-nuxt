@@ -73,6 +73,12 @@
                     @gear-archive="(gear) => emit('gear-archive', gear)"
                     @gear-delete="(gear) => emit('gear-delete', gear)"
                     @gear-remove="(gear) => emit('gear-remove', gear)"
+                    @gear-move-to-gears="
+                        (gear) => emit('gear-move-to-gears', gear)
+                    "
+                    @gear-move-to-worn="
+                        (gear) => emit('gear-move-to-worn', gear)
+                    "
                 />
             </template>
         </PrimeColumn>
@@ -98,6 +104,8 @@ const emit = defineEmits<{
     'gear-archive': [gear: Gear];
     'gear-delete': [gear: Gear];
     'gear-remove': [gear: Gear];
+    'gear-move-to-gears': [gear: Gear];
+    'gear-move-to-worn': [gear: Gear];
 }>();
 
 const { formatWeight } = useLangUtils();

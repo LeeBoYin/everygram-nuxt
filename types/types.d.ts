@@ -174,7 +174,9 @@ declare global {
         | 'archive'
         | 'unarchive'
         | 'delete'
-        | 'remove';
+        | 'remove'
+        | 'move-to-gears'
+        | 'move-to-worn';
 
     type GearSource = 'csv' | 'lp';
 
