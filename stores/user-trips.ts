@@ -157,6 +157,41 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
         });
     };
 
+    // Move gears between base (`gears`) and `wornGears` in a single write, so
+    // the trip never sits in a state where a gear is in both lists or in
+    // neither. If the target list already has the gear, quantities are merged.
+    const moveGearsInTrip = async (
+        tripId: string,
+        gearIds: string[],
+        from: TripGearType,
+        to: TripGearType,
+    ) => {
+        const trip = getTripById.value(tripId);
+        if (!trip || from === to) {
+            return;
+        }
+        const moveGearsData = gearIds.reduce(
+            (acc, gearId) => {
+                const sourceGear = trip[from]?.[gearId];
+                if (!sourceGear) {
+                    return acc;
+                }
+                const targetQuantity = trip[to]?.[gearId]?.quantity || 0;
+                acc[`${to}.${gearId}`] = {
+                    id: gearId,
+                    quantity: targetQuantity + sourceGear.quantity,
+                };
+                acc[`${from}.${gearId}`] = deleteField();
+                return acc;
+            },
+            {} as Record<string, any>,
+        );
+        if (!Object.keys(moveGearsData).length) {
+            return;
+        }
+        await updateTrip({ id: tripId, tripData: moveGearsData });
+    };
+
     const addConsumableToTrip = async ({
         tripId,
         consumable,
@@ -249,6 +284,7 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
         deleteTrip,
         setGearsToTrip,
         removeGearsFromTrip,
+        moveGearsInTrip,
         addConsumableToTrip,
         updateConsumableInTrip,
         deleteConsumableFromTrip,

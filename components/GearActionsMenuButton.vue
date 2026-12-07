@@ -25,6 +25,19 @@
                         label: $t('ACTION_ADD_TO_GEARS'),
                         command: () => emit('gear-add-to-gears', props.gear),
                     },
+                props.actions.includes('move-to-gears') && {
+                    icon: 'pi pi-arrow-up',
+                    label: $t('ACTION_MOVE_TO_GEARS'),
+                    command: () => emit('gear-move-to-gears', props.gear),
+                },
+                props.actions.includes('move-to-worn') &&
+                    constants.WEARABLE_GEAR_CATEGORY_KEYS.includes(
+                        props.gear.category,
+                    ) && {
+                        icon: 'pi pi-arrow-down',
+                        label: $t('ACTION_MOVE_TO_WORN'),
+                        command: () => emit('gear-move-to-worn', props.gear),
+                    },
                 props.actions.includes('edit-archive') && {
                     icon: 'pi pi-box',
                     label: $t('ACTION_EDIT_ARCHIVE_DATA'),
@@ -55,6 +68,11 @@
     />
 </template>
 
+<!--
+    move-to-gears / move-to-worn icons: the arrow direction follows the trip
+    page layout, where the base gears section sits above worn gears
+    ("up" = move to base). Update the icons if that order changes.
+-->
 <script lang="ts" setup>
 import { filter as _filter } from 'lodash-es';
 import type { MenuItem } from 'primevue/menuitem';
@@ -74,5 +92,7 @@ const emit = defineEmits<{
     'gear-unarchive': [gear: Gear];
     'gear-delete': [gear: Gear];
     'gear-remove': [gear: Gear];
+    'gear-move-to-gears': [gear: Gear];
+    'gear-move-to-worn': [gear: Gear];
 }>();
 </script>

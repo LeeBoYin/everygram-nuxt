@@ -125,6 +125,7 @@
                         :actions="[
                             'edit',
                             'edit-qty',
+                            'move-to-worn',
                             'add-to-gears',
                             'remove',
                         ]"
@@ -140,6 +141,10 @@
                         "
                         @gear-remove="
                             (gear: Gear) => onRemoveGear(gear, 'gears')
+                        "
+                        @gear-move-to-worn="
+                            (gear: Gear) =>
+                                onMoveGear(gear, 'gears', 'wornGears')
                         "
                         class="lg:ml-6"
                         editable
@@ -253,6 +258,7 @@
                         :actions="[
                             'edit',
                             'edit-qty',
+                            'move-to-gears',
                             'add-to-gears',
                             'remove',
                         ]"
@@ -265,6 +271,10 @@
                         "
                         @gear-remove="
                             (gear: Gear) => onRemoveGear(gear, 'wornGears')
+                        "
+                        @gear-move-to-gears="
+                            (gear: Gear) =>
+                                onMoveGear(gear, 'wornGears', 'gears')
                         "
                         class="lg:ml-6"
                         editable
@@ -511,6 +521,24 @@ const onRemoveGear = async (gear: Gear, type: TripGearType) => {
         });
     } else {
         await userTripsStore.removeGearsFromTrip(tripId, [gear.id], type);
+    }
+};
+
+const onMoveGear = async (gear: Gear, from: TripGearType, to: TripGearType) => {
+    try {
+        await userTripsStore.moveGearsInTrip(tripId, [gear.id], from, to);
+        toast.add({
+            severity: 'secondary',
+            summary: i18n.t(
+                to === 'gears'
+                    ? 'FEEDBACK_GEAR_MOVED_TO_GEARS'
+                    : 'FEEDBACK_GEAR_MOVED_TO_WORN',
+                { gearName: gear.name },
+            ),
+            life: constants.TOAST_TTL,
+        });
+    } catch (error) {
+        errorToast('Failed to move gear in trip', error);
     }
 };
 
