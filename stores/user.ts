@@ -15,10 +15,14 @@ export const useUserStore = defineStore('userStore', () => {
     const auth = getAuth();
     const user = ref<null | User>(null);
     const isInitialized = ref(false);
+    // false until the persisted session is restored: `user` is null meanwhile
+    // even for a signed-in user, so do not show signed-out UI before this
+    const isAuthReady = ref(false);
     const unsubscribeOnAuthStateChangedRef = ref<null | (() => void)>(null);
 
     return {
         user,
+        isAuthReady,
         isLoggedIn: computed(() => user.value !== null),
         initialize: () => {
             if (isInitialized.value) {
@@ -30,6 +34,9 @@ export const useUserStore = defineStore('userStore', () => {
                     user.value = authUser || null;
                 },
             );
+            waitForAuthReady().then(() => {
+                isAuthReady.value = true;
+            });
 
             isInitialized.value = true;
         },
