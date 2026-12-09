@@ -200,7 +200,20 @@ onMounted(() => {
         heroIntersectionObserver.value.observe(heroRef.value.$el);
     }
     analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_LANDING_PAGE);
+    redirectStandaloneUser();
 });
+
+// The home screen app opens the trips page directly. Installs made before
+// `start_url` became `/trips` still open here: iOS never updates it.
+const redirectStandaloneUser = async () => {
+    if (!isStandaloneDisplay()) {
+        return;
+    }
+    const authUser = await waitForAuthReady();
+    if (authUser) {
+        navigateTo('/trips', { replace: true });
+    }
+};
 
 onBeforeUnmount(() => {
     if (heroIntersectionObserver.value) {

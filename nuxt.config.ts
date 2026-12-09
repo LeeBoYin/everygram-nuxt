@@ -102,6 +102,8 @@ export default defineNuxtConfig({
         '~/assets/theme/primeflex/primeflex.scss', // prime flex utilities
         '~/assets/theme/eg-custom.scss', // everygram custom styles
     ],
+    // loader for client-only pages until the app mounts (see the file)
+    spaLoadingTemplate: 'spa-loading-template.html',
     routeRules: {
         '/': { ssr: true },
         '/trip-share/**': { ssr: true },

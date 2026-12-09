@@ -1,19 +1,7 @@
-import { getAuth, onAuthStateChanged, type User } from 'firebase/auth';
-
 // UX only: the data is protected by Firestore rules and Cloud Functions.
 // Pages for owners add `requiresOwner: true` to their page meta.
 export default defineNuxtRouteMiddleware(async (to) => {
-    const auth = getAuth();
-    const user = await new Promise<User | null>((resolve, reject) => {
-        const unsubscribe = onAuthStateChanged(
-            auth,
-            (user) => {
-                unsubscribe();
-                resolve(user);
-            },
-            reject,
-        );
-    });
+    const user = await waitForAuthReady();
 
     if (!user) {
         return navigateTo('/');
