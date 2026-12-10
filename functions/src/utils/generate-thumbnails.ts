@@ -1,9 +1,4 @@
 import { getStorage } from 'firebase-admin/storage';
-
-import _ from 'lodash';
-import path from 'path';
-import os from 'os';
-import fs from 'fs';
 import sharp from 'sharp';
 
 export const GEAR_THUMBNAIL_SIZES: ThumbnailOption[] = [
@@ -28,29 +23,25 @@ export const generateThumbnails = async ({
     sizes: ThumbnailOption[];
 }): Promise<Partial<Record<ThumbnailSize, StorageFile>> | undefined> => {
     const bucket = getStorage().bucket();
-    const fileName = path.basename(imagePath);
-    const tempFilePath = path.join(os.tmpdir(), fileName);
 
-    // Download image
-    await bucket.file(imagePath).download({ destination: tempFilePath });
+    // Process entirely in memory so concurrent Cloud Functions v2 invocations
+    // never overwrite each other's `/tmp` files or leak temp files on error.
+    const [sourceBuffer] = await bucket.file(imagePath).download();
 
     const generatedThumbnails: Partial<Record<ThumbnailSize, StorageFile>> = {};
 
     await Promise.all(
         sizes.map(async (size) => {
             const thumbFileName = size.name;
-            const thumbFilePath = path.join(os.tmpdir(), thumbFileName);
-
-            // Generate thumbnail
-            await sharp(tempFilePath)
+            const thumbBuffer = await sharp(sourceBuffer)
                 .resize(size.width, size.height, {
                     fit: 'cover',
                 })
-                .toFile(thumbFilePath);
+                .jpeg()
+                .toBuffer();
 
-            const thumbFile = bucket.file(path.join(targetPath, thumbFileName));
-            await bucket.upload(thumbFilePath, {
-                destination: thumbFile,
+            const thumbFile = bucket.file(`${targetPath}/${thumbFileName}`);
+            await thumbFile.save(thumbBuffer, {
                 metadata: { contentType: 'image/jpeg' },
             });
 
@@ -64,13 +55,8 @@ export const generateThumbnails = async ({
                 fileName: thumbFileName,
                 url: thumbFileUrl,
             };
-
-            // Clean up temp files
-            fs.unlinkSync(thumbFilePath);
         }),
     );
-
-    fs.unlinkSync(tempFilePath);
 
     return generatedThumbnails;
 };

@@ -8,9 +8,9 @@ export const onGearDeleted = onDocumentDeleted(
     async (event) => {
         const gearId = event.params.gearId;
 
-        // 1. delete the storage path gear/{gearId}
+        // 1. delete the storage path gear/{gearId}/
         const deleteStoragePromise = (async () => {
-            const filePath = `gear/${gearId}`;
+            const filePath = `gear/${gearId}/`;
             await getStorage().bucket().deleteFiles({
                 prefix: filePath,
             });

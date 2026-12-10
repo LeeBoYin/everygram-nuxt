@@ -8,6 +8,7 @@ import {
     GEAR_THUMBNAIL_SIZES,
 } from '../utils/generate-thumbnails';
 import { getOwnerUid } from '../utils/get-owner-uid';
+import { isSafeStorageFileName } from '../utils/storage-file-name';
 import { TRIP_SHARE_GEAR_FIELDS } from '../utils/trip-share-gear';
 import { waitAll } from '../utils/wait-all';
 
@@ -76,12 +77,16 @@ export const onGearUpdated = onDocumentUpdated(
             }
 
             // 2.1. delete the old photo and thumbnails
-            if (oldPhotoFileName) {
+            if (isSafeStorageFileName(oldPhotoFileName)) {
                 const oldPhotoPath = `gear/${gearId}/${oldPhotoFileName}`;
                 subPromises.push(
                     getStorage().bucket().deleteFiles({
                         prefix: oldPhotoPath,
                     }),
+                );
+            } else if (oldPhotoFileName) {
+                console.warn(
+                    `[onGearUpdated] Skipping unsafe oldPhotoFileName for gear/${gearId}`,
                 );
             }
 
@@ -94,6 +99,12 @@ export const onGearUpdated = onDocumentUpdated(
             // this fallback: they stay stale until the next publish.
             if (newPhotoFileName) {
                 const saveThumbnails = async (): Promise<boolean> => {
+                    if (!isSafeStorageFileName(newPhotoFileName)) {
+                        console.warn(
+                            `[onGearUpdated] Skipping unsafe newPhotoFileName for gear/${gearId}`,
+                        );
+                        return false;
+                    }
                     // the owner decides which userGears doc is written
                     const ownerUid = getOwnerUid(
                         newGear?.role,

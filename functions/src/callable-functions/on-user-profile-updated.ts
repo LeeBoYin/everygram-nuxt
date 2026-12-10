@@ -5,10 +5,13 @@ import {
 } from 'firebase-functions/v2/https';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
+import _ from 'lodash';
+
+const FIRESTORE_BATCH_LIMIT = 500;
 
 // Callable function when user profile is updated
 export const onUserProfileUpdated = onCall(
-    { region: 'asia-northeast1' },
+    { region: 'asia-northeast1', enforceAppCheck: true },
     async (request: CallableRequest<any>) => {
         // only the signed-in user's own trips can be updated
         const userId = request.auth?.uid;
@@ -19,22 +22,26 @@ export const onUserProfileUpdated = onCall(
         const user = await getAuth().getUser(userId);
 
         // Update tripShare owner info
-        const tripSharesSnapshot = await getFirestore()
+        const db = getFirestore();
+        const tripSharesSnapshot = await db
             .collection('tripShare')
             .where(`role.${userId}`, '==', 'owner')
             .get();
 
-        // Create a batch to update all matching tripShare documents
+        // Update all matching tripShare documents in Firestore-sized batches
         if (!tripSharesSnapshot.empty) {
-            const batch = getFirestore().batch();
             const updateData = {
                 'owner.displayName': user.displayName || '',
                 'owner.photoURL': user.photoURL || '',
             };
-            tripSharesSnapshot.forEach((doc) =>
-                batch.update(doc.ref, updateData),
-            );
-            await batch.commit();
+            for (const chunk of _.chunk(
+                tripSharesSnapshot.docs,
+                FIRESTORE_BATCH_LIMIT,
+            )) {
+                const batch = db.batch();
+                chunk.forEach((doc) => batch.update(doc.ref, updateData));
+                await batch.commit();
+            }
         }
 
         return { tripShareUpdated: tripSharesSnapshot.size };
