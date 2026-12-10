@@ -22,10 +22,17 @@
             <!-- public label -->
             <div
                 v-if="props.isPublic"
-                class="trip-card__public-label flex align-items-center gap-1 p-2 absolute top-0 right-0 text-white"
+                class="trip-card__public-label flex align-items-center gap-1 p-2 absolute top-0 left-0 text-white"
             >
                 <i class="pi pi-globe"></i>
                 <div>{{ $t('LABEL_PUBLIC') }}</div>
+            </div>
+            <!-- card actions -->
+            <div
+                v-if="$slots.actions"
+                class="trip-card__actions absolute top-0 right-0 p-2"
+            >
+                <slot name="actions" />
             </div>
         </picture>
         <div class="px-4 py-3">

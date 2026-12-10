@@ -360,6 +360,7 @@
     />
     <GearQuantityEditorDialog @complete-edit="onCompleteEditQuantity" />
     <TripInfoEditorDialog />
+    <TripCloneDialog />
     <ConsumableEditorDialog :tripId="tripId" />
 </template>
 
@@ -379,9 +380,9 @@ const toast = useToast();
 const { errorToast } = useErrorToast();
 
 const route = useRoute();
-const tripId = route.params.id as string;
+const tripId = computed(() => route.params.id as string);
 const trip = computed(() =>
-    trips.value.find((trip: Trip) => trip.id === tripId),
+    trips.value.find((trip: Trip) => trip.id === tripId.value),
 );
 
 //  gears
@@ -445,19 +446,23 @@ const selectedWornGearIds = computed(() =>
 );
 const onCompletSelectGears = (selectedGears: TripGear[]) => {
     userTripsStore.setGearsToTrip(
-        tripId,
+        tripId.value,
         selectedGears,
         selectingGearType.value,
     );
     isSelectingGears.value = false;
 };
 
+watch(tripId, () => {
+    isSelectingGears.value = false;
+});
+
 // for GearEditor
 const { onCreateGear, onEditGear, isEditingGear } = useEditGear();
 const creatingGearType = ref<TripGearType>('gears');
 const onCompleteCreateGearInTrip = (gear: Gear) => {
     userTripsStore.setGearsToTrip(
-        tripId,
+        tripId.value,
         [{ id: gear.id, quantity: 1 }],
         creatingGearType.value,
     );
@@ -471,7 +476,7 @@ const onCompleteEditQuantity = (quantity: number) => {
         return;
     }
     userTripsStore.setGearsToTrip(
-        tripId,
+        tripId.value,
         [
             {
                 id: editingGearWithQuantity.value.id,
@@ -512,7 +517,7 @@ const onRemoveGear = async (gear: Gear, type: TripGearType) => {
             onAccept: async () => {
                 try {
                     await userTripsStore.removeGearsFromTrip(
-                        tripId,
+                        tripId.value,
                         [gear.id],
                         type,
                     );
@@ -523,13 +528,13 @@ const onRemoveGear = async (gear: Gear, type: TripGearType) => {
             },
         });
     } else {
-        await userTripsStore.removeGearsFromTrip(tripId, [gear.id], type);
+        await userTripsStore.removeGearsFromTrip(tripId.value, [gear.id], type);
     }
 };
 
 const onMoveGear = async (gear: Gear, from: TripGearType, to: TripGearType) => {
     try {
-        await userTripsStore.moveGearsInTrip(tripId, [gear.id], from, to);
+        await userTripsStore.moveGearsInTrip(tripId.value, [gear.id], from, to);
         toast.add({
             severity: 'secondary',
             summary: i18n.t(
@@ -545,8 +550,9 @@ const onMoveGear = async (gear: Gear, from: TripGearType, to: TripGearType) => {
     }
 };
 
-// for TripInfoEditor
+// for TripInfoEditor & TripCloneDialog
 const { onEditTrip } = useEditTrip();
+const { onCloneTrip } = useCloneTrip();
 
 // consumables
 const { onCreateConsumable, onEditConsumable } = useEditConsumable();
@@ -561,7 +567,7 @@ const onDeleteConsumable = (consumable: Consumable) => {
         toastSummary: i18n.t('FEEDBACK_CONSUMABLE_DELETED'),
         onAccept: async () => {
             await userTripsStore.deleteConsumableFromTrip({
-                tripId,
+                tripId: tripId.value,
                 consumableId: consumable.id,
             });
         },
@@ -570,11 +576,16 @@ const onDeleteConsumable = (consumable: Consumable) => {
 
 const { confirmDeleteTrip } = useDeleteTrip();
 
-const moreActionsMenuItems = [
+const moreActionsMenuItems = computed(() => [
     {
         icon: 'pi pi-pencil',
         label: i18n.t('ACTION_EDIT_TRIP'),
         command: () => trip.value && onEditTrip(trip.value),
+    },
+    {
+        icon: 'pi pi-copy',
+        label: i18n.t('ACTION_CLONE_TRIP'),
+        command: () => trip.value && onCloneTrip(trip.value),
     },
     {
         icon: 'pi pi-trash',
@@ -582,7 +593,7 @@ const moreActionsMenuItems = [
         severity: 'danger',
         command: () => trip.value && confirmDeleteTrip(trip.value),
     },
-];
+]);
 
 const onUploadBannerImage = ({
     downloadUrl,
