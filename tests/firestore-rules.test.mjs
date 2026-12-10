@@ -323,6 +323,15 @@ describe('gear fields', () => {
         'a timestamp as string': { updated: '2026-01-01' },
         'a photo with unknown keys': { photo: { ...image, x: 1 } },
         'a photo url too long': { photo: { url: 'u'.repeat(2049) } },
+        'a photo fileName with path traversal': {
+            photo: { ...image, fileName: '../other' },
+        },
+        'a photo fileName with slash': {
+            photo: { ...image, fileName: 'a/b' },
+        },
+        'a photo fileName empty': {
+            photo: { ...image, fileName: '' },
+        },
         'a description too long': { description: 'd'.repeat(201) },
         'a private note too long': { privateNote: 'p'.repeat(201) },
         'a negative price': { price: -1 },
@@ -480,6 +489,12 @@ describe('trip fields', () => {
         'consumables not a map': { consumables: 'x' },
         'a flag not a bool': { isPublished: 'yes' },
         'a banner image with unknown keys': { bannerImage: { x: 1 } },
+        'a banner image fileName with path traversal': {
+            bannerImage: {
+                url: 'https://example.com/b.jpg',
+                fileName: '../other',
+            },
+        },
         'an unknown field': { evil: true },
     };
 

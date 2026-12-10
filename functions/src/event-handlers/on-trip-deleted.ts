@@ -8,9 +8,9 @@ export const onTripDeleted = onDocumentDeleted(
     async (event) => {
         const tripId = event.params.tripId;
 
-        // 1. delete the storage path trip/{tripId}
+        // 1. delete the storage path trip/{tripId}/
         const deleteStoragePromise = (async () => {
-            const filePath = `trip/${tripId}`;
+            const filePath = `trip/${tripId}/`;
             await getStorage().bucket().deleteFiles({
                 prefix: filePath,
             });

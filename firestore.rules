@@ -87,11 +87,18 @@ service cloud.firestore {
 		return !(field in value) || isShortString(value[field], max);
 	}
 
+	// Single-segment Storage file name, blocking path traversal (`..`, `/`, `\`)
+	function isSafeFileName(value) {
+		return isShortString(value, 200)
+			&& value.matches('^[A-Za-z0-9][A-Za-z0-9._-]*$')
+			&& !value.matches('.*\\.\\..*');
+	}
+
 	// `gear.photo` and `trip.bannerImage`
 	function isStorageImage(image) {
 		return hasOnlyKeys(image, ['url', 'fileName', 'thumbnails'])
 			&& hasOptionalString(image, 'url', 2048)
-			&& hasOptionalString(image, 'fileName', 200)
+			&& (!('fileName' in image) || isSafeFileName(image.fileName))
 			&& (!('thumbnails' in image) || image.thumbnails is map);
 	}
 

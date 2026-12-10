@@ -199,4 +199,32 @@ describe('public callables', { timeout: 120_000 }, () => {
         assert.equal(malformed.allowed, true);
         assert.deepEqual(malformed.nextTimestamps, [now]);
     });
+
+    test('onUserProfileUpdated requires App Check', async () => {
+        const { error } = await call('onUserProfileUpdated', {}, { idToken });
+        assert.equal(error?.status, 'UNAUTHENTICATED');
+    });
+
+    test('onUserProfileUpdated requires sign in', async () => {
+        const { error } = await call(
+            'onUserProfileUpdated',
+            {},
+            { appCheck: true },
+        );
+        assert.equal(error?.status, 'UNAUTHENTICATED');
+        assert.equal(error.message, 'Login required');
+    });
+
+    test('onUserProfileUpdated updates caller tripShare docs when signed in with App Check', async () => {
+        await db.doc('tripShare/profile-guard-1').set({
+            role: { [uid]: 'owner' },
+            owner: { displayName: 'Old', photoURL: '' },
+        });
+        const { result } = await call(
+            'onUserProfileUpdated',
+            {},
+            { appCheck: true, idToken },
+        );
+        assert.deepEqual(result, { tripShareUpdated: 1 });
+    });
 });

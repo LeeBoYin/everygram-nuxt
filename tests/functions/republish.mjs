@@ -195,4 +195,70 @@ describe('republish', { timeout: 600000 }, () => {
         );
         assert.equal(await share(), undefined);
     });
+
+    test('concurrent gear photo uploads do not mix thumbnails', async () => {
+        const bucket = getStorage().bucket();
+        const saveSolid = async (filePath, background) => {
+            const buffer = await sharp({
+                create: { width: 200, height: 200, channels: 3, background },
+            })
+                .jpeg()
+                .toBuffer();
+            await bucket
+                .file(filePath)
+                .save(buffer, { contentType: 'image/jpeg' });
+        };
+
+        await Promise.all([
+            db.doc('gear/pg-red').set(gear),
+            db.doc('gear/pg-blue').set(gear),
+            db.doc('userGears/carol').update({
+                'gears.pg-red': { ...gear, id: 'pg-red' },
+                'gears.pg-blue': { ...gear, id: 'pg-blue' },
+            }),
+            saveSolid('gear/pg-red/photo.jpg', { r: 240, g: 20, b: 20 }),
+            saveSolid('gear/pg-blue/photo.jpg', { r: 20, g: 20, b: 240 }),
+        ]);
+
+        // Trigger both onGearUpdated runs concurrently
+        await Promise.all([
+            db
+                .doc('gear/pg-red')
+                .update({ photo: { fileName: 'photo.jpg', url: 'u' } }),
+            db
+                .doc('gear/pg-blue')
+                .update({ photo: { fileName: 'photo.jpg', url: 'u' } }),
+        ]);
+
+        for (let i = 0; i < 80; i++) {
+            const [redDoc, blueDoc] = await Promise.all([
+                db.doc('gear/pg-red').get(),
+                db.doc('gear/pg-blue').get(),
+            ]);
+            if (
+                redDoc.data()?.photo?.thumbnails?.md &&
+                blueDoc.data()?.photo?.thumbnails?.md
+            ) {
+                break;
+            }
+            await sleep(500);
+        }
+
+        const meanRgb = async (filePath) => {
+            const [buf] = await bucket.file(filePath).download();
+            const stats = await sharp(buf).stats();
+            return stats.channels.map((c) => c.mean);
+        };
+
+        for (const name of ['xs', 'sm', 'md']) {
+            const [redR, , redB] = await meanRgb(
+                `gear/pg-red/photo.jpg/${name}`,
+            );
+            const [blueR, , blueB] = await meanRgb(
+                `gear/pg-blue/photo.jpg/${name}`,
+            );
+            assert.ok(redR > 200 && redB < 60, `red ${name} contaminated`);
+            assert.ok(blueB > 200 && blueR < 60, `blue ${name} contaminated`);
+        }
+    });
 });

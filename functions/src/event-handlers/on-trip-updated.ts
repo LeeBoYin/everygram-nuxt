@@ -7,6 +7,7 @@ import {
     generateThumbnails,
     TRIP_THUMBNAIL_SIZES,
 } from '../utils/generate-thumbnails';
+import { isSafeStorageFileName } from '../utils/storage-file-name';
 import { waitAll } from '../utils/wait-all';
 
 export const onTripUpdated = onDocumentUpdated(
@@ -58,12 +59,16 @@ export const onTripUpdated = onDocumentUpdated(
             }
 
             // 2.1. delete the old banner image and thumbnails
-            if (oldBannerImageFileName) {
+            if (isSafeStorageFileName(oldBannerImageFileName)) {
                 const oldBannerImagePath = `trip/${tripId}/${oldBannerImageFileName}`;
                 subPromises.push(
                     getStorage().bucket().deleteFiles({
                         prefix: oldBannerImagePath,
                     }),
+                );
+            } else if (oldBannerImageFileName) {
+                console.warn(
+                    `[onTripUpdated] Skipping unsafe oldBannerImageFileName for trip/${tripId}`,
                 );
             }
 
@@ -77,6 +82,12 @@ export const onTripUpdated = onDocumentUpdated(
             // the next publish.
             if (newBannerImageFileName) {
                 const saveThumbnails = async (): Promise<boolean> => {
+                    if (!isSafeStorageFileName(newBannerImageFileName)) {
+                        console.warn(
+                            `[onTripUpdated] Skipping unsafe newBannerImageFileName for trip/${tripId}`,
+                        );
+                        return false;
+                    }
                     // 2.2.1. generate thumbnails
                     const generatedThumbnails = await generateThumbnails({
                         imagePath: `trip/${tripId}/${newBannerImageFileName}`,
