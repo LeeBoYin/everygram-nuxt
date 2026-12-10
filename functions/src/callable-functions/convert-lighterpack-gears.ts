@@ -7,6 +7,7 @@ import {
 } from 'firebase-functions/v2/https';
 import { GEAR_BRAND_KEYS } from '../shared/gear-brands';
 import { GEAR_CATEGORY_KEYS } from '../shared/gear-categories';
+import { consumeRateLimit } from '../utils/rate-limit';
 
 const ANTHROPIC_API_KEY = defineSecret('ANTHROPIC_API_KEY');
 
@@ -15,6 +16,8 @@ const MAX_ROWS = 200;
 const MAX_NAME_LENGTH = 200;
 const MAX_CATEGORY_LENGTH = 200;
 const MAX_DESC_LENGTH = 500;
+const RATE_LIMIT_MAX_REQUESTS = 10;
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
 // [index, name, category, desc, worn]
 type Row = [number, string, string, string, 'true' | ''];
@@ -127,6 +130,17 @@ export const convertLighterpackGears = onCall(
             throw new HttpsError('unauthenticated', 'Login required');
         }
         const rows = validateRows(request.data);
+        const isAllowed = await consumeRateLimit({
+            key: `convertLighterpackGears_${request.auth.uid}`,
+            maxRequests: RATE_LIMIT_MAX_REQUESTS,
+            windowMs: RATE_LIMIT_WINDOW_MS,
+        });
+        if (!isAllowed) {
+            throw new HttpsError(
+                'resource-exhausted',
+                'Too many import requests, please try again later',
+            );
+        }
         const maxIndex = Math.max(...rows.map((row) => row[0]));
         const indexSet = new Set(rows.map((row) => row[0]));
         const csv = rows.map((row) => row.map(toCsvCell).join(',')).join('\n');

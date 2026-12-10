@@ -1,7 +1,7 @@
 export default function useDeleteTrip() {
     const i18n = useI18n();
     const userTripsStore = useUserTripsStore();
-    const { confirmDeleteDialog } = useUiUitls();
+    const { confirmDeleteDialog } = useUiUtils();
     const { errorToast } = useErrorToast();
 
     const onDeleteTrip = async (trip: Trip) => {

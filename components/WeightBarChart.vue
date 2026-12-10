@@ -90,7 +90,7 @@ const totalWeight = computed(() =>
     props.items.reduce((acc, item) => acc + item.weight, 0),
 );
 const sortedItems = computed(() =>
-    props.items.sort((a, b) => b.weight - a.weight),
+    [...props.items].sort((a, b) => b.weight - a.weight),
 );
 const itemsToggle = ref<Record<number, boolean>>(
     props.items.reduce(

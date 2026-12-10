@@ -544,3 +544,17 @@ describe('trip fields', () => {
         });
     });
 });
+
+describe('rateLimits', () => {
+    const docPath = 'rateLimits/convertLighterpackGears_alice';
+
+    beforeEach(() => seed(docPath, { timestamps: [1], updatedAt: 1 }));
+
+    test('clients cannot read or write rateLimits', async () => {
+        const db = testEnv.authenticatedContext('alice').firestore();
+        await assertFails(getDoc(doc(db, docPath)));
+        await assertFails(setDoc(doc(db, docPath), { timestamps: [] }));
+        await assertFails(updateDoc(doc(db, docPath), { timestamps: [] }));
+        await assertFails(deleteDoc(doc(db, docPath)));
+    });
+});

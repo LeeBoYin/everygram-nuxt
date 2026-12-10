@@ -7,6 +7,9 @@ import { removeTripOgImage } from '../utils/remove-trip-og-image';
 const OG_IMAGE_WIDTH = 1200;
 const OG_IMAGE_HEIGHT = 630;
 const VIEWPORT = { width: 1920, height: 1080 };
+const OG_IMAGE_BASE_URL =
+    process.env.OG_IMAGE_BASE_URL || 'https://everygram.app';
+const ASSET_WAIT_TIMEOUT_MS = 5000;
 // The Cloud Functions base image has no CJK fonts. This family is already in the
 // app's font stack, so loading it as a web font is enough.
 const CJK_FONT_CSS_URL =
@@ -71,7 +74,7 @@ export const generateTripOgImageAndUpdateMeta = async (
     try {
         const page = await browser.newPage();
         const response = await page.goto(
-            `https://everygram.app/trip-og-image/${tripId}`,
+            `${OG_IMAGE_BASE_URL}/trip-og-image/${tripId}`,
             {
                 waitUntil: 'domcontentloaded',
                 timeout: 60000, // Increased timeout to 60 seconds
@@ -88,8 +91,46 @@ export const generateTripOgImageAndUpdateMeta = async (
         } catch (err) {
             console.warn('Failed to load CJK web font', err);
         }
-        // Add delay to ensure all assets are loaded/rendered
-        await new Promise((resolve) => setTimeout(resolve, 5000));
+        // Wait for web fonts and all images (logo, owner avatar) to settle,
+        // capped at ASSET_WAIT_TIMEOUT_MS so a broken/slow external URL never
+        // stalls the screenshot.
+        await page.evaluate((timeoutMs: number) => {
+            const g = globalThis as any;
+            const doc = g.document;
+            const waitForFonts = doc?.fonts?.ready ?? Promise.resolve();
+            const images = doc?.images ? Array.from(doc.images) : [];
+            const waitForImages = Promise.all(
+                images.map((img: any) => {
+                    if (img.complete) return Promise.resolve();
+                    return new Promise<void>((resolve) => {
+                        img.addEventListener('load', () => resolve(), {
+                            once: true,
+                        });
+                        img.addEventListener('error', () => resolve(), {
+                            once: true,
+                        });
+                    });
+                }),
+            );
+            const timeout = new Promise<void>((resolve) =>
+                setTimeout(resolve, timeoutMs),
+            );
+            return Promise.race([
+                Promise.all([waitForFonts, waitForImages]),
+                timeout,
+            ]).then(
+                () =>
+                    new Promise<void>((resolve) => {
+                        if (typeof g.requestAnimationFrame === 'function') {
+                            g.requestAnimationFrame(() =>
+                                g.requestAnimationFrame(() => resolve()),
+                            );
+                        } else {
+                            resolve();
+                        }
+                    }),
+            );
+        }, ASSET_WAIT_TIMEOUT_MS);
 
         // 2. Save screenshot to temp file
         await page.screenshot({

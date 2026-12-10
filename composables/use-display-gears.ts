@@ -10,7 +10,7 @@ export default function () {
     const gearsGroupByCategory = computed(() =>
         dataUtils.groupGearsByCategory(displayGears.value),
     );
-    const nonEmptyGearCatergories = computed(() =>
+    const nonEmptyGearCategories = computed(() =>
         constants.GEAR_CATEGORY_KEYS.filter(
             (category) => gearsGroupByCategory.value[category],
         ),
@@ -22,10 +22,10 @@ export default function () {
                   (category) => !gearsGroupByCategory.value[category],
               ),
     );
-    const displayGearCatergories = computed(() =>
+    const displayGearCategories = computed(() =>
         isFiltered.value
-            ? nonEmptyGearCatergories.value
-            : [...nonEmptyGearCatergories.value, ...emptyGearCategories.value],
+            ? nonEmptyGearCategories.value
+            : [...nonEmptyGearCategories.value, ...emptyGearCategories.value],
     );
 
     // filter
@@ -168,7 +168,7 @@ export default function () {
         isFiltered,
         displayGears,
         gearsGroupByCategory,
-        displayGearCatergories,
+        displayGearCategories,
         anniversaryGearList,
         upcomingAnniversaryGears,
     };

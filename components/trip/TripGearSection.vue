@@ -10,8 +10,8 @@
             </SectionTitleBar>
         </template>
         <div
-            v-if="displayGearCatergories.length"
-            v-for="category in displayGearCatergories"
+            v-if="displayGearCategories.length"
+            v-for="category in displayGearCategories"
             :key="category"
             class="flex flex-column gap-3"
         >
@@ -46,7 +46,7 @@ const gearsByCategory = computed(() =>
     dataUtils.groupGearsByCategory(props.gears),
 );
 
-const displayGearCatergories = computed(() =>
+const displayGearCategories = computed(() =>
     constants.GEAR_CATEGORY_KEYS.filter(
         (category) => gearsByCategory.value[category]?.length,
     ),

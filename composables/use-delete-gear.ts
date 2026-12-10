@@ -1,7 +1,7 @@
 export const useDeleteGear = () => {
     const i18n = useI18n();
     const userGearsStore = useUserGearsStore();
-    const { confirmDeleteDialog } = useUiUitls();
+    const { confirmDeleteDialog } = useUiUtils();
     const { errorToast } = useErrorToast();
 
     const onDeleteGear = async (gear: Gear) => {

@@ -80,7 +80,7 @@ const { onCreateTrip } = useEditTrip();
 const { isLargeScreen } = useDeviceMeta();
 const i18n = useI18n();
 const sortedTrips = computed(() =>
-    trips.value.sort((a, b) => {
+    [...trips.value].sort((a, b) => {
         // trip without start date (new trip) comes first
         if (!a.startDate && b.startDate) {
             return -1;

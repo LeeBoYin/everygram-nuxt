@@ -40,6 +40,7 @@ const call = async (name, data, { appCheck, idToken } = {}) => {
 
 describe('public callables', { timeout: 120_000 }, () => {
     let idToken;
+    let uid;
     before(async () => {
         const response = await fetch(
             'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-api-key',
@@ -49,8 +50,11 @@ describe('public callables', { timeout: 120_000 }, () => {
                 body: JSON.stringify({ returnSecureToken: true }),
             },
         );
-        idToken = (await response.json()).idToken;
+        const body = await response.json();
+        idToken = body.idToken;
+        uid = body.localId;
         assert.ok(idToken);
+        assert.ok(uid);
     });
 
     test('incrementTripShareView requires App Check', async () => {
@@ -118,5 +122,81 @@ describe('public callables', { timeout: 120_000 }, () => {
                 JSON.stringify(listId),
             );
         }
+    });
+
+    test('convertLighterpackGears requires App Check', async () => {
+        const { error } = await call(
+            'convertLighterpackGears',
+            { rows: [[0, 'Tent', 'Shelter', '', '']] },
+            { idToken },
+        );
+        assert.equal(error?.status, 'UNAUTHENTICATED');
+    });
+
+    test('convertLighterpackGears requires sign in', async () => {
+        const { error } = await call(
+            'convertLighterpackGears',
+            { rows: [[0, 'Tent', 'Shelter', '', '']] },
+            { appCheck: true },
+        );
+        assert.equal(error?.status, 'UNAUTHENTICATED');
+        assert.equal(error.message, 'Login required');
+    });
+
+    test('convertLighterpackGears rejects invalid rows', async () => {
+        for (const data of [{}, { rows: [] }, { rows: [['bad']] }]) {
+            const { error } = await call('convertLighterpackGears', data, {
+                appCheck: true,
+                idToken,
+            });
+            assert.equal(error?.status, 'INVALID_ARGUMENT');
+        }
+    });
+
+    test('convertLighterpackGears enforces per-user rate limit', async () => {
+        const now = Date.now();
+        await db.doc(`rateLimits/convertLighterpackGears_${uid}`).set({
+            timestamps: Array.from({ length: 10 }, (_, i) => now - i * 1000),
+            updatedAt: now,
+        });
+        const { error } = await call(
+            'convertLighterpackGears',
+            { rows: [[0, 'Tent', 'Shelter', '', '']] },
+            { appCheck: true, idToken },
+        );
+        assert.equal(error?.status, 'RESOURCE_EXHAUSTED');
+    });
+
+    test('evaluateRateLimitWindow drops expired timestamps and enforces maxRequests', () => {
+        const { evaluateRateLimitWindow } = require('./lib/utils/rate-limit');
+        const now = 1_000_000;
+        const windowMs = 60_000;
+
+        // Expired timestamps are dropped so request is allowed
+        const expired = evaluateRateLimitWindow([now - 60_000, now - 120_000], {
+            maxRequests: 2,
+            windowMs,
+            now,
+        });
+        assert.equal(expired.allowed, true);
+        assert.deepEqual(expired.nextTimestamps, [now]);
+
+        // Full window rejects without appending
+        const full = evaluateRateLimitWindow([now - 10_000, now - 1_000], {
+            maxRequests: 2,
+            windowMs,
+            now,
+        });
+        assert.equal(full.allowed, false);
+        assert.deepEqual(full.nextTimestamps, [now - 10_000, now - 1_000]);
+
+        // Malformed / missing input resets cleanly
+        const malformed = evaluateRateLimitWindow('bad', {
+            maxRequests: 2,
+            windowMs,
+            now,
+        });
+        assert.equal(malformed.allowed, true);
+        assert.deepEqual(malformed.nextTimestamps, [now]);
     });
 });
