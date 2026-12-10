@@ -93,7 +93,7 @@
                     style="top: var(--app-header-height)"
                 >
                     <PrimeButton
-                        v-for="category in displayGearCatergories"
+                        v-for="category in displayGearCategories"
                         :key="category"
                         :label="`${gearCategoryToLabel(category)} (${gearsGroupByCategory[category]?.length || 0})`"
                         text
@@ -129,7 +129,7 @@
                         />
                     </TapePanel>
                     <div
-                        v-for="category in displayGearCatergories"
+                        v-for="category in displayGearCategories"
                         :id="`category-section-${category}`"
                         :key="category"
                         class="flex flex-column gap-3"
@@ -255,7 +255,7 @@ const {
     isFiltered,
     displayGears,
     gearsGroupByCategory,
-    displayGearCatergories,
+    displayGearCategories,
     anniversaryGearList,
     upcomingAnniversaryGears,
 } = useDisplayGears();

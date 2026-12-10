@@ -49,9 +49,17 @@ const app = getApp();
 const db = getFirestore(app);
 const route = useRoute();
 const tripId = route.params.id as string;
-const tripShareRef = doc(db, 'tripShare', tripId);
-const tripShareSnap = await getDoc(tripShareRef);
-const tripShare: TripShare | null = (tripShareSnap.data() as TripShare) || null;
+const { data: tripShareData } = await useAsyncData(
+    `trip-og-image-${tripId}`,
+    async () => {
+        const tripShareRef = doc(db, 'tripShare', tripId);
+        const tripShareSnap = await getDoc(tripShareRef);
+        return tripShareSnap.exists()
+            ? (firebaseUtils.toPlainData(tripShareSnap.data()) as TripShare)
+            : null;
+    },
+);
+const tripShare: TripShare | null = tripShareData.value ?? null;
 if (!tripShare) {
     // the OG image generator relies on this status to skip the screenshot
     throw createError({ statusCode: 404, fatal: true });

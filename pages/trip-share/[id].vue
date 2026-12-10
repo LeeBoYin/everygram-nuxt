@@ -135,14 +135,27 @@ const app = getApp();
 const db = getFirestore(app);
 const route = useRoute();
 const tripId = route.params.id as string;
-const tripShareRef = doc(db, 'tripShare', tripId);
-const tripMetaRef = doc(db, 'tripMeta', tripId);
-const [tripShareSnap, tripMetaSnap] = await Promise.all([
-    getDoc(tripShareRef),
-    getDoc(tripMetaRef),
-]);
-const tripShare: TripShare | null = (tripShareSnap.data() as TripShare) || null;
-const tripMeta: TripMeta | null = (tripMetaSnap.data() as TripMeta) || null;
+const { data: shareData } = await useAsyncData(
+    `trip-share-${tripId}`,
+    async () => {
+        const tripShareRef = doc(db, 'tripShare', tripId);
+        const tripMetaRef = doc(db, 'tripMeta', tripId);
+        const [tripShareSnap, tripMetaSnap] = await Promise.all([
+            getDoc(tripShareRef),
+            getDoc(tripMetaRef),
+        ]);
+        return {
+            tripShare: tripShareSnap.exists()
+                ? (firebaseUtils.toPlainData(tripShareSnap.data()) as TripShare)
+                : null,
+            tripMeta: tripMetaSnap.exists()
+                ? (firebaseUtils.toPlainData(tripMetaSnap.data()) as TripMeta)
+                : null,
+        };
+    },
+);
+const tripShare: TripShare | null = shareData.value?.tripShare ?? null;
+const tripMeta: TripMeta | null = shareData.value?.tripMeta ?? null;
 const gearsInTrip: GearWithQuantity[] = _values(tripShare?.gears || []);
 const wornGearsInTrip: GearWithQuantity[] = _values(tripShare?.wornGears || []);
 const consumablesInTrip: Consumable[] = _values(tripShare?.consumables || []);

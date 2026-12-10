@@ -269,6 +269,9 @@
                                 onEditQuantity(gear);
                             }
                         "
+                        @gear-add-to-gears="
+                            (gear: Gear) => onAddGearToGears(gear)
+                        "
                         @gear-remove="
                             (gear: Gear) => onRemoveGear(gear, 'wornGears')
                         "
@@ -548,7 +551,7 @@ const { onEditTrip } = useEditTrip();
 // consumables
 const { onCreateConsumable, onEditConsumable } = useEditConsumable();
 
-const { confirmDeleteDialog } = useUiUitls();
+const { confirmDeleteDialog } = useUiUtils();
 const onDeleteConsumable = (consumable: Consumable) => {
     confirmDeleteDialog({
         message: i18n.t('MESSAGE_CONFIRM_DELETE_CONSUMABLE', {

@@ -5,7 +5,7 @@
             <div class="flex flex-column gap-2 lg:gap-3">
                 <h1>⚠️ Working in Progress ⚠️</h1>
                 <SectionPanel
-                    v-for="category in displayGearCatergories"
+                    v-for="category in displayGearCategories"
                     :id="`category-section-${category}`"
                     :key="category"
                     :class="{
@@ -23,7 +23,7 @@
                     </template>
                     <template v-if="gearsGroupByCategory[category]" #default>
                         <GearEditDataTable
-                            :gears="visibleGears"
+                            :gears="gearsGroupByCategory[category]"
                             @gear-cell-edit-complete="onCellEditComplete"
                         />
                     </template>
@@ -44,8 +44,12 @@ const {
     visibleGears,
     isFetchingGears,
     gearsGroupByCategory,
-    displayGearCatergories,
+    displayGearCategories,
 } = useDisplayGears();
+
+useSeoMeta({
+    robots: 'noindex, nofollow',
+});
 
 const userGearsStore = useUserGearsStore();
 const onCellEditComplete = async (e: {

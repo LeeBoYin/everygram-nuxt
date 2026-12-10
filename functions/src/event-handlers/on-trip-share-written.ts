@@ -1,6 +1,7 @@
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { generateTripOgImageAndUpdateMeta } from '../callable-functions/generate-trip-og-image';
 import { removeTripOgImage } from '../utils/remove-trip-og-image';
+import { shouldRegenerateTripOgImage } from '../utils/trip-og-image-trigger';
 
 export const onTripShareWritten = onDocumentWritten(
     {
@@ -22,44 +23,8 @@ export const onTripShareWritten = onDocumentWritten(
             return;
         }
 
-        // 2. generate trip og image (only if relevant fields are updated)
-        const tripOgImageRelevantFields = [
-            'title',
-            'packWeight',
-            'dateMode',
-            'startDate',
-            'endDate',
-            'locale',
-            'owner.displayName',
-            'owner.photoURL',
-        ];
-        const shouldGenerateNewTripOgImage = tripOgImageRelevantFields.some(
-            (field) => {
-                let newValue, oldValue;
-                if (field.startsWith('owner.')) {
-                    const key = field.split('.')[1];
-                    newValue =
-                        newTripShare.owner &&
-                        typeof newTripShare.owner === 'object'
-                            ? newTripShare.owner[key]
-                            : undefined;
-                    oldValue =
-                        oldTripShare?.owner &&
-                        typeof oldTripShare.owner === 'object'
-                            ? oldTripShare.owner[key]
-                            : undefined;
-                } else {
-                    newValue = newTripShare?.[field];
-                    oldValue = oldTripShare?.[field];
-                }
-                return (
-                    (newValue !== undefined && newValue !== oldValue) ||
-                    (newValue === undefined && oldValue !== undefined)
-                );
-            },
-        );
-
-        if (shouldGenerateNewTripOgImage) {
+        // 2. generate trip og image (only if visually rendered fields changed)
+        if (shouldRegenerateTripOgImage(oldTripShare, newTripShare)) {
             try {
                 await generateTripOgImageAndUpdateMeta(tripId);
             } catch (err) {
