@@ -32,7 +32,18 @@
                         :pack-weight="
                             dataUtils.getTripPackWeight(trip, gearMap)
                         "
-                    />
+                    >
+                        <template #actions>
+                            <div @click.prevent.stop>
+                                <MoreActionsMenuButton
+                                    size="small"
+                                    severity="contrast"
+                                    raised
+                                    :items="getTripMenuItems(trip)"
+                                />
+                            </div>
+                        </template>
+                    </TripCard>
                 </NuxtLink>
             </TripList>
         </template>
@@ -64,6 +75,7 @@
         </EmptyState>
     </div>
     <TripInfoEditorDialog />
+    <TripCloneDialog />
 </template>
 
 <script setup lang="ts">
@@ -76,9 +88,30 @@ const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 const userTripsStore = useUserTripsStore();
 const { trips, isFetchingTrips } = storeToRefs(userTripsStore);
-const { onCreateTrip } = useEditTrip();
+const { onCreateTrip, onEditTrip } = useEditTrip();
+const { onCloneTrip } = useCloneTrip();
+const { confirmDeleteTrip } = useDeleteTrip();
 const { isLargeScreen } = useDeviceMeta();
 const i18n = useI18n();
+
+const getTripMenuItems = (trip: Trip) => [
+    {
+        icon: 'pi pi-copy',
+        label: i18n.t('ACTION_CLONE_TRIP'),
+        command: () => onCloneTrip(trip),
+    },
+    {
+        icon: 'pi pi-pencil',
+        label: i18n.t('ACTION_EDIT_TRIP'),
+        command: () => onEditTrip(trip),
+    },
+    {
+        icon: 'pi pi-trash',
+        label: i18n.t('ACTION_DELETE_TRIP'),
+        severity: 'danger',
+        command: () => confirmDeleteTrip(trip),
+    },
+];
 const sortedTrips = computed(() =>
     [...trips.value].sort((a, b) => {
         // trip without start date (new trip) comes first

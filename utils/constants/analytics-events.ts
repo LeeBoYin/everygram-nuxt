@@ -4,6 +4,7 @@ const ANALYTICS_EVENTS = {
     CLICK_FEEDBACK_BUTTON: 'click_feedback_button',
     CLICK_SIGN_IN_BUTTON: 'click_sign_in_button',
     CLICK_TRIP_SHARE_EXAMPLE_BUTTON: 'click_trip_share_example_button',
+    CLONE_TRIP: 'clone_trip',
     COMPLETE_IMPORT_GEARS: 'complete_import_gears',
     COPY_SHARE_TRIP_LINK: 'copy_share_trip_link',
     CREATE_CONSUMABLE: 'create_consumable',
