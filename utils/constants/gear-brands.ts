@@ -22,7 +22,10 @@ const GEAR_BRANDS: Record<string, BrandData> = {
     'changyue-studio': { name: 'Changyue Studio' },
     'common-gear': { name: 'common gear' },
     'corner-trip': { name: 'corner trip' },
-    'da-jiang': { name: 'DJI | Da-Jiang' },
+    'da-jiang': {
+        name: 'DJI | Da-Jiang',
+        aliases: ['DJI', 'Da-Jiang'],
+    },
     'darn-tough': { name: 'Darn Tough' },
     'durston-gear': { name: 'Durston Gear' },
     'emo-outdoors': { name: 'EMO Outdoors' },
@@ -35,7 +38,7 @@ const GEAR_BRANDS: Record<string, BrandData> = {
     'high-tail-designs': { name: 'High Tail Designs' },
     'hiker-club': { name: 'Hiker Club' },
     'hiker-trash': { name: 'Hiker Trash' },
-    'hoka-one-one': { name: 'Hoka One One' },
+    'hoka-one-one': { name: 'Hoka One One', aliases: ['Hoka'] },
     'hydro-flask': { name: 'Hydro Flask' },
     'idea-sekikawa': { name: 'Idea Sekikawa' },
     'katabatic-gear': { name: 'Katabatic Gear' },
@@ -77,7 +80,7 @@ const GEAR_BRANDS: Record<string, BrandData> = {
     'source-tactical-gear': { name: 'SOURCE Tactical Gear' },
     'tar-p-ment': { name: 'TAR(P)MENT' },
     'teton-bros': { name: 'Teton Bros' },
-    'the-north-face': { name: 'The North Face' },
+    'the-north-face': { name: 'The North Face', aliases: ['TNF'] },
     'therm-a-rest': { name: 'Therm-a-Rest' },
     'topo-athletic': { name: 'Topo Athletic' },
     'trail-bum': { name: 'Trail Bum' },
@@ -87,13 +90,13 @@ const GEAR_BRANDS: Record<string, BrandData> = {
     'waymark-gear-co': { name: 'Waymark Gear Co.' },
     'western-mountaineering': { name: 'Western Mountaineering' },
     'yamatomo-fun': { name: 'YAMATOMO.FUN' },
-    'zero-g-gear': { name: 'Zero G Gear' },
+    'zero-g-gear': { name: 'Zero G Gear', aliases: ['Zer0g Gear'] },
     adata: { name: 'ADATA' },
     adidsi: { name: 'ADIDSI' },
     aigle: { name: 'AIGLE' },
     akiwei: { name: 'AKIWEI' },
     alico: { name: 'ALICO' },
-    alps: { name: 'ALPS Mountaineering' },
+    alps: { name: 'ALPS Mountaineering', aliases: ['ALPS'] },
     altra: { name: 'Altra' },
     aonijie: { name: 'AONIJIE' },
     apple: { name: 'Apple' },
@@ -184,7 +187,7 @@ const GEAR_BRANDS: Record<string, BrandData> = {
     hoverlight: { name: 'HOVERLIGHT' },
     hydrapak: { name: 'Hydrapak' },
     hydroblu: { name: 'Hydroblu' },
-    hyperlite: { name: 'Hyperlite Mountain Gear' },
+    hyperlite: { name: 'Hyperlite Mountain Gear', aliases: ['HMG'] },
     icebreaker: { name: 'Icebreaker' },
     icewear: { name: 'Icewear' },
     ifyouhave: { name: 'Ifyouhave' },
@@ -227,12 +230,18 @@ const GEAR_BRANDS: Record<string, BrandData> = {
     milestone: { name: 'Milestone' },
     millet: { name: 'Millet' },
     minimalight: { name: 'MINIMALIGHT' },
-    mld: { name: 'MLD | Mountain Laurel Designs' },
+    mld: {
+        name: 'MLD | Mountain Laurel Designs',
+        aliases: ['MLD', 'Mountain Laurel Designs'],
+    },
     montane: { name: 'MONTANE' },
     morakniv: { name: 'Morakniv' },
     mountainsmith: { name: 'Mountainsmith' },
     mountdoor: { name: 'MOUNTDOOR' },
-    msr: { name: 'MSR | Mountain Safety Research' },
+    msr: {
+        name: 'MSR | Mountain Safety Research',
+        aliases: ['MSR', 'Mountain Safety Research'],
+    },
     muji: { name: 'MUJI' },
     muraco: { name: 'MURACO' },
     myog: { name: 'MYOG' },
@@ -342,4 +351,101 @@ const GEAR_BRANDS: Record<string, BrandData> = {
 
 const GEAR_BRAND_KEYS: string[] = Object.keys(GEAR_BRANDS).sort();
 
-export { GEAR_BRANDS, GEAR_BRAND_KEYS };
+/**
+ * Normalizes a brand string for exact-equivalent lookup:
+ * folds width/case/Latin diacritics and strips punctuation/whitespace,
+ * while preserving non-Latin letters (e.g. CJK, Japanese dakuten).
+ */
+const normalizeBrandForMatch = (value: string): string =>
+    value
+        .normalize('NFKC')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .normalize('NFC')
+        .replace(/[øǿ]/g, 'o')
+        .replace(/ß/g, 'ss')
+        .replace(/[^\p{L}\p{N}]/gu, '');
+
+const buildBrandLookup = (
+    brands: Record<string, BrandData>,
+): Map<string, string> => {
+    const lookup = new Map<string, string>();
+    const register = (raw: string | undefined, key: string) => {
+        if (!raw) {
+            return;
+        }
+        const normalized = normalizeBrandForMatch(raw);
+        if (normalized && !lookup.has(normalized)) {
+            lookup.set(normalized, key);
+        }
+    };
+
+    // Register canonical keys first so aliases can never shadow another brand key.
+    for (const key of Object.keys(brands)) {
+        register(key, key);
+    }
+    for (const [key, data] of Object.entries(brands)) {
+        register(data.name, key);
+        register(data.originalName, key);
+        for (const alias of data.aliases ?? []) {
+            register(alias, key);
+        }
+    }
+    return lookup;
+};
+
+const GEAR_BRAND_LOOKUP = buildBrandLookup(GEAR_BRANDS);
+
+const resolveGearBrandKey = (
+    input: string | undefined | null,
+): string | undefined => {
+    if (typeof input !== 'string') {
+        return undefined;
+    }
+    const trimmed = input.trim();
+    if (!trimmed) {
+        return undefined;
+    }
+    if (Object.prototype.hasOwnProperty.call(GEAR_BRANDS, trimmed)) {
+        return trimmed;
+    }
+    return GEAR_BRAND_LOOKUP.get(normalizeBrandForMatch(trimmed));
+};
+
+const resolveGearBrand = (
+    input: string | undefined | null,
+): GearBrand | undefined => {
+    if (typeof input !== 'string') {
+        return undefined;
+    }
+    const trimmed = input.trim();
+    if (!trimmed) {
+        return undefined;
+    }
+    const matchedKey = resolveGearBrandKey(trimmed);
+    if (matchedKey) {
+        return { key: matchedKey };
+    }
+    return { custom: trimmed };
+};
+
+const getGearBrandSearchTerms = (key: string): string[] => {
+    const data = GEAR_BRANDS[key];
+    if (!data) {
+        return [];
+    }
+    return [key, data.name, data.originalName, ...(data.aliases ?? [])].filter(
+        (term): term is string => typeof term === 'string' && term.length > 0,
+    );
+};
+
+export {
+    GEAR_BRANDS,
+    GEAR_BRAND_KEYS,
+    normalizeBrandForMatch,
+    resolveGearBrandKey,
+    resolveGearBrand,
+    getGearBrandSearchTerms,
+};

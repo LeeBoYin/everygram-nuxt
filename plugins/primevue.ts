@@ -7,6 +7,7 @@ import Tooltip from 'primevue/tooltip';
 import BaseStyle from 'primevue/base/style';
 import VirtualScrollerStyle from 'primevue/virtualscroller/style';
 
+import AutoComplete from 'primevue/autocomplete';
 import Button from 'primevue/button';
 import Calendar from 'primevue/calendar';
 import Chart from 'primevue/chart';
@@ -37,6 +38,7 @@ import Textarea from 'primevue/textarea';
 import Toast from 'primevue/toast';
 
 const components = {
+    AutoComplete,
     Button,
     Calendar,
     Chart,

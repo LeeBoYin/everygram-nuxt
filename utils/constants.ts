@@ -7,7 +7,14 @@ import {
     CONSUMABLE_CATEGORIES,
     CONSUMABLE_CATEGORY_KEYS,
 } from './constants/consumable-categories';
-import { GEAR_BRANDS, GEAR_BRAND_KEYS } from './constants/gear-brands';
+import {
+    GEAR_BRANDS,
+    GEAR_BRAND_KEYS,
+    normalizeBrandForMatch,
+    resolveGearBrandKey,
+    resolveGearBrand,
+    getGearBrandSearchTerms,
+} from './constants/gear-brands';
 import { ANALYTICS_EVENTS } from './constants/analytics-events';
 
 const ROLES = {
@@ -136,6 +143,10 @@ export default {
     CONSUMABLE_CATEGORY_KEYS,
     GEAR_BRANDS,
     GEAR_BRAND_KEYS,
+    normalizeBrandForMatch,
+    resolveGearBrandKey,
+    resolveGearBrand,
+    getGearBrandSearchTerms,
     EMPTY_GEAR_DATA,
     EMPTY_TRIP_DATA,
     WEARABLE_GEAR_CATEGORY_KEYS,

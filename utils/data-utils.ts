@@ -218,16 +218,7 @@ const formatFormStateToEditingGear = (formState: any): EditingGear => {
 
     // brand (optional)
     if ('brand' in formState) {
-        if (
-            typeof formState.brand === 'string' &&
-            constants.GEAR_BRANDS[formState.brand]
-        ) {
-            gearData.brand = { key: formState.brand };
-        } else if (typeof formState.brand === 'string') {
-            gearData.brand = { custom: formState.brand };
-        } else {
-            gearData.brand = undefined;
-        }
+        gearData.brand = constants.resolveGearBrand(formState.brand);
     }
 
     // description (optional)
