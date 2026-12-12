@@ -64,6 +64,7 @@ describe('publishTrip', () => {
             isPublished: false,
             created: published,
             privateMemo: 'secret',
+            packing: { gears: { wg1: true } },
         });
         await db.doc('trip/wl1').update({ isPublished: true });
     });
@@ -82,5 +83,16 @@ describe('publishTrip', () => {
             packWeight: 700,
             wornWeight: 0,
         });
+    });
+
+    test('does not republish tripShare when only packing changes', async () => {
+        const before = await waitForShare();
+        await db.doc('trip/wl1').update({
+            'packing.consumables.c1': true,
+        });
+        await sleep(1500);
+        const after = (await db.doc('tripShare/wl1').get()).data();
+        assert.deepEqual(after.tripShareCreated, before.tripShareCreated);
+        assert.equal('packing' in after, false);
     });
 });

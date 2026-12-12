@@ -272,6 +272,48 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
         }
     };
 
+    // Updates private packing checklist state via dot-notation without bumping
+    // `trip.updated`, so checking off items never alters trip sorting or
+    // triggers public tripShare republishing.
+    const updateTripPacking = async (
+        tripId: string,
+        changes: Array<{
+            section: TripPackingSection;
+            itemId: string;
+            packed: boolean;
+        }>,
+    ) => {
+        if (!user.value || !changes.length) {
+            return;
+        }
+        const payload: Record<string, any> = {};
+        for (const { section, itemId, packed } of changes) {
+            payload[`packing.${section}.${itemId}`] = packed
+                ? true
+                : deleteField();
+        }
+        try {
+            await updateDoc(doc(tripCollectionRef, tripId), payload);
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    };
+
+    const resetTripPacking = async (tripId: string) => {
+        if (!user.value) {
+            return;
+        }
+        try {
+            await updateDoc(doc(tripCollectionRef, tripId), {
+                packing: deleteField(),
+            });
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    };
+
     return {
         trips,
         tripMap,
@@ -288,5 +330,7 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
         addConsumableToTrip,
         updateConsumableInTrip,
         deleteConsumableFromTrip,
+        updateTripPacking,
+        resetTripPacking,
     };
 });

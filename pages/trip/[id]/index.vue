@@ -63,6 +63,7 @@
                 :wornGears="wornGearsInTrip"
                 :consumables="consumablesInTrip"
             />
+            <TripPackingCard :trip="trip" :gear-map="gearMap" />
         </template>
         <template #main>
             <!-- base gears -->
@@ -576,7 +577,25 @@ const onDeleteConsumable = (consumable: Consumable) => {
 
 const { confirmDeleteTrip } = useDeleteTrip();
 
+const hasPackableItems = computed(
+    () =>
+        gearsInTrip.value.length > 0 ||
+        wornGearsInTrip.value.length > 0 ||
+        consumablesInTrip.value.length > 0,
+);
+
 const moreActionsMenuItems = computed(() => [
+    ...(hasPackableItems.value
+        ? [
+              {
+                  icon: 'pi pi-check-square',
+                  label: i18n.t('ACTION_PACKING_CHECKLIST'),
+                  command: () =>
+                      trip.value &&
+                      navigateTo(`/trip/${trip.value.id}/packing`),
+              },
+          ]
+        : []),
     {
         icon: 'pi pi-pencil',
         label: i18n.t('ACTION_EDIT_TRIP'),

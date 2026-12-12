@@ -2,8 +2,8 @@
     <AppHeader class="sticky">
         <template #left>
             <NuxtLink
-                :to="hasLastVisited ? undefined : backButton.parent"
-                @click="hasLastVisited && $router.back()"
+                :to="shouldUseHistoryBack ? undefined : backButton.parent"
+                @click="shouldUseHistoryBack && $router.back()"
             >
                 <PrimeButton
                     icon="pi pi-arrow-left"
@@ -44,6 +44,11 @@ const backButton = computed<{ label: string; parent: string }>(() => {
                 label: i18n.t('ACTION_BACK_TO_TRIPS'),
                 parent: '/trips',
             };
+        case 'trip-id-packing':
+            return {
+                label: i18n.t('ACTION_BACK_TO_TRIP'),
+                parent: `/trip/${route.params.id}`,
+            };
         case 'archived-gears':
             return {
                 label: i18n.t('ACTION_BACK_TO_GEARS'),
@@ -66,4 +71,13 @@ const backButton = computed<{ label: string; parent: string }>(() => {
             };
     }
 });
+
+// Only pop browser history when the previous page actually matches the
+// logical parent; otherwise navigating directly avoids back-button loops
+// (e.g. /trips -> /trip/:id/packing -> /trip/:id -> back to /trips).
+const shouldUseHistoryBack = computed(
+    () =>
+        hasLastVisited.value &&
+        previousRoutePath.value === backButton.value.parent,
+);
 </script>
