@@ -36,11 +36,11 @@ export const onTripUpdated = onDocumentUpdated(
             }
             if (oldTrip?.isPublished) {
                 // stays published: re-publish only if something other than
-                // `updated` changed. With a new banner file this is left to step
-                // 2.2, to publish only once.
+                // `updated` and private `packing` changed. With a new banner
+                // file this is left to step 2.2, to publish only once.
                 const isTripChanged = !_.isEqual(
-                    _.omit(oldTrip, 'updated'),
-                    _.omit(newTrip, 'updated'),
+                    _.omit(oldTrip, ['updated', 'packing']),
+                    _.omit(newTrip, ['updated', 'packing']),
                 );
                 if (!isTripChanged || hasNewBannerImageFile) {
                     return;

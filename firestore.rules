@@ -154,12 +154,20 @@ service cloud.firestore {
 			&& validEnum(keys, 'source', ['csv', 'lp']);
 	}
 
+	function isTripPacking(packing) {
+		return hasOnlyKeys(packing, ['gears', 'wornGears', 'consumables'])
+			&& (!('gears' in packing) || (packing.gears is map && packing.gears.size() <= 500))
+			&& (!('wornGears' in packing) || (packing.wornGears is map && packing.wornGears.size() <= 500))
+			&& (!('consumables' in packing) || (packing.consumables is map && packing.consumables.size() <= 500));
+	}
+
 	function hasValidTripFields() {
+		let data = request.resource.data;
 		let keys = writtenKeys();
 		return keys.hasOnly([
 				'title', 'description', 'dateMode', 'startDate', 'endDate',
 				'created', 'updated', 'published', 'role', 'gears', 'wornGears',
-				'consumables', 'isPublished', 'bannerImage'
+				'consumables', 'isPublished', 'bannerImage', 'packing'
 			])
 			&& validString(keys, 'title', 100)
 			&& validString(keys, 'description', 2000)
@@ -173,7 +181,8 @@ service cloud.firestore {
 			&& validIdMap(keys, 'wornGears')
 			&& validIdMap(keys, 'consumables')
 			&& validBool(keys, 'isPublished')
-			&& validImage(keys, 'bannerImage');
+			&& validImage(keys, 'bannerImage')
+			&& (!('packing' in keys) || isTripPacking(data.packing));
 	}
 
 	match /databases/{database}/documents {

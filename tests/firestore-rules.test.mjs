@@ -495,6 +495,10 @@ describe('trip fields', () => {
                 fileName: '../other',
             },
         },
+        'packing not a map': { packing: [] },
+        'packing with unknown section key': { packing: { extra: {} } },
+        'packing gears not a map': { packing: { gears: [] } },
+        'packing with too many gears': { packing: { gears: manyIds } },
         'an unknown field': { evil: true },
     };
 
@@ -549,6 +553,26 @@ describe('trip fields', () => {
                     'gears.g1': deleteField(),
                     isPublished: true,
                     published: serverTimestamp(),
+                }),
+            );
+        });
+
+        test('of packing checklist via dot-notation and reset succeeds', async () => {
+            await assertSucceeds(
+                update({
+                    'packing.gears.g1': true,
+                    'packing.wornGears.w1': true,
+                    'packing.consumables.c1': true,
+                }),
+            );
+            await assertSucceeds(
+                update({
+                    'packing.gears.g1': deleteField(),
+                }),
+            );
+            await assertSucceeds(
+                update({
+                    packing: deleteField(),
                 }),
             );
         });

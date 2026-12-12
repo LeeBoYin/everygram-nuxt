@@ -55,6 +55,11 @@ const makeTrip = (overrides = {}) => ({
             category: 'fuel',
         },
     },
+    packing: {
+        gears: { g1: true },
+        wornGears: { w1: true },
+        consumables: { c1: true },
+    },
     ...overrides,
 });
 
@@ -175,6 +180,7 @@ test('buildClonedTripData clones active gears and consumables with fresh IDs and
     assert.equal('isPublished' in cloned, false);
     assert.equal('published' in cloned, false);
     assert.equal('bannerImage' in cloned, false);
+    assert.equal('packing' in cloned, false);
 
     // Cloned nested objects do not share references with source
     assert.notEqual(cloned.gears.g1, source.gears.g1);

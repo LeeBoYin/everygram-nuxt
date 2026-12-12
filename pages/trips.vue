@@ -95,6 +95,15 @@ const { isLargeScreen } = useDeviceMeta();
 const i18n = useI18n();
 
 const getTripMenuItems = (trip: Trip) => [
+    ...(!tripPacking.getTripPackingSummary(trip, gearMap.value).isEmpty
+        ? [
+              {
+                  icon: 'pi pi-check-square',
+                  label: i18n.t('ACTION_PACKING_CHECKLIST'),
+                  command: () => navigateTo(`/trip/${trip.id}/packing`),
+              },
+          ]
+        : []),
     {
         icon: 'pi pi-copy',
         label: i18n.t('ACTION_CLONE_TRIP'),

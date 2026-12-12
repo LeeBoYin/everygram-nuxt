@@ -221,6 +221,12 @@ declare global {
         quantity: number;
     };
     type TripGearType = 'gears' | 'wornGears';
+    type TripPackingSection = 'gears' | 'wornGears' | 'consumables';
+    type TripPacking = {
+        gears?: Record<string, boolean>;
+        wornGears?: Record<string, boolean>;
+        consumables?: Record<string, boolean>;
+    };
     type TripDateMode = 'single' | 'multi';
     type Trip = {
         id: string;
@@ -238,10 +244,11 @@ declare global {
         consumables: Record<string, Consumable>;
         isPublished?: boolean;
         bannerImage?: StorageImage;
+        packing?: TripPacking;
     };
     type EditingTrip = Partial<Trip>;
 
-    type TripShare = Omit<Trip, 'gears' | 'wornGears'> & {
+    type TripShare = Omit<Trip, 'gears' | 'wornGears' | 'packing'> & {
         gears: Record<string, GearWithQuantity>;
         wornGears: Record<string, GearWithQuantity>;
         owner: UserInfo;
