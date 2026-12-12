@@ -302,7 +302,11 @@ declare global {
         subItems?: WeightBarChartSubItem[];
     };
 
-    type BrandData = { name: string; originalName?: string };
+    type BrandData = {
+        name: string;
+        originalName?: string;
+        aliases?: string[];
+    };
 
     type EventParamKey =
         | 'consumable_category'
