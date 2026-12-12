@@ -26,6 +26,11 @@ const isStorageImage = hasShape({
     fileName: isString(200),
     thumbnails: isMap,
 });
+const isTripPacking = hasShape({
+    gears: isIdMap,
+    wornGears: isIdMap,
+    consumables: isIdMap,
+});
 
 const GEAR_RULES = {
     name: isString(100),
@@ -85,6 +90,7 @@ const TRIP_RULES = {
     consumables: isIdMap,
     isPublished: isBool,
     bannerImage: isStorageImage,
+    packing: isTripPacking,
 };
 
 function typeOf(value) {
