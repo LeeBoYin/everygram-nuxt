@@ -17,13 +17,5 @@ export default function () {
                 throw error;
             }
         },
-        getGoogleRedirectResult: async () => {
-            try {
-                await userStore.getGoogleRedirectResult();
-            } catch (error) {
-                errorToast('Failed to get Google redirect result', error);
-                throw error;
-            }
-        },
     };
 }

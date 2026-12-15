@@ -5,7 +5,6 @@ import {
     signOut,
     onAuthStateChanged,
     signInWithPopup,
-    getRedirectResult,
     GoogleAuthProvider,
     updateProfile,
 } from 'firebase/auth';
@@ -86,28 +85,10 @@ export const useUserStore = defineStore('userStore', () => {
             const provider = new GoogleAuthProvider();
 
             try {
-                // await signInWithRedirect(auth, provider); TODO: Implement this
                 await signInWithPopup(auth, provider);
                 analyticsUtils.log(constants.ANALYTICS_EVENTS.SIGN_IN, {
                     sign_in_method: 'google',
                 });
-            } catch (error) {
-                console.error(error);
-                throw error;
-            }
-        },
-        getGoogleRedirectResult: async () => {
-            try {
-                const result = await getRedirectResult(auth);
-                if (!result) {
-                    return;
-                }
-                const credential =
-                    GoogleAuthProvider.credentialFromResult(result);
-
-                if (!credential) {
-                    return;
-                }
             } catch (error) {
                 console.error(error);
                 throw error;
