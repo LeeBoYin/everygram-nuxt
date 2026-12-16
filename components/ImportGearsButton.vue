@@ -8,7 +8,10 @@
         icon="pi pi-file-arrow-up"
         aria-haspopup="true"
         :aria-controls="isLargeScreen ? menuId : undefined"
-        @click="(e) => (isLargeScreen ? toggle(e) : (isOpenBottomMenu = true))"
+        @click="
+            (e: Event) =>
+                isLargeScreen ? toggle(e) : (isOpenBottomMenu = true)
+        "
     />
     <PrimeMenu ref="menu" :id="menuId" :model="menuItems" :popup="true" />
     <BottomSheetMenu

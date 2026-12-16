@@ -48,8 +48,11 @@ export default function () {
             return roundedWeight < 1000 ? weightG : weightKg;
         },
         formatBrand: (brand: GearBrand) => {
-            if (brand?.key && constants.GEAR_BRANDS[brand.key]) {
-                return constants.GEAR_BRANDS[brand.key].name;
+            const brandInfo = brand?.key
+                ? constants.GEAR_BRANDS[brand.key]
+                : undefined;
+            if (brandInfo) {
+                return brandInfo.name;
             }
             return brand?.custom || '';
         },

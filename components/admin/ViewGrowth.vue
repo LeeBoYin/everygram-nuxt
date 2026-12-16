@@ -84,9 +84,10 @@ const fetchRows = async () => {
             );
             docs.forEach((tripShareDoc, index) => {
                 const tripShare = tripShareDoc.data() as TripShare | undefined;
-                if (tripShare) {
+                const item = items[index];
+                if (tripShare && item) {
                     result.push({
-                        ...items[index],
+                        ...item,
                         title: tripShare.title,
                         ownerName: tripShare.owner?.displayName ?? '',
                         published: tripShare.published,

@@ -23,7 +23,7 @@
         :dataKey="dataKey"
         class="select-none"
         :rowClass="
-            (rowData) =>
+            (rowData: Gear) =>
                 getIsDisabled?.(rowData) ? 'gear-select-data-row--disabled' : ''
         "
     >
@@ -154,7 +154,7 @@ watch(
     (newSelectedIndices) => {
         selectedGears.value = newSelectedIndices
             .map((index) => formattedGears.value[index])
-            .filter(Boolean); // filter out undefined
+            .filter((gear): gear is FormattedGear => Boolean(gear));
     },
     { immediate: true },
 );

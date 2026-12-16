@@ -1,0 +1,56 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('Public SSR routes & locale switching', () => {
+    test('home page renders without runtime errors and supports locale switching', async ({
+        page,
+    }) => {
+        const pageErrors: string[] = [];
+        page.on('pageerror', (err) => pageErrors.push(err.message));
+
+        const response = await page.goto('/');
+        expect(response?.status()).toBe(200);
+
+        await expect(page.locator('h1')).toBeVisible();
+        await expect(page.getByText(/Welcome to Everygram/i)).toBeVisible();
+        // Wait for client hydration + auth init before interacting with SSR header
+        await expect(
+            page.getByRole('button', { name: /Sign in with Google/i }).first(),
+        ).toBeVisible();
+
+        // Switch locale to 繁體中文 via header language button
+        await page
+            .locator('header')
+            .getByRole('button', { name: /English/i })
+            .click();
+        await page.getByText('繁體中文', { exact: true }).click();
+
+        await expect(
+            page.locator('header').getByRole('button', { name: /繁體中文/ }),
+        ).toBeVisible();
+        expect(pageErrors).toEqual([]);
+    });
+
+    test('release notes and privacy pages render via SSR', async ({ page }) => {
+        const pageErrors: string[] = [];
+        page.on('pageerror', (err) => pageErrors.push(err.message));
+
+        for (const path of [
+            '/release-notes',
+            '/privacy/en',
+            '/privacy/zh-tw',
+        ]) {
+            const response = await page.goto(path);
+            expect(response?.status(), `SSR status for ${path}`).toBe(200);
+            await expect(page.locator('h1').first()).toBeVisible();
+        }
+
+        expect(pageErrors).toEqual([]);
+    });
+
+    test('unauthenticated visit to protected route redirects cleanly', async ({
+        page,
+    }) => {
+        await page.goto('/gears');
+        await expect(page).toHaveURL(/\/$/);
+    });
+});

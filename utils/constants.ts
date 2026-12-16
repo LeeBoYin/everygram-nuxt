@@ -76,7 +76,7 @@ const STORAGE_PATH = {
     USER: 'user',
 };
 
-const TRIP_DATE_MODE: Record<string, TripDateMode> = {
+const TRIP_DATE_MODE: Record<TripDateMode, TripDateMode> = {
     single: 'single',
     multi: 'multi',
 };

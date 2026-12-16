@@ -4,7 +4,9 @@
         :header="$t('ACTION_USER_SETTINGS')"
         modal
         class="w-full mx-2 max-w-20rem"
-        @update:visible="(value) => !value && closeUserSettingsDialog()"
+        @update:visible="
+            (value: boolean) => !value && closeUserSettingsDialog()
+        "
     >
         <template v-if="isOpenUserSettingsDialog" #default>
             <!-- User Photo -->

@@ -1,7 +1,7 @@
 import { clamp as _clamp, round as _round, isNaN } from 'lodash-es';
 import { getApp } from 'firebase/app';
 
-const LIGHTERPACK_CSV_COLUMNS_MAP: Record<string, number> = {
+const LIGHTERPACK_CSV_COLUMNS_MAP = {
     ITEM_NAME: 0,
     CATEGORY: 1,
     DESC: 2,
@@ -14,7 +14,7 @@ const LIGHTERPACK_CSV_COLUMNS_MAP: Record<string, number> = {
     CONSUMABLE: 9,
     IMAGE_URL_SMALL: 10,
     IMAGE_URL_LARGE: 11,
-};
+} as const;
 
 const convertWeightToGrams = (
     weight: number | string,
@@ -91,34 +91,36 @@ export const useConvertLighterpackGears = () => {
         const gearsData: any[] = [];
         filteredLighterpackGearRows.forEach((row, index) => {
             // each formatted row should contain: index, item name, category, desc, worn
-            const rowForAI = [];
-            rowForAI.push(index);
-            rowForAI.push(row[LIGHTERPACK_CSV_COLUMNS_MAP.ITEM_NAME]);
-            rowForAI.push(row[LIGHTERPACK_CSV_COLUMNS_MAP.CATEGORY]);
-            rowForAI.push(row[LIGHTERPACK_CSV_COLUMNS_MAP.DESC]);
-            rowForAI.push(row[LIGHTERPACK_CSV_COLUMNS_MAP.WORN] ? 'true' : '');
+            const itemName = row[LIGHTERPACK_CSV_COLUMNS_MAP.ITEM_NAME] ?? '';
+            const category = row[LIGHTERPACK_CSV_COLUMNS_MAP.CATEGORY] ?? '';
+            const desc = row[LIGHTERPACK_CSV_COLUMNS_MAP.DESC] ?? '';
+            const rowForAI: (string | number)[] = [
+                index,
+                itemName,
+                category,
+                desc,
+                row[LIGHTERPACK_CSV_COLUMNS_MAP.WORN] ? 'true' : '',
+            ];
             gearRowsForAI.push(rowForAI);
 
             // format name, description, weight, price, image urls locally
             const partialData: any = {};
-            const itemName = row[LIGHTERPACK_CSV_COLUMNS_MAP.ITEM_NAME];
             partialData.name = itemName
                 .trim()
                 .slice(0, constants.LIMIT.maxNameLength);
-            const desc = row[LIGHTERPACK_CSV_COLUMNS_MAP.DESC];
             if (desc) {
                 partialData.description = desc
                     .trim()
                     .slice(0, constants.LIMIT.maxGearDescriptionLength);
             }
-            const weight = row[LIGHTERPACK_CSV_COLUMNS_MAP.WEIGHT];
-            const weightUnit = row[LIGHTERPACK_CSV_COLUMNS_MAP.UNIT];
+            const weight = row[LIGHTERPACK_CSV_COLUMNS_MAP.WEIGHT] ?? '';
+            const weightUnit = row[LIGHTERPACK_CSV_COLUMNS_MAP.UNIT] ?? '';
             partialData.weight = _clamp(
                 convertWeightToGrams(weight, weightUnit),
                 constants.LIMIT.minWeight,
                 constants.LIMIT.maxWeight,
             );
-            const price = row[LIGHTERPACK_CSV_COLUMNS_MAP.PRICE];
+            const price = row[LIGHTERPACK_CSV_COLUMNS_MAP.PRICE] ?? '';
             if (+price > 0 && options.currency) {
                 // only set price and currency if price is greater than 0
                 partialData.price = price;

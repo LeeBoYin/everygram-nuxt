@@ -110,8 +110,8 @@ const archivedGearsByYear = computed(() => {
     });
 
     // sort each group by archived timestamp
-    Object.keys(grouped).forEach((year) => {
-        grouped[year].sort((a, b) => {
+    Object.values(grouped).forEach((gears) => {
+        gears.sort((a, b) => {
             return (
                 (b.archived ? b.archived.toDate().getTime() : 0) -
                 (a.archived ? a.archived.toDate().getTime() : 0)

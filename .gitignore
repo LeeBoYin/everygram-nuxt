@@ -26,5 +26,9 @@ logs
 # Emulator data kept by `npm run emulator`
 .emulator-data
 
+# Playwright test artifacts
+playwright-report
+test-results
+
 # Claude Code local files
 .claude/

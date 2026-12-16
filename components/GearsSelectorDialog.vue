@@ -118,7 +118,7 @@ const selectedIndices = ref<number[]>([]);
 const weightOfSelectedGears = computed(() =>
     _sum(
         selectedIndices.value.map(
-            (index) => +categorySortedGears.value[index].weight || 0,
+            (index) => +(categorySortedGears.value[index]?.weight ?? 0) || 0,
         ),
     ),
 );
@@ -140,13 +140,16 @@ const filters = computed(() => ({
 const onSubmit = () => {
     emit(
         'complete',
-        selectedIndices.value.map(
-            (index) =>
-                ({
-                    id: categorySortedGears.value[index].id,
-                    quantity: 1,
-                }) as TripGear,
-        ),
+        selectedIndices.value
+            .map((index) => categorySortedGears.value[index])
+            .filter((gear): gear is Gear => Boolean(gear))
+            .map(
+                (gear) =>
+                    ({
+                        id: gear.id,
+                        quantity: 1,
+                    }) as TripGear,
+            ),
     );
 };
 </script>

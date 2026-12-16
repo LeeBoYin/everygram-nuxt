@@ -157,10 +157,10 @@ const onSubmit = async () => {
             archiveNote: formState.archiveNote,
         });
 
-        emit(
-            'complete-archive',
-            userGearsStore.getGearById(archivingGear.value.id),
-        );
+        const archivedGear = userGearsStore.getGearById(archivingGear.value.id);
+        if (archivedGear) {
+            emit('complete-archive', archivedGear);
+        }
 
         toast.add({
             severity: 'secondary',

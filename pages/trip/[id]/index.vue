@@ -330,9 +330,11 @@
         "
         :getIsDisabled="
             (gear: Gear) =>
-                selectingGearType === 'wornGears'
-                    ? isWornGearInTripMap[gear.id]
-                    : isGearInTripMap[gear.id]
+                Boolean(
+                    selectingGearType === 'wornGears'
+                        ? isWornGearInTripMap[gear.id]
+                        : isGearInTripMap[gear.id],
+                )
         "
         :getGearHint="
             (gear: Gear) => {

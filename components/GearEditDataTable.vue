@@ -3,7 +3,7 @@
         :value="sortedGears"
         dataKey="id"
         edit-mode="cell"
-        @cell-edit-complete="(e) => emit('gear-cell-edit-complete', e)"
+        @cell-edit-complete="(e: any) => emit('gear-cell-edit-complete', e)"
         class="p-datatable-hide-thead p-datatable-left-no-padding"
     >
         <!-- desktop -->
