@@ -1,5 +1,5 @@
-// `npm run test:unit` disables `require(esm)` like the Netlify function runtime,
-// so an ESM-only dependency of the sanitizer fails here instead of in production.
+// Nitro's `netlify` preset (Functions 2.0 on Node 24) supports native ESM and
+// `require(esm)`, so unit tests run with Node's default module loader.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
