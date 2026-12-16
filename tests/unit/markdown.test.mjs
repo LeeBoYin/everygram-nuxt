@@ -1,5 +1,6 @@
-// Nitro's `netlify` preset (Functions 2.0 on Node 24) supports native ESM and
-// `require(esm)`, so unit tests run with Node's default module loader.
+// AWS Lambda's Node.js runtime (used by Netlify Functions, including Functions 2.0)
+// enforces `--no-experimental-require-module`, so unit tests disable `require(esm)`
+// to catch CJS->ESM crashes before deploy.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
