@@ -1,9 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-    // Newer dates switch Nitro from the `netlify-legacy` preset to `netlify`
-    // (Netlify Functions 2.0). Kept at the previous default so deploys behave
-    // the same.
-    compatibilityDate: '2024-04-03',
+    // Uses the modern `netlify` Nitro preset (Netlify Functions 2.0 / native ESM / Node 24).
+    compatibilityDate: '2026-12-16',
     runtimeConfig: {
         public: {
             FIREBASE_API_KEY: process.env.NUXT_PUBLIC_FIREBASE_API_KEY,
@@ -65,10 +63,6 @@ export default defineNuxtConfig({
                     crossorigin: 'anonymous',
                 },
                 {
-                    href: 'https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700&display=swap',
-                    rel: 'stylesheet',
-                },
-                {
                     rel: 'icon',
                     type: 'image/x-icon',
                     href: '/favicon.ico',
@@ -128,7 +122,18 @@ export default defineNuxtConfig({
         '/import-gears-from-lighterpack': { ssr: false },
         '/admin/**': { ssr: false },
     },
-    modules: ['@pinia/nuxt', '@nuxtjs/i18n'],
+    modules: ['@pinia/nuxt', '@nuxtjs/i18n', '@nuxt/fonts'],
+    fonts: {
+        families: [
+            {
+                name: 'Lato',
+                provider: 'google',
+                weights: [400, 700],
+                styles: ['normal'],
+                global: true,
+            },
+        ],
+    },
     build: {
         transpile: ['primevue'],
     },
