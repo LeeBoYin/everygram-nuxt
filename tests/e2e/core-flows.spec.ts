@@ -69,7 +69,8 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
             .first()
             .click();
 
-        const gearDialog = page.getByRole('dialog');
+        // Scope to `aria-modal="true"` to ignore Nuxt 4.7's hidden `@nuxt/devtools-onboard` dialog in dev mode.
+        const gearDialog = page.locator('[role="dialog"][aria-modal="true"]');
         await expect(gearDialog).toBeVisible();
 
         await gearDialog
@@ -96,7 +97,7 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
             .first()
             .click();
 
-        const tripDialog = page.getByRole('dialog');
+        const tripDialog = page.locator('[role="dialog"][aria-modal="true"]');
         await expect(tripDialog).toBeVisible();
 
         await tripDialog
@@ -120,7 +121,7 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
             .first()
             .click();
 
-        const selectDialog = page.getByRole('dialog');
+        const selectDialog = page.locator('[role="dialog"][aria-modal="true"]');
         await expect(selectDialog).toBeVisible();
         await selectDialog.getByText('E2E Ultralight Tent').click();
         await selectDialog
