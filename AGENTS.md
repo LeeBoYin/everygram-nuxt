@@ -1,0 +1,42 @@
+# Everygram — Project Rules & Agent Guide
+
+## Tech Stack & Architecture
+
+- **Frontend**: Nuxt 4 (`master` branch, root directory layout — do **not** migrate to `app/` unless explicitly asked), Vue 3 (`<script setup>`), Pinia 4 setup stores, `@nuxtjs/i18n` 10 (`en`, `zh-tw`, `ja`), Netlify hybrid SSR/SPA (`routeRules` in `nuxt.config.ts`).
+- **UI Layer (under staged refactor)**: Currently PrimeVue 3 + custom SASS theme + PrimeFlex SCSS; migrating to Tailwind CSS 4 + PrimeVue 4/5 design tokens (`tailwindcss-primeui`).
+- **Backend**: Firebase 13 (Auth, Firestore, Storage, App Check) + Cloud Functions in `functions/` (Node 24, separate `package.json` & `tsconfig.json`).
+
+## Hard Boundaries
+
+- **Do not modify** Firestore data schemas, `firestore.rules`, `storage.rules`, Cloud Functions (`functions/**`), Pinia store contracts, or i18n keys during UI/dependency upgrades unless explicitly requested.
+- **Keep technical upgrades separate from visual redesigns**: during upgrade stages, preserve existing layout and behavior; do not restyle pages unless the task asks for design updates.
+- **Never commit secrets** or real Firebase Admin SDK keys (`functions/src/everygram-firebase-adminsdk.json` is git-ignored; emulators generate a throwaway key via `scripts/emulators.mjs`).
+- **All PrimeVue components** use the `Prime*` prefix registered centrally in `plugins/primevue.ts` (or `@primevue/nuxt-module` with `prefix: 'Prime'` after migration).
+
+## Commands & Verification
+
+Run the lightest relevant checks after edits:
+
+- Fast unit tests (<1s): `npm run test:unit`
+- Full test suite (requires Java + `firebase-tools`): `npm test` (`test:unit` + `test:rules` + `test:functions`)
+- Playwright public SSR smoke tests (no Java required): `npm run test:e2e:public`
+- Playwright full E2E smoke tests (requires Java + `firebase-tools` + Chromium): `npm run test:e2e`
+- TypeScript check: `npm run typecheck`
+- Production build: `npm run build`
+- Cloud Functions build & shared constants sync: `npm --prefix functions run build`
+- Local dev against emulators (no real Firebase project needed): `npm run emulator` + `npm run dev:emulator`
+
+Key SSR routes that must stay healthy on build / Netlify Deploy Preview:
+
+- `/`, `/trip-share/**`, `/trip-og-image/**`, `/privacy/**`, `/release-notes`
+
+## Git & Netlify Quota Rules
+
+- Default branch is `master`. Always work on a dedicated branch; never commit directly to `master`.
+- Include `[skip netlify]` in intermediate commit messages on refactor branches to conserve Netlify build minutes. Omit `[skip netlify]` only when a Deploy Preview is needed (e.g. stage completion or SSR/Netlify preset checks).
+
+## Efficiency & Collaboration Guidelines
+
+- **Deterministic tools first**: for bulk syntax/class migrations (e.g. PrimeFlex → Tailwind), run CLI/codemod tools (`primeclt pf2tw`) first and reserve agent edits for remaining edge cases.
+- **Tight scope**: work on one stage or one component group per conversation; fix issues from concrete compiler/test output rather than scanning unrelated files.
+- **Skills**: consult `.agents/skills/` for phase-specific runbooks (e.g. `primevue-migration` for Stages 2–4).

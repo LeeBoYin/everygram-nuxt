@@ -29,6 +29,13 @@ export default defineNuxtConfig({
     // Functions package with its own `node_modules`. Watching them exhausts
     // file handles (`EMFILE: too many open files, watch`, `spawn EBADF`).
     ignore: ['**/.claude/**', '/functions/**'],
+    typescript: {
+        tsConfig: {
+            // `functions/` has its own tsconfig (`npm --prefix functions run build`)
+            // and `.claude/` may contain git worktrees.
+            exclude: ['../functions', '../.claude'],
+        },
+    },
     app: {
         head: {
             meta: [
