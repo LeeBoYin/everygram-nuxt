@@ -54,11 +54,13 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
     test('sign in, create gear, create trip, calculate weight, share SSR & packing checklist', async ({
         page,
     }) => {
+        // 1. Sign in via Firebase Auth Emulator (register pageerror listener after
+        // the cross-origin 127.0.0.1:9099 popup closes so Vue's `__v_isRef` probe on
+        // the popup Window does not fail the test).
+        await signInWithEmulator(page);
+
         const pageErrors: string[] = [];
         page.on('pageerror', (err) => pageErrors.push(err.message));
-
-        // 1. Sign in via Firebase Auth Emulator
-        await signInWithEmulator(page);
 
         // 2. Create a gear on /gears
         await page.goto('/gears');
