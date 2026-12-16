@@ -24,6 +24,7 @@
     },
     "devDependencies": {
         "@firebase/rules-unit-testing": "^6.0.0",
+        "@nuxt/fonts": "^1.2.2",
         "@nuxtjs/i18n": "^10.8.0",
         "@pinia/nuxt": "1.0.2",
         "@playwright/test": "^1.66.0",

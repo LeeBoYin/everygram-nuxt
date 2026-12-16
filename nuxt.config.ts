@@ -63,10 +63,6 @@ export default defineNuxtConfig({
                     crossorigin: 'anonymous',
                 },
                 {
-                    href: 'https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700&display=swap',
-                    rel: 'stylesheet',
-                },
-                {
                     rel: 'icon',
                     type: 'image/x-icon',
                     href: '/favicon.ico',
@@ -126,7 +122,18 @@ export default defineNuxtConfig({
         '/import-gears-from-lighterpack': { ssr: false },
         '/admin/**': { ssr: false },
     },
-    modules: ['@pinia/nuxt', '@nuxtjs/i18n'],
+    modules: ['@pinia/nuxt', '@nuxtjs/i18n', '@nuxt/fonts'],
+    fonts: {
+        families: [
+            {
+                name: 'Lato',
+                provider: 'google',
+                weights: [400, 700],
+                styles: ['normal'],
+                global: true,
+            },
+        ],
+    },
     build: {
         transpile: ['primevue'],
     },
