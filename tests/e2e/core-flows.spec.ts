@@ -136,6 +136,15 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
             page.getByRole('button', { name: /Unpublish/i }),
         ).toBeVisible({ timeout: 20_000 });
 
+        // Wait for the async Cloud Function trigger to materialize `tripShare/{tripId}`
+        await expect
+            .poll(
+                async () =>
+                    (await page.request.get(`/trip-share/${tripId}`)).status(),
+                { timeout: 20_000 },
+            )
+            .toBe(200);
+
         const shareResponse = await page.goto(`/trip-share/${tripId}`);
         expect(shareResponse?.status()).toBe(200);
         await expect(page.getByText('E2E Jade Mountain')).toBeVisible();
