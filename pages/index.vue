@@ -184,6 +184,7 @@ const onSeeFeatures = () => {
 onMounted(() => {
     heroIntersectionObserver.value = new IntersectionObserver(
         ([entry]) => {
+            if (!entry) return;
             // update theme-color meta tag in head
             document
                 .querySelector('meta[name="theme-color"]')

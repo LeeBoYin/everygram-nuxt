@@ -47,7 +47,7 @@ const { gears } = storeToRefs(userGearsStore);
 const i18n = useI18n();
 
 const builtInOptions: BrandOption[] = constants.GEAR_BRAND_KEYS.map((key) => {
-    const label = constants.GEAR_BRANDS[key].name;
+    const label = constants.GEAR_BRANDS[key]?.name ?? key;
     const rawTerms = constants.getGearBrandSearchTerms(key);
     const searchTerms = _uniq(
         rawTerms
@@ -156,8 +156,11 @@ const onBlur = () => {
         return;
     }
     const matchedKey = constants.resolveGearBrandKey(trimmed);
-    if (matchedKey) {
-        inputValue.value = constants.GEAR_BRANDS[matchedKey].name;
+    const matchedBrand = matchedKey
+        ? constants.GEAR_BRANDS[matchedKey]
+        : undefined;
+    if (matchedKey && matchedBrand) {
+        inputValue.value = matchedBrand.name;
         value.value = matchedKey;
     } else {
         inputValue.value = trimmed;

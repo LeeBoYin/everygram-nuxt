@@ -40,7 +40,7 @@ function setupObserver() {
     if (observer) observer.disconnect();
     if (!loadMoreRef.value) return;
     observer = new window.IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting) {
+        if (entries[0]?.isIntersecting) {
             emit('load-more');
         }
     });

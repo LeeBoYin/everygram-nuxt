@@ -4,7 +4,7 @@
         modal
         dismissableMask
         class="gear-card-dialog w-full mx-2 p-0 max-w-40rem"
-        @update:visible="(value) => !value && closeGearCardDialog()"
+        @update:visible="(value: boolean) => !value && closeGearCardDialog()"
     >
         <template v-if="isOpenGearCardDialog && displayingGear" #container>
             <div

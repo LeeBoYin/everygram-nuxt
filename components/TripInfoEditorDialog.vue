@@ -241,17 +241,22 @@ const onSubmit = async () => {
                 id: editingTrip.value.id,
                 tripData,
             });
-            emit(
-                'complete-edit',
-                userTripsStore.getTripById(editingTrip.value.id),
+            const updatedTrip = userTripsStore.getTripById(
+                editingTrip.value.id,
             );
+            if (updatedTrip) {
+                emit('complete-edit', updatedTrip);
+            }
             onCompleteEditTrip();
         } else {
             const tripId = await userTripsStore.createTrip(tripData);
             if (!tripId) {
                 throw new Error('Failed to create trip');
             }
-            emit('complete-create', userTripsStore.getTripById(tripId));
+            const createdTrip = userTripsStore.getTripById(tripId);
+            if (createdTrip) {
+                emit('complete-create', createdTrip);
+            }
             onCompleteCreateTrip();
             analyticsUtils.log(constants.ANALYTICS_EVENTS.CREATE_TRIP, {
                 date_mode: tripData.dateMode,

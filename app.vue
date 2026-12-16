@@ -15,8 +15,11 @@ useHead({
             ? `${pageTitle} | ${i18n.t('APP_NAME')}`
             : i18n.t('APP_NAME');
     },
-});
-useSeoMeta({
-    keywords: i18n.t('META_KEYWORDS'),
+    meta: [
+        {
+            name: 'keywords',
+            content: () => i18n.t('META_KEYWORDS'),
+        },
+    ],
 });
 </script>

@@ -6,7 +6,7 @@
                     class="error-container flex flex-column py-8 align-items-center justify-content-center"
                 >
                     <h1 class="error-container__title text-8xl mb-5">
-                        {{ error.statusCode }}
+                        {{ error?.statusCode }}
                     </h1>
                     <PrimeButton
                         :label="$t('ACTION_BACK_TO_HOME')"
@@ -23,14 +23,19 @@
 </template>
 
 <script setup lang="ts">
+import type { NuxtError } from '#app';
 import PublicPage from '~/layouts/public-page.vue';
 const props = defineProps({
     error: Object as () => NuxtError,
 });
 
+const statusTitle = computed(() =>
+    props.error?.statusCode ? String(props.error.statusCode) : '',
+);
+
 useSeoMeta({
-    title: props.error.statusCode,
-    ogTitle: props.error.statusCode,
+    title: statusTitle,
+    ogTitle: statusTitle,
     ogImage: constants.SITE_DOMAIN + '/image/home-og-image.jpg',
     robots: 'noindex, nofollow',
 });

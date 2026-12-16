@@ -66,12 +66,19 @@ const getTripWeightTotal = (
     getTripWornGearsWeight(trip, gearMap) +
     getTripConsumablesWeight(trip);
 
-const getGearsInTrip = (trip: Trip, gearMap: Record<string, Gear>) => {
-    return _filter(_map(trip.gears, (gear) => gearMap[gear.id]));
+const getGearsInTrip = (trip: Trip, gearMap: Record<string, Gear>): Gear[] => {
+    return _map(trip.gears, (gear) => gearMap[gear.id]).filter(
+        (gear): gear is Gear => Boolean(gear),
+    );
 };
 
-const getWornGearsInTrip = (trip: Trip, gearMap: Record<string, Gear>) => {
-    return _filter(_map(trip.wornGears, (gear) => gearMap[gear.id]));
+const getWornGearsInTrip = (
+    trip: Trip,
+    gearMap: Record<string, Gear>,
+): Gear[] => {
+    return _map(trip.wornGears, (gear) => gearMap[gear.id]).filter(
+        (gear): gear is Gear => Boolean(gear),
+    );
 };
 
 const formatDateToString = (date: Date): string => {

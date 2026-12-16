@@ -409,10 +409,12 @@ const onSubmit = async () => {
                 isSaving.value = false;
                 return;
             }
-            emit(
-                'complete-edit',
-                userGearsStore.getGearById(editingGear.value.id),
+            const updatedGear = userGearsStore.getGearById(
+                editingGear.value.id,
             );
+            if (updatedGear) {
+                emit('complete-edit', updatedGear);
+            }
             onCompleteEditGear();
         } else {
             // create new gear first

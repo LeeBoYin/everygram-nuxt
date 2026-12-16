@@ -22,7 +22,7 @@ export default function (props?: {
         isHovering.value = false;
         const files = event.dataTransfer?.files;
         if (files) {
-            selectedFile.value = files[0];
+            selectedFile.value = files[0] ?? null;
         }
     };
 
@@ -34,7 +34,7 @@ export default function (props?: {
         const target = event.target as HTMLInputElement;
         const files = target.files;
         if (files) {
-            selectedFile.value = files[0];
+            selectedFile.value = files[0] ?? null;
         }
         // reset input value
         target.value = '';

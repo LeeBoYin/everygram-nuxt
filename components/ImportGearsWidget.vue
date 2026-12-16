@@ -66,7 +66,7 @@
             <template #gear-card="{ gear, index }">
                 <GearCardHorizontalSelectable
                     :gear="gear"
-                    :selected="selected[index]"
+                    :selected="Boolean(selected[index])"
                     @toggle="selected[index] = !selected[index]"
                 >
                     <template #info-left>

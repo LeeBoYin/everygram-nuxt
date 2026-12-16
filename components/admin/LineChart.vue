@@ -44,7 +44,7 @@ const description = computed(
         `${props.label}：${props.months
             .map((month, index) => {
                 const value = props.values[index];
-                return `${month} ${value === null ? '沒有資料' : formatAdminNumber(value)}`;
+                return `${month} ${value == null ? '沒有資料' : formatAdminNumber(value)}`;
             })
             .join('、')}`,
 );

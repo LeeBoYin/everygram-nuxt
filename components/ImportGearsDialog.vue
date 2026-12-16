@@ -218,7 +218,8 @@ const onFileSelected = async (file: File) => {
             return;
         }
 
-        if (gearNameExists.value[row[0]]) {
+        const name = row[0] ?? '';
+        if (gearNameExists.value[name]) {
             invalidRows.value.push({
                 index,
                 data: row,
@@ -228,7 +229,6 @@ const onFileSelected = async (file: File) => {
         }
 
         // name
-        const name = row[0];
         if (!name || name.length > constants.LIMIT.maxNameLength) {
             invalidRows.value.push({
                 index,
@@ -279,7 +279,7 @@ const onFileSelected = async (file: File) => {
 
         // currency
         let currency: CurrencyCode | undefined =
-            (row[4].toUpperCase() as CurrencyCode) || undefined;
+            ((row[4] ?? '').toUpperCase() as CurrencyCode) || undefined;
         if (currency && !constants.CURRENCY_CODES.includes(currency)) {
             invalidRows.value.push({
                 index,

@@ -55,22 +55,26 @@ export const ADMIN_TREND_METRICS: AdminTrendMetric[] = [
 
 // 'YYYY-MM' moved by a number of months
 export const shiftAdminMonth = (month: string, offset: number) => {
-    const [year, monthNumber] = month.split('-').map(Number);
+    const [year = 0, monthNumber = 1] = month.split('-').map(Number);
     return new Date(Date.UTC(year, monthNumber - 1 + offset, 1))
         .toISOString()
         .slice(0, 7);
 };
 
 // every month from the earliest to the latest one, so gaps stay visible
-const toMonthRange = (months: string[]) => {
+const toMonthRange = (months: string[]): string[] => {
     if (!months.length) {
         return [];
     }
     const sorted = [...months].sort();
+    const first = sorted[0];
     const last = sorted[sorted.length - 1];
-    const range = [sorted[0]];
-    while (range[range.length - 1] < last) {
-        range.push(shiftAdminMonth(range[range.length - 1], 1));
+    if (!first || !last) {
+        return [];
+    }
+    const range: string[] = [first];
+    while (range[range.length - 1]! < last) {
+        range.push(shiftAdminMonth(range[range.length - 1]!, 1));
     }
     return range;
 };
