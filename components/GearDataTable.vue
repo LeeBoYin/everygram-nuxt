@@ -4,7 +4,7 @@
             <tr
                 v-for="data in sortedGears"
                 :key="data.id"
-                class="border-b border-surface-200 dark:border-surface-600 last:border-b-0"
+                class="border-b border-surface-border last:border-b-0"
             >
                 <!-- photo -->
                 <td class="py-3 pl-0 pr-2 w-12">
@@ -27,7 +27,6 @@
                             <ArchivedGearTag
                                 v-if="data.isArchived"
                                 :gear="data"
-                                size="xs"
                             />
                         </template>
                     </GearNameWithBrand>
@@ -51,7 +50,10 @@
                 </td>
 
                 <!-- actions -->
-                <td v-if="editable && actions" class="py-3 w-4 px-0 lg:pl-2">
+                <td
+                    v-if="editable && actions"
+                    class="py-3 w-12 text-right px-0 lg:pl-2"
+                >
                     <GearActionsMenuButton
                         :actions="actions"
                         :gear="data"

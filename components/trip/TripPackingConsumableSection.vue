@@ -2,12 +2,12 @@
     <SectionPanel v-if="visibleCategories.length > 0">
         <template #header>
             <SectionTitleBar class="px-4 py-2 lg:py-4 rounded-t-xl">
-                <h2 class="text-xl lg:text-2xl font-semibold text-color">{{ title }}</h2>
+                <h2 class="text-xl font-semibold text-color">{{ title }}</h2>
                 <div
                     :class="[
                         'flex items-center gap-1.5 text-sm font-medium tabular-nums whitespace-nowrap',
                         isSectionComplete
-                            ? 'text-green-600'
+                            ? 'text-[#4a7c59]'
                             : 'text-color-light',
                     ]"
                 >
@@ -28,13 +28,13 @@
             :key="group.category"
             class="flex flex-col gap-2"
         >
-            <CategoryHeader :category="group.category">
+            <CategoryHeader :category="group.category" show-dashed-line>
                 <template #actions>
                     <div
                         :class="[
                             'flex items-center gap-1 text-sm tabular-nums whitespace-nowrap',
                             group.isComplete
-                                ? 'text-green-600 font-medium'
+                                ? 'text-[#4a7c59] font-medium'
                                 : 'text-color-light',
                         ]"
                     >

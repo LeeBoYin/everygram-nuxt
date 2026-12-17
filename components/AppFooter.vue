@@ -31,12 +31,12 @@
                 >
                     <UButton
                         variant="ghost"
+                        size="lg"
                         class="rounded-full"
                         square
+                        icon="i-lucide-facebook"
                         :aria-label="$t('PAGE_FACEBOOK_PAGE')"
-                    >
-                        <i class="pi pi-facebook" />
-                    </UButton>
+                    />
                 </NuxtLink>
                 <!-- instagram -->
                 <NuxtLink
@@ -47,12 +47,12 @@
                 >
                     <UButton
                         variant="ghost"
+                        size="lg"
                         class="rounded-full"
                         square
+                        icon="i-lucide-instagram"
                         :aria-label="$t('PAGE_INSTAGRAM')"
-                    >
-                        <i class="pi pi-instagram" />
-                    </UButton>
+                    />
                 </NuxtLink>
                 <!-- github page -->
                 <NuxtLink
@@ -63,12 +63,12 @@
                 >
                     <UButton
                         variant="ghost"
+                        size="lg"
                         class="rounded-full"
                         square
+                        icon="i-lucide-github"
                         :aria-label="$t('PAGE_GITHUB')"
-                    >
-                        <i class="pi pi-github" />
-                    </UButton>
+                    />
                 </NuxtLink>
                 <!-- release notes -->
                 <NuxtLink

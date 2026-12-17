@@ -5,9 +5,10 @@
             backgroundColor,
         }"
     >
-        <div class="category-avatar__icon material-symbols-outlined">
-            {{ icon }}
-        </div>
+        <UIcon
+            :name="getCategoryIconName(icon)"
+            class="category-avatar__icon"
+        />
     </div>
 </template>
 

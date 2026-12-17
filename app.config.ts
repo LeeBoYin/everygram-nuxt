@@ -34,6 +34,11 @@ export default defineAppConfig({
             },
             variants: {
                 size: {
+                    sm: {
+                        base: 'h-9 px-3 text-sm leading-5 gap-1.5',
+                        leadingIcon: 'size-5',
+                        trailingIcon: 'size-5',
+                    },
                     md: {
                         base: 'h-10 px-3.5 text-base leading-6 gap-2',
                         leadingIcon: 'size-5',
@@ -76,6 +81,21 @@ export default defineAppConfig({
                     color: 'error',
                     variant: 'ghost',
                     class: 'text-[#a8524d] hover:bg-[#fdf4f3]',
+                },
+                {
+                    size: 'sm',
+                    square: true,
+                    class: 'w-9 justify-center p-0',
+                },
+                {
+                    size: 'md',
+                    square: true,
+                    class: 'w-10 justify-center p-0',
+                },
+                {
+                    size: 'lg',
+                    square: true,
+                    class: 'w-11 justify-center p-0',
                 },
                 {
                     color: 'error',
@@ -279,8 +299,10 @@ export default defineAppConfig({
         },
         checkbox: {
             slots: {
+                root: 'relative flex items-center',
+                container: 'flex items-center justify-center',
                 base: 'cursor-pointer',
-                label: 'cursor-pointer text-base text-color',
+                label: 'cursor-pointer text-base leading-none text-color',
             },
         },
         inputMenu: {

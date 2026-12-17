@@ -25,7 +25,7 @@
                 </td>
 
                 <!-- actions -->
-                <td v-if="editable" class="py-3 w-4 px-0 lg:pl-2">
+                <td v-if="editable" class="py-3 w-12 text-right px-0 lg:pl-2">
                     <MoreActionsMenuButton
                         text
                         size="small"

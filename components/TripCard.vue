@@ -23,10 +23,10 @@
             <!-- public label -->
             <span
                 v-if="props.isPublic"
-                class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-white/90 text-eg-blue-700 backdrop-blur-sm"
+                class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-sm font-normal bg-eg-blue-100 text-eg-blue-700"
             >
                 <UIcon
-                    name="i-material-symbols-light-public"
+                    name="i-material-symbols-light-language"
                     class="size-4 shrink-0"
                 />
                 <span>{{ $t('LABEL_PUBLIC') }}</span>

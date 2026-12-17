@@ -6,7 +6,7 @@
                 { 'lg:rounded-b-xl': !wornGears.length },
             ]"
         >
-            <h3 class="flex justify-between items-baseline text-lg font-semibold text-color">
+            <h3 class="flex justify-between items-baseline text-xl font-semibold text-color">
                 <span>{{ $t('LABEL_PACK_WEIGHT') }}</span>
                 <span class="tabular-nums">{{ formatWeight(backpackWeight) }}</span>
             </h3>

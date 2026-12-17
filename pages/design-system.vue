@@ -313,7 +313,7 @@
                                         class="inline-flex items-center gap-1 text-xs font-medium text-eg-blue-700 bg-eg-blue-100 border border-eg-blue-200 rounded-md px-2 py-0.5"
                                     >
                                         <UIcon
-                                            name="i-material-symbols-light-public"
+                                            name="i-material-symbols-light-language"
                                             class="size-3.5"
                                         />
                                         已公開
@@ -554,11 +554,21 @@
                         <div
                             class="px-5 py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2"
                         >
+                            <div class="text-xl font-semibold text-color">
+                                背負系統 Base Gears
+                            </div>
+                            <div class="text-xs font-mono text-color-lighter">
+                                Section Title · 20px · font-semibold
+                            </div>
+                        </div>
+                        <div
+                            class="px-5 py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2"
+                        >
                             <div class="text-lg font-semibold text-color">
                                 睡眠系統 Sleeping System
                             </div>
                             <div class="text-xs font-mono text-color-lighter">
-                                Category / Section · 18px · font-semibold
+                                Category · 18px · font-semibold
                             </div>
                         </div>
                         <div
@@ -729,6 +739,14 @@
                                     label="輔助操作 (Ghost)"
                                 />
                                 <UButton
+                                    color="neutral"
+                                    variant="ghost"
+                                    size="lg"
+                                    square
+                                    icon="i-material-symbols-light-archive-outline-rounded"
+                                    aria-label="輔助操作 (Ghost Icon)"
+                                />
+                                <UButton
                                     color="primary"
                                     variant="soft"
                                     size="lg"
@@ -782,7 +800,7 @@
                                     class="inline-flex items-center gap-1 text-sm font-normal text-eg-blue-700 bg-eg-blue-100 rounded-md px-2.5 py-0.5"
                                 >
                                     <UIcon
-                                        name="i-material-symbols-light-public"
+                                        name="i-material-symbols-light-language"
                                         class="size-4"
                                     />
                                     公開行程
@@ -917,11 +935,11 @@
                                         >
                                     </div>
                                     <span
-                                        class="absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-white/90 text-eg-blue-700 backdrop-blur-sm border border-white/60"
+                                        class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-sm font-normal bg-eg-blue-100 text-eg-blue-700"
                                     >
                                         <UIcon
-                                            name="i-material-symbols-light-public"
-                                            class="size-3.5"
+                                            name="i-material-symbols-light-language"
+                                            class="size-4"
                                         />
                                         已公開
                                     </span>
@@ -1542,7 +1560,7 @@ const materialSymbolShowcase = [
     },
     {
         label: '公開行程',
-        icon: 'i-material-symbols-light-public',
+        icon: 'i-material-symbols-light-language',
         short: 'public',
     },
     {
@@ -1645,7 +1663,7 @@ const surfaceTokens = [
     { label: '頁底畫布', name: '--surface-ground', hex: '#f7f6f3' },
     { label: '主要區塊', name: '--surface-card', hex: '#ffffff' },
     { label: '柔和底色', name: '--surface-subtle', hex: '#f2f0ec' },
-    { label: '細框線', name: '--surface-border', hex: '#e6e2da' },
+    { label: '細框線', name: '--surface-border', hex: '#efede8' },
     { label: '強化框線', name: '--surface-border-strong', hex: '#b8aea0' },
     { label: '主文字', name: '--text-color', hex: '#2b2622' },
     { label: '次要文字', name: '--text-color-light', hex: '#665f58' },

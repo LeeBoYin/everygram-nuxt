@@ -13,6 +13,7 @@
                     ? 'neutral'
                     : 'secondary'
         "
+        :variant="outlined || severity === 'contrast' ? 'outline' : undefined"
         @dragover.prevent="onDragOver"
         @dragleave.prevent="onDragLeave"
         @drop.prevent="onDrop"
@@ -32,6 +33,7 @@ const props = defineProps<{
     path: string;
     label?: string;
     severity?: string;
+    outlined?: boolean;
 }>();
 
 const emit = defineEmits<{

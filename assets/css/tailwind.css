@@ -94,13 +94,15 @@
     --surface-card: #ffffff;
     --surface-subtle: #f2f0ec;
     --surface-overlay: #ffffff;
-    --surface-border: #e6e2da;
+    --surface-border: #efede8;
     --surface-border-strong: #b8aea0;
     --surface-hover: #f5f3ef;
     --ui-border: var(--surface-border);
     --ui-border-accented: var(--surface-border);
     --red-700: #a8524d;
     --ui-error: #a8524d;
+    --green-700: #4a7c59;
+    --ui-success: #4a7c59;
 }
 
 .dark {
@@ -159,6 +161,13 @@
     border-color: var(--surface-border);
 }
 
+/* Tune Material Symbols Light (wght 200) to ~wght 300 middle stroke */
+svg.iconify[class*='material-symbols-light'] path {
+    stroke: currentColor;
+    stroke-width: 0.45;
+    stroke-linejoin: round;
+}
+
 @keyframes eg-skeleton-pulse {
     0%,
     100% {
@@ -171,11 +180,4 @@
 
 @utility animate-eg-skeleton {
     animation: eg-skeleton-pulse 1.6s ease-in-out infinite;
-}
-
-/* Tune Material Symbols Light (wght 200) to ~wght 300 middle stroke */
-svg.iconify[class*='material-symbols-light'] path {
-    stroke: currentColor;
-    stroke-width: 0.45;
-    stroke-linejoin: round;
 }

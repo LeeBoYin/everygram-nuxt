@@ -56,6 +56,7 @@
                 props.actions.includes('remove') && {
                     icon: 'i-material-symbols-light-close-rounded',
                     label: $t('ACTION_REMOVE_FROM_TRIP'),
+                    separated: true,
                     command: () => emit('gear-remove', props.gear),
                 },
                 props.actions.includes('delete') && {

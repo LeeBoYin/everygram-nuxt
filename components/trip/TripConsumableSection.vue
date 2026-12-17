@@ -2,7 +2,7 @@
     <SectionPanel>
         <template #header>
             <SectionTitleBar class="px-4 py-2 lg:py-4 rounded-t-md" sticky>
-                <h2>{{ title }}</h2>
+                <h2 class="text-xl font-semibold text-color">{{ title }}</h2>
                 <slot name="header-actions" />
             </SectionTitleBar>
         </template>

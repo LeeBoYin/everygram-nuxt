@@ -14,12 +14,7 @@
                     :class="buttonClass"
                     square
                     aria-haspopup="true"
-                >
-                    <i
-                        v-if="!triggerIconName"
-                        :class="`pi ${icon || 'pi-ellipsis-v'}`"
-                    />
-                </UButton>
+                />
                 <template #item-leading="{ item }">
                     <UIcon
                         v-if="item.icon"
@@ -50,12 +45,7 @@
                 square
                 aria-haspopup="true"
                 @click="isOpenBottomMenu = true"
-            >
-                <i
-                    v-if="!triggerIconName"
-                    :class="`pi ${icon || 'pi-ellipsis-v'}`"
-                />
-            </UButton>
+            />
             <BottomSheetMenu
                 :menuItems="items"
                 :isOpen="isOpenBottomMenu"
@@ -92,9 +82,8 @@ const buttonSize = computed(() =>
 );
 
 const triggerIconName = computed(() => {
-    if (!props.icon) return 'i-material-symbols-light-more-vert';
-    if (props.icon.startsWith('i-')) return props.icon;
-    return undefined;
+    if (props.icon && props.icon.startsWith('i-')) return props.icon;
+    return 'i-material-symbols-light-more-vert';
 });
 
 const dropdownItems = computed(() => {
@@ -106,9 +95,15 @@ const dropdownItems = computed(() => {
         color: item.color,
         onSelect: () => item.command?.(),
     });
-    const normal = props.items.filter((i) => i.color !== 'error').map(mapItem);
+    const normal = props.items
+        .filter((i) => i.color !== 'error' && !i.separated)
+        .map(mapItem);
+    const separated = props.items
+        .filter((i) => i.color !== 'error' && i.separated)
+        .map(mapItem);
     const danger = props.items.filter((i) => i.color === 'error').map(mapItem);
-    return danger.length ? [normal, danger] : normal;
+    const groups = [normal, separated, danger].filter((g) => g.length > 0);
+    return groups.length > 1 ? groups : groups[0] || [];
 });
 
 // mobile menu

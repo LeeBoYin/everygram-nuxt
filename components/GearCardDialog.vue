@@ -14,9 +14,16 @@
                     v-if="!displayImageUrl"
                     class="w-full aspect-[2/1] bg-surface-subtle flex items-center justify-center text-color-lightest"
                 >
-                    <span class="material-symbols-outlined text-5xl">
-                        {{ constants.GEAR_CATEGORIES[displayingGear.category].icon }}
-                    </span>
+                    <UIcon
+                        :name="
+                            getCategoryIconName(
+                                constants.GEAR_CATEGORIES[
+                                    displayingGear.category
+                                ].icon,
+                            )
+                        "
+                        class="size-14"
+                    />
                 </div>
                 <div
                     v-else-if="!isImgLoaded"

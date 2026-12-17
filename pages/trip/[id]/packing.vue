@@ -10,7 +10,7 @@
                 />
                 <span>{{ $t('LABEL_PACKING_CHECKLIST') }}</span>
             </div>
-            <h1 class="text-2xl lg:text-3xl font-semibold text-color">
+            <h1 class="text-2xl font-semibold text-color">
                 {{ trip.title }}
             </h1>
             <TripDate :trip="trip" class="mt-1" />
@@ -36,7 +36,7 @@
         <template v-else>
             <!-- sticky progress & filter bar -->
             <div
-                class="trip-packing-page__toolbar surface-glass sticky z-20 p-4 lg:rounded-xl border-b lg:border border-surface-border flex flex-col gap-4"
+                class="trip-packing-page__toolbar surface-glass sticky z-20 p-4 lg:rounded-xl flex flex-col gap-4"
             >
                 <!-- progress row -->
                 <div class="flex flex-col gap-2">
@@ -44,7 +44,7 @@
                         <div class="flex items-center gap-2">
                             <span
                                 v-if="summary.isComplete"
-                                class="flex items-center gap-1.5 font-semibold text-green-600"
+                                class="flex items-center gap-1.5 font-semibold text-[#4a7c59]"
                             >
                                 <UIcon
                                     name="i-material-symbols-light-check-circle-outline-rounded"
@@ -110,12 +110,12 @@
 
             <!-- completion banner when all items are packed -->
             <div
-                v-if="summary.isComplete"
-                class="trip-packing-page__complete-card bg-surface-card lg:rounded-xl p-6 flex flex-col items-center text-center gap-4 border border-green-200"
+                v-if="showUnpackedOnly && summary.isComplete"
+                class="trip-packing-page__complete-card bg-surface-card lg:rounded-xl p-6 flex flex-col items-center text-center gap-4"
             >
                 <UIcon
                     name="i-material-symbols-light-check-circle-outline-rounded"
-                    class="size-10 text-green-600"
+                    class="size-10 text-[#4a7c59]"
                 />
                 <div class="flex flex-col gap-1">
                     <div class="font-semibold text-lg text-color">
@@ -309,7 +309,7 @@ useHead({
             background-color 0.2s ease;
 
         &--complete {
-            background-color: var(--green-600);
+            background-color: #4a7c59;
         }
     }
 

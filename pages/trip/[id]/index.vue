@@ -24,6 +24,7 @@
                                 : $t('ACTION_UPLOAD_PHOTO')
                         "
                         severity="contrast"
+                        outlined
                         @upload-complete="onUploadBannerImage"
                     />
                 </template>
@@ -36,7 +37,10 @@
                             v-if="trip.isPublished"
                             class="flex items-center gap-1 text-color-light"
                         >
-                            <i class="material-symbols-outlined">language</i>
+                            <UIcon
+                                name="i-material-symbols-light-language"
+                                class="size-5"
+                            />
                             <div>
                                 {{ $t('INFO_TRIP_HAS_BEEN_PUBLISHED') }}
                             </div>
@@ -45,11 +49,14 @@
                             <TripShareButton
                                 :trip="trip"
                                 severity="contrast"
+                                outlined
                                 raised
                             />
                             <MoreActionsMenuButton
                                 severity="contrast"
+                                outlined
                                 raised
+                                size="large"
                                 :items="moreActionsMenuItems"
                             />
                         </div>
@@ -71,7 +78,6 @@
                 <template #header-actions>
                     <ActionButtonsGroup
                         v-if="isLargeScreen"
-                        severity="secondary"
                         text
                         type="text"
                         :actions="[
@@ -95,7 +101,6 @@
                     />
                     <MoreActionsMenuButton
                         v-else
-                        severity="secondary"
                         text
                         icon="i-material-symbols-light-add-rounded"
                         :items="[
@@ -120,36 +125,37 @@
                     />
                 </template>
                 <template #category-body="{ gears }">
-                    <GearDataTable
-                        :gears="gears"
-                        :hasQuantity="true"
-                        :actions="[
-                            'edit',
-                            'edit-qty',
-                            'move-to-worn',
-                            'add-to-gears',
-                            'remove',
-                        ]"
-                        @gear-edit="onEditGear"
-                        @gear-edit-quantity="
-                            (gear: GearWithQuantity) => {
-                                editingQuantityGearType = 'gears';
-                                onEditQuantity(gear);
-                            }
-                        "
-                        @gear-add-to-gears="
-                            (gear: Gear) => onAddGearToGears(gear)
-                        "
-                        @gear-remove="
-                            (gear: Gear) => onRemoveGear(gear, 'gears')
-                        "
-                        @gear-move-to-worn="
-                            (gear: Gear) =>
-                                onMoveGear(gear, 'gears', 'wornGears')
-                        "
-                        class="lg:ml-12"
-                        editable
-                    />
+                    <div class="lg:pl-12">
+                        <GearDataTable
+                            :gears="gears"
+                            :hasQuantity="true"
+                            :actions="[
+                                'edit',
+                                'edit-qty',
+                                'move-to-worn',
+                                'add-to-gears',
+                                'remove',
+                            ]"
+                            @gear-edit="onEditGear"
+                            @gear-edit-quantity="
+                                (gear: GearWithQuantity) => {
+                                    editingQuantityGearType = 'gears';
+                                    onEditQuantity(gear);
+                                }
+                            "
+                            @gear-add-to-gears="
+                                (gear: Gear) => onAddGearToGears(gear)
+                            "
+                            @gear-remove="
+                                (gear: Gear) => onRemoveGear(gear, 'gears')
+                            "
+                            @gear-move-to-worn="
+                                (gear: Gear) =>
+                                    onMoveGear(gear, 'gears', 'wornGears')
+                            "
+                            editable
+                        />
+                    </div>
                 </template>
                 <template #empty-state>
                     <HintInfo :description="$t('INFO_NO_BASE_GEAR_HINT')" />
@@ -163,7 +169,6 @@
             >
                 <template #header-actions>
                     <ActionButtonsGroup
-                        severity="secondary"
                         text
                         :type="isLargeScreen ? 'text' : 'icon'"
                         :actions="[
@@ -177,13 +182,14 @@
                     />
                 </template>
                 <template #category-body="{ consumables }">
-                    <ConsumableDataTable
-                        :consumables="consumables"
-                        @consumable-edit="onEditConsumable"
-                        @consumable-delete="onDeleteConsumable"
-                        class="lg:ml-12"
-                        editable
-                    />
+                    <div class="lg:pl-12">
+                        <ConsumableDataTable
+                            :consumables="consumables"
+                            @consumable-edit="onEditConsumable"
+                            @consumable-delete="onDeleteConsumable"
+                            editable
+                        />
+                    </div>
                 </template>
                 <template #empty-state>
                     <HintInfo :description="$t('INFO_NO_CONSUMABLES_HINT')" />
@@ -198,7 +204,6 @@
                 <template #header-actions>
                     <ActionButtonsGroup
                         v-if="isLargeScreen"
-                        severity="secondary"
                         text
                         type="text"
                         :actions="[
@@ -225,7 +230,6 @@
                     />
                     <MoreActionsMenuButton
                         v-else
-                        severity="secondary"
                         text
                         icon="i-material-symbols-light-add-rounded"
                         :items="[
@@ -253,36 +257,37 @@
                     />
                 </template>
                 <template #category-body="{ gears }">
-                    <GearDataTable
-                        :gears="gears"
-                        :hasQuantity="true"
-                        :actions="[
-                            'edit',
-                            'edit-qty',
-                            'move-to-gears',
-                            'add-to-gears',
-                            'remove',
-                        ]"
-                        @gear-edit="onEditGear"
-                        @gear-edit-quantity="
-                            (gear: GearWithQuantity) => {
-                                editingQuantityGearType = 'wornGears';
-                                onEditQuantity(gear);
-                            }
-                        "
-                        @gear-add-to-gears="
-                            (gear: Gear) => onAddGearToGears(gear)
-                        "
-                        @gear-remove="
-                            (gear: Gear) => onRemoveGear(gear, 'wornGears')
-                        "
-                        @gear-move-to-gears="
-                            (gear: Gear) =>
-                                onMoveGear(gear, 'wornGears', 'gears')
-                        "
-                        class="lg:ml-12"
-                        editable
-                    />
+                    <div class="lg:pl-12">
+                        <GearDataTable
+                            :gears="gears"
+                            :hasQuantity="true"
+                            :actions="[
+                                'edit',
+                                'edit-qty',
+                                'move-to-gears',
+                                'add-to-gears',
+                                'remove',
+                            ]"
+                            @gear-edit="onEditGear"
+                            @gear-edit-quantity="
+                                (gear: GearWithQuantity) => {
+                                    editingQuantityGearType = 'wornGears';
+                                    onEditQuantity(gear);
+                                }
+                            "
+                            @gear-add-to-gears="
+                                (gear: Gear) => onAddGearToGears(gear)
+                            "
+                            @gear-remove="
+                                (gear: Gear) => onRemoveGear(gear, 'wornGears')
+                            "
+                            @gear-move-to-gears="
+                                (gear: Gear) =>
+                                    onMoveGear(gear, 'wornGears', 'gears')
+                            "
+                            editable
+                        />
+                    </div>
                 </template>
                 <template #empty-state>
                     <HintInfo :description="$t('INFO_NO_WORN_GEAR_HINT')" />

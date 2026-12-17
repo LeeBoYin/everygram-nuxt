@@ -5,7 +5,7 @@
             :title="dialogTitle || $t('ACTION_SELECT_GEARS')"
             :ui="{
                 content: 'w-full h-full sm:max-w-[800px] mx-2',
-                body: 'p-0 flex-1 overflow-y-auto',
+                body: 'p-0 sm:p-0 flex-1 overflow-y-auto',
             }"
             @update:open="(value: boolean) => !value && $emit('cancel')"
         >
@@ -29,7 +29,9 @@
                     </template>
                 </EmptyState>
                 <template v-else>
-                    <div class="bg-white sticky top-0 z-10 p-2 lg:p-4">
+                    <div
+                        class="bg-surface-overlay border-b border-surface-border sticky top-0 z-10 px-4 py-3 lg:px-6"
+                    >
                         <SearchTextInput v-model="filterValue" />
                     </div>
                     <GearSelectDataTable

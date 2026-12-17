@@ -13,7 +13,7 @@
         <div class="flex-1 flex items-center gap-4">
             <template v-if="isGearCategory">
                 <GearCategoryAvatar :category="gearCategory" size="medium" />
-                <h3 class="text-lg">
+                <h3 class="text-lg font-semibold text-color">
                     {{ gearCategoryToLabel(category as GearCategory) }}
                 </h3>
             </template>
@@ -22,7 +22,7 @@
                     :category="consumableCategory"
                     size="medium"
                 />
-                <h3>
+                <h3 class="text-lg font-semibold text-color">
                     {{
                         consumableCategoryToLabel(
                             category as ConsumableCategory,
@@ -36,6 +36,7 @@
                     {{ formatWeight(weight) }}
                 </div>
             </template>
+            <DashedLine v-else-if="showDashedLine" />
         </div>
         <slot name="actions" />
     </div>
@@ -45,6 +46,7 @@
 const props = defineProps<{
     category: GearCategory | ConsumableCategory;
     weight?: number;
+    showDashedLine?: boolean;
     sticky?: boolean;
     stickyTheme?: 'surface-glass' | 'app-background';
 }>();

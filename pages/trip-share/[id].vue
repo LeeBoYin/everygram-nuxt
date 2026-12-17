@@ -61,11 +61,9 @@
                     </div>
                 </template>
                 <template #category-body="{ gears }">
-                    <GearDataTable
-                        :gears="gears"
-                        :hasQuantity="true"
-                        class="lg:ml-12"
-                    />
+                    <div class="lg:pl-12">
+                        <GearDataTable :gears="gears" :hasQuantity="true" />
+                    </div>
                 </template>
             </TripGearSection>
 
@@ -80,10 +78,9 @@
                     </div>
                 </template>
                 <template #category-body="{ consumables }">
-                    <ConsumableDataTable
-                        :consumables="consumables"
-                        class="lg:ml-12"
-                    />
+                    <div class="lg:pl-12">
+                        <ConsumableDataTable :consumables="consumables" />
+                    </div>
                 </template>
             </TripConsumableSection>
 
@@ -99,11 +96,9 @@
                     </div>
                 </template>
                 <template #category-body="{ gears }">
-                    <GearDataTable
-                        :gears="gears"
-                        :hasQuantity="true"
-                        class="lg:ml-12"
-                    />
+                    <div class="lg:pl-12">
+                        <GearDataTable :gears="gears" :hasQuantity="true" />
+                    </div>
                 </template>
             </TripGearSection>
         </template>

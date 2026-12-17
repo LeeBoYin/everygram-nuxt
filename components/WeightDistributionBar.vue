@@ -11,7 +11,7 @@
                     :class="[
                         'weight-bar-chart__section',
                         {
-                            'border border-solid border-surface-500 dark:border-surface-300':
+                            'border border-solid border-surface-border-strong':
                                 item.addBorder,
                         },
                     ]"

@@ -85,7 +85,7 @@ function getInfoComponent(
                       component: InlineText,
                       props: {
                           text: formattedPrice,
-                          class: isLargeScreen.value ? 'text-sm' : 'text-xs',
+                          class: 'text-sm',
                       },
                   }
                 : null;
@@ -95,7 +95,7 @@ function getInfoComponent(
                       component: InlineText,
                       props: {
                           text: gear.acquiredDate,
-                          class: isLargeScreen.value ? 'text-sm' : 'text-xs',
+                          class: 'text-sm',
                       },
                   }
                 : null;
@@ -105,7 +105,7 @@ function getInfoComponent(
                       component: GearAgeInfo,
                       props: {
                           date: gear.acquiredDate,
-                          class: isLargeScreen.value ? 'text-sm' : 'text-xs',
+                          class: 'text-sm',
                       },
                   }
                 : null;
@@ -115,7 +115,7 @@ function getInfoComponent(
                 component: GearUsedCountInfo,
                 props: {
                     count: usedCount,
-                    class: isLargeScreen.value ? 'text-sm' : 'text-xs',
+                    class: 'text-sm',
                 },
             };
 

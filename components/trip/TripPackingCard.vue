@@ -103,7 +103,7 @@
             <div class="flex items-center gap-2.5 min-w-0">
                 <UIcon
                     name="i-material-symbols-light-check-circle-outline-rounded"
-                    class="size-6 text-green-600 shrink-0"
+                    class="size-6 text-[#4a7c59] shrink-0"
                 />
                 <div class="flex flex-col min-w-0">
                     <span class="font-semibold text-base">

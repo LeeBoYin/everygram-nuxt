@@ -20,9 +20,11 @@
             class="gear-photo__img"
             loading="lazy"
         />
-        <span v-else class="material-symbols-outlined text-2xl">{{
-            gearCategoryIcon
-        }}</span>
+        <UIcon
+            v-else
+            :name="getCategoryIconName(gearCategoryIcon)"
+            class="size-7"
+        />
     </div>
 </template>
 
