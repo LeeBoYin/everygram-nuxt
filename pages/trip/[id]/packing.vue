@@ -268,7 +268,7 @@ useHead({
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 @import '~/assets/theme/_eg-colors.scss';
 
 .trip-packing-page {

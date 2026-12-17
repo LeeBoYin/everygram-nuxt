@@ -89,7 +89,7 @@ const days = computed(() => dataUtils.getTripDays(props.trip));
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 
 .trip-card {
     transition-property: box-shadow;

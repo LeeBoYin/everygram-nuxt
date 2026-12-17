@@ -104,7 +104,7 @@ const onClickBrandIcon = () => {
 
 <style lang="scss">
 @import '~/assets/theme/themes/mytheme/_variables.scss';
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 
 .app-footer {
     height: var(--app-footer-height);

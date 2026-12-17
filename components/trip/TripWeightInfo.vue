@@ -137,7 +137,7 @@ const wornGearsWeight = computed(() =>
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 .trip-weight-info {
     margin: 0 calc(-1 * var(--page-container-padding));
     @media (min-width: $lg) {

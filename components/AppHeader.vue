@@ -47,7 +47,7 @@ const { user } = storeToRefs(userStore);
 
 <style lang="scss">
 @import '~/assets/theme/themes/mytheme/_variables.scss';
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 
 .app-header {
     height: var(--app-header-height);

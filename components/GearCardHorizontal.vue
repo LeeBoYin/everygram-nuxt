@@ -59,7 +59,7 @@ const { isLargeScreen } = useDeviceMeta();
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 .gear-card-horizontal {
     transition-property: box-shadow;
     transition-duration: 0.1s;
