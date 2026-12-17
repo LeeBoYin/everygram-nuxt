@@ -37,7 +37,7 @@ Architecture decisions are anchored to Everygram's product positioning:
 
 - Nuxt 4 upgrade (root directory layout retained), Pinia 4, `@nuxtjs/i18n` 10, `@nuxt/fonts`, Netlify Functions 2.0 preset (Node 24), Firebase 13 + Cloud Functions v2 upgrades.
 
-### Stage 2: PrimeFlex → Tailwind CSS 4 — 🔜 Next (after Product Roadmap sign-off)
+### Stage 2: PrimeFlex → Tailwind CSS 4 — ✅ Done
 
 - Install & configure Tailwind CSS 4.
 - Run deterministic conversion (`primeclt pf2tw`) across `components/`, `pages/`, and `layouts/`, then manually migrate grid/form classes (`grid`, `col-*`, `formgrid`, `field`, etc.).
@@ -45,7 +45,7 @@ Architecture decisions are anchored to Everygram's product positioning:
 - Remove `assets/theme/primeflex/` and verify build, typecheck, unit tests, and visual parity.
 - Detailed runbook: `.agents/skills/primevue-migration/SKILL.md`.
 
-### Decision Gate (0.5-day POC): Nuxt UI vs. PrimeVue 4/5
+### Decision Gate (0.5-day POC): Nuxt UI vs. PrimeVue 4/5 — ✅ Done (Selected Path A: Nuxt UI)
 
 Right after Stage 2 (before touching PrimeVue 3):
 
@@ -53,24 +53,23 @@ Right after Stage 2 (before touching PrimeVue 3):
 - Evaluate: visual craft for earth-tone Visual Redesign + Dark Mode, mobile ergonomics, inline editing / table UX, bundle/SSR behavior, and migration effort across the 29 components in `.agents/skills/primevue-migration/references/component-inventory.md`.
 - Lock in **Path A (Nuxt UI — Recommended)** or **Path B (PrimeVue 4/5 — Fallback)**.
 
-### Stages 3–4: UI Component Library Migration & Design System Foundation
+### Stages 3–4: UI Component Library Migration & Design System Foundation — ✅ Done
 
-- **Path A (Recommended — Nuxt UI)**:
+- **Path A (Selected — Nuxt UI)**:
     - Install `@nuxt/ui` alongside PrimeVue 3 temporarily; migrate component families in small verifiable PRs (Overlays/Dialogs/Drawers → Form Controls/Inputs/Selects → Menus/Buttons/Tags → 7 DataTables via `UTable`/TanStack Table or responsive Tailwind list rows).
     - Define the new earth-tone design tokens & Dark Mode readiness directly in Tailwind 4 + Nuxt UI config, then remove `primevue`, `assets/theme/theme-base/`, and `assets/theme/themes/mytheme/`.
     - Optionally replace `@vuelidate/core` with Zod + Nuxt UI Form validation as forms are touched.
 - **Path B (Fallback — PrimeVue 4/5)**:
     - Follow the PrimeVue 3 → 4/5 section in `.agents/skills/primevue-migration/SKILL.md` (`definePreset`, `@primevue/nuxt-module`, component renames, `:pt=` audit, DataTable QA).
 
-### Stage 5: Shareability & Infrastructure Upgrades (Can run alongside or after initial Roadmap features)
+### Stage 5: Shareability & Infrastructure Upgrades — ✅ Done
 
-1. **Replace Puppeteer OG image generation** (`functions/src/callable-functions/generate-trip-og-image.ts`):
-    - Migrate to `satori` + `@resvg/resvg-js` (or `nuxt-og-image` in Nitro `server/`) for fast, low-memory 1200×630 OG images and reusable 9:16 social share cards.
+1. **Replace Puppeteer OG image generation** (`functions/src/callable-functions/generate-trip-og-image.ts` & `functions/src/utils/render-trip-og-image.ts`):
+    - Migrated from `puppeteer-core` + `@sparticuz/chromium` (`2GiB`, `concurrency: 1`, live-site loopback) to `satori` + `@resvg/resvg-js` + `sharp` (`512MiB`, `concurrency: 4`) for fast 1200×630 JPEG OG images with a reusable variant structure for future 9:16 social share cards.
 2. **Public Share Caching (`/trip-share/**`)**:
-    - Configure Nitro `routeRules` caching (`swr` / `Cache-Control: s-maxage`) to reduce SSR latency and protect Firestore read quotas during social traffic spikes.
-3. **Hosting & Media Optimization (Optional / Traffic-Driven)**:
-    - Evaluate migrating Nuxt SSR hosting from Netlify to **Cloudflare Workers/Pages** to remove build-minute limits and bring edge SSR closer to Taiwan/Japan users.
-    - Monitor Firebase Storage egress; introduce **Cloudflare R2** ($0 egress) only if daily download volume approaches the 1 GB/day free tier.
+    - Configured `Netlify-CDN-Cache-Control` (`s-maxage=60, stale-while-revalidate=300, durable`), `Netlify-Vary` (locale query/cookie/language), and `no-store` for 404 responses in `nuxt.config.ts` and `pages/trip-share/[id].vue`.
+3. **Hosting & Media Optimization (Evaluated & Documented)**:
+    - Documented Netlify Free vs. Cloudflare Workers/Pages migration thresholds and Firebase Storage egress vs. Cloudflare R2 thresholds in `docs/plans/stage-5-hosting-media-evaluation.md`.
 
 ---
 

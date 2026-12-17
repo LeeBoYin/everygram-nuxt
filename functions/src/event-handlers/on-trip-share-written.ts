@@ -6,11 +6,9 @@ import { shouldRegenerateTripOgImage } from '../utils/trip-og-image-trigger';
 export const onTripShareWritten = onDocumentWritten(
     {
         document: 'tripShare/{tripId}',
-        // Chromium: 2GiB leaves room for the browser and its files in /tmp
-        // (in memory), and one event per instance avoids parallel browsers.
-        memory: '2GiB',
-        concurrency: 1,
-        timeoutSeconds: 60,
+        memory: '512MiB',
+        concurrency: 4,
+        timeoutSeconds: 30,
     },
     async (event) => {
         const tripId = event.params.tripId;
@@ -26,7 +24,7 @@ export const onTripShareWritten = onDocumentWritten(
         // 2. generate trip og image (only if visually rendered fields changed)
         if (shouldRegenerateTripOgImage(oldTripShare, newTripShare)) {
             try {
-                await generateTripOgImageAndUpdateMeta(tripId);
+                await generateTripOgImageAndUpdateMeta(tripId, newTripShare);
             } catch (err) {
                 console.error(
                     `[onTripShareWritten] Failed to generate OG image for tripId=${tripId}:`,
