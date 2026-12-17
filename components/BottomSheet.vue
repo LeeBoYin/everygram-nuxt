@@ -1,22 +1,22 @@
 <template>
-    <PrimeSidebar
-        :visible="isOpen"
-        position="bottom"
-        class="more-actions-bottom-sheet p-4 h-auto rounded-t-lg"
-        @update:visible="(value: boolean) => !value && $emit('close')"
+    <UDrawer
+        :open="isOpen"
+        direction="bottom"
+        :ui="{ content: 'p-4 rounded-t-lg' }"
+        @update:open="(value: boolean) => !value && $emit('close')"
     >
-        <template #container>
+        <template #content>
             <slot />
         </template>
-    </PrimeSidebar>
+    </UDrawer>
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
     isOpen: boolean;
 }>();
 
-const emit = defineEmits<{
+defineEmits<{
     close: [];
 }>();
 </script>

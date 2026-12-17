@@ -1,25 +1,26 @@
 <template>
     <div>
         <div v-if="isLargeScreen">
-            <PrimeButton
-                type="button"
-                rounded
-                :text="text"
-                :outlined="outlined"
-                :raised="raised"
-                :severity="severity"
-                :size="size"
-                :icon="`pi ${icon || 'pi-ellipsis-v'}`"
-                aria-haspopup="true"
-                :aria-controls="menuId"
-                @click="toggle"
-            />
-            <PrimeMenu
-                ref="menu"
-                :id="menuId"
-                :model="props.items"
-                :popup="true"
-            />
+            <UDropdownMenu :items="dropdownItems">
+                <PrimeButton
+                    type="button"
+                    rounded
+                    :text="text"
+                    :outlined="outlined"
+                    :raised="raised"
+                    :severity="severity"
+                    :size="size"
+                    :icon="`pi ${icon || 'pi-ellipsis-v'}`"
+                    aria-haspopup="true"
+                />
+                <template #item-leading="{ item }">
+                    <i
+                        v-if="item.piIcon"
+                        :class="item.piIcon"
+                        class="shrink-0 size-4 flex items-center justify-center"
+                    />
+                </template>
+            </UDropdownMenu>
         </div>
         <div v-else>
             <PrimeButton
@@ -44,11 +45,8 @@
 </template>
 
 <script setup lang="ts">
-import { uniqueId as _uniqueId } from 'lodash-es';
-import type { MenuItem } from 'primevue/menuitem';
-
 const props = defineProps<{
-    items: MenuItem[];
+    items: AppMenuItem[];
     icon?: string;
     text?: boolean;
     outlined?: boolean;
@@ -59,12 +57,13 @@ const props = defineProps<{
 
 const { isLargeScreen } = useDeviceMeta();
 
-// desktop menu
-const menuId = _uniqueId('overlay_menu_');
-const menu = ref();
-const toggle = (event: any) => {
-    menu.value.toggle(event);
-};
+const dropdownItems = computed(() =>
+    props.items.map((item) => ({
+        label: item.label,
+        piIcon: item.icon,
+        onSelect: () => item.command?.(),
+    })),
+);
 
 // mobile menu
 const isOpenBottomMenu = ref(false);

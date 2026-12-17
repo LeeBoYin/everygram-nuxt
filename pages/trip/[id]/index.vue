@@ -368,7 +368,6 @@
 </template>
 
 <script setup lang="ts">
-import { useToast } from 'primevue/usetoast';
 import { map as _map, reduce as _reduce, values as _values } from 'lodash-es';
 definePageMeta({
     middleware: ['auth-guard'],
@@ -501,11 +500,11 @@ const onAddGearToGears = async (gear: Gear) => {
         },
     });
     toast.add({
-        severity: 'secondary',
-        summary: i18n.t('INFO_GEAR_ADDED_TO_GEARS', {
+        color: 'neutral',
+        title: i18n.t('INFO_GEAR_ADDED_TO_GEARS', {
             gearName: gear.name,
         }),
-        life: constants.TOAST_TTL,
+        duration: constants.TOAST_TTL,
     });
 };
 
@@ -539,14 +538,14 @@ const onMoveGear = async (gear: Gear, from: TripGearType, to: TripGearType) => {
     try {
         await userTripsStore.moveGearsInTrip(tripId.value, [gear.id], from, to);
         toast.add({
-            severity: 'secondary',
-            summary: i18n.t(
+            color: 'neutral',
+            title: i18n.t(
                 to === 'gears'
                     ? 'FEEDBACK_GEAR_MOVED_TO_GEARS'
                     : 'FEEDBACK_GEAR_MOVED_TO_WORN',
                 { gearName: gear.name },
             ),
-            life: constants.TOAST_TTL,
+            duration: constants.TOAST_TTL,
         });
     } catch (error) {
         errorToast('Failed to move gear in trip', error);

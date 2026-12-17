@@ -1,50 +1,52 @@
 <template>
     <div>
-        <PrimeDialog
-            :visible="isOpen"
-            :header="dialogTitle || $t('ACTION_SELECT_GEARS')"
-            modal
-            @update:visible="(value: boolean) => !value && $emit('cancel')"
-            class="w-full h-full mx-2"
-            style="max-width: 800px"
-            :pt="{ content: { class: 'p-0 flex-1' } }"
+        <UModal
+            :open="isOpen"
+            :title="dialogTitle || $t('ACTION_SELECT_GEARS')"
+            :ui="{
+                content: 'w-full h-full sm:max-w-[800px] mx-2',
+                body: 'p-0 flex-1 overflow-y-auto',
+            }"
+            @update:open="(value: boolean) => !value && $emit('cancel')"
         >
-            <EmptyState
-                v-if="!categorySortedGears.length"
-                :title="$t('INFO_NO_GEARS_TO_SELECT')"
-                :description="noGearHint"
-                image-src="/image/empty-gear-select.jpg"
-            >
-                <template v-if="!visibleGears.length" #actions>
-                    <NuxtLink to="/gears">
-                        <PrimeButton
-                            :label="$t('ACTION_CREATE_GEAR_IN_GEARS')"
-                            rounded
-                            outlined
-                            icon="pi pi-arrow-right"
-                            icon-pos="right"
-                        />
-                    </NuxtLink>
+            <template #body>
+                <EmptyState
+                    v-if="!categorySortedGears.length"
+                    :title="$t('INFO_NO_GEARS_TO_SELECT')"
+                    :description="noGearHint"
+                    image-src="/image/empty-gear-select.jpg"
+                >
+                    <template v-if="!visibleGears.length" #actions>
+                        <NuxtLink to="/gears">
+                            <PrimeButton
+                                :label="$t('ACTION_CREATE_GEAR_IN_GEARS')"
+                                rounded
+                                outlined
+                                icon="pi pi-arrow-right"
+                                icon-pos="right"
+                            />
+                        </NuxtLink>
+                    </template>
+                </EmptyState>
+                <template v-else>
+                    <div class="bg-white sticky top-0 z-10 p-2 lg:p-4">
+                        <SearchTextInput v-model="filterValue" />
+                    </div>
+                    <GearSelectDataTable
+                        :show-photo="true"
+                        :selectableGears="categorySortedGears"
+                        :selectedIndices="selectedIndices"
+                        :filters="filters"
+                        dataKey="id"
+                        :getIsDisabled="getIsDisabled"
+                        :getGearHint="getGearHint"
+                        @update="
+                            (newSelectedIndices) => {
+                                selectedIndices = newSelectedIndices;
+                            }
+                        "
+                    />
                 </template>
-            </EmptyState>
-            <template v-else>
-                <div class="bg-white sticky top-0 z-10 p-2 lg:p-4">
-                    <SearchTextInput v-model="filterValue" />
-                </div>
-                <GearSelectDataTable
-                    :show-photo="true"
-                    :selectableGears="categorySortedGears"
-                    :selectedIndices="selectedIndices"
-                    :filters="filters"
-                    dataKey="id"
-                    :getIsDisabled="getIsDisabled"
-                    :getGearHint="getGearHint"
-                    @update="
-                        (newSelectedIndices) => {
-                            selectedIndices = newSelectedIndices;
-                        }
-                    "
-                />
             </template>
             <template v-if="categorySortedGears.length" #footer>
                 <div class="flex justify-between items-center gap-4 w-full">
@@ -73,7 +75,7 @@
                     </div>
                 </div>
             </template>
-        </PrimeDialog>
+        </UModal>
     </div>
 </template>
 

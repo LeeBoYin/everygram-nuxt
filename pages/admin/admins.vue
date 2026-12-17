@@ -106,8 +106,6 @@
 
 <script setup lang="ts">
 import { collection, getDocs } from 'firebase/firestore';
-import { useConfirm } from 'primevue/useconfirm';
-import { useToast } from 'primevue/usetoast';
 
 definePageMeta({
     layout: 'admin',
@@ -130,7 +128,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 };
 
 const { user } = storeToRefs(useUserStore());
-const confirm = useConfirm();
+const confirm = useConfirmDialog();
 const toast = useToast();
 const { errorToast } = useErrorToast();
 
@@ -172,10 +170,10 @@ const saveRole = async (
         const functions = getFunctions(undefined, 'asia-northeast1');
         await httpsCallable(functions, 'setAdminRole')({ email, role });
         toast.add({
-            severity: 'success',
-            summary: successMessage,
-            detail: '對方要重新登入才會生效',
-            life: constants.TOAST_TTL,
+            color: 'success',
+            title: successMessage,
+            description: '對方要重新登入才會生效',
+            duration: constants.TOAST_TTL,
         });
         await fetchAdminUsers();
         return true;
@@ -224,7 +222,7 @@ const confirmRemove = (adminUser: AdminUser) => {
         message: `要移除 ${adminUser.email} 的後台權限嗎？`,
         acceptLabel: '移除',
         rejectLabel: '取消',
-        acceptClass: 'p-button-danger',
+        acceptColor: 'error',
         accept: () => saveRole(adminUser.email, null, '已移除管理者'),
     });
 };
@@ -251,10 +249,10 @@ const onBackfill = async () => {
     try {
         const { monthCount } = await backfillHistory();
         toast.add({
-            severity: 'success',
-            summary: '已回補歷史資料',
-            detail: `共 ${monthCount} 個月`,
-            life: constants.TOAST_TTL,
+            color: 'success',
+            title: '已回補歷史資料',
+            description: `共 ${monthCount} 個月`,
+            duration: constants.TOAST_TTL,
         });
     } catch (error: any) {
         errorToast(ERROR_MESSAGES[error?.code] ?? '回補失敗', error);

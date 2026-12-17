@@ -1,14 +1,13 @@
 <template>
-    <PrimeDialog
-        :visible="isOpen"
-        :header="
+    <UModal
+        :open="isOpen"
+        :title="
             editingConsumable
                 ? $t('ACTION_EDIT_CONSUMABLE')
                 : $t('ACTION_CREATE_CONSUMABLE')
         "
-        modal
-        class="w-full mx-2 max-w-80"
-        @update:visible="
+        :ui="{ content: 'sm:max-w-80 mx-2' }"
+        @update:open="
             (value: boolean) => {
                 if (!value) {
                     $emit('cancel');
@@ -17,7 +16,7 @@
             }
         "
     >
-        <template v-if="isOpen" #default>
+        <template v-if="isOpen" #body>
             <!-- name -->
             <FormField
                 :label="$t('LABEL_NAME')"
@@ -120,7 +119,7 @@
                 @click="onSubmit()"
             />
         </template>
-    </PrimeDialog>
+    </UModal>
 </template>
 
 <script setup lang="ts">

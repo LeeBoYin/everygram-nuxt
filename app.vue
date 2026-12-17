@@ -3,8 +3,7 @@
         <NuxtLayout>
             <NuxtPage />
         </NuxtLayout>
-        <PrimeToast position="top-center" />
-        <PrimeConfirmDialog />
+        <AppConfirmDialog />
         <GearCardDialog />
     </UApp>
 </template>

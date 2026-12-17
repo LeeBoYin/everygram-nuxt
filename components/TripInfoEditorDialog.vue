@@ -1,12 +1,9 @@
 <template>
-    <PrimeDialog
-        :visible="isOpen"
-        :header="
-            editingTrip ? $t('ACTION_EDIT_TRIP') : $t('ACTION_CREATE_TRIP')
-        "
-        modal
-        class="w-full mx-2 max-w-50rem"
-        @update:visible="
+    <UModal
+        :open="isOpen"
+        :title="editingTrip ? $t('ACTION_EDIT_TRIP') : $t('ACTION_CREATE_TRIP')"
+        :ui="{ content: 'sm:max-w-[50rem] mx-2' }"
+        @update:open="
             (value: boolean) => {
                 if (!value) {
                     $emit('cancel');
@@ -15,7 +12,7 @@
             }
         "
     >
-        <template v-if="isOpen" #default>
+        <template v-if="isOpen" #body>
             <div class="grid grid-cols-12 gap-4">
                 <!-- primary data: left column -->
                 <div class="col-span-12 lg:col-span-5">
@@ -120,7 +117,7 @@
                 @click="onSubmit()"
             />
         </template>
-    </PrimeDialog>
+    </UModal>
 </template>
 
 <script setup lang="ts">

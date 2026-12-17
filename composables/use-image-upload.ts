@@ -1,4 +1,3 @@
-import { useToast } from 'primevue/usetoast';
 import Compressor from 'compressorjs';
 
 export default function (
@@ -45,9 +44,9 @@ export default function (
         if (!isImageSupported) {
             errorToast('image format is not supported');
             toast.add({
-                severity: 'error',
-                summary: i18n.t('ERROR_IMAGE_FORMAT_NOT_SUPPORTED'),
-                life: constants.TOAST_TTL,
+                color: 'error',
+                title: i18n.t('ERROR_IMAGE_FORMAT_NOT_SUPPORTED'),
+                duration: constants.TOAST_TTL,
             });
             return;
         }

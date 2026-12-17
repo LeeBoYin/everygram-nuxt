@@ -1,39 +1,38 @@
 <template>
-    <PrimeDialog
-        :visible="isOpen"
-        modal
-        class="mx-2"
-        :dismissableMask="true"
-        @update:visible="(value: boolean) => !value && $emit('close')"
+    <UModal
+        :open="isOpen"
+        :ui="{ content: 'sm:max-w-sm mx-2 p-4 rounded-lg' }"
+        @update:open="(value: boolean) => !value && $emit('close')"
     >
-        <template #container>
-            <PrimeMenu
-                :model="menuItems"
-                @click="$emit('close')"
-                class="rounded-lg p-4"
-                :pt="{
-                    menu: {
-                        class: 'flex flex-col gap-1 rounded-lg overflow-hidden',
-                    },
-                    content: {
-                        class: 'bg-surface-100 dark:bg-surface-700 hover:bg-surface-300 dark:hover:bg-surface-500',
-                    },
-                    action: { class: 'py-4' },
-                }"
-            />
+        <template #content>
+            <div class="flex flex-col gap-1 rounded-lg overflow-hidden">
+                <button
+                    v-for="(item, idx) in menuItems"
+                    :key="idx"
+                    type="button"
+                    class="flex items-center gap-3 w-full px-4 py-4 text-left text-color bg-surface-100 dark:bg-surface-700 hover:bg-surface-300 dark:hover:bg-surface-500 transition-colors cursor-pointer"
+                    @click="onItemClick(item)"
+                >
+                    <i v-if="item.icon" :class="item.icon" class="shrink-0" />
+                    <span>{{ item.label }}</span>
+                </button>
+            </div>
         </template>
-    </PrimeDialog>
+    </UModal>
 </template>
 
 <script setup lang="ts">
-import type { MenuItem } from 'primevue/menuitem';
-
-const props = defineProps<{
-    menuItems: MenuItem[];
+defineProps<{
+    menuItems: AppMenuItem[];
     isOpen: boolean;
 }>();
 
 const emit = defineEmits<{
     close: [];
 }>();
+
+const onItemClick = (item: AppMenuItem) => {
+    item.command?.();
+    emit('close');
+};
 </script>

@@ -1,121 +1,120 @@
 <template>
-    <PrimeDialog
+    <UModal
         ref="importGearsDialog"
-        :header="$t('ACTION_IMPORT_GEARS')"
-        :visible="isOpen"
-        :modal="true"
-        :class="['mx-2', activeStep === 2 ? '' : ' w-30rem']"
-        @update:visible="emit('close')"
-        :pt="{
-            content: {
-                class: {
-                    'p-0 lg:p-2': activeStep === 2,
-                    'p-2': activeStep !== 2,
-                },
-            },
+        :title="$t('ACTION_IMPORT_GEARS')"
+        :open="isOpen"
+        :ui="{
+            content: [
+                'mx-2',
+                activeStep === 2 ? 'sm:max-w-4xl' : 'sm:max-w-[30rem]',
+            ].join(' '),
+            body: activeStep === 2 ? 'p-0 lg:p-2' : 'p-2',
         }"
+        @update:open="(value: boolean) => !value && emit('close')"
     >
-        <PrimeStepper
-            :activeStep="activeStep"
-            linear
-            :pt="{ nav: { class: 'p-2' } }"
-        >
-            <PrimeStepperPanel>
-                <div class="flex flex-col gap-4">
-                    <h3>{{ $t('INFO_DOWNLOAD_GEARS_TEMPLATE') }}</h3>
-                    <ol class="leading-normal pl-8">
-                        <li
-                            v-for="item in $t(
-                                'INFO_DOWNLOAD_GEARS_TEMPLATE_DESC',
-                                { max: constants.LIMIT.importLimit },
-                            ).split(';')"
-                        >
-                            {{ item }}
-                        </li>
-                    </ol>
-                    <a
-                        href="/file/everygram_gears.csv"
-                        download="everygram_gears.csv"
-                        @click="
-                            analyticsUtils.log(
-                                constants.ANALYTICS_EVENTS
-                                    .DOWNLOAD_IMPORT_GEARS_TEMPLATE,
-                            )
-                        "
-                    >
-                        <PrimeButton
-                            :label="$t('ACTION_DOWNLOAD_GEARS_TEMPLATE')"
-                            outlined
-                            rounded
-                            icon="pi pi-download"
-                        />
-                    </a>
-                </div>
-            </PrimeStepperPanel>
-            <PrimeStepperPanel>
-                <div class="flex flex-col gap-4">
-                    <h3>{{ $t('INFO_UPLOAD_GEARS_FILE') }}</h3>
-                    <FileUploadDropZone
-                        ref="fileUploadDropZone"
-                        accept=".csv"
-                        :is-loading="isFormatting"
-                        :buttonLabel="$t('ACTION_UPLOAD_GEARS_FILE')"
-                        :description="
-                            $t('INFO_DROP_FILE_TYPE_HERE', {
-                                fileType: '.csv',
-                            })
-                        "
-                        @file-selected="
-                            async (file) => {
-                                await onFileSelected(file);
-                                activeStep = activeStep + 1;
-                            }
-                        "
-                    />
-                </div>
-            </PrimeStepperPanel>
-            <PrimeStepperPanel>
-                <div class="flex flex-col gap-4">
-                    <GearSelectDataTable
-                        v-if="formattedGearsData.length"
-                        :selectableGears="formattedGearsData"
-                        :selectedIndices="selectedIndices"
-                        dataKey="name"
-                        :additionalFields="[
-                            'description',
-                            'currency',
-                            'price',
-                            'acquiredDate',
-                        ]"
-                        @update="
-                            (newSelectedIndices) => {
-                                selectedIndices = newSelectedIndices;
-                            }
-                        "
-                    />
-                    <PrimePanel
-                        v-if="invalidRows.length"
-                        :header="
-                            $t('INFO_INVALID_GEAR_DATA', {
-                                num: invalidRows.length,
-                            })
-                        "
-                    >
-                        <ul class="text-danger pl-4 leading-normal">
-                            <li v-for="row in invalidRows">
-                                {{
-                                    $t('INFO_INVALID_GEAR_DATA_ROW', {
-                                        index: row.index + 2,
-                                        data: row.data.join(', '),
-                                        reason: row.reason,
-                                    })
-                                }}
+        <template #body>
+            <PrimeStepper
+                :activeStep="activeStep"
+                linear
+                :pt="{ nav: { class: 'p-2' } }"
+            >
+                <PrimeStepperPanel>
+                    <div class="flex flex-col gap-4">
+                        <h3>{{ $t('INFO_DOWNLOAD_GEARS_TEMPLATE') }}</h3>
+                        <ol class="leading-normal pl-8">
+                            <li
+                                v-for="item in $t(
+                                    'INFO_DOWNLOAD_GEARS_TEMPLATE_DESC',
+                                    { max: constants.LIMIT.importLimit },
+                                ).split(';')"
+                            >
+                                {{ item }}
                             </li>
-                        </ul>
-                    </PrimePanel>
-                </div>
-            </PrimeStepperPanel>
-        </PrimeStepper>
+                        </ol>
+                        <a
+                            href="/file/everygram_gears.csv"
+                            download="everygram_gears.csv"
+                            @click="
+                                analyticsUtils.log(
+                                    constants.ANALYTICS_EVENTS
+                                        .DOWNLOAD_IMPORT_GEARS_TEMPLATE,
+                                )
+                            "
+                        >
+                            <PrimeButton
+                                :label="$t('ACTION_DOWNLOAD_GEARS_TEMPLATE')"
+                                outlined
+                                rounded
+                                icon="pi pi-download"
+                            />
+                        </a>
+                    </div>
+                </PrimeStepperPanel>
+                <PrimeStepperPanel>
+                    <div class="flex flex-col gap-4">
+                        <h3>{{ $t('INFO_UPLOAD_GEARS_FILE') }}</h3>
+                        <FileUploadDropZone
+                            ref="fileUploadDropZone"
+                            accept=".csv"
+                            :is-loading="isFormatting"
+                            :buttonLabel="$t('ACTION_UPLOAD_GEARS_FILE')"
+                            :description="
+                                $t('INFO_DROP_FILE_TYPE_HERE', {
+                                    fileType: '.csv',
+                                })
+                            "
+                            @file-selected="
+                                async (file) => {
+                                    await onFileSelected(file);
+                                    activeStep = activeStep + 1;
+                                }
+                            "
+                        />
+                    </div>
+                </PrimeStepperPanel>
+                <PrimeStepperPanel>
+                    <div class="flex flex-col gap-4">
+                        <GearSelectDataTable
+                            v-if="formattedGearsData.length"
+                            :selectableGears="formattedGearsData"
+                            :selectedIndices="selectedIndices"
+                            dataKey="name"
+                            :additionalFields="[
+                                'description',
+                                'currency',
+                                'price',
+                                'acquiredDate',
+                            ]"
+                            @update="
+                                (newSelectedIndices) => {
+                                    selectedIndices = newSelectedIndices;
+                                }
+                            "
+                        />
+                        <PrimePanel
+                            v-if="invalidRows.length"
+                            :header="
+                                $t('INFO_INVALID_GEAR_DATA', {
+                                    num: invalidRows.length,
+                                })
+                            "
+                        >
+                            <ul class="text-danger pl-4 leading-normal">
+                                <li v-for="row in invalidRows">
+                                    {{
+                                        $t('INFO_INVALID_GEAR_DATA_ROW', {
+                                            index: row.index + 2,
+                                            data: row.data.join(', '),
+                                            reason: row.reason,
+                                        })
+                                    }}
+                                </li>
+                            </ul>
+                        </PrimePanel>
+                    </div>
+                </PrimeStepperPanel>
+            </PrimeStepper>
+        </template>
         <template #footer>
             <div class="flex w-full justify-between">
                 <div>
@@ -156,7 +155,7 @@
                 </div>
             </div>
         </template>
-    </PrimeDialog>
+    </UModal>
 </template>
 
 <script setup lang="ts">

@@ -1,12 +1,13 @@
 <template>
-    <PrimeDialog
-        :visible="isOpenGearCardDialog"
-        modal
-        dismissableMask
-        class="gear-card-dialog w-full mx-2 p-0 max-w-40rem"
-        @update:visible="(value: boolean) => !value && closeGearCardDialog()"
+    <UModal
+        :open="isOpenGearCardDialog"
+        :ui="{
+            content:
+                'gear-card-dialog sm:max-w-[40rem] mx-2 p-0 overflow-hidden',
+        }"
+        @update:open="(value: boolean) => !value && closeGearCardDialog()"
     >
-        <template v-if="isOpenGearCardDialog && displayingGear" #container>
+        <template v-if="isOpenGearCardDialog && displayingGear" #content>
             <div class="flex flex-col rounded-lg overflow-auto bg-white">
                 <!-- show a square placeholder with loading -->
                 <div
@@ -55,7 +56,7 @@
                 </div>
             </div>
         </template>
-    </PrimeDialog>
+    </UModal>
 </template>
 
 <script lang="ts" setup>

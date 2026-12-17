@@ -63,7 +63,7 @@
                     label: $t('ACTION_DELETE'),
                     command: () => emit('gear-delete', props.gear),
                 },
-            ]) as MenuItem[]
+            ]) as AppMenuItem[]
         "
     />
 </template>
@@ -75,7 +75,6 @@
 -->
 <script lang="ts" setup>
 import { filter as _filter } from 'lodash-es';
-import type { MenuItem } from 'primevue/menuitem';
 
 const props = defineProps<{
     actions: GearAction[];

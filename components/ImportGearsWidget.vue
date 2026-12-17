@@ -95,7 +95,6 @@
 </template>
 
 <script lang="ts" setup>
-import { useToast } from 'primevue/usetoast';
 const props = defineProps<{
     title: string;
     isLoading: boolean;
@@ -142,15 +141,15 @@ const onImport = async () => {
         isImporting.value = true;
         await userGearsStore.createGears(selectedGears);
         toast.add({
-            severity: 'secondary',
-            summary: i18n.t(
+            color: 'neutral',
+            title: i18n.t(
                 'FEEDBACK_GEARS_IMPORTED',
                 {
                     num: selectedGears.length,
                 },
                 selectedGears.length,
             ),
-            life: constants.TOAST_TTL,
+            duration: constants.TOAST_TTL,
         });
         emit('complete');
     } catch (error) {

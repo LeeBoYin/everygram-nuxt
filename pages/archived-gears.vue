@@ -78,7 +78,6 @@
 </template>
 
 <script lang="ts" setup>
-import { useToast } from 'primevue/usetoast';
 definePageMeta({
     middleware: ['auth-guard'],
     layout: 'sub-page',
@@ -125,9 +124,9 @@ const archivedGearsByYear = computed(() => {
 const onUnarchiveGear = async (gear: Gear) => {
     await unarchiveGear(gear);
     toast.add({
-        severity: 'secondary',
-        summary: i18n.t('FEEDBACK_GEAR_UNARCHIVED', { gearName: gear.name }),
-        life: constants.TOAST_TTL,
+        color: 'neutral',
+        title: i18n.t('FEEDBACK_GEAR_UNARCHIVED', { gearName: gear.name }),
+        duration: constants.TOAST_TTL,
     });
 };
 

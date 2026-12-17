@@ -1,29 +1,27 @@
 <template>
     <div>
         <div v-if="isLargeScreen">
-            <PrimeButton
-                type="button"
-                rounded
-                :text="text"
-                :outlined="outlined"
-                :raised="raised"
-                :severity="severity"
-                :size="size"
-                :label="$t('ACTION_SHARE')"
-                @click="toggle"
-            >
-                <template #icon>
-                    <span class="material-symbols-outlined mr-2"
-                        >ios_share</span
-                    >
+            <UPopover :ui="{ content: 'rounded-lg p-4 w-[30rem]' }">
+                <PrimeButton
+                    type="button"
+                    rounded
+                    :text="text"
+                    :outlined="outlined"
+                    :raised="raised"
+                    :severity="severity"
+                    :size="size"
+                    :label="$t('ACTION_SHARE')"
+                >
+                    <template #icon>
+                        <span class="material-symbols-outlined mr-2"
+                            >ios_share</span
+                        >
+                    </template>
+                </PrimeButton>
+                <template #content>
+                    <TripShareContent :trip="trip" />
                 </template>
-            </PrimeButton>
-            <PrimeOverlayPanel
-                ref="overlayPanel"
-                class="rounded-lg p-2 w-[30rem]"
-            >
-                <TripShareContent :trip="trip" />
-            </PrimeOverlayPanel>
+            </UPopover>
         </div>
         <div v-else>
             <PrimeButton
@@ -39,8 +37,8 @@
             >
                 <template #icon>
                     <span class="material-symbols-outlined">ios_share</span>
-                </template></PrimeButton
-            >
+                </template>
+            </PrimeButton>
             <BottomSheet
                 :isOpen="isOpenBottomMenu"
                 @close="isOpenBottomMenu = false"
@@ -52,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
     trip: Trip;
     text?: boolean;
     outlined?: boolean;
@@ -62,12 +60,6 @@ const props = defineProps<{
 }>();
 
 const { isLargeScreen } = useDeviceMeta();
-
-// desktop overlay panel
-const overlayPanel = ref();
-const toggle = (event: MouseEvent) => {
-    overlayPanel.value.toggle(event);
-};
 
 // mobile menu
 const isOpenBottomMenu = ref(false);

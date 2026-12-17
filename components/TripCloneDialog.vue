@@ -1,10 +1,9 @@
 <template>
-    <PrimeDialog
-        :visible="isOpen"
-        :header="$t('ACTION_CLONE_TRIP')"
-        modal
-        class="w-full mx-2 max-w-[30rem]"
-        @update:visible="
+    <UModal
+        :open="isOpen"
+        :title="$t('ACTION_CLONE_TRIP')"
+        :ui="{ content: 'sm:max-w-[30rem] mx-2' }"
+        @update:open="
             (value: boolean) => {
                 if (!value) {
                     onCancel();
@@ -12,7 +11,7 @@
             }
         "
     >
-        <template v-if="isOpen && cloningTrip" #default>
+        <template v-if="isOpen && cloningTrip" #body>
             <div class="flex flex-col">
                 <!-- Source trip indicator -->
                 <div
@@ -261,28 +260,29 @@
             </div>
         </template>
         <template #footer>
-            <PrimeButton
-                :label="$t('ACTION_CANCEL')"
-                text
-                rounded
-                severity="secondary"
-                :disabled="isSaving"
-                @click="onCancel"
-            />
-            <PrimeButton
-                rounded
-                :label="$t('ACTION_CLONE')"
-                icon="pi pi-copy"
-                :loading="isSaving"
-                @click="onSubmit"
-            />
+            <div class="flex justify-end gap-2 w-full">
+                <PrimeButton
+                    :label="$t('ACTION_CANCEL')"
+                    text
+                    rounded
+                    severity="secondary"
+                    :disabled="isSaving"
+                    @click="onCancel"
+                />
+                <PrimeButton
+                    rounded
+                    :label="$t('ACTION_CLONE')"
+                    icon="pi pi-copy"
+                    :loading="isSaving"
+                    @click="onSubmit"
+                />
+            </div>
         </template>
-    </PrimeDialog>
+    </UModal>
 </template>
 
 <script setup lang="ts">
 import useVuelidate from '@vuelidate/core';
-import { useToast } from 'primevue/usetoast';
 
 const { isCloningTrip, cloningTrip, onCompleteCloneTrip, onCancelCloneTrip } =
     useCloneTrip();
@@ -508,11 +508,11 @@ const onSubmit = async () => {
             user_trip_num: trips.value.length,
         });
         toast.add({
-            severity: 'secondary',
-            summary: i18n.t('FEEDBACK_TRIP_CLONED', {
+            color: 'neutral',
+            title: i18n.t('FEEDBACK_TRIP_CLONED', {
                 tripName: clonedTripData.title,
             }),
-            life: constants.TOAST_TTL,
+            duration: constants.TOAST_TTL,
         });
         onCompleteCloneTrip();
         emit('complete-clone', newTripId);

@@ -9,7 +9,7 @@
         rounded
         size="small"
     />
-    <PrimeSidebar v-model:visible="isOpen" position="right">
+    <USlideover v-model:open="isOpen" side="right">
         <template #header>
             <div class="user-menu flex gap-2 items-center">
                 <img
@@ -24,7 +24,7 @@
                 </div>
             </div>
         </template>
-        <template #default>
+        <template #body>
             <div class="user-mobile-menu flex flex-col justify-between h-full">
                 <div class="flex flex-col gap-2">
                     <NuxtLink
@@ -113,7 +113,7 @@
                 </div>
             </div>
         </template>
-    </PrimeSidebar>
+    </USlideover>
     <LocaleMenuBottomSheet
         :isOpen="isOpenLocaleMenu"
         @close="isOpenLocaleMenu = false"
