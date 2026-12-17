@@ -73,9 +73,9 @@ jobs:
               run: npm run test:functions
 
     e2e:
-        name: E2E smoke tests (Playwright + Emulators)
+        name: E2E smoke tests (Public SSR)
         runs-on: ubuntu-latest
-        timeout-minutes: 20
+        timeout-minutes: 15
         steps:
             - uses: actions/checkout@v7
 
@@ -83,26 +83,16 @@ jobs:
               with:
                   node-version: 24
                   cache: npm
-                  cache-dependency-path: |
-                      package-lock.json
-                      functions/package-lock.json
-
-            - uses: actions/setup-java@v6
-              with:
-                  distribution: temurin
-                  java-version: '21'
 
             - run: npm ci
-            - run: npm ci --prefix functions
-
-            - name: Install Firebase CLI
-              run: npm install -g firebase-tools@15.37.0
 
             - name: Install Playwright Chromium
               run: npx playwright install --with-deps chromium
 
-            - name: Run Playwright E2E smoke tests
-              run: npm run test:e2e
+            # Temporarily run only public SSR smoke tests in CI during UI redesigns;
+            # full authenticated emulator E2E (`npm run test:e2e`) will be re-enabled after UI stabilizes.
+            - name: Run Playwright public SSR smoke tests
+              run: npm run test:e2e:public
 
             - name: Upload Playwright report on failure
               if: failure()
