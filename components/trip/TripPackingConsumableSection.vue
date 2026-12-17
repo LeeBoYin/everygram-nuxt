@@ -1,17 +1,21 @@
 <template>
     <SectionPanel v-if="visibleCategories.length > 0">
         <template #header>
-            <SectionTitleBar class="px-4 py-2 lg:py-4 rounded-t-md">
-                <h2 class="text-xl lg:text-2xl">{{ title }}</h2>
+            <SectionTitleBar class="px-4 py-2 lg:py-4 rounded-t-xl">
+                <h2 class="text-xl lg:text-2xl font-semibold text-color">{{ title }}</h2>
                 <div
                     :class="[
-                        'flex items-center gap-1 text-sm font-medium whitespace-nowrap',
+                        'flex items-center gap-1.5 text-sm font-medium tabular-nums whitespace-nowrap',
                         isSectionComplete
                             ? 'text-green-600'
                             : 'text-color-light',
                     ]"
                 >
-                    <i v-if="isSectionComplete" class="pi pi-check-circle" />
+                    <UIcon
+                        v-if="isSectionComplete"
+                        name="i-material-symbols-light-check-circle-outline-rounded"
+                        class="size-5 shrink-0"
+                    />
                     <span>
                         {{ sectionStats.packed }} / {{ sectionStats.total }}
                     </span>
@@ -28,13 +32,17 @@
                 <template #actions>
                     <div
                         :class="[
-                            'flex items-center gap-1 text-sm whitespace-nowrap',
+                            'flex items-center gap-1 text-sm tabular-nums whitespace-nowrap',
                             group.isComplete
                                 ? 'text-green-600 font-medium'
                                 : 'text-color-light',
                         ]"
                     >
-                        <i v-if="group.isComplete" class="pi pi-check" />
+                        <UIcon
+                            v-if="group.isComplete"
+                            name="i-material-symbols-light-check-rounded"
+                            class="size-4 shrink-0"
+                        />
                         <span>{{ group.packed }} / {{ group.total }}</span>
                     </div>
                 </template>

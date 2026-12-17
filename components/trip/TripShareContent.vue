@@ -1,6 +1,6 @@
 <template>
     <div class="flex flex-col gap-4">
-        <h3 class="py-2">
+        <h3 class="text-lg font-semibold text-color">
             {{
                 trip.isPublished
                     ? $t('INFO_SHARE_THIS_TRIP_BY_THIS_LINK')
@@ -10,31 +10,39 @@
         <template v-if="trip.isPublished">
             <UFieldGroup class="w-full">
                 <UInput :model-value="tripShareLink" readonly class="w-full" />
-                <UButton square @click="onCopyLink">
-                    <i :class="copyIcon" />
-                </UButton>
-            </UFieldGroup>
-            <div class="flex flex-col lg:flex-row-reverse gap-2">
                 <UButton
+                    color="neutral"
+                    variant="outline"
+                    :icon="copyIcon"
+                    square
+                    aria-label="Copy share link"
+                    @click="onCopyLink"
+                />
+            </UFieldGroup>
+            <div class="flex flex-col lg:flex-row-reverse gap-2.5">
+                <UButton
+                    color="secondary"
                     :label="$t('ACTION_VIEW_SHARED_TRIP_PAGE')"
-                    class="rounded-full w-full justify-center"
+                    class="w-full justify-center"
                     @click="() => onViewSharedTrip()"
                 />
                 <UButton
-                    :label="$t('ACTION_UNPUBLISH')"
+                    color="neutral"
                     variant="outline"
-                    class="rounded-full w-full justify-center"
+                    :label="$t('ACTION_UNPUBLISH')"
+                    class="w-full justify-center"
                     @click="() => unpublishTrip(trip)"
                 />
             </div>
         </template>
         <template v-else>
-            <p>
+            <p class="text-base text-color-light leading-relaxed">
                 {{ $t('INFO_PUBLISH_TO_WEB_DESC') }}
             </p>
             <UButton
+                color="secondary"
                 :label="$t('ACTION_PUBLISH')"
-                class="rounded-full w-full justify-center"
+                class="w-full justify-center"
                 @click="() => publishTrip(trip)"
             />
         </template>
@@ -46,7 +54,7 @@ const props = defineProps<{
     trip: Trip;
 }>();
 
-const copyIcon = ref('pi pi-copy');
+const copyIcon = ref('i-material-symbols-light-content-copy-outline-rounded');
 
 const tripShareLink = computed(() => {
     return `${window.location.origin}/trip-share/${props.trip.id}`;
@@ -56,9 +64,10 @@ const { publishTrip, unpublishTrip } = useShareTrip();
 
 const onCopyLink = () => {
     utils.copyToClipboard(tripShareLink.value);
-    copyIcon.value = 'pi pi-check';
+    copyIcon.value = 'i-material-symbols-light-check-rounded';
     setTimeout(() => {
-        copyIcon.value = 'pi pi-copy';
+        copyIcon.value =
+            'i-material-symbols-light-content-copy-outline-rounded';
     }, 1000);
     analyticsUtils.log(constants.ANALYTICS_EVENTS.COPY_SHARE_TRIP_LINK, {
         trip_id: props.trip.id,

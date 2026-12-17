@@ -2,12 +2,17 @@
 <template>
     <div v-if="trip" class="trip-packing-page flex flex-col gap-6">
         <!-- header -->
-        <div class="flex flex-col gap-1 pt-2">
-            <div class="flex items-center gap-2 text-color-light text-sm">
-                <span class="material-symbols-outlined">checklist</span>
+        <div class="flex flex-col gap-1.5 pt-2">
+            <div class="flex items-center gap-1.5 text-color-light text-sm">
+                <UIcon
+                    name="i-material-symbols-light-checklist-rounded"
+                    class="size-4 shrink-0"
+                />
                 <span>{{ $t('LABEL_PACKING_CHECKLIST') }}</span>
             </div>
-            <h1 class="text-2xl lg:text-3xl">{{ trip.title }}</h1>
+            <h1 class="text-2xl lg:text-3xl font-semibold text-color">
+                {{ trip.title }}
+            </h1>
             <TripDate :trip="trip" class="mt-1" />
         </div>
 
@@ -23,7 +28,6 @@
                     <UButton
                         :label="$t('ACTION_BACK_TO_TRIP')"
                         color="secondary"
-                        class="rounded-full"
                     />
                 </NuxtLink>
             </template>
@@ -32,7 +36,7 @@
         <template v-else>
             <!-- sticky progress & filter bar -->
             <div
-                class="trip-packing-page__toolbar surface-glass sticky z-20 p-4 lg:rounded-md border-b lg:border border-surface-200 dark:border-surface-600 flex flex-col gap-4"
+                class="trip-packing-page__toolbar surface-glass sticky z-20 p-4 lg:rounded-xl border-b lg:border border-surface-border flex flex-col gap-4"
             >
                 <!-- progress row -->
                 <div class="flex flex-col gap-2">
@@ -40,12 +44,15 @@
                         <div class="flex items-center gap-2">
                             <span
                                 v-if="summary.isComplete"
-                                class="flex items-center gap-1 font-bold text-green-600"
+                                class="flex items-center gap-1.5 font-semibold text-green-600"
                             >
-                                <i class="pi pi-check-circle" />
+                                <UIcon
+                                    name="i-material-symbols-light-check-circle-outline-rounded"
+                                    class="size-5 shrink-0"
+                                />
                                 {{ $t('INFO_PACKING_ALL_PACKED') }}
                             </span>
-                            <span v-else class="font-bold">
+                            <span v-else class="font-semibold text-color">
                                 {{
                                     $t(
                                         'INFO_PACKING_REMAINING',
@@ -56,7 +63,7 @@
                             </span>
                         </div>
                         <span
-                            class="text-sm text-color-light whitespace-nowrap"
+                            class="text-sm text-color-light tabular-nums whitespace-nowrap"
                         >
                             {{ summary.packedCount }} /
                             {{ summary.totalCount }} ({{ summary.percentage }}%)
@@ -92,49 +99,44 @@
                     <UButton
                         v-if="summary.packedCount > 0"
                         :label="$t('ACTION_RESET_PACKING')"
-                        color="secondary"
+                        color="neutral"
                         variant="ghost"
-                        size="sm"
-                        class="rounded-full"
+                        size="md"
+                        icon="i-material-symbols-light-refresh-rounded"
                         @click="confirmResetAll"
-                    >
-                        <template #leading>
-                            <i class="pi pi-refresh" />
-                        </template>
-                    </UButton>
+                    />
                 </div>
             </div>
 
             <!-- completion banner when all items are packed -->
             <div
                 v-if="summary.isComplete"
-                class="trip-packing-page__complete-card bg-white lg:rounded-md p-6 flex flex-col items-center text-center gap-4 border border-green-200"
+                class="trip-packing-page__complete-card bg-surface-card lg:rounded-xl p-6 flex flex-col items-center text-center gap-4 border border-green-200"
             >
-                <i class="pi pi-check-circle text-green-600 text-4xl" />
+                <UIcon
+                    name="i-material-symbols-light-check-circle-outline-rounded"
+                    class="size-10 text-green-600"
+                />
                 <div class="flex flex-col gap-1">
-                    <div class="font-bold text-lg">
+                    <div class="font-semibold text-lg text-color">
                         {{ $t('INFO_PACKING_COMPLETED_TITLE') }}
                     </div>
                     <div class="text-sm text-color-light">
                         {{ $t('INFO_PACKING_COMPLETED_DESC') }}
                     </div>
                 </div>
-                <div class="flex gap-2 flex-wrap justify-center">
+                <div class="flex gap-2.5 flex-wrap justify-center">
                     <UButton
                         v-if="showUnpackedOnly"
                         :label="$t('ACTION_SHOW_ALL_ITEMS')"
-                        color="secondary"
+                        color="neutral"
                         variant="outline"
-                        size="sm"
-                        class="rounded-full"
                         @click="filterMode = 'all'"
                     />
                     <NuxtLink :to="`/trip/${trip.id}`">
                         <UButton
                             :label="$t('ACTION_BACK_TO_TRIP')"
                             color="secondary"
-                            size="sm"
-                            class="rounded-full"
                         />
                     </NuxtLink>
                 </div>
@@ -179,8 +181,8 @@
     >
         <template #actions>
             <UButton
+                color="secondary"
                 :label="$t('ACTION_BACK_TO_TRIPS')"
-                class="rounded-full"
                 @click="$router.push('/trips')"
             />
         </template>

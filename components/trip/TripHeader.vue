@@ -10,7 +10,7 @@
                 <img
                     :src="mobileBannerImage"
                     alt="Trip Banner Image"
-                    class="lg:rounded-md"
+                    class="lg:rounded-xl"
                     :style="{
                         viewTransitionName: `trip-image-${trip.id}`,
                     }"
@@ -25,7 +25,7 @@
             <div class="col-span-12 lg:col-span-8">
                 <!-- title -->
                 <h1
-                    class="text-2xl lg:text-3xl"
+                    class="text-2xl lg:text-3xl font-semibold text-color"
                     :style="{
                         viewTransitionName: `trip-title-${trip.id}`,
                     }"

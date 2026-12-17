@@ -76,7 +76,7 @@
                         type="text"
                         :actions="[
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_ADD_FROM_GEARS'),
                                 onClick: () => {
                                     selectingGearType = 'gears';
@@ -84,7 +84,7 @@
                                 },
                             },
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_CREATE'),
                                 onClick: () => {
                                     creatingGearType = 'gears';
@@ -97,10 +97,10 @@
                         v-else
                         severity="secondary"
                         text
-                        icon="pi-plus"
+                        icon="i-material-symbols-light-add-rounded"
                         :items="[
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_ADD_FROM_GEARS'),
                                 command: () => {
                                     selectingGearType = 'gears';
@@ -108,7 +108,7 @@
                                 },
                             },
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_CREATE_GEAR'),
                                 command: () => {
                                     creatingGearType = 'gears';
@@ -168,7 +168,7 @@
                         :type="isLargeScreen ? 'text' : 'icon'"
                         :actions="[
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_CREATE'),
                                 onClick: () => onCreateConsumable(),
                             },
@@ -203,7 +203,7 @@
                         type="text"
                         :actions="[
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_ADD_FROM_GEARS'),
                                 onClick: () => {
                                     selectingGearType = 'wornGears';
@@ -211,7 +211,7 @@
                                 },
                             },
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_CREATE'),
                                 onClick: () => {
                                     creatingGearType = 'wornGears';
@@ -227,10 +227,10 @@
                         v-else
                         severity="secondary"
                         text
-                        icon="pi-plus"
+                        icon="i-material-symbols-light-add-rounded"
                         :items="[
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_ADD_FROM_GEARS'),
                                 command: () => {
                                     selectingGearType = 'wornGears';
@@ -238,7 +238,7 @@
                                 },
                             },
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_CREATE_GEAR'),
                                 command: () => {
                                     creatingGearType = 'wornGears';
@@ -299,8 +299,8 @@
     >
         <template #actions>
             <UButton
+                color="secondary"
                 :label="$t('ACTION_BACK_TO_TRIPS')"
-                class="rounded-full"
                 @click="$router.push('/trips')"
             />
         </template>
@@ -585,11 +585,11 @@ const hasPackableItems = computed(
         consumablesInTrip.value.length > 0,
 );
 
-const moreActionsMenuItems = computed(() => [
+const moreActionsMenuItems = computed<AppMenuItem[]>(() => [
     ...(hasPackableItems.value
         ? [
               {
-                  icon: 'pi pi-check-square',
+                  icon: 'i-material-symbols-light-checklist-rounded',
                   label: i18n.t('ACTION_PACKING_CHECKLIST'),
                   command: () =>
                       trip.value &&
@@ -598,19 +598,19 @@ const moreActionsMenuItems = computed(() => [
           ]
         : []),
     {
-        icon: 'pi pi-pencil',
+        icon: 'i-material-symbols-light-edit-outline-rounded',
         label: i18n.t('ACTION_EDIT_TRIP'),
         command: () => trip.value && onEditTrip(trip.value),
     },
     {
-        icon: 'pi pi-copy',
+        icon: 'i-material-symbols-light-content-copy-outline-rounded',
         label: i18n.t('ACTION_CLONE_TRIP'),
         command: () => trip.value && onCloneTrip(trip.value),
     },
     {
-        icon: 'pi pi-trash',
+        icon: 'i-material-symbols-light-delete-outline-rounded',
         label: i18n.t('ACTION_DELETE_TRIP'),
-        severity: 'danger',
+        color: 'error',
         command: () => trip.value && confirmDeleteTrip(trip.value),
     },
 ]);

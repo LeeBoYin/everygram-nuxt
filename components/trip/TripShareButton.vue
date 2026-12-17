@@ -1,7 +1,7 @@
 <template>
     <div>
         <div v-if="isLargeScreen">
-            <UPopover :ui="{ content: 'rounded-lg p-4 w-[30rem]' }">
+            <UPopover :ui="{ content: 'p-4 w-[30rem]' }">
                 <UButton
                     type="button"
                     :variant="text ? 'ghost' : outlined ? 'outline' : 'solid'"
@@ -12,20 +12,14 @@
                               ? 'error'
                               : severity === 'contrast'
                                 ? 'neutral'
-                                : 'primary'
+                                : 'secondary'
                     "
                     :size="
-                        size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'md'
+                        size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'lg'
                     "
+                    icon="i-material-symbols-light-share-outline"
                     :label="$t('ACTION_SHARE')"
-                    class="rounded-full"
-                >
-                    <template #leading>
-                        <span class="material-symbols-outlined mr-1"
-                            >ios_share</span
-                        >
-                    </template>
-                </UButton>
+                />
                 <template #content>
                     <TripShareContent :trip="trip" />
                 </template>
@@ -42,16 +36,14 @@
                           ? 'error'
                           : severity === 'contrast'
                             ? 'neutral'
-                            : 'primary'
+                            : 'secondary'
                 "
-                :size="size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'md'"
+                :size="size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'lg'"
+                icon="i-material-symbols-light-share-outline"
                 square
-                class="rounded-full"
                 aria-haspopup="true"
                 @click="isOpenBottomMenu = true"
-            >
-                <span class="material-symbols-outlined">ios_share</span>
-            </UButton>
+            />
             <BottomSheet
                 :isOpen="isOpenBottomMenu"
                 @close="isOpenBottomMenu = false"
