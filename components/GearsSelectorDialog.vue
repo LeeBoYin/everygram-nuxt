@@ -84,7 +84,6 @@
 <script setup lang="ts">
 import { sortBy as _sortBy, sum as _sum } from 'lodash-es';
 import GearSelectDataTable from './GearSelectDataTable.vue';
-import { FilterMatchMode } from 'primevue/api';
 
 const props = defineProps<{
     isOpen: boolean;
@@ -137,7 +136,7 @@ watch(
 );
 
 const filters = computed(() => ({
-    global: { value: filterValue.value, matchMode: FilterMatchMode.CONTAINS },
+    global: { value: filterValue.value },
 }));
 const onSubmit = () => {
     emit(

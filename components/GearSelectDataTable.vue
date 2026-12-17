@@ -1,114 +1,156 @@
 <template>
-    <PrimeDataTable
-        :filters="filters"
-        :globalFilterFields="['name', 'formattedBrand']"
-        :selection="selectedGears"
-        @update:selection="
-            (newSelectedGears: FormattedGear[]) => {
-                selectedGears = newSelectedGears;
-                $emit(
-                    'update',
-                    newSelectedGears
-                        .filter(
-                            // filter out disabled gears
-                            (gear) => !gear.isDisabled,
-                        )
-                        .map((gear) => gear._index),
-                );
-            }
-        "
-        selectionMode="multiple"
-        :value="formattedGears"
-        size="large"
-        :dataKey="dataKey"
-        class="select-none"
-        :rowClass="
-            (rowData: Gear) =>
-                getIsDisabled?.(rowData) ? 'gear-select-data-row--disabled' : ''
-        "
-    >
-        <PrimeColumn selectionMode="multiple" class="w-8" />
-        <!-- hide photo on mobile due to limited space -->
-        <PrimeColumn
-            v-if="showPhoto && isLargeScreen"
-            field="photo"
-            :header="$t('LABEL_PHOTO')"
-            class="w-12"
-        >
-            <template #body="{ data }">
-                <GearPhoto :gear="data" :size="isLargeScreen ? 'sm' : 'xs'" />
-            </template>
-        </PrimeColumn>
-        <!-- name -->
-        <PrimeColumn field="name" :header="$t('LABEL_NAME')">
-            <template #body="{ data }">
-                <GearNameWithBrand :gear="data" />
-            </template>
-        </PrimeColumn>
-        <!-- weight -->
-        <PrimeColumn
-            field="formattedWeight"
-            :header="$t('LABEL_WEIGHT')"
-            class="text-right w-20"
-        >
-            <template #body="{ data }">
-                <div class="flex flex-col items-end gap-2">
-                    <div>{{ data.formattedWeight }}</div>
-                    <div v-if="data.gearHint" class="text-color-light text-sm">
-                        {{ data.gearHint }}
-                    </div>
-                </div>
-            </template>
-        </PrimeColumn>
-        <!-- desktop category -->
-        <PrimeColumn
-            v-if="isLargeScreen"
-            field="category"
-            :header="$t('LABEL_CATEGORY')"
-            class="w-40"
-        >
-            <template #body="{ data }">
-                <CategoryLabel :category="data.category" />
-            </template>
-        </PrimeColumn>
-        <!-- mobile category -->
-        <PrimeColumn v-else field="category" class="w-8">
-            <template #body="{ data }">
-                <GearCategoryAvatar :category="data.category" size="small" />
-            </template>
-        </PrimeColumn>
-        <!-- additional field: description -->
-        <PrimeColumn
-            v-if="additionalFields?.includes('description')"
-            field="description"
-            :header="$t('LABEL_DESCRIPTION')"
-        >
-            <template #body="{ data }">
-                <div class="w-40 text-ellipsis">{{ data.description }}</div>
-            </template>
-        </PrimeColumn>
-        <!-- additional field: currency -->
-        <PrimeColumn
-            v-if="additionalFields?.includes('currency')"
-            field="currency"
-            :header="$t('LABEL_CURRENCY')"
-            class="whitespace-nowrap"
-        />
-        <!-- additional field: price -->
-        <PrimeColumn
-            v-if="additionalFields?.includes('price')"
-            field="price"
-            :header="$t('LABEL_PRICE')"
-            class="text-right whitespace-nowrap"
-        />
-        <!-- additional field: acquired date -->
-        <PrimeColumn
-            v-if="additionalFields?.includes('acquiredDate')"
-            field="acquiredDate"
-            :header="$t('LABEL_ACQUIRED_DATE')"
-            class="whitespace-nowrap"
-        />
-    </PrimeDataTable>
+    <div class="overflow-x-auto select-none">
+        <table class="w-full border-collapse">
+            <thead>
+                <tr
+                    class="border-b border-surface-200 dark:border-surface-600 text-left text-sm text-color-light"
+                >
+                    <th class="py-3 px-3 w-8">
+                        <UCheckbox
+                            :model-value="isAllEnabledSelected"
+                            :disabled="!enabledVisibleGears.length"
+                            aria-label="Select all"
+                            @update:model-value="toggleSelectAll"
+                        />
+                    </th>
+                    <th
+                        v-if="showPhoto && isLargeScreen"
+                        class="py-3 px-2 w-12 font-semibold"
+                    >
+                        {{ $t('LABEL_PHOTO') }}
+                    </th>
+                    <th class="py-3 px-2 font-semibold">
+                        {{ $t('LABEL_NAME') }}
+                    </th>
+                    <th class="py-3 px-2 text-right w-20 font-semibold">
+                        {{ $t('LABEL_WEIGHT') }}
+                    </th>
+                    <th
+                        v-if="isLargeScreen"
+                        class="py-3 px-2 w-40 font-semibold"
+                    >
+                        {{ $t('LABEL_CATEGORY') }}
+                    </th>
+                    <th v-else class="py-3 px-2 w-8" />
+                    <th
+                        v-if="additionalFields?.includes('description')"
+                        class="py-3 px-2 font-semibold"
+                    >
+                        {{ $t('LABEL_DESCRIPTION') }}
+                    </th>
+                    <th
+                        v-if="additionalFields?.includes('currency')"
+                        class="py-3 px-2 whitespace-nowrap font-semibold"
+                    >
+                        {{ $t('LABEL_CURRENCY') }}
+                    </th>
+                    <th
+                        v-if="additionalFields?.includes('price')"
+                        class="py-3 px-2 text-right whitespace-nowrap font-semibold"
+                    >
+                        {{ $t('LABEL_PRICE') }}
+                    </th>
+                    <th
+                        v-if="additionalFields?.includes('acquiredDate')"
+                        class="py-3 px-2 whitespace-nowrap font-semibold"
+                    >
+                        {{ $t('LABEL_ACQUIRED_DATE') }}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr
+                    v-for="data in filteredGears"
+                    :key="(data as Record<string, any>)[dataKey] ?? data._index"
+                    :class="[
+                        'border-b border-surface-200 dark:border-surface-600 last:border-b-0 transition-colors',
+                        data.isDisabled
+                            ? 'gear-select-data-row--disabled'
+                            : 'cursor-pointer hover:bg-surface-50 dark:hover:bg-surface-800',
+                    ]"
+                    @click="!data.isDisabled && toggleRow(data._index)"
+                >
+                    <td class="py-3 px-3 w-8" @click.stop>
+                        <UCheckbox
+                            :model-value="selectedSet.has(data._index)"
+                            :disabled="data.isDisabled"
+                            :class="{ invisible: data.isDisabled }"
+                            @update:model-value="
+                                !data.isDisabled && toggleRow(data._index)
+                            "
+                        />
+                    </td>
+                    <!-- hide photo on mobile due to limited space -->
+                    <td
+                        v-if="showPhoto && isLargeScreen"
+                        class="py-3 px-2 w-12"
+                    >
+                        <GearPhoto
+                            :gear="data"
+                            :size="isLargeScreen ? 'sm' : 'xs'"
+                        />
+                    </td>
+                    <!-- name -->
+                    <td class="py-3 px-2">
+                        <GearNameWithBrand :gear="data" />
+                    </td>
+                    <!-- weight -->
+                    <td class="py-3 px-2 text-right w-20">
+                        <div class="flex flex-col items-end gap-2">
+                            <div>{{ data.formattedWeight }}</div>
+                            <div
+                                v-if="data.gearHint"
+                                class="text-color-light text-sm"
+                            >
+                                {{ data.gearHint }}
+                            </div>
+                        </div>
+                    </td>
+                    <!-- desktop category -->
+                    <td v-if="isLargeScreen" class="py-3 px-2 w-40">
+                        <CategoryLabel :category="data.category" />
+                    </td>
+                    <!-- mobile category -->
+                    <td v-else class="py-3 px-2 w-8">
+                        <GearCategoryAvatar
+                            :category="data.category"
+                            size="small"
+                        />
+                    </td>
+                    <!-- additional field: description -->
+                    <td
+                        v-if="additionalFields?.includes('description')"
+                        class="py-3 px-2"
+                    >
+                        <div class="w-40 text-ellipsis">
+                            {{ data.description }}
+                        </div>
+                    </td>
+                    <!-- additional field: currency -->
+                    <td
+                        v-if="additionalFields?.includes('currency')"
+                        class="py-3 px-2 whitespace-nowrap"
+                    >
+                        {{ data.currency }}
+                    </td>
+                    <!-- additional field: price -->
+                    <td
+                        v-if="additionalFields?.includes('price')"
+                        class="py-3 px-2 text-right whitespace-nowrap"
+                    >
+                        {{ data.price }}
+                    </td>
+                    <!-- additional field: acquired date -->
+                    <td
+                        v-if="additionalFields?.includes('acquiredDate')"
+                        class="py-3 px-2 whitespace-nowrap"
+                    >
+                        {{ data.acquiredDate }}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 </template>
 
 <script setup lang="ts">
@@ -137,7 +179,6 @@ type FormattedGear = Gear & {
     gearHint: string;
 };
 
-const selectedGears = ref<FormattedGear[]>([]);
 const formattedGears = computed<FormattedGear[]>(() => {
     return props.selectableGears.map((gear, index) => ({
         ...gear,
@@ -149,23 +190,60 @@ const formattedGears = computed<FormattedGear[]>(() => {
     }));
 });
 
-watch(
-    () => props.selectedIndices,
-    (newSelectedIndices) => {
-        selectedGears.value = newSelectedIndices
-            .map((index) => formattedGears.value[index])
-            .filter((gear): gear is FormattedGear => Boolean(gear));
-    },
-    { immediate: true },
+const filteredGears = computed<FormattedGear[]>(() => {
+    const query = String(props.filters?.global?.value ?? '')
+        .trim()
+        .toLowerCase();
+    if (!query) return formattedGears.value;
+    return formattedGears.value.filter(
+        (gear) =>
+            gear.name.toLowerCase().includes(query) ||
+            gear.formattedBrand.toLowerCase().includes(query),
+    );
+});
+
+const selectedSet = computed(() => new Set(props.selectedIndices));
+
+const enabledVisibleGears = computed(() =>
+    filteredGears.value.filter((gear) => !gear.isDisabled),
 );
+
+const isAllEnabledSelected = computed(
+    () =>
+        enabledVisibleGears.value.length > 0 &&
+        enabledVisibleGears.value.every((gear) =>
+            selectedSet.value.has(gear._index),
+        ),
+);
+
+const toggleRow = (index: number) => {
+    const next = new Set(props.selectedIndices);
+    if (next.has(index)) {
+        next.delete(index);
+    } else {
+        next.add(index);
+    }
+    emit('update', Array.from(next));
+};
+
+const toggleSelectAll = (checked: boolean | 'indeterminate') => {
+    const next = new Set(props.selectedIndices);
+    if (checked) {
+        for (const gear of enabledVisibleGears.value) {
+            next.add(gear._index);
+        }
+    } else {
+        for (const gear of enabledVisibleGears.value) {
+            next.delete(gear._index);
+        }
+    }
+    emit('update', Array.from(next));
+};
 </script>
 
 <style lang="scss">
 .gear-select-data-row--disabled {
     opacity: 0.5;
     pointer-events: none;
-    .p-checkbox {
-        visibility: hidden;
-    }
 }
 </style>

@@ -35,66 +35,124 @@
         </UButton>
     </form>
 
-    <PrimeDataTable
-        :value="adminUsers"
-        :loading="isLoading"
-        dataKey="uid"
-        class="border border-surface-200 dark:border-surface-600"
+    <div
+        class="overflow-x-auto bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-600 rounded-md"
     >
-        <template #empty>沒有資料</template>
-        <PrimeColumn field="email" header="email" sortable />
-        <PrimeColumn field="displayName" header="名字" sortable />
-        <PrimeColumn header="角色">
-            <template #body="{ data }">
-                <USelect
-                    :model-value="data.role"
-                    :items="ROLE_OPTIONS"
-                    label-key="label"
-                    value-key="value"
-                    :aria-label="`${data.email} 的角色`"
-                    :disabled="data.uid === user?.uid || savingEmail !== null"
-                    class="w-56"
-                    @update:model-value="
-                        (role: AdminRole) => confirmChangeRole(data, role)
-                    "
-                />
-            </template>
-        </PrimeColumn>
-        <PrimeColumn header="加入時間">
-            <template #body="{ data }">
-                {{ formatDate(data.added) }}
-            </template>
-        </PrimeColumn>
-        <PrimeColumn header="由誰新增">
-            <template #body="{ data }">
-                {{ addedByLabel(data.addedBy) }}
-            </template>
-        </PrimeColumn>
-        <PrimeColumn>
-            <template #body="{ data }">
-                <span
-                    v-if="data.uid === user?.uid"
-                    class="text-sm text-muted-color"
+        <table class="w-full text-sm text-left border-collapse">
+            <thead>
+                <tr
+                    class="border-b border-surface-200 dark:border-surface-600 text-color-light"
                 >
-                    你自己
-                </span>
-                <UButton
+                    <th
+                        class="py-3 px-4 font-semibold cursor-pointer select-none"
+                        @click="toggleAdminSort('email')"
+                    >
+                        <span class="inline-flex items-center gap-1">
+                            email
+                            <i
+                                v-if="adminSortField === 'email'"
+                                :class="
+                                    adminSortOrder === 1
+                                        ? 'pi pi-sort-amount-up-alt text-xs'
+                                        : 'pi pi-sort-amount-down text-xs'
+                                "
+                            />
+                        </span>
+                    </th>
+                    <th
+                        class="py-3 px-4 font-semibold cursor-pointer select-none"
+                        @click="toggleAdminSort('displayName')"
+                    >
+                        <span class="inline-flex items-center gap-1">
+                            名字
+                            <i
+                                v-if="adminSortField === 'displayName'"
+                                :class="
+                                    adminSortOrder === 1
+                                        ? 'pi pi-sort-amount-up-alt text-xs'
+                                        : 'pi pi-sort-amount-down text-xs'
+                                "
+                            />
+                        </span>
+                    </th>
+                    <th class="py-3 px-4 font-semibold">角色</th>
+                    <th class="py-3 px-4 font-semibold">加入時間</th>
+                    <th class="py-3 px-4 font-semibold">由誰新增</th>
+                    <th class="py-3 px-4 font-semibold" />
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-if="isLoading">
+                    <td
+                        colspan="6"
+                        class="py-6 px-4 text-center text-muted-color"
+                    >
+                        載入中...
+                    </td>
+                </tr>
+                <tr v-else-if="!sortedAdminUsers.length">
+                    <td
+                        colspan="6"
+                        class="py-6 px-4 text-center text-muted-color"
+                    >
+                        沒有資料
+                    </td>
+                </tr>
+                <tr
                     v-else
-                    label="移除"
-                    color="error"
-                    size="sm"
-                    variant="ghost"
-                    :loading="savingEmail === data.email"
-                    :disabled="savingEmail !== null"
-                    @click="confirmRemove(data)"
+                    v-for="data in sortedAdminUsers"
+                    :key="data.uid"
+                    class="border-b border-surface-200 dark:border-surface-600 last:border-b-0"
                 >
-                    <template #leading>
-                        <i class="pi pi-trash" />
-                    </template>
-                </UButton>
-            </template>
-        </PrimeColumn>
-    </PrimeDataTable>
+                    <td class="py-3 px-4">{{ data.email }}</td>
+                    <td class="py-3 px-4">{{ data.displayName }}</td>
+                    <td class="py-3 px-4">
+                        <USelect
+                            :model-value="data.role"
+                            :items="ROLE_OPTIONS"
+                            label-key="label"
+                            value-key="value"
+                            :aria-label="`${data.email} 的角色`"
+                            :disabled="
+                                data.uid === user?.uid || savingEmail !== null
+                            "
+                            class="w-56"
+                            @update:model-value="
+                                (role: AdminRole) =>
+                                    confirmChangeRole(data, role)
+                            "
+                        />
+                    </td>
+                    <td class="py-3 px-4">{{ formatDate(data.added) }}</td>
+                    <td class="py-3 px-4">
+                        {{ addedByLabel(data.addedBy) }}
+                    </td>
+                    <td class="py-3 px-4">
+                        <span
+                            v-if="data.uid === user?.uid"
+                            class="text-sm text-muted-color"
+                        >
+                            你自己
+                        </span>
+                        <UButton
+                            v-else
+                            label="移除"
+                            color="error"
+                            size="sm"
+                            variant="ghost"
+                            :loading="savingEmail === data.email"
+                            :disabled="savingEmail !== null"
+                            @click="confirmRemove(data)"
+                        >
+                            <template #leading>
+                                <i class="pi pi-trash" />
+                            </template>
+                        </UButton>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
     <AdminCard title="歷史資料" class="mt-4">
         <p class="mt-0 text-muted-color">
@@ -145,6 +203,28 @@ const { backfillHistory } = useAdminStats();
 
 const isBackfilling = ref(false);
 const adminUsers = ref<AdminUser[]>([]);
+const adminSortField = ref<'email' | 'displayName' | null>(null);
+const adminSortOrder = ref<1 | -1>(1);
+const toggleAdminSort = (field: 'email' | 'displayName') => {
+    if (adminSortField.value === field) {
+        adminSortOrder.value = adminSortOrder.value === 1 ? -1 : 1;
+    } else {
+        adminSortField.value = field;
+        adminSortOrder.value = 1;
+    }
+};
+const sortedAdminUsers = computed(() => {
+    const field = adminSortField.value;
+    if (!field) return adminUsers.value;
+    const order = adminSortOrder.value;
+    return [...adminUsers.value].sort((a, b) => {
+        const av = (a[field] ?? '').toLowerCase();
+        const bv = (b[field] ?? '').toLowerCase();
+        if (av < bv) return -1 * order;
+        if (av > bv) return 1 * order;
+        return 0;
+    });
+});
 const isLoading = ref(true);
 const savingEmail = ref<string | null>(null);
 const newEmail = ref('');

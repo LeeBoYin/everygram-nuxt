@@ -1,88 +1,82 @@
 <template>
-    <PrimeDataTable
-        :value="sortedGears"
-        dataKey="id"
-        class="p-datatable-hide-thead p-datatable-left-no-padding"
-    >
-        <!-- photo -->
-        <PrimeColumn field="photo" :header="$t('LABEL_PHOTO')" class="w-12">
-            <template #body="{ data }">
-                <GearPhoto
-                    :gear="data"
-                    :readonly="!editable"
-                    :size="isLargeScreen ? 'sm' : 'xs'"
-                    clickable
-                />
-            </template>
-        </PrimeColumn>
+    <table class="w-full border-collapse">
+        <tbody>
+            <tr
+                v-for="data in sortedGears"
+                :key="data.id"
+                class="border-b border-surface-200 dark:border-surface-600 last:border-b-0"
+            >
+                <!-- photo -->
+                <td class="py-3 pl-0 pr-2 w-12">
+                    <GearPhoto
+                        :gear="data"
+                        :readonly="!editable"
+                        :size="isLargeScreen ? 'sm' : 'xs'"
+                        clickable
+                    />
+                </td>
 
-        <!-- name, brand, description, extra info -->
-        <PrimeColumn field="name" :header="$t('LABEL_NAME')">
-            <template #body="{ data }">
-                <GearNameWithBrand
-                    :gear="data"
-                    :size="isLargeScreen ? 'lg' : 'md'"
-                >
-                    <template v-if="editable" #extra-info>
-                        <NotInGearsIcon v-if="data.isForOneTrip" />
-                        <ArchivedGearTag
-                            v-if="data.isArchived"
-                            :gear="data"
-                            size="xs"
-                        />
-                    </template>
-                </GearNameWithBrand>
-            </template>
-        </PrimeColumn>
-
-        <!-- weight & quantity -->
-        <PrimeColumn class="text-right whitespace-nowrap text-sm lg:text-base">
-            <template #body="{ data }">
-                <div class="flex flex-col gap-1 lg:gap-2">
-                    <div>
-                        {{ data.weight ? formatWeight(data.weight) : '-' }}
-                    </div>
-                    <div
-                        v-if="hasQuantity && data.quantity > 1"
-                        class="text-color-light"
+                <!-- name, brand, description, extra info -->
+                <td class="py-3 px-2">
+                    <GearNameWithBrand
+                        :gear="data"
+                        :size="isLargeScreen ? 'lg' : 'md'"
                     >
-                        x {{ data.quantity }}
-                    </div>
-                </div>
-            </template>
-        </PrimeColumn>
+                        <template v-if="editable" #extra-info>
+                            <NotInGearsIcon v-if="data.isForOneTrip" />
+                            <ArchivedGearTag
+                                v-if="data.isArchived"
+                                :gear="data"
+                                size="xs"
+                            />
+                        </template>
+                    </GearNameWithBrand>
+                </td>
 
-        <!-- actions -->
-        <PrimeColumn
-            v-if="editable && actions"
-            :exportable="false"
-            class="w-4 px-0 lg:pl-2"
-        >
-            <template #body="{ data }">
-                <GearActionsMenuButton
-                    :actions="actions"
-                    :gear="data"
-                    :has-quantity="hasQuantity"
-                    @gear-edit="(gear) => emit('gear-edit', gear)"
-                    @gear-edit-quantity="
-                        (gear) => emit('gear-edit-quantity', gear)
-                    "
-                    @gear-add-to-gears="
-                        (gear) => emit('gear-add-to-gears', gear)
-                    "
-                    @gear-archive="(gear) => emit('gear-archive', gear)"
-                    @gear-delete="(gear) => emit('gear-delete', gear)"
-                    @gear-remove="(gear) => emit('gear-remove', gear)"
-                    @gear-move-to-gears="
-                        (gear) => emit('gear-move-to-gears', gear)
-                    "
-                    @gear-move-to-worn="
-                        (gear) => emit('gear-move-to-worn', gear)
-                    "
-                />
-            </template>
-        </PrimeColumn>
-    </PrimeDataTable>
+                <!-- weight & quantity -->
+                <td
+                    class="py-3 px-2 text-right whitespace-nowrap text-sm lg:text-base"
+                >
+                    <div class="flex flex-col gap-1 lg:gap-2">
+                        <div>
+                            {{ data.weight ? formatWeight(data.weight) : '-' }}
+                        </div>
+                        <div
+                            v-if="hasQuantity && (data.quantity ?? 0) > 1"
+                            class="text-color-light"
+                        >
+                            x {{ data.quantity }}
+                        </div>
+                    </div>
+                </td>
+
+                <!-- actions -->
+                <td v-if="editable && actions" class="py-3 w-4 px-0 lg:pl-2">
+                    <GearActionsMenuButton
+                        :actions="actions"
+                        :gear="data"
+                        :has-quantity="hasQuantity"
+                        @gear-edit="(gear) => emit('gear-edit', gear)"
+                        @gear-edit-quantity="
+                            (gear) => emit('gear-edit-quantity', gear)
+                        "
+                        @gear-add-to-gears="
+                            (gear) => emit('gear-add-to-gears', gear)
+                        "
+                        @gear-archive="(gear) => emit('gear-archive', gear)"
+                        @gear-delete="(gear) => emit('gear-delete', gear)"
+                        @gear-remove="(gear) => emit('gear-remove', gear)"
+                        @gear-move-to-gears="
+                            (gear) => emit('gear-move-to-gears', gear)
+                        "
+                        @gear-move-to-worn="
+                            (gear) => emit('gear-move-to-worn', gear)
+                        "
+                    />
+                </td>
+            </tr>
+        </tbody>
+    </table>
 </template>
 
 <script setup lang="ts">
@@ -94,7 +88,9 @@ const props = defineProps<{
 }>();
 
 const sortedGears = computed(() =>
-    dataUtils.getWeightSortedItems<Gear>(props.gears || []),
+    dataUtils.getWeightSortedItems<Gear & { quantity?: number }>(
+        props.gears || [],
+    ),
 );
 
 const emit = defineEmits<{

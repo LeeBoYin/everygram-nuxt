@@ -1,63 +1,55 @@
 <template>
-    <PrimeDataTable
-        :value="sortedConsumables"
-        dataKey="id"
-        class="p-datatable-hide-thead"
-    >
-        <!-- name -->
-        <PrimeColumn field="name" :header="$t('LABEL_NAME')" />
+    <table class="w-full border-collapse">
+        <tbody>
+            <tr
+                v-for="data in sortedConsumables"
+                :key="data.id"
+                class="border-b border-surface-200 dark:border-surface-600 last:border-b-0"
+            >
+                <!-- name -->
+                <td class="py-3 px-2">{{ data.name }}</td>
 
-        <!-- weight -->
-        <PrimeColumn
-            field="weight"
-            :header="$t('LABEL_WEIGHT')"
-            class="text-right whitespace-nowrap"
-        >
-            <template #body="{ data }">
-                <div class="flex flex-col gap-1 lg:gap-2">
-                    <div>
-                        {{ data.weight ? formatWeight(data.weight) : '-' }}
+                <!-- weight -->
+                <td class="py-3 px-2 text-right whitespace-nowrap">
+                    <div class="flex flex-col gap-1 lg:gap-2">
+                        <div>
+                            {{ data.weight ? formatWeight(data.weight) : '-' }}
+                        </div>
+                        <div
+                            v-if="data.quantity && data.quantity > 1"
+                            class="text-color-light"
+                        >
+                            x {{ data.quantity }}
+                        </div>
                     </div>
-                    <div
-                        v-if="data.quantity && data.quantity > 1"
-                        class="text-color-light"
-                    >
-                        x {{ data.quantity }}
-                    </div>
-                </div>
-            </template>
-        </PrimeColumn>
+                </td>
 
-        <!-- actions -->
-        <PrimeColumn
-            v-if="editable"
-            :exportable="false"
-            class="w-4 px-0 lg:pl-2"
-        >
-            <template #body="{ data }">
-                <MoreActionsMenuButton
-                    text
-                    size="small"
-                    :items="[
-                        {
-                            icon: 'pi pi-pencil',
-                            label: $t('ACTION_EDIT'),
-                            command: () => {
-                                emit('consumable-edit', data);
+                <!-- actions -->
+                <td v-if="editable" class="py-3 w-4 px-0 lg:pl-2">
+                    <MoreActionsMenuButton
+                        text
+                        size="small"
+                        :items="[
+                            {
+                                icon: 'pi pi-pencil',
+                                label: $t('ACTION_EDIT'),
+                                command: () => {
+                                    emit('consumable-edit', data);
+                                },
                             },
-                        },
-                        {
-                            icon: 'pi pi-times',
-                            label: $t('ACTION_DELETE'),
-                            command: () => {
-                                emit('consumable-delete', data);
+                            {
+                                icon: 'pi pi-times',
+                                label: $t('ACTION_DELETE'),
+                                command: () => {
+                                    emit('consumable-delete', data);
+                                },
                             },
-                        },
-                    ]"
-                />
-            </template>
-        </PrimeColumn>
-    </PrimeDataTable>
+                        ]"
+                    />
+                </td>
+            </tr>
+        </tbody>
+    </table>
 </template>
 
 <script setup lang="ts">
