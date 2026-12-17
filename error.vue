@@ -43,7 +43,7 @@ useSeoMeta({
 
 <style scoped lang="scss">
 @import '~/assets/theme/themes/mytheme/_variables.scss';
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 
 .error-container {
     aspect-ratio: 1;

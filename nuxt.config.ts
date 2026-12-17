@@ -103,7 +103,6 @@ export default defineNuxtConfig({
         '~/assets/css/tailwind.css', // tailwind css 4
         'primeicons/primeicons.css', // prime icons
         '~/assets/theme/themes/mytheme/theme.scss', // prime components
-        '~/assets/theme/primeflex/primeflex.scss', // prime flex utilities
         '~/assets/theme/eg-custom.scss', // everygram custom styles
     ],
     vite: {
