@@ -176,9 +176,26 @@ const wornGearsWeight = _sumBy(
     (gear) => (+gear.weight || 0) * gear.quantity,
 );
 
-if (import.meta.server && !tripShare) {
-    // keep the "trip not found" page, but tell crawlers it does not exist
-    setResponseStatus(useRequestEvent()!, 404);
+if (import.meta.server) {
+    const event = useRequestEvent()!;
+    const { setResponseHeaders } = await import('h3');
+    if (!tripShare) {
+        // keep the "trip not found" page, but tell crawlers it does not exist
+        // and never cache 404 responses at the CDN edge
+        setResponseStatus(event, 404);
+        setResponseHeaders(event, {
+            'Cache-Control': 'no-store',
+            'Netlify-CDN-Cache-Control': 'no-store',
+        });
+    } else {
+        setResponseHeaders(event, {
+            'Cache-Control': 'public, max-age=0, must-revalidate',
+            'Netlify-CDN-Cache-Control':
+                'public, s-maxage=60, stale-while-revalidate=300, durable',
+            'Netlify-Vary': 'query=lang,cookie=i18n_redirected,language',
+            Vary: 'Accept-Language',
+        });
+    }
 }
 
 // SEO and meta
