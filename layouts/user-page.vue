@@ -1,18 +1,16 @@
 <template>
     <AppHeader class="sticky">
         <template #left>
-            <NuxtLink :to="'/trips'" class="leading-none">
-                <picture>
+            <NuxtLink :to="'/trips'" class="leading-none flex items-center">
+                <picture class="flex items-center">
                     <source
                         :media="`(min-width: ${constants.BREAK_POINTS.lg}px)`"
                         :srcset="'/image/logo-horizontal.svg'"
-                        height="24px"
                     />
                     <img
-                        class="app-header__logo"
+                        class="app-header__logo h-7 lg:h-6 w-auto"
                         :src="'/image/brand-icon.svg'"
                         alt="App Logo"
-                        height="32px"
                     />
                 </picture>
             </NuxtLink>

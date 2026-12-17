@@ -8,7 +8,7 @@
         @update:open="(value: boolean) => !value && closeGearCardDialog()"
     >
         <template v-if="isOpenGearCardDialog && displayingGear" #content>
-            <div class="flex flex-col rounded-lg overflow-auto bg-white">
+            <div class="flex flex-col rounded-xl overflow-auto bg-surface-overlay">
                 <!-- show a square placeholder with loading -->
                 <div
                     v-if="!isImgLoaded || !displayImageUrl"
@@ -28,8 +28,8 @@
                 />
                 <div
                     :class="[
-                        'p-4 sticky bottom-0 bg-white shadow',
-                        'flex flex-col gap-4',
+                        'p-5 sticky bottom-0 bg-surface-overlay border-t border-surface-border',
+                        'flex flex-col gap-3',
                     ]"
                 >
                     <!-- gear name and brand -->
@@ -45,13 +45,14 @@
                             displayingGear.role[user.uid] ===
                                 constants.ROLES.OWNER
                         "
-                        :class="['text-color-light text-sm']"
+                        class="flex items-start gap-1.5 text-color-light text-sm"
                     >
-                        <i
-                            class="pi pi-lock text-xs mr-1"
+                        <UIcon
+                            name="i-material-symbols-light-lock-outline"
+                            class="size-4 mt-0.5 shrink-0 text-color-lighter"
                             :aria-label="$t('LABEL_PRIVATE_NOTE')"
-                        ></i>
-                        {{ displayingGear.privateNote }}
+                        />
+                        <span>{{ displayingGear.privateNote }}</span>
                     </div>
                 </div>
             </div>

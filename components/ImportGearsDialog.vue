@@ -41,14 +41,11 @@
                     "
                 >
                     <UButton
-                        :label="$t('ACTION_DOWNLOAD_GEARS_TEMPLATE')"
+                        color="neutral"
                         variant="outline"
-                        class="rounded-full"
-                    >
-                        <template #leading>
-                            <i class="pi pi-download" />
-                        </template>
-                    </UButton>
+                        icon="i-material-symbols-light-download-rounded"
+                        :label="$t('ACTION_DOWNLOAD_GEARS_TEMPLATE')"
+                    />
                 </a>
             </div>
             <div v-show="activeStep === 1" class="flex flex-col gap-4">
@@ -118,30 +115,27 @@
                 <div>
                     <UButton
                         v-if="activeStep > 0"
-                        :label="$t('ACTION_BACK')"
+                        color="neutral"
                         variant="outline"
-                        class="rounded-full"
+                        icon="i-material-symbols-light-arrow-back-rounded"
+                        :label="$t('ACTION_BACK')"
                         @click="activeStep = activeStep - 1"
-                    >
-                        <template #leading>
-                            <i class="pi pi-arrow-left" />
-                        </template>
-                    </UButton>
+                    />
                 </div>
                 <div>
                     <UButton
                         v-if="activeStep < 2"
+                        color="secondary"
+                        trailing
+                        icon="i-material-symbols-light-arrow-forward-rounded"
                         :label="$t('ACTION_NEXT')"
-                        class="rounded-full"
                         :disabled="activeStep === 1 && !importedGearRows.length"
                         @click="activeStep = activeStep + 1"
-                    >
-                        <template #trailing>
-                            <i class="pi pi-arrow-right" />
-                        </template>
-                    </UButton>
+                    />
                     <UButton
                         v-else-if="activeStep === 2"
+                        color="secondary"
+                        icon="i-material-symbols-light-download-rounded"
                         :label="
                             $t(
                                 'ACTION_IMPORT_NUM_GEARS',
@@ -149,15 +143,10 @@
                                 selectedIndices.length,
                             )
                         "
-                        class="rounded-full"
                         :loading="isImporting"
                         :disabled="!selectedIndices.length || isImporting"
                         @click="onImportGears"
-                    >
-                        <template #leading>
-                            <i class="pi pi-download" />
-                        </template>
-                    </UButton>
+                    />
                 </div>
             </div>
         </template>

@@ -19,14 +19,12 @@
                     <template v-if="!visibleGears.length" #actions>
                         <NuxtLink to="/gears">
                             <UButton
-                                :label="$t('ACTION_CREATE_GEAR_IN_GEARS')"
+                                color="neutral"
                                 variant="outline"
-                                class="rounded-full"
-                            >
-                                <template #trailing>
-                                    <i class="pi pi-arrow-right" />
-                                </template>
-                            </UButton>
+                                trailing
+                                icon="i-material-symbols-light-arrow-forward-rounded"
+                                :label="$t('ACTION_CREATE_GEAR_IN_GEARS')"
+                            />
                         </NuxtLink>
                     </template>
                 </EmptyState>
@@ -52,7 +50,7 @@
             </template>
             <template v-if="categorySortedGears.length" #footer>
                 <div class="flex justify-between items-center gap-4 w-full">
-                    <div class="flex-1">
+                    <div class="flex-1 text-base tabular-nums">
                         {{
                             $t(
                                 'INFO_SELECTED_GEAR_NUM',
@@ -62,14 +60,14 @@
                                 selectedIndices.length,
                             )
                         }}
-                        |
+                        ·
                         <span class="whitespace-nowrap">
                             {{ formatWeight(weightOfSelectedGears) }}
                         </span>
                     </div>
                     <div class="flex flex-row gap-2">
                         <UButton
-                            class="rounded-full"
+                            color="secondary"
                             :label="actionLabel || $t('ACTION_ADD')"
                             :disabled="!selectedIndices.length"
                             @click="onSubmit()"

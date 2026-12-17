@@ -47,17 +47,16 @@
                     :label="$t('ACTION_CANCEL')"
                     variant="ghost"
                     color="neutral"
-                    class="rounded-full"
                     :disabled="isSaving"
                     @click="onCancel"
                 />
                 <UButton
+                    color="secondary"
                     :label="
                         isEditingArchivedGear
                             ? $t('ACTION_SAVE')
                             : $t('ACTION_ARCHIVE')
                     "
-                    class="rounded-full"
                     :loading="isSaving"
                     @click="onSubmit"
                 />

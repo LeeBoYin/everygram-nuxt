@@ -125,8 +125,12 @@
                                 :items="currencyOptions"
                                 label-key="code"
                                 value-key="code"
-                                class="w-16 shrink-0"
-                                :ui="{ trailing: 'hidden' }"
+                                class="w-24 shrink-0"
+                                :ui="{
+                                    base: 'px-3 pe-3 justify-center',
+                                    trailing: 'hidden',
+                                    content: 'min-w-28 w-auto',
+                                }"
                                 :tabindex="-1"
                             />
                             <UInputNumber
@@ -214,7 +218,6 @@
                 :label="$t('ACTION_CANCEL')"
                 variant="ghost"
                 color="neutral"
-                class="rounded-full"
                 :disabled="isSaving"
                 @click="
                     () => {
@@ -224,8 +227,9 @@
                 "
             />
             <UButton
+                color="secondary"
                 :label="editingGear ? $t('ACTION_SAVE') : $t('ACTION_CREATE')"
-                class="rounded-full shrink-0"
+                class="shrink-0"
                 :loading="isSaving"
                 @click="onSubmit"
             />

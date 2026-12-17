@@ -1,7 +1,12 @@
 <template>
-    <div class="gear-infos flex items-center justify-between gap-2">
+    <div class="gear-infos flex items-center gap-1.5 tabular-nums">
         <template v-for="(infoComponent, index) in infoComponents" :key="index">
-            <VerticalSeparatorLine v-if="index > 0" />
+            <span
+                v-if="index > 0"
+                class="text-color-lightest select-none"
+                aria-hidden="true"
+                >·</span
+            >
             <component
                 :is="infoComponent['component']"
                 v-bind="infoComponent['props']"

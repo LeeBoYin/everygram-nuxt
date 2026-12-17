@@ -10,16 +10,15 @@
         <div class="app-header__left">
             <slot name="left">
                 <!-- default show logo -->
-                <NuxtLink :to="user ? '/trips' : '/'">
+                <NuxtLink :to="user ? '/trips' : '/'" class="flex items-center">
                     <img
-                        class="app-header__logo"
+                        class="app-header__logo h-6 w-auto"
                         :src="
                             colorReverse
                                 ? '/image/logo-horizontal-white.svg'
                                 : '/image/logo-horizontal.svg'
                         "
                         alt="App Logo"
-                        height="24px"
                     />
                 </NuxtLink>
             </slot>

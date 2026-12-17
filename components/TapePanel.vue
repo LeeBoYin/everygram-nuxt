@@ -21,7 +21,7 @@
 .tape-panel {
     position: relative;
     background-color: $eg-c-brown-100;
-    box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.04);
+    border-radius: 0.75rem;
     --tape-offset: calc(var(--page-container-padding) * -0.8);
 
     &__tape-a,

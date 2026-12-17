@@ -3,7 +3,6 @@
         :gear="gear"
         :class="[
             'cursor-pointer select-none',
-            'hover:shadow-md',
             { 'gear-card-horizontal--not-selected': !selected },
         ]"
         @click="toggle"

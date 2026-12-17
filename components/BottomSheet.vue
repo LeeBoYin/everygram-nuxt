@@ -2,7 +2,8 @@
     <UDrawer
         :open="isOpen"
         direction="bottom"
-        :ui="{ content: 'p-4 rounded-t-lg' }"
+        :handle="false"
+        :ui="{ content: 'px-3 py-3 rounded-t-2xl' }"
         @update:open="(value: boolean) => !value && $emit('close')"
     >
         <template #content>

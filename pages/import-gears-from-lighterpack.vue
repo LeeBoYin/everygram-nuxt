@@ -44,13 +44,11 @@
                                     />
                                 </FormField>
                                 <!-- form actions -->
-                                <div class="flex gap-2 justify-end">
+                                <div class="flex gap-2.5 justify-end">
                                     <UButton
-                                        size="sm"
+                                        color="neutral"
+                                        variant="ghost"
                                         :label="$t('ACTION_CANCEL')"
-                                        color="secondary"
-                                        variant="outline"
-                                        class="rounded-full"
                                         @click="
                                             hasLastVisited
                                                 ? $router.back()
@@ -58,15 +56,12 @@
                                         "
                                     />
                                     <UButton
-                                        size="sm"
+                                        color="secondary"
+                                        trailing
+                                        icon="i-material-symbols-light-arrow-forward-rounded"
                                         :label="$t('ACTION_START')"
-                                        class="rounded-full"
                                         @click="onStart"
-                                    >
-                                        <template #trailing>
-                                            <i class="pi pi-arrow-right" />
-                                        </template>
-                                    </UButton>
+                                    />
                                 </div>
                             </div>
                         </div>
