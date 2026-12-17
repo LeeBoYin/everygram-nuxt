@@ -1,7 +1,7 @@
 <template>
     <UButton
-        class="rounded-full"
         :label="label || $t('ACTION_UPLOAD_PHOTO')"
+        icon="i-material-symbols-light-image-outline-rounded"
         :loading="isUploading || isCompressing"
         :disabled="isUploading || isCompressing"
         :color="
@@ -11,17 +11,13 @@
                   ? 'error'
                   : severity === 'contrast'
                     ? 'neutral'
-                    : 'primary'
+                    : 'secondary'
         "
         @dragover.prevent="onDragOver"
         @dragleave.prevent="onDragLeave"
         @drop.prevent="onDrop"
         @click="() => !isUploading && !isCompressing && openFilePicker()"
-    >
-        <template #leading>
-            <i class="pi pi-image" />
-        </template>
-    </UButton>
+    />
     <input
         ref="fileInput"
         type="file"

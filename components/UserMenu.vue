@@ -1,24 +1,21 @@
 <template>
-    <UDropdownMenu :items="dropdownItems">
+    <UDropdownMenu :items="dropdownItems" :content="{ align: 'end' }">
         <UButton
             type="button"
+            color="neutral"
+            variant="ghost"
             aria-haspopup="true"
             aria-controls="user-menu"
             class="text-color"
-            variant="ghost"
         >
             <div class="user-menu flex gap-2 items-center w-full">
                 <UserLabel v-if="user" :user="user" avatarSize="sm" />
-                <span class="pi pi-angle-down flex-0"></span>
+                <UIcon
+                    name="i-material-symbols-light-keyboard-arrow-down-rounded"
+                    class="size-5 text-color-lighter shrink-0"
+                />
             </div>
         </UButton>
-        <template #item-leading="{ item }">
-            <i
-                v-if="item.piIcon"
-                :class="item.piIcon"
-                class="shrink-0 size-4 flex items-center justify-center"
-            />
-        </template>
     </UDropdownMenu>
     <LocaleMenuDialog
         :isOpen="isOpenLocaleMenu"
@@ -47,28 +44,28 @@ const items = computed(() => [
         ? [
               {
                   label: '管理後台',
-                  piIcon: 'pi pi-shield',
+                  icon: 'i-material-symbols-light-admin-panel-settings-outline-rounded',
                   onSelect: () => navigateTo('/admin'),
               },
           ]
         : []),
     {
         label: i18n.t('ACTION_USER_SETTINGS'),
-        piIcon: 'pi pi-user-edit',
+        icon: 'i-material-symbols-light-manage-accounts-outline-rounded',
         onSelect: () => openUserSettingsDialog(),
     },
     {
         label: i18n.t('LABEL_LOCALE_CURRENT', {
             locale: localeToLabel(getCurrentLocale()),
         }),
-        piIcon: 'pi pi-language',
+        icon: 'i-material-symbols-light-translate-rounded',
         onSelect: () => {
             isOpenLocaleMenu.value = true;
         },
     },
     {
         label: i18n.t('ACTION_SIGN_OUT'),
-        piIcon: 'pi pi-sign-out',
+        icon: 'i-material-symbols-light-logout-rounded',
         onSelect: () => onSignOut(),
     },
 ]);

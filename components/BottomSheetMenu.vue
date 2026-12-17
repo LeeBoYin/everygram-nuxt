@@ -1,14 +1,23 @@
 <template>
     <BottomSheet :isOpen="isOpen" @close="$emit('close')">
-        <div class="flex flex-col gap-1 rounded-lg overflow-hidden">
+        <div class="flex flex-col gap-0.5">
             <button
                 v-for="(item, idx) in menuItems"
                 :key="idx"
                 type="button"
-                class="flex items-center gap-3 w-full px-4 py-4 text-left text-color bg-surface-100 dark:bg-surface-700 hover:bg-surface-300 dark:hover:bg-surface-500 transition-colors cursor-pointer"
+                class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 transition-colors cursor-pointer"
                 @click="onItemClick(item)"
             >
-                <i v-if="item.icon" :class="item.icon" class="shrink-0" />
+                <UIcon
+                    v-if="item.icon && item.icon.startsWith('i-')"
+                    :name="item.icon"
+                    class="size-5 text-color-lighter shrink-0"
+                />
+                <i
+                    v-else-if="item.icon"
+                    :class="item.icon"
+                    class="shrink-0 text-color-lighter"
+                />
                 <span>{{ item.label }}</span>
             </button>
         </div>

@@ -1,54 +1,35 @@
 <template>
-    <div class="user-nav-buttons flex gap-2">
+    <div class="user-nav-buttons flex gap-1.5">
         <NuxtLink to="/trips">
             <UButton
+                color="neutral"
+                variant="ghost"
+                icon="i-material-symbols-light-landscape-outline-rounded"
                 :class="[
-                    'user-nav-buttons__button rounded-md',
-                    'py-1 px-2 lg:py-2 lg:px-4',
-                    'text-sm lg:text-base',
+                    'rounded-lg text-sm lg:text-base',
                     {
-                        'user-nav-buttons__button--active':
+                        'bg-eg-brown-200/70 text-eg-brown-800 hover:bg-eg-brown-200/90':
                             $route.name === 'trips' ||
                             $route.name === 'trip-id',
                     },
                 ]"
                 :label="$t('PAGE_TRIPS')"
-                variant="ghost"
-            >
-                <template #leading>
-                    <span class="material-symbols-outlined mr-1"
-                        >landscape</span
-                    >
-                </template>
-            </UButton>
+            />
         </NuxtLink>
         <NuxtLink to="/gears">
             <UButton
+                color="neutral"
+                variant="ghost"
+                icon="i-material-symbols-light-category-outline-rounded"
                 :class="[
-                    'user-nav-buttons__button rounded-md',
-                    'py-1 px-2 lg:py-2 lg:px-4',
-                    'text-sm lg:text-base',
+                    'rounded-lg text-sm lg:text-base',
                     {
-                        'user-nav-buttons__button--active':
+                        'bg-eg-brown-200/70 text-eg-brown-800 hover:bg-eg-brown-200/90':
                             $route.name === 'gears',
                     },
                 ]"
                 :label="$t('PAGE_GEARS')"
-                variant="ghost"
-            >
-                <template #leading>
-                    <span class="material-symbols-outlined mr-1">category</span>
-                </template>
-            </UButton>
+            />
         </NuxtLink>
     </div>
 </template>
-
-<style lang="scss">
-@import '~/assets/theme/_eg-colors.scss';
-.user-nav-buttons {
-    &__button--active {
-        background-color: $eg-c-primary-lighter;
-    }
-}
-</style>

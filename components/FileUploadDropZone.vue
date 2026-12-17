@@ -2,8 +2,8 @@
     <div class="flex flex-col gap-4 w-full">
         <div
             :class="[
-                'file-upload-drop-zone flex flex-col gap-6 items-center justify-center text-center text-primary cursor-pointer w-full h-40 border-dashed border-primary rounded-md p-8',
-                { 'opacity-80': isHovering },
+                'file-upload-drop-zone flex flex-col gap-5 items-center justify-center text-center text-color-light cursor-pointer w-full h-44 border border-dashed border-surface-border-strong bg-surface-card hover:bg-eg-brown-50 transition-colors rounded-xl p-8',
+                { 'bg-eg-brown-50 border-eg-brown-400': isHovering },
             ]"
             @dragover.prevent="onDragOver"
             @dragleave.prevent="onDragLeave"
@@ -18,18 +18,17 @@
                 }
             "
         >
-            {{ description || $t('INFO_DROP_FILE_HERE') }}
+            <span class="text-base">
+                {{ description || $t('INFO_DROP_FILE_HERE') }}
+            </span>
             <UButton
                 :label="buttonLabel || $t('ACTION_UPLOAD_FILE')"
+                color="neutral"
                 variant="outline"
-                class="rounded-full"
+                icon="i-material-symbols-light-upload-rounded"
                 :loading="isLoading"
                 :disabled="isLoading"
-            >
-                <template #leading>
-                    <i class="pi pi-upload" />
-                </template>
-            </UButton>
+            />
         </div>
         <input
             type="file"

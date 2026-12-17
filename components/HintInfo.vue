@@ -5,19 +5,15 @@
             {
                 'text-xs': props.size === 'xs',
                 'text-sm': props.size === 'sm',
-                'text-md': props.size === 'md' || !props.size,
+                'text-base': props.size === 'md' || !props.size,
             },
         ]"
     >
-        <span
-            :class="[
-                'pi pi-info-circle leading-tight',
-                {
-                    'leading-normal': props.size === 'md' || !props.size,
-                },
-            ]"
-        ></span>
-        <p class="leading-normal">
+        <UIcon
+            name="i-material-symbols-light-info-outline-rounded"
+            class="size-5 shrink-0 mt-0.5 text-color-lighter"
+        />
+        <p class="leading-relaxed">
             {{ props.description }}
         </p>
     </div>

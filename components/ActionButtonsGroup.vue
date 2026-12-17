@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-row flex-wrap gap-1 justify-end">
+    <div class="flex flex-row flex-wrap gap-1.5 justify-end">
         <UTooltip
             v-for="(action, index) in props.actions"
             :key="index"
@@ -12,12 +12,17 @@
                 :variant="buttonVariant"
                 :size="size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'md'"
                 :label="type === 'text' ? action.label : undefined"
+                :icon="
+                    action.icon?.startsWith('i-') ? action.icon : undefined
+                "
                 :aria-label="action.label"
                 :square="type === 'icon'"
-                class="rounded-full"
                 @click="action.onClick"
             >
-                <template v-if="action.icon" #leading>
+                <template
+                    v-if="action.icon && !action.icon.startsWith('i-')"
+                    #leading
+                >
                     <i :class="action.icon" />
                 </template>
             </UButton>
@@ -44,7 +49,7 @@ const buttonColor = computed(() => {
     if (props.severity === 'secondary') return 'secondary';
     if (props.severity === 'danger') return 'error';
     if (props.severity === 'contrast') return 'neutral';
-    return 'primary';
+    return 'neutral';
 });
 
 const buttonVariant = computed(() => {

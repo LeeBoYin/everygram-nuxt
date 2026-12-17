@@ -1,12 +1,11 @@
 <template>
     <div
         :class="[
-            'image-upload-box  rounded-md text-color-lightest flex items-center justify-center cursor-pointer relative',
+            'image-upload-box rounded-lg text-color-lighter bg-surface-subtle/50 flex items-center justify-center cursor-pointer relative transition-colors',
             {
-                'border-dashed border-2 border-surface-400 dark:border-surface-400':
+                'border-dashed border border-surface-border-strong':
                     !displayImageUrl,
-                'border-solid border border-surface-300 dark:border-surface-500':
-                    displayImageUrl,
+                'border-solid border border-surface-border': displayImageUrl,
                 'opacity-80': isHovering,
             },
         ]"
@@ -32,18 +31,24 @@
         "
     >
         <div v-if="!displayImageUrl">
-            <i class="pi pi-camera text-2xl"></i>
+            <UIcon
+                name="i-material-symbols-light-photo-camera-outline-rounded"
+                class="size-7"
+            />
         </div>
         <div
             v-else-if="!isLoading && selectedFile"
-            class="absolute top-0 right-0 p-1 cursor-pointer"
+            class="absolute top-1 right-1 p-1 rounded-md bg-surface-card/85 text-color-light hover:text-color cursor-pointer"
             @click.stop="
                 () => {
                     !isLoading && onRemoveFile();
                 }
             "
         >
-            <i class="pi pi-times"></i>
+            <UIcon
+                name="i-material-symbols-light-close-rounded"
+                class="size-4"
+            />
         </div>
         <input
             type="file"

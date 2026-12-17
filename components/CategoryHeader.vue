@@ -64,10 +64,6 @@ const consumableCategory = computed(() => props.category as ConsumableCategory);
     top: var(--app-header-height);
     &--app-background {
         background-color: var(--app-background-color);
-        // to cover the shadow of cards below
-        box-shadow:
-            -0.5rem 0 var(--app-background-color),
-            0.5rem 0 var(--app-background-color);
     }
 }
 </style>
