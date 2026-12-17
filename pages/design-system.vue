@@ -779,7 +779,7 @@
                                     620 g
                                 </span>
                                 <span
-                                    class="inline-flex items-center gap-1 text-xs font-medium text-eg-blue-700 bg-eg-blue-100 border border-eg-blue-200 rounded-md px-2.5 py-1"
+                                    class="inline-flex items-center gap-1 text-sm font-normal text-eg-blue-700 bg-eg-blue-100 rounded-md px-2.5 py-0.5"
                                 >
                                     <UIcon
                                         name="i-material-symbols-light-public"
@@ -788,9 +788,14 @@
                                     公開行程
                                 </span>
                                 <span
-                                    class="text-xs font-medium text-color-light bg-surface-subtle border border-surface-border rounded-md px-2.5 py-1 tabular-nums"
+                                    class="text-sm font-normal text-color-light bg-surface-subtle rounded-md px-2.5 py-0.5 tabular-nums"
                                 >
                                     14 件裝備
+                                </span>
+                                <span
+                                    class="text-sm font-normal text-color-light bg-surface-subtle rounded-md px-2.5 py-0.5"
+                                >
+                                    已損壞
                                 </span>
                             </div>
                         </div>
@@ -807,7 +812,7 @@
                                 <p class="text-xs text-color-light mt-0.5">
                                     保留裝備卡片的瀏覽溫度與呼吸感，移除陰影改採
                                     1px 暖灰細框線與卡片內細分隔底欄；與行程卡片統一採用「框線加深
-                                    + 標題轉天空藍 + 圖片微縮放」的 Hover 邏輯。
+                                    + 極淡暖底（eg-brown-50）+ 標題轉天空藍」的柔和 Hover 邏輯。
                                 </p>
                             </div>
                         </div>
@@ -888,8 +893,8 @@
                             </h3>
                             <p class="text-xs text-color-light mt-0.5">
                                 以照片為主的瀏覽型頁面（如
-                                /trips、公開行程）保留卡片結構，但移除陰影並以邊框變深與圖片微縮放提供
-                                hover 回饋。
+                                /trips、公開行程）保留卡片結構，移除陰影改採 1px
+                                暖灰細框線與柔和 Hover 漸變。
                             </p>
                         </div>
 
@@ -901,7 +906,7 @@
                                     class="aspect-[2/1] bg-eg-brown-200/70 relative overflow-hidden flex items-center justify-center"
                                 >
                                     <div
-                                        class="flex flex-col items-center gap-1 text-eg-brown-500 transition-transform duration-300 group-hover:scale-105"
+                                        class="flex flex-col items-center gap-1 text-eg-brown-500"
                                     >
                                         <UIcon
                                             name="i-material-symbols-light-landscape-outline-rounded"
@@ -1257,7 +1262,7 @@
                                 <div class="my-1 h-px bg-surface-border" />
                                 <button
                                     type="button"
-                                    class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-base text-danger hover:bg-red-50 active:bg-red-100/80 transition-colors cursor-pointer text-left"
+                                    class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-base text-danger hover:bg-[#fdf4f3] active:bg-[#fae8e6] transition-colors cursor-pointer text-left"
                                     @click="isDemoDrawerOpen = false"
                                 >
                                     <UIcon
@@ -1641,7 +1646,7 @@ const surfaceTokens = [
     { label: '主要區塊', name: '--surface-card', hex: '#ffffff' },
     { label: '柔和底色', name: '--surface-subtle', hex: '#f2f0ec' },
     { label: '細框線', name: '--surface-border', hex: '#e6e2da' },
-    { label: '強化框線', name: '--surface-border-strong', hex: '#d5cdc3' },
+    { label: '強化框線', name: '--surface-border-strong', hex: '#b8aea0' },
     { label: '主文字', name: '--text-color', hex: '#2b2622' },
     { label: '次要文字', name: '--text-color-light', hex: '#665f58' },
     { label: '輔助文字', name: '--text-color-lighter', hex: '#8f877e' },

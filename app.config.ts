@@ -68,6 +68,21 @@ export default defineAppConfig({
                     class: 'text-eg-blue-600 hover:bg-eg-blue-100 active:bg-eg-blue-200/70',
                 },
                 {
+                    color: 'error',
+                    variant: 'soft',
+                    class: 'bg-[#fdf4f3] text-[#a8524d] hover:bg-[#fae8e6]',
+                },
+                {
+                    color: 'error',
+                    variant: 'ghost',
+                    class: 'text-[#a8524d] hover:bg-[#fdf4f3]',
+                },
+                {
+                    color: 'error',
+                    variant: 'solid',
+                    class: 'bg-[#a8524d] text-white hover:bg-[#934540]',
+                },
+                {
                     size: 'md',
                     square: true,
                     class: 'p-0 size-10 justify-center',
@@ -198,6 +213,16 @@ export default defineAppConfig({
                     },
                 },
             },
+            compoundVariants: [
+                {
+                    color: 'error',
+                    class: {
+                        item: 'text-[#a8524d] data-highlighted:text-[#a8524d] data-highlighted:before:bg-[#fdf4f3] hover:before:bg-[#fdf4f3]',
+                        itemLeadingIcon:
+                            'text-[#a8524d]/80 group-data-highlighted:text-[#a8524d]',
+                    },
+                },
+            ],
         },
         modal: {
             slots: {
@@ -205,6 +230,7 @@ export default defineAppConfig({
                 title: 'text-xl font-semibold text-color leading-7 pr-10',
                 description: 'mt-1 text-sm text-color-light',
                 close: 'absolute top-3.5 end-4',
+                footer: 'flex items-center justify-end gap-2.5 p-4 sm:px-6',
             },
             variants: {
                 overlay: {
@@ -253,6 +279,51 @@ export default defineAppConfig({
                 base: 'cursor-pointer',
                 label: 'cursor-pointer text-base text-color',
             },
+        },
+        inputMenu: {
+            slots: {
+                base: 'w-full rounded-lg border-0 appearance-none placeholder:text-color-lighter disabled:cursor-not-allowed disabled:opacity-75 transition-colors',
+                content:
+                    'max-h-[min(16rem,var(--reka-combobox-content-available-height,16rem))] min-w-(--reka-combobox-trigger-width) w-auto bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border overflow-hidden data-[state=open]:animate-[scale-in_100ms_var(--ease-out)] data-[state=closed]:animate-[scale-out_100ms_var(--ease-out)] origin-(--reka-combobox-content-transform-origin) pointer-events-auto flex flex-col',
+                group: 'p-1.5 isolate flex flex-col gap-0.5',
+                item: 'group relative w-full flex items-center select-none outline-none cursor-pointer before:absolute before:z-[-1] before:inset-px before:rounded-lg data-disabled:cursor-not-allowed data-disabled:opacity-60 text-color data-highlighted:not-data-disabled:text-color data-highlighted:not-data-disabled:before:bg-eg-brown-200/55 hover:before:bg-eg-brown-200/55 transition-colors before:transition-colors',
+                itemLeadingIcon:
+                    'shrink-0 text-color-lighter group-data-highlighted:not-group-data-disabled:text-color-light transition-colors',
+            },
+            variants: {
+                variant: {
+                    outline: sharedFieldOutline,
+                },
+                size: {
+                    md: {
+                        base: 'h-10 px-3.5 text-base leading-6 gap-2',
+                        item: 'px-3 py-2.5 text-base gap-3',
+                        itemLeadingIcon: 'size-5',
+                    },
+                    lg: {
+                        base: 'h-11 px-3.5 text-base leading-6 gap-2',
+                        item: 'px-3 py-2.5 text-base gap-3',
+                        itemLeadingIcon: 'size-5',
+                    },
+                },
+            },
+            compoundVariants: [
+                {
+                    color: 'primary',
+                    variant: ['outline', 'subtle'],
+                    class: sharedFieldFocus,
+                },
+                {
+                    fixed: false,
+                    size: 'md',
+                    class: 'md:text-base',
+                },
+                {
+                    fixed: false,
+                    size: 'lg',
+                    class: 'md:text-base',
+                },
+            ],
         },
         textarea: {
             slots: {

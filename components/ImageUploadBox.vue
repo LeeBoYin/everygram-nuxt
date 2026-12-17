@@ -37,13 +37,9 @@
             />
         </div>
         <div
-            v-else-if="!isLoading && selectedFile"
-            class="absolute top-1 right-1 p-1 rounded-md bg-surface-card/85 text-color-light hover:text-color cursor-pointer"
-            @click.stop="
-                () => {
-                    !isLoading && onRemoveFile();
-                }
-            "
+            v-else-if="!isLoading && displayImageUrl"
+            class="absolute top-1 right-1 p-1 rounded-md bg-surface-card/90 text-color-light hover:text-color border border-surface-border/70 cursor-pointer transition-colors"
+            @click.stop="handleRemove"
         >
             <UIcon
                 name="i-material-symbols-light-close-rounded"
@@ -73,6 +69,15 @@ const emit = defineEmits<{
     'file-compressed': [file: Blob];
     'file-removed': [];
 }>();
+const isRemoved = ref(false);
+
+watch(
+    () => props.imageUrl,
+    () => {
+        isRemoved.value = false;
+    },
+);
+
 const {
     fileInput,
     selectedFile,
@@ -87,6 +92,7 @@ const {
 } = useImageUpload({
     ...props.compressorOptions,
     onFileCompressed: (file) => {
+        isRemoved.value = false;
         emit('file-compressed', file);
     },
     onFileRemoved: () => {
@@ -94,8 +100,18 @@ const {
     },
 });
 
-const displayImageUrl = computed(
-    () => selectedFilePath.value || props.imageUrl,
+const handleRemove = () => {
+    if (props.isLoading) return;
+    if (selectedFile.value) {
+        onRemoveFile();
+    } else {
+        isRemoved.value = true;
+        emit('file-removed');
+    }
+};
+
+const displayImageUrl = computed(() =>
+    isRemoved.value ? '' : selectedFilePath.value || props.imageUrl,
 );
 </script>
 

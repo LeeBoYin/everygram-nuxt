@@ -7,7 +7,7 @@
         <span
             :class="[
                 'archived-gear-tag inline-flex items-center rounded-md px-2.5 py-0.5 font-normal',
-                'bg-surface-subtle text-color-light border border-surface-border',
+                'bg-surface-subtle text-color-light',
                 size ? `text-${size}` : 'text-sm',
             ]"
         >

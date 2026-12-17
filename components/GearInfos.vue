@@ -2,7 +2,10 @@
     <div class="gear-infos flex items-center gap-1.5 tabular-nums">
         <template v-for="(infoComponent, index) in infoComponents" :key="index">
             <span
-                v-if="index > 0"
+                v-if="
+                    index > 0 &&
+                    infoComponents[index - 1]?.key !== 'category-avatar'
+                "
                 class="text-color-lightest select-none"
                 aria-hidden="true"
                 >·</span
@@ -134,7 +137,10 @@ function getInfoComponent(
 
 const infoComponents = computed(() => {
     return props.infos
-        .map((info) => getInfoComponent(props.gear, info))
+        .map((info) => {
+            const comp = getInfoComponent(props.gear, info);
+            return comp ? { ...comp, key: info } : null;
+        })
         .filter((infoComponent) => infoComponent !== null);
 });
 </script>

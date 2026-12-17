@@ -9,12 +9,20 @@
     >
         <template v-if="isOpenGearCardDialog && displayingGear" #content>
             <div class="flex flex-col rounded-xl overflow-auto bg-surface-overlay">
-                <!-- show a square placeholder with loading -->
+                <!-- placeholder when no photo, or skeleton while loading -->
                 <div
-                    v-if="!isImgLoaded || !displayImageUrl"
+                    v-if="!displayImageUrl"
+                    class="w-full aspect-[2/1] bg-surface-subtle flex items-center justify-center text-color-lightest"
+                >
+                    <span class="material-symbols-outlined text-5xl">
+                        {{ constants.GEAR_CATEGORIES[displayingGear.category].icon }}
+                    </span>
+                </div>
+                <div
+                    v-else-if="!isImgLoaded"
                     class="gear-card-dialog__loading"
                 >
-                    <USkeleton class="w-full h-full" />
+                    <USkeleton class="w-full h-full animate-eg-skeleton bg-surface-subtle" />
                 </div>
                 <img
                     v-if="displayImageUrl"

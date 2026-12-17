@@ -61,6 +61,7 @@
                 props.actions.includes('delete') && {
                     icon: 'i-material-symbols-light-delete-outline-rounded',
                     label: $t('ACTION_DELETE'),
+                    color: 'error',
                     command: () => emit('gear-delete', props.gear),
                 },
             ]) as AppMenuItem[]

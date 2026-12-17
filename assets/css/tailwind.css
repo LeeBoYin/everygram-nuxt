@@ -95,11 +95,12 @@
     --surface-subtle: #f2f0ec;
     --surface-overlay: #ffffff;
     --surface-border: #e6e2da;
-    --surface-border-strong: #d5cdc3;
+    --surface-border-strong: #b8aea0;
     --surface-hover: #f5f3ef;
     --ui-border: var(--surface-border);
     --ui-border-accented: var(--surface-border);
-    --red-700: #c93b3b;
+    --red-700: #a8524d;
+    --ui-error: #a8524d;
 }
 
 .dark {

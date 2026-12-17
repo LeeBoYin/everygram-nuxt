@@ -5,7 +5,10 @@
             readonly
             :placeholder="placeholder"
             :class="['cursor-pointer', inputClass]"
-            :ui="{ base: 'cursor-pointer' }"
+            :ui="{
+                base: 'cursor-pointer text-left ps-10',
+                leading: 'ps-3',
+            }"
             icon="i-material-symbols-light-calendar-today-outline-rounded"
             @click="isOpen = true"
         >

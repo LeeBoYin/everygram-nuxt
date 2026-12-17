@@ -23,7 +23,12 @@
                     <UIcon
                         v-if="item.icon"
                         :name="item.icon"
-                        class="shrink-0 size-5 text-color-lighter group-data-highlighted:text-color-light transition-colors"
+                        :class="[
+                            'shrink-0 size-5 transition-colors',
+                            item.color === 'error'
+                                ? 'text-danger opacity-80'
+                                : 'text-color-lighter group-data-highlighted:text-color-light',
+                        ]"
                     />
                     <i
                         v-else-if="item.piIcon"
@@ -89,15 +94,19 @@ const triggerIconName = computed(() => {
     return undefined;
 });
 
-const dropdownItems = computed(() =>
-    props.items.map((item) => ({
+const dropdownItems = computed(() => {
+    const mapItem = (item: AppMenuItem) => ({
         label: item.label,
         icon: item.icon?.startsWith('i-') ? item.icon : undefined,
         piIcon:
             item.icon && !item.icon.startsWith('i-') ? item.icon : undefined,
+        color: item.color,
         onSelect: () => item.command?.(),
-    })),
-);
+    });
+    const normal = props.items.filter((i) => i.color !== 'error').map(mapItem);
+    const danger = props.items.filter((i) => i.color === 'error').map(mapItem);
+    return danger.length ? [normal, danger] : normal;
+});
 
 // mobile menu
 const isOpenBottomMenu = ref(false);

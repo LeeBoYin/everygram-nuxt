@@ -7,7 +7,7 @@
                 'w-12 h-12': !size || size === 'xs',
                 'w-16 h-16': size === 'sm',
                 'w-24 h-24': size === 'md',
-                'gear-photo--enlargable cursor-pointer': isEnlargable,
+                'cursor-pointer': isEnlargable,
             },
         ]"
         :role="isEnlargable ? 'button' : undefined"
@@ -17,14 +17,12 @@
             v-if="displayImageUrl"
             :src="displayImageUrl"
             :alt="gear.name"
-            class="gear-photo__img transition-transform duration-300 group-hover:scale-105"
+            class="gear-photo__img"
             loading="lazy"
         />
-        <span
-            v-else
-            class="material-symbols-outlined text-2xl transition-transform duration-300 group-hover:scale-105"
-            >{{ gearCategoryIcon }}</span
-        >
+        <span v-else class="material-symbols-outlined text-2xl">{{
+            gearCategoryIcon
+        }}</span>
     </div>
 </template>
 
@@ -53,10 +51,6 @@ const isEnlargable = computed(() => {
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform 0.1s ease-out;
-    }
-    &--enlargable:hover &__img {
-        transform: scale(1.1);
     }
 }
 </style>
