@@ -1,5 +1,6 @@
 @layer theme, base, primevue, components, utilities;
 @import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
     --color-primary: var(--primary-color);
@@ -40,6 +41,10 @@
 
 @utility text-color-lightest {
     color: var(--text-color-lightest);
+}
+
+@utility text-muted-color {
+    color: var(--text-color-secondary);
 }
 
 @utility border-color {

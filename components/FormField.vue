@@ -1,6 +1,6 @@
 <template>
-    <div class="form-field field">
-        <label>
+    <div class="form-field mb-4">
+        <label class="inline-block mb-2">
             {{ label }}
             <span v-if="required" class="text-danger">*</span>
         </label>

@@ -1,11 +1,13 @@
 <template>
     <div :class="['key-feature', { 'key-feature--reverse': reverse }]">
-        <div
-            :class="['grid grid-nogutter', { 'lg:flex-row-reverse': reverse }]"
-        >
+        <div class="grid grid-cols-12">
             <!-- text -->
-            <div v-if="reverse" class="lg:col-start-2"></div>
-            <div :class="['col-12 lg:col-start-2 lg:col-4']">
+            <div
+                :class="[
+                    'col-span-12 lg:col-span-4',
+                    reverse ? 'lg:order-2 lg:col-start-8' : 'lg:col-start-2',
+                ]"
+            >
                 <div
                     class="h-full flex flex-col justify-center items-start p-4 lg:p-0"
                 >
@@ -27,7 +29,12 @@
                 </div>
             </div>
             <!-- image -->
-            <div :class="['col-12 lg:col-6', { 'lg:col-offset-1': !reverse }]">
+            <div
+                :class="[
+                    'col-span-12 lg:col-span-6',
+                    reverse ? 'lg:order-1' : 'lg:col-start-7',
+                ]"
+            >
                 <div class="key-feature__img p-4 lg:p-0">
                     <picture>
                         <source

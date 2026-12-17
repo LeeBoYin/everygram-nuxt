@@ -44,7 +44,7 @@
         </div>
         <div
             v-if="wornGears.length"
-            class="flex flex-col gap-4 p-4 bg-white lg:rounded-b-md border-top-solid border-t border-surface-200 dark:border-surface-600"
+            class="flex flex-col gap-4 p-4 bg-white lg:rounded-b-md border-solid border-t border-surface-200 dark:border-surface-600"
         >
             <div
                 class="bg-surface-100 dark:bg-surface-700 px-4 py-2 rounded-md"

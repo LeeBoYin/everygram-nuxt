@@ -2,7 +2,7 @@
     <GearCardHorizontal
         :gear="gear"
         :class="[
-            'cursor-pointer user-select-none',
+            'cursor-pointer select-none',
             'hover:shadow-md',
             { 'gear-card-horizontal--not-selected': !selected },
         ]"

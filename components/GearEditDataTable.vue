@@ -19,7 +19,7 @@
         <PrimeColumn
             field="name"
             :header="$t('LABEL_NAME')"
-            :class="['hover:surface-50']"
+            :class="['hover:bg-surface-50']"
         >
             <template #body="{ data }">
                 <GearNameWithBrand :gear="data">
@@ -45,7 +45,7 @@
         <PrimeColumn
             field="weight"
             :header="$t('LABEL_WEIGHT')"
-            :class="['text-right whitespace-nowrap w-32 hover:surface-50']"
+            :class="['text-right whitespace-nowrap w-32 hover:bg-surface-50']"
         >
             <template #body="{ data }">
                 {{ data.weight ? formatWeight(data.weight) : '-' }}
