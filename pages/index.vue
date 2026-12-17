@@ -4,23 +4,29 @@
         color-reverse
     >
         <template #actions>
-            <PrimeButton
-                icon="pi pi-language"
-                severity="contrast"
+            <UButton
+                color="neutral"
                 :label="localeToLabel(getCurrentLocale())"
-                text
+                variant="ghost"
                 @click="isOpenLocaleMenuDialog = true"
-            />
+            >
+                <template #leading>
+                    <i class="pi pi-language" />
+                </template>
+            </UButton>
         </template>
         <template #mobile-actions>
-            <PrimeButton
-                icon="pi pi-language"
-                severity="contrast"
+            <UButton
+                color="neutral"
                 :label="localeToLabel(getCurrentLocale())"
-                text
-                size="small"
+                variant="ghost"
+                size="sm"
                 @click="isOpenLocaleMenuBottomSheet = true"
-            />
+            >
+                <template #leading>
+                    <i class="pi pi-language" />
+                </template>
+            </UButton>
         </template>
     </AppHeader>
     <HomeHero ref="heroRef" @see-key-features="onSeeFeatures" />
@@ -101,14 +107,16 @@
                             )
                     "
                 >
-                    <PrimeButton
+                    <UButton
                         :label="$t('ACTION_SEE_TRIP_SHARE_EXAMPLE')"
-                        icon="pi pi-arrow-right"
-                        icon-pos="right"
-                        severity="secondary"
-                        outlined
-                        rounded
-                    />
+                        color="secondary"
+                        variant="outline"
+                        class="rounded-full"
+                    >
+                        <template #trailing>
+                            <i class="pi pi-arrow-right" />
+                        </template>
+                    </UButton>
                 </NuxtLink>
             </template>
         </HomeKeyFeature>

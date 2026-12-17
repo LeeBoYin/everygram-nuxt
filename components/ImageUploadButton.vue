@@ -1,17 +1,27 @@
 <template>
-    <PrimeButton
-        rounded
-        icon="pi pi-image"
-        icon-pos="left"
+    <UButton
+        class="rounded-full"
         :label="label || $t('ACTION_UPLOAD_PHOTO')"
         :loading="isUploading || isCompressing"
         :disabled="isUploading || isCompressing"
-        :severity="severity"
+        :color="
+            severity === 'secondary'
+                ? 'secondary'
+                : severity === 'danger'
+                  ? 'error'
+                  : severity === 'contrast'
+                    ? 'neutral'
+                    : 'primary'
+        "
         @dragover.prevent="onDragOver"
         @dragleave.prevent="onDragLeave"
         @drop.prevent="onDrop"
         @click="() => !isUploading && !isCompressing && openFilePicker()"
-    />
+    >
+        <template #leading>
+            <i class="pi pi-image" />
+        </template>
+    </UButton>
     <input
         ref="fileInput"
         type="file"

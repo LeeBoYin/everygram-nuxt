@@ -1,14 +1,16 @@
 <template>
-    <PrimeButton
+    <UButton
         type="button"
         @click="isOpen = !isOpen"
-        icon="pi pi-bars"
         aria-haspopup="true"
         aria-controls="user-mobile-menu"
-        text
-        rounded
-        size="small"
-    />
+        variant="ghost"
+        size="sm"
+        square
+        class="rounded-full"
+    >
+        <i class="pi pi-bars" />
+    </UButton>
     <USlideover v-model:open="isOpen" side="right">
         <template #header>
             <div class="user-menu flex gap-2 items-center">
@@ -36,9 +38,9 @@
                             }
                         "
                     >
-                        <PrimeButton
+                        <UButton
                             :class="[
-                                'text-left w-full',
+                                'justify-start w-full',
                                 'user-mobile-menu__button',
                                 {
                                     'user-mobile-menu__button--active':
@@ -47,14 +49,14 @@
                                 },
                             ]"
                             :label="$t('PAGE_TRIPS')"
-                            text
+                            variant="ghost"
                         >
-                            <template #icon>
-                                <span class="material-symbols-outlined mr-2"
+                            <template #leading>
+                                <span class="material-symbols-outlined mr-1"
                                     >landscape</span
                                 >
                             </template>
-                        </PrimeButton>
+                        </UButton>
                     </NuxtLink>
                     <NuxtLink
                         to="/gears"
@@ -65,9 +67,9 @@
                             }
                         "
                     >
-                        <PrimeButton
+                        <UButton
                             :class="[
-                                'text-left w-full',
+                                'justify-start w-full',
                                 'user-mobile-menu__button',
                                 {
                                     'user-mobile-menu__button--active':
@@ -75,26 +77,25 @@
                                 },
                             ]"
                             :label="$t('PAGE_GEARS')"
-                            text
+                            variant="ghost"
                         >
-                            <template #icon>
-                                <span class="material-symbols-outlined mr-2"
+                            <template #leading>
+                                <span class="material-symbols-outlined mr-1"
                                     >category</span
                                 >
                             </template>
-                        </PrimeButton>
+                        </UButton>
                     </NuxtLink>
                 </div>
                 <div class="flex flex-col gap-2">
-                    <PrimeButton
-                        :class="['text-left', 'user-mobile-menu__button']"
+                    <UButton
+                        :class="['justify-start', 'user-mobile-menu__button']"
                         :label="
                             $t('LABEL_LOCALE_CURRENT', {
                                 locale: localeToLabel(getCurrentLocale()),
                             })
                         "
-                        icon="pi pi-language"
-                        text
+                        variant="ghost"
                         @click="
                             () => {
                                 isOpenLocaleMenu = true;
@@ -102,14 +103,20 @@
                             }
                         "
                     >
-                    </PrimeButton>
-                    <PrimeButton
-                        :class="['text-left', 'user-mobile-menu__button']"
+                        <template #leading>
+                            <i class="pi pi-language" />
+                        </template>
+                    </UButton>
+                    <UButton
+                        :class="['justify-start', 'user-mobile-menu__button']"
                         :label="$t('ACTION_SIGN_OUT')"
-                        icon="pi pi-sign-out"
-                        text
+                        variant="ghost"
                         @click="onSignOut"
-                    />
+                    >
+                        <template #leading>
+                            <i class="pi pi-sign-out" />
+                        </template>
+                    </UButton>
                 </div>
             </div>
         </template>

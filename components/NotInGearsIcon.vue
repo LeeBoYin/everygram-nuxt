@@ -1,14 +1,10 @@
 <template>
-    <div
-        class="not-in-gears-icon"
-        v-tooltip.bottom="{
-            value: $t('INFO_NOT_IN_GEARS'),
-            class: 'text-xs',
-        }"
-    >
-        <span class="material-symbols-outlined">category</span>
-        <span class="slash"></span>
-    </div>
+    <UTooltip :text="$t('INFO_NOT_IN_GEARS')" :content="{ side: 'bottom' }">
+        <div class="not-in-gears-icon">
+            <span class="material-symbols-outlined">category</span>
+            <span class="slash"></span>
+        </div>
+    </UTooltip>
 </template>
 
 <style lang="scss">

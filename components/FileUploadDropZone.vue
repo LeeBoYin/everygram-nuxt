@@ -19,14 +19,17 @@
             "
         >
             {{ description || $t('INFO_DROP_FILE_HERE') }}
-            <PrimeButton
+            <UButton
                 :label="buttonLabel || $t('ACTION_UPLOAD_FILE')"
-                icon="pi pi-upload"
-                rounded
-                outlined
+                variant="outline"
+                class="rounded-full"
                 :loading="isLoading"
                 :disabled="isLoading"
-            />
+            >
+                <template #leading>
+                    <i class="pi pi-upload" />
+                </template>
+            </UButton>
         </div>
         <input
             type="file"

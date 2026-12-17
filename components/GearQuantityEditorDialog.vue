@@ -21,16 +21,16 @@
         </template>
         <template #footer>
             <div class="flex justify-end gap-2 w-full">
-                <PrimeButton
+                <UButton
                     :label="$t('ACTION_CANCEL')"
-                    text
-                    rounded
-                    severity="secondary"
+                    variant="ghost"
+                    color="neutral"
+                    class="rounded-full"
                     @click="onCancel"
                 />
-                <PrimeButton
+                <UButton
                     :label="$t('ACTION_SAVE')"
-                    rounded
+                    class="rounded-full"
                     @click="onSubmit"
                 />
             </div>

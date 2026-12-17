@@ -11,15 +11,15 @@
                 <div
                     class="h-full flex flex-col justify-center items-start p-4 lg:p-0"
                 >
-                    <PrimeTag
-                        class="p-tag-primary-light flex items-center gap-2 p-2 mb-4"
+                    <UBadge
+                        class="bg-eg-brown-200 text-eg-brown-600 flex items-center gap-2 p-2 mb-4"
                     >
                         <img
                             src="/image/key-feature-stars.svg"
                             alt="Key Feature"
                         />
-                        <span class="text-sm">KEY FEATURE</span>
-                    </PrimeTag>
+                        <span class="text-sm font-bold">KEY FEATURE</span>
+                    </UBadge>
                     <h2 class="text-3xl lg:text-5xl mb-6">
                         <slot name="title" />
                     </h2>

@@ -1,12 +1,11 @@
 <template>
-    <InlineText
+    <UTooltip
         v-if="formattedString"
-        :text="formattedString"
-        v-tooltip.bottom="{
-            value: formatDateString(date),
-            class: 'text-xs',
-        }"
-    />
+        :text="formatDateString(date)"
+        :content="{ side: 'bottom' }"
+    >
+        <InlineText :text="formattedString" />
+    </UTooltip>
 </template>
 
 <script lang="ts" setup>

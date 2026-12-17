@@ -7,9 +7,10 @@
             },
         ]"
     >
-        <PrimeImage
+        <img
             :src="imageSrc"
-            class="w-full max-w-80 mb-4 text-center"
+            :alt="title"
+            class="w-full max-w-80 mb-4 object-contain"
             width="240"
             height="240"
         />

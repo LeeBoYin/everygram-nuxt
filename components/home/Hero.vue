@@ -25,15 +25,17 @@
                                 rounded
                                 container-name="hero"
                             />
-                            <PrimeButton
-                                severity="contrast"
-                                rounded
-                                outlined
+                            <UButton
+                                color="neutral"
+                                variant="outline"
+                                class="rounded-full"
                                 :label="$t('ACTION_SEE_KEY_FEATURES')"
-                                icon="pi pi-arrow-down"
-                                icon-pos="left"
                                 @click="() => emit('see-key-features')"
-                            />
+                            >
+                                <template #leading>
+                                    <i class="pi pi-arrow-down" />
+                                </template>
+                            </UButton>
                         </div>
                     </div>
                 </div>

@@ -41,13 +41,11 @@
                                 : $t('LABEL_TRIP_DATE')
                         "
                     >
-                        <PrimeSelectButton
+                        <SegmentedSelect
                             v-model="formState.dateMode"
                             :options="dateModeOptions"
-                            optionLabel="label"
-                            optionValue="value"
-                            aria-labelledby="Date Mode"
-                            class="mb-2 p-selectbutton--stretch"
+                            stretch
+                            class="mb-2 w-full"
                         />
                         <div
                             v-if="formState.dateMode === 'multi'"
@@ -102,25 +100,29 @@
             </div>
         </template>
         <template #footer>
-            <PrimeButton
-                :label="$t('ACTION_CANCEL')"
-                text
-                rounded
-                severity="secondary"
-                :disabled="isSaving"
-                @click="
-                    () => {
-                        $emit('cancel');
-                        onCancelEditTrip();
-                    }
-                "
-            />
-            <PrimeButton
-                rounded
-                :label="editingTrip ? $t('ACTION_SAVE') : $t('ACTION_CREATE')"
-                :loading="isSaving"
-                @click="onSubmit()"
-            />
+            <div class="flex justify-end gap-2 w-full">
+                <UButton
+                    :label="$t('ACTION_CANCEL')"
+                    variant="ghost"
+                    color="neutral"
+                    class="rounded-full"
+                    :disabled="isSaving"
+                    @click="
+                        () => {
+                            $emit('cancel');
+                            onCancelEditTrip();
+                        }
+                    "
+                />
+                <UButton
+                    class="rounded-full"
+                    :label="
+                        editingTrip ? $t('ACTION_SAVE') : $t('ACTION_CREATE')
+                    "
+                    :loading="isSaving"
+                    @click="onSubmit()"
+                />
+            </div>
         </template>
     </UModal>
 </template>

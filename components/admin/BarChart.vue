@@ -6,7 +6,7 @@
         role="img"
         :aria-label="labels.join('、')"
     >
-        <PrimeChart
+        <AdminBaseChart
             type="bar"
             :data="chartData"
             :options="CHART_OPTIONS"
@@ -23,9 +23,9 @@ const BAR_COLOR = '#7e6e58';
 
 // must not change, PrimeVue re-creates the chart when the options change
 const CHART_OPTIONS = {
-    indexAxis: 'y',
+    indexAxis: 'y' as const,
     maintainAspectRatio: false,
-    animation: false,
+    animation: false as const,
     plugins: { legend: { display: false } },
     scales: {
         x: {

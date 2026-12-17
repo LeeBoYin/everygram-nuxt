@@ -35,35 +35,43 @@
                         <div class="flex items-center gap-2">
                             <!-- view archive -->
                             <NuxtLink to="/archived-gears">
-                                <PrimeButton
-                                    severity="secondary"
-                                    rounded
-                                    :text="isLargeScreen"
-                                    :outlined="!isLargeScreen"
+                                <UButton
+                                    color="secondary"
+                                    :variant="
+                                        isLargeScreen ? 'ghost' : 'outline'
+                                    "
+                                    :square="!isLargeScreen"
+                                    class="rounded-full"
                                     :label="
                                         isLargeScreen
                                             ? $t('ACTION_VIEW_ARCHIVES')
-                                            : ''
+                                            : undefined
                                     "
-                                    icon="pi pi-box"
-                                />
+                                >
+                                    <template #leading>
+                                        <i class="pi pi-box" />
+                                    </template>
+                                </UButton>
                             </NuxtLink>
                             <!-- import gears -->
                             <ImportGearsButton
                                 :type="isLargeScreen ? 'text' : 'icon'"
                             />
                             <!-- create gear -->
-                            <PrimeButton
-                                severity="secondary"
-                                rounded
+                            <UButton
+                                color="secondary"
+                                class="rounded-full"
                                 :label="
                                     isLargeScreen
                                         ? $t('ACTION_CREATE_GEAR')
                                         : $t('ACTION_CREATE')
                                 "
-                                icon="pi pi-plus"
                                 @click="() => onCreateGear()"
-                            />
+                            >
+                                <template #leading>
+                                    <i class="pi pi-plus" />
+                                </template>
+                            </UButton>
                         </div>
                     </div>
                     <SearchTextInput
@@ -87,26 +95,26 @@
                     class="flex flex-col gap-1 items-start sticky z-10"
                     style="top: var(--app-header-height)"
                 >
-                    <PrimeButton
+                    <UButton
                         v-for="category in displayGearCategories"
                         :key="category"
                         :label="`${gearCategoryToLabel(category)} (${gearsGroupByCategory[category]?.length || 0})`"
-                        text
-                        size="small"
+                        variant="ghost"
+                        size="sm"
                         :class="[
-                            'py-2 text-color text-left w-full',
+                            'py-2 text-color justify-start text-left w-full',
                             { 'opacity-50': !gearsGroupByCategory[category] },
                         ]"
                         @click="scrollToCategory(category)"
                     >
-                        <template #icon>
+                        <template #leading>
                             <GearCategoryAvatar
                                 :category="category"
                                 size="medium"
-                                class="mr-4 flex-none"
+                                class="mr-3 flex-none"
                             />
                         </template>
-                    </PrimeButton>
+                    </UButton>
                 </div>
             </div>
             <!-- main -->
@@ -211,13 +219,16 @@
         image-src="/image/empty-gear.jpg"
     >
         <template #actions>
-            <PrimeButton
-                severity="secondary"
-                rounded
+            <UButton
+                color="secondary"
+                class="rounded-full"
                 :label="$t('ACTION_CREATE_GEAR')"
-                icon="pi pi-plus"
                 @click="() => onCreateGear()"
-            />
+            >
+                <template #leading>
+                    <i class="pi pi-plus" />
+                </template>
+            </UButton>
             <ImportGearsButton type="text" />
         </template>
     </EmptyState>

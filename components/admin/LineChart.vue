@@ -1,7 +1,7 @@
 <template>
     <p v-if="!months.length" class="m-0 text-muted-color">沒有資料</p>
     <div v-else class="h-60" role="img" :aria-label="description">
-        <PrimeChart
+        <AdminBaseChart
             type="line"
             :data="chartData"
             :options="CHART_OPTIONS"
@@ -17,9 +17,9 @@ const LINE_COLOR = '#7e6e58';
 // must not change, PrimeVue re-creates the chart when the options change
 const CHART_OPTIONS = {
     maintainAspectRatio: false,
-    animation: false,
+    animation: false as const,
     // show the value of the nearest month without hitting the point
-    interaction: { mode: 'index', intersect: false },
+    interaction: { mode: 'index' as const, intersect: false },
     plugins: { legend: { display: false } },
     scales: {
         x: { grid: { display: false } },

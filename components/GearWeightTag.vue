@@ -1,7 +1,11 @@
 <template>
-    <PrimeTag :class="['gear-weight-tag', size && `text-${size}`]">
+    <UBadge
+        color="neutral"
+        variant="soft"
+        :class="['gear-weight-tag font-normal', size && `text-${size}`]"
+    >
         {{ formattedWeight }}
-    </PrimeTag>
+    </UBadge>
 </template>
 
 <script setup lang="ts">
@@ -17,7 +21,6 @@ const formattedWeight = computed(() =>
 
 <style lang="scss">
 .gear-weight-tag {
-    font-weight: normal;
     background-color: var(--surface-100);
     color: var(--text-color);
 }

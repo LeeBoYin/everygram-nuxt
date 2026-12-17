@@ -15,19 +15,17 @@
             ]"
         >
             <!-- photo -->
-            <PrimeSkeleton
-                :class="[isLargeScreen ? 'w-6rem h-6rem' : 'w-4rem h-4rem']"
-            />
+            <USkeleton :class="[isLargeScreen ? 'w-24 h-24' : 'w-16 h-16']" />
             <!-- brand and name -->
             <div class="flex flex-col gap-2">
-                <PrimeSkeleton height="0.75rem" width="4rem" />
-                <PrimeSkeleton height="1rem" width="8rem" />
+                <USkeleton class="h-3 w-16" />
+                <USkeleton class="h-4 w-32" />
             </div>
         </div>
         <!-- bottom infos -->
         <div class="flex items-center justify-between gap-2">
-            <PrimeSkeleton height="1.5rem" width="3rem" />
-            <PrimeSkeleton height="1.5rem" width="4rem" />
+            <USkeleton class="h-6 w-12" />
+            <USkeleton class="h-6 w-16" />
         </div>
     </div>
 </template>

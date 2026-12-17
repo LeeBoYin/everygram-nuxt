@@ -8,14 +8,16 @@
                     <h1 class="error-container__title text-8xl mb-8">
                         {{ error?.statusCode }}
                     </h1>
-                    <PrimeButton
+                    <UButton
                         :label="$t('ACTION_BACK_TO_HOME')"
-                        :icon="`pi pi-arrow-left`"
-                        icon-pos="left"
-                        severity="secondary"
-                        rounded
+                        color="secondary"
+                        class="rounded-full"
                         @click="clearError({ redirect: '/' })"
-                    />
+                    >
+                        <template #leading>
+                            <i class="pi pi-arrow-left" />
+                        </template>
+                    </UButton>
                 </div>
             </div>
         </div>

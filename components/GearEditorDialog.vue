@@ -209,12 +209,12 @@
                 class="self-center w-full"
                 size="sm"
             />
-            <PrimeButton
+            <UButton
                 v-else
                 :label="$t('ACTION_CANCEL')"
-                text
-                rounded
-                severity="secondary"
+                variant="ghost"
+                color="neutral"
+                class="rounded-full"
                 :disabled="isSaving"
                 @click="
                     () => {
@@ -223,11 +223,10 @@
                     }
                 "
             />
-            <PrimeButton
+            <UButton
                 :label="editingGear ? $t('ACTION_SAVE') : $t('ACTION_CREATE')"
-                rounded
+                class="rounded-full shrink-0"
                 :loading="isSaving"
-                class="shrink-0"
                 @click="onSubmit"
             />
         </template>

@@ -23,13 +23,16 @@
             aria-label="角色"
             class="w-56"
         />
-        <PrimeButton
+        <UButton
             type="submit"
             label="新增管理者"
-            icon="pi pi-plus"
             :loading="savingEmail !== null && savingEmail === newEmail.trim()"
             :disabled="!newEmail.trim() || savingEmail !== null"
-        />
+        >
+            <template #leading>
+                <i class="pi pi-plus" />
+            </template>
+        </UButton>
     </form>
 
     <PrimeDataTable
@@ -75,17 +78,20 @@
                 >
                     你自己
                 </span>
-                <PrimeButton
+                <UButton
                     v-else
                     label="移除"
-                    icon="pi pi-trash"
-                    severity="danger"
-                    size="small"
-                    text
+                    color="error"
+                    size="sm"
+                    variant="ghost"
                     :loading="savingEmail === data.email"
                     :disabled="savingEmail !== null"
                     @click="confirmRemove(data)"
-                />
+                >
+                    <template #leading>
+                        <i class="pi pi-trash" />
+                    </template>
+                </UButton>
             </template>
         </PrimeColumn>
     </PrimeDataTable>
@@ -94,13 +100,16 @@
         <p class="mt-0 text-muted-color">
             用現有資料的建立時間，回補每個月新增的使用者、裝備和行程數。可以重複執行，會覆寫上次的結果。已刪除的資料不會算到。
         </p>
-        <PrimeButton
+        <UButton
             label="回補歷史資料"
-            icon="pi pi-history"
-            outlined
+            variant="outline"
             :loading="isBackfilling"
             @click="onBackfill"
-        />
+        >
+            <template #leading>
+                <i class="pi pi-history" />
+            </template>
+        </UButton>
     </AdminCard>
 </template>
 

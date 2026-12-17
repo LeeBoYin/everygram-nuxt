@@ -43,21 +43,21 @@
         </template>
         <template #footer>
             <div class="flex justify-end gap-2 w-full">
-                <PrimeButton
+                <UButton
                     :label="$t('ACTION_CANCEL')"
-                    text
-                    rounded
-                    severity="secondary"
+                    variant="ghost"
+                    color="neutral"
+                    class="rounded-full"
                     :disabled="isSaving"
                     @click="onCancel"
                 />
-                <PrimeButton
+                <UButton
                     :label="
                         isEditingArchivedGear
                             ? $t('ACTION_SAVE')
                             : $t('ACTION_ARCHIVE')
                     "
-                    rounded
+                    class="rounded-full"
                     :loading="isSaving"
                     @click="onSubmit"
                 />

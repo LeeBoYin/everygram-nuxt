@@ -54,13 +54,11 @@
                             : $t('LABEL_TRIP_DATE')
                     "
                 >
-                    <PrimeSelectButton
+                    <SegmentedSelect
                         v-model="formState.dateMode"
                         :options="dateModeOptions"
-                        optionLabel="label"
-                        optionValue="value"
-                        aria-labelledby="Date Mode"
-                        class="mb-2 p-selectbutton--stretch"
+                        stretch
+                        class="mb-2 w-full"
                     />
                     <div
                         v-if="formState.dateMode === 'multi'"
@@ -255,21 +253,24 @@
         </template>
         <template #footer>
             <div class="flex justify-end gap-2 w-full">
-                <PrimeButton
+                <UButton
                     :label="$t('ACTION_CANCEL')"
-                    text
-                    rounded
-                    severity="secondary"
+                    variant="ghost"
+                    color="neutral"
+                    class="rounded-full"
                     :disabled="isSaving"
                     @click="onCancel"
                 />
-                <PrimeButton
-                    rounded
+                <UButton
+                    class="rounded-full"
                     :label="$t('ACTION_CLONE')"
-                    icon="pi pi-copy"
                     :loading="isSaving"
                     @click="onSubmit"
-                />
+                >
+                    <template #leading>
+                        <i class="pi pi-copy" />
+                    </template>
+                </UButton>
             </div>
         </template>
     </UModal>

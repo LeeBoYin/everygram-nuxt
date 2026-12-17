@@ -5,13 +5,16 @@
                 :to="shouldUseHistoryBack ? undefined : backButton.parent"
                 @click="shouldUseHistoryBack && $router.back()"
             >
-                <PrimeButton
-                    icon="pi pi-arrow-left"
+                <UButton
                     :label="backButton.label"
-                    text
-                    rounded
-                    size="small"
-                />
+                    variant="ghost"
+                    size="sm"
+                    class="rounded-full"
+                >
+                    <template #leading>
+                        <i class="pi pi-arrow-left" />
+                    </template>
+                </UButton>
             </NuxtLink>
         </template>
         <template #navigation>

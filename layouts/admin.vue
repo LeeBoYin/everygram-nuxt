@@ -33,14 +33,17 @@
                     <span class="text-sm text-muted-color">
                         最後更新：{{ lastUpdated }}
                     </span>
-                    <PrimeButton
+                    <UButton
                         label="重新計算"
-                        icon="pi pi-refresh"
-                        size="small"
-                        outlined
+                        size="sm"
+                        variant="outline"
                         :loading="isRefreshing"
                         @click="refreshStats"
-                    />
+                    >
+                        <template #leading>
+                            <i class="pi pi-refresh" />
+                        </template>
+                    </UButton>
                 </div>
                 <slot />
             </div>

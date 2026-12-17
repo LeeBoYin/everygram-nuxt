@@ -1,17 +1,17 @@
 <template>
     <UDropdownMenu :items="dropdownItems">
-        <PrimeButton
+        <UButton
             type="button"
             aria-haspopup="true"
             aria-controls="user-menu"
             class="text-color"
-            text
+            variant="ghost"
         >
             <div class="user-menu flex gap-2 items-center w-full">
                 <UserLabel v-if="user" :user="user" avatarSize="sm" />
                 <span class="pi pi-angle-down flex-0"></span>
             </div>
-        </PrimeButton>
+        </UButton>
         <template #item-leading="{ item }">
             <i
                 v-if="item.piIcon"

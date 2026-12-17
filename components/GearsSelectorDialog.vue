@@ -18,13 +18,15 @@
                 >
                     <template v-if="!visibleGears.length" #actions>
                         <NuxtLink to="/gears">
-                            <PrimeButton
+                            <UButton
                                 :label="$t('ACTION_CREATE_GEAR_IN_GEARS')"
-                                rounded
-                                outlined
-                                icon="pi pi-arrow-right"
-                                icon-pos="right"
-                            />
+                                variant="outline"
+                                class="rounded-full"
+                            >
+                                <template #trailing>
+                                    <i class="pi pi-arrow-right" />
+                                </template>
+                            </UButton>
                         </NuxtLink>
                     </template>
                 </EmptyState>
@@ -66,8 +68,8 @@
                         </span>
                     </div>
                     <div class="flex flex-row gap-2">
-                        <PrimeButton
-                            rounded
+                        <UButton
+                            class="rounded-full"
                             :label="actionLabel || $t('ACTION_ADD')"
                             :disabled="!selectedIndices.length"
                             @click="onSubmit()"

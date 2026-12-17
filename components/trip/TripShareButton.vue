@@ -2,43 +2,56 @@
     <div>
         <div v-if="isLargeScreen">
             <UPopover :ui="{ content: 'rounded-lg p-4 w-[30rem]' }">
-                <PrimeButton
+                <UButton
                     type="button"
-                    rounded
-                    :text="text"
-                    :outlined="outlined"
-                    :raised="raised"
-                    :severity="severity"
-                    :size="size"
+                    :variant="text ? 'ghost' : outlined ? 'outline' : 'solid'"
+                    :color="
+                        severity === 'secondary'
+                            ? 'secondary'
+                            : severity === 'danger'
+                              ? 'error'
+                              : severity === 'contrast'
+                                ? 'neutral'
+                                : 'primary'
+                    "
+                    :size="
+                        size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'md'
+                    "
                     :label="$t('ACTION_SHARE')"
+                    class="rounded-full"
                 >
-                    <template #icon>
-                        <span class="material-symbols-outlined mr-2"
+                    <template #leading>
+                        <span class="material-symbols-outlined mr-1"
                             >ios_share</span
                         >
                     </template>
-                </PrimeButton>
+                </UButton>
                 <template #content>
                     <TripShareContent :trip="trip" />
                 </template>
             </UPopover>
         </div>
         <div v-else>
-            <PrimeButton
+            <UButton
                 type="button"
-                rounded
-                :text="text"
-                :outlined="outlined"
-                :raised="raised"
-                :severity="severity"
-                :size="size"
+                :variant="text ? 'ghost' : outlined ? 'outline' : 'solid'"
+                :color="
+                    severity === 'secondary'
+                        ? 'secondary'
+                        : severity === 'danger'
+                          ? 'error'
+                          : severity === 'contrast'
+                            ? 'neutral'
+                            : 'primary'
+                "
+                :size="size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'md'"
+                square
+                class="rounded-full"
                 aria-haspopup="true"
                 @click="isOpenBottomMenu = true"
             >
-                <template #icon>
-                    <span class="material-symbols-outlined">ios_share</span>
-                </template>
-            </PrimeButton>
+                <span class="material-symbols-outlined">ios_share</span>
+            </UButton>
             <BottomSheet
                 :isOpen="isOpenBottomMenu"
                 @close="isOpenBottomMenu = false"

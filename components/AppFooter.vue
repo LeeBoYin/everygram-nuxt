@@ -32,7 +32,14 @@
                     rel="noopener"
                     :aria-label="$t('PAGE_FACEBOOK_PAGE')"
                 >
-                    <PrimeButton rounded text icon="pi pi-facebook" />
+                    <UButton
+                        variant="ghost"
+                        class="rounded-full"
+                        square
+                        :aria-label="$t('PAGE_FACEBOOK_PAGE')"
+                    >
+                        <i class="pi pi-facebook" />
+                    </UButton>
                 </NuxtLink>
                 <!-- instagram -->
                 <NuxtLink
@@ -41,7 +48,14 @@
                     rel="noopener"
                     :aria-label="$t('PAGE_INSTAGRAM')"
                 >
-                    <PrimeButton rounded text icon="pi pi-instagram" />
+                    <UButton
+                        variant="ghost"
+                        class="rounded-full"
+                        square
+                        :aria-label="$t('PAGE_INSTAGRAM')"
+                    >
+                        <i class="pi pi-instagram" />
+                    </UButton>
                 </NuxtLink>
                 <!-- github page -->
                 <NuxtLink
@@ -50,25 +64,32 @@
                     rel="noopener"
                     :aria-label="$t('PAGE_GITHUB')"
                 >
-                    <PrimeButton rounded text icon="pi pi-github" />
+                    <UButton
+                        variant="ghost"
+                        class="rounded-full"
+                        square
+                        :aria-label="$t('PAGE_GITHUB')"
+                    >
+                        <i class="pi pi-github" />
+                    </UButton>
                 </NuxtLink>
                 <!-- release notes -->
                 <NuxtLink
                     to="/release-notes"
                     :aria-label="$t('PAGE_RELEASE_NOTES')"
                 >
-                    <PrimeButton rounded text size="small">
+                    <UButton variant="ghost" size="sm" class="rounded-full">
                         {{ $t('PAGE_RELEASE_NOTES') }}
-                    </PrimeButton>
+                    </UButton>
                 </NuxtLink>
                 <!-- privacy -->
                 <NuxtLink
                     :to="`/privacy/${$i18n.locale}`"
                     :aria-label="$t('PAGE_PRIVACY_POLICY')"
                 >
-                    <PrimeButton rounded text size="small">
+                    <UButton variant="ghost" size="sm" class="rounded-full">
                         {{ $t('PAGE_PRIVACY_POLICY') }}
-                    </PrimeButton>
+                    </UButton>
                 </NuxtLink>
                 <!-- feedback form -->
                 <NuxtLink
@@ -83,9 +104,9 @@
                             )
                     "
                 >
-                    <PrimeButton rounded text size="small">
+                    <UButton variant="ghost" size="sm" class="rounded-full">
                         {{ $t('ACTION_FEEDBACK') }}
-                    </PrimeButton>
+                    </UButton>
                 </NuxtLink>
             </div>
         </div>

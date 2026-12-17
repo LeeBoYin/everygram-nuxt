@@ -1,14 +1,18 @@
 <template>
     <UDropdownMenu v-if="isLargeScreen" :items="dropdownItems">
-        <PrimeButton
+        <UButton
             type="button"
-            severity="secondary"
-            rounded
-            outlined
-            :label="type === 'text' ? $t('ACTION_IMPORT_GEARS') : ''"
-            icon="pi pi-file-arrow-up"
+            color="secondary"
+            variant="outline"
+            class="rounded-full"
+            :square="type !== 'text'"
+            :label="type === 'text' ? $t('ACTION_IMPORT_GEARS') : undefined"
             aria-haspopup="true"
-        />
+        >
+            <template #leading>
+                <i class="pi pi-file-arrow-up" />
+            </template>
+        </UButton>
         <template #item-leading="{ item }">
             <i
                 v-if="item.piIcon"
@@ -18,16 +22,20 @@
         </template>
     </UDropdownMenu>
     <template v-else>
-        <PrimeButton
+        <UButton
             type="button"
-            severity="secondary"
-            rounded
-            outlined
-            :label="type === 'text' ? $t('ACTION_IMPORT_GEARS') : ''"
-            icon="pi pi-file-arrow-up"
+            color="secondary"
+            variant="outline"
+            class="rounded-full"
+            :square="type !== 'text'"
+            :label="type === 'text' ? $t('ACTION_IMPORT_GEARS') : undefined"
             aria-haspopup="true"
             @click="isOpenBottomMenu = true"
-        />
+        >
+            <template #leading>
+                <i class="pi pi-file-arrow-up" />
+            </template>
+        </UButton>
         <BottomSheetMenu
             :menuItems="menuItems"
             :isOpen="isOpenBottomMenu"

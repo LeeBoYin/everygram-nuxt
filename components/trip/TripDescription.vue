@@ -22,27 +22,31 @@
                 role="button"
                 @click="isExpanded = true"
             >
-                <PrimeButton
+                <UButton
                     :label="$t('ACTION_READ_MORE')"
-                    text
-                    outlined
-                    rounded
-                    icon="pi pi-chevron-down"
-                    size="small"
+                    variant="outline"
+                    size="sm"
+                    class="rounded-full"
                     @click.stop="isExpanded = true"
-                />
+                >
+                    <template #leading>
+                        <i class="pi pi-chevron-down" />
+                    </template>
+                </UButton>
             </div>
             <!-- collapse button when expanded -->
             <div v-else class="flex justify-end mt-2">
-                <PrimeButton
+                <UButton
                     :label="$t('ACTION_COLLAPSE')"
-                    text
-                    outlined
-                    rounded
-                    icon="pi pi-chevron-up"
-                    size="small"
+                    variant="outline"
+                    size="sm"
+                    class="rounded-full"
                     @click="isExpanded = false"
-                />
+                >
+                    <template #leading>
+                        <i class="pi pi-chevron-up" />
+                    </template>
+                </UButton>
             </div>
         </template>
     </div>

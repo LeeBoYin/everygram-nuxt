@@ -59,9 +59,9 @@
             </div>
             <div class="flex justify-between items-end gap-2">
                 <!-- pack weight -->
-                <PrimeTag
-                    class="p-tag-primary-light shrink-0"
-                    :value="formatWeight(props.packWeight || 0)"
+                <UBadge
+                    class="bg-eg-brown-200 text-eg-brown-600 shrink-0 font-bold"
+                    :label="formatWeight(props.packWeight || 0)"
                 />
                 <!-- owner label -->
                 <UserLabel

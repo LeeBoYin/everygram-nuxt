@@ -20,10 +20,10 @@
         >
             <template #actions>
                 <NuxtLink :to="`/trip/${trip.id}`">
-                    <PrimeButton
+                    <UButton
                         :label="$t('ACTION_BACK_TO_TRIP')"
-                        rounded
-                        severity="secondary"
+                        color="secondary"
+                        class="rounded-full"
                     />
                 </NuxtLink>
             </template>
@@ -84,24 +84,24 @@
 
                 <!-- controls row -->
                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <PrimeSelectButton
+                    <SegmentedSelect
                         v-model="filterMode"
                         :options="filterOptions"
-                        option-label="label"
-                        option-value="value"
-                        :allow-empty="false"
                         class="trip-packing-page__filter"
                     />
-                    <PrimeButton
+                    <UButton
                         v-if="summary.packedCount > 0"
                         :label="$t('ACTION_RESET_PACKING')"
-                        icon="pi pi-refresh"
-                        severity="secondary"
-                        text
-                        rounded
-                        size="small"
+                        color="secondary"
+                        variant="ghost"
+                        size="sm"
+                        class="rounded-full"
                         @click="confirmResetAll"
-                    />
+                    >
+                        <template #leading>
+                            <i class="pi pi-refresh" />
+                        </template>
+                    </UButton>
                 </div>
             </div>
 
@@ -120,21 +120,21 @@
                     </div>
                 </div>
                 <div class="flex gap-2 flex-wrap justify-center">
-                    <PrimeButton
+                    <UButton
                         v-if="showUnpackedOnly"
                         :label="$t('ACTION_SHOW_ALL_ITEMS')"
-                        severity="secondary"
-                        outlined
-                        rounded
-                        size="small"
+                        color="secondary"
+                        variant="outline"
+                        size="sm"
+                        class="rounded-full"
                         @click="filterMode = 'all'"
                     />
                     <NuxtLink :to="`/trip/${trip.id}`">
-                        <PrimeButton
+                        <UButton
                             :label="$t('ACTION_BACK_TO_TRIP')"
-                            severity="secondary"
-                            rounded
-                            size="small"
+                            color="secondary"
+                            size="sm"
+                            class="rounded-full"
                         />
                     </NuxtLink>
                 </div>
@@ -178,9 +178,9 @@
         image-src="/image/illustration/illu-camping.svg"
     >
         <template #actions>
-            <PrimeButton
+            <UButton
                 :label="$t('ACTION_BACK_TO_TRIPS')"
-                rounded
+                class="rounded-full"
                 @click="$router.push('/trips')"
             />
         </template>

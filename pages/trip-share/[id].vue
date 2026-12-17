@@ -40,13 +40,14 @@
                         )
                 "
             >
-                <PrimeButton
+                <UButton
                     :label="$t('ACTION_CREATE_YOUR_GEAR_LIST')"
-                    icon="pi pi-arrow-right"
-                    icon-pos="right"
-                    class="w-full"
-                    rounded
-                />
+                    class="w-full justify-center rounded-full"
+                >
+                    <template #trailing>
+                        <i class="pi pi-arrow-right" />
+                    </template>
+                </UButton>
             </NuxtLink>
         </template>
         <template #main>
@@ -114,7 +115,10 @@
         <template #actions>
             <!-- back to home -->
             <NuxtLink to="/">
-                <PrimeButton rounded :label="$t('ACTION_BACK_TO_HOME')" />
+                <UButton
+                    class="rounded-full"
+                    :label="$t('ACTION_BACK_TO_HOME')"
+                />
             </NuxtLink>
         </template>
     </EmptyState>

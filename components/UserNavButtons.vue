@@ -1,9 +1,9 @@
 <template>
     <div class="user-nav-buttons flex gap-2">
         <NuxtLink to="/trips">
-            <PrimeButton
+            <UButton
                 :class="[
-                    'user-nav-buttons__button rounded-md ',
+                    'user-nav-buttons__button rounded-md',
                     'py-1 px-2 lg:py-2 lg:px-4',
                     'text-sm lg:text-base',
                     {
@@ -13,19 +13,19 @@
                     },
                 ]"
                 :label="$t('PAGE_TRIPS')"
-                text
+                variant="ghost"
             >
-                <template #icon>
-                    <span class="material-symbols-outlined mr-2"
+                <template #leading>
+                    <span class="material-symbols-outlined mr-1"
                         >landscape</span
                     >
                 </template>
-            </PrimeButton>
+            </UButton>
         </NuxtLink>
         <NuxtLink to="/gears">
-            <PrimeButton
+            <UButton
                 :class="[
-                    'user-nav-buttons__button rounded-md ',
+                    'user-nav-buttons__button rounded-md',
                     'py-1 px-2 lg:py-2 lg:px-4',
                     'text-sm lg:text-base',
                     {
@@ -34,12 +34,12 @@
                     },
                 ]"
                 :label="$t('PAGE_GEARS')"
-                text
+                variant="ghost"
             >
-                <template #icon>
-                    <span class="material-symbols-outlined mr-2">category</span>
+                <template #leading>
+                    <span class="material-symbols-outlined mr-1">category</span>
                 </template>
-            </PrimeButton>
+            </UButton>
         </NuxtLink>
     </div>
 </template>

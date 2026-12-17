@@ -2,14 +2,11 @@
     <div
         class="trip-card-skeleton rounded-md shadow-sm bg-white flex flex-col overflow-hidden"
     >
-        <PrimeSkeleton
-            class="trip-card-skeleton__image rounded-none"
-            height=""
-        ></PrimeSkeleton>
+        <USkeleton class="trip-card-skeleton__image rounded-none w-full" />
         <div class="px-6 py-4">
-            <PrimeSkeleton height="1.5rem" class="mb-4" />
-            <PrimeSkeleton width="5rem" class="mb-4" />
-            <PrimeSkeleton height="1.625rem" width="2rem" />
+            <USkeleton class="h-6 w-full mb-4" />
+            <USkeleton class="h-4 w-20 mb-4" />
+            <USkeleton class="h-6 w-8" />
         </div>
     </div>
 </template>

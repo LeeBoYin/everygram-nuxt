@@ -97,27 +97,31 @@
             </FormField>
         </template>
         <template #footer>
-            <PrimeButton
-                :label="$t('ACTION_CANCEL')"
-                text
-                rounded
-                severity="secondary"
-                :disabled="isSaving"
-                @click="
-                    () => {
-                        $emit('cancel');
-                        onCancelEditConsumable();
-                    }
-                "
-            />
-            <PrimeButton
-                rounded
-                :label="
-                    editingConsumable ? $t('ACTION_SAVE') : $t('ACTION_CREATE')
-                "
-                :loading="isSaving"
-                @click="onSubmit()"
-            />
+            <div class="flex justify-end gap-2 w-full">
+                <UButton
+                    :label="$t('ACTION_CANCEL')"
+                    variant="ghost"
+                    color="neutral"
+                    class="rounded-full"
+                    :disabled="isSaving"
+                    @click="
+                        () => {
+                            $emit('cancel');
+                            onCancelEditConsumable();
+                        }
+                    "
+                />
+                <UButton
+                    class="rounded-full"
+                    :label="
+                        editingConsumable
+                            ? $t('ACTION_SAVE')
+                            : $t('ACTION_CREATE')
+                    "
+                    :loading="isSaving"
+                    @click="onSubmit()"
+                />
+            </div>
         </template>
     </UModal>
 </template>

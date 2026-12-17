@@ -14,7 +14,7 @@
                     v-if="!isImgLoaded || !displayImageUrl"
                     class="gear-card-dialog__loading"
                 >
-                    <PrimeSkeleton class="w-full h-full" />
+                    <USkeleton class="w-full h-full" />
                 </div>
                 <img
                     v-if="displayImageUrl"

@@ -7,17 +7,20 @@
                         $t('INFO_TRIP_NUM', { num: trips.length }, trips.length)
                     }}
                 </div>
-                <PrimeButton
-                    severity="secondary"
-                    rounded
+                <UButton
+                    color="secondary"
+                    class="rounded-full"
                     :label="
                         isLargeScreen
                             ? $t('ACTION_CREATE_TRIP')
                             : $t('ACTION_CREATE')
                     "
-                    icon="pi pi-plus"
                     @click="onCreateTrip"
-                />
+                >
+                    <template #leading>
+                        <i class="pi pi-plus" />
+                    </template>
+                </UButton>
             </SectionTitleBar>
             <TripList
                 :trips="sortedTrips"
@@ -55,22 +58,27 @@
         >
             <template #actions>
                 <NuxtLink to="/gears">
-                    <PrimeButton
-                        severity="secondary"
-                        rounded
-                        outlined
+                    <UButton
+                        color="secondary"
+                        variant="outline"
+                        class="rounded-full"
                         :label="$t('ACTION_CREATE_GEAR_IN_GEARS')"
-                        icon="pi pi-arrow-right"
-                        icon-pos="right"
-                    />
+                    >
+                        <template #trailing>
+                            <i class="pi pi-arrow-right" />
+                        </template>
+                    </UButton>
                 </NuxtLink>
-                <PrimeButton
-                    severity="secondary"
-                    rounded
+                <UButton
+                    color="secondary"
+                    class="rounded-full"
                     :label="$t('ACTION_CREATE_TRIP')"
-                    icon="pi pi-plus"
                     @click="onCreateTrip"
-                />
+                >
+                    <template #leading>
+                        <i class="pi pi-plus" />
+                    </template>
+                </UButton>
             </template>
         </EmptyState>
     </div>

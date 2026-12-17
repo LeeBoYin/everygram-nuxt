@@ -6,19 +6,17 @@
             :to="packingRoute"
             class="block w-full"
         >
-            <PrimeButton
+            <UButton
                 :label="$t('ACTION_PACKING_CHECKLIST')"
-                severity="contrast"
-                raised
-                rounded
-                class="w-full"
+                color="neutral"
+                class="rounded-full w-full justify-center shadow-sm"
             >
-                <template #icon>
-                    <span class="material-symbols-outlined mr-2">
+                <template #leading>
+                    <span class="material-symbols-outlined mr-1">
                         checklist
                     </span>
                 </template>
-            </PrimeButton>
+            </UButton>
         </NuxtLink>
 
         <!-- In-progress card (1%-99%, upcoming/ongoing/dateless) -->
@@ -43,21 +41,27 @@
                         {{ summary.packedCount }} / {{ summary.totalCount }}
                     </span>
                 </NuxtLink>
-                <PrimeButton
-                    :icon="
-                        isCollapsed ? 'pi pi-chevron-down' : 'pi pi-chevron-up'
-                    "
+                <UButton
                     :aria-label="
                         isCollapsed
                             ? $t('ACTION_EXPAND')
                             : $t('ACTION_COLLAPSE')
                     "
-                    text
-                    rounded
-                    size="small"
-                    severity="secondary"
+                    variant="ghost"
+                    size="sm"
+                    color="secondary"
+                    square
+                    class="rounded-full"
                     @click="toggleCollapse"
-                />
+                >
+                    <i
+                        :class="
+                            isCollapsed
+                                ? 'pi pi-chevron-down'
+                                : 'pi pi-chevron-up'
+                        "
+                    />
+                </UButton>
             </div>
 
             <template v-if="!isCollapsed">
@@ -89,20 +93,19 @@
                 </div>
 
                 <NuxtLink :to="packingRoute" class="block w-full">
-                    <PrimeButton
+                    <UButton
                         :label="$t('ACTION_CONTINUE_PACKING')"
-                        severity="secondary"
-                        rounded
-                        outlined
-                        size="small"
-                        class="w-full"
+                        color="secondary"
+                        variant="outline"
+                        size="sm"
+                        class="rounded-full w-full justify-center"
                     >
-                        <template #icon>
-                            <span class="material-symbols-outlined mr-2">
+                        <template #leading>
+                            <span class="material-symbols-outlined mr-1">
                                 checklist
                             </span>
                         </template>
-                    </PrimeButton>
+                    </UButton>
                 </NuxtLink>
             </template>
         </div>
@@ -124,12 +127,12 @@
                 </div>
             </div>
             <NuxtLink :to="packingRoute" class="shrink-0">
-                <PrimeButton
+                <UButton
                     :label="$t('ACTION_VIEW_PACKING_CHECKLIST')"
-                    severity="secondary"
-                    text
-                    rounded
-                    size="small"
+                    color="secondary"
+                    variant="ghost"
+                    size="sm"
+                    class="rounded-full"
                 />
             </NuxtLink>
         </div>

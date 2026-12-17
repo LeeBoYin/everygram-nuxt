@@ -10,20 +10,20 @@
         <template v-if="trip.isPublished">
             <UFieldGroup class="w-full">
                 <UInput :model-value="tripShareLink" readonly class="w-full" />
-                <PrimeButton :icon="copyIcon" @click="onCopyLink" />
+                <UButton square @click="onCopyLink">
+                    <i :class="copyIcon" />
+                </UButton>
             </UFieldGroup>
             <div class="flex flex-col lg:flex-row-reverse gap-2">
-                <PrimeButton
-                    rounded
+                <UButton
                     :label="$t('ACTION_VIEW_SHARED_TRIP_PAGE')"
-                    class="w-full"
+                    class="rounded-full w-full justify-center"
                     @click="() => onViewSharedTrip()"
                 />
-                <PrimeButton
-                    rounded
+                <UButton
                     :label="$t('ACTION_UNPUBLISH')"
-                    class="w-full"
-                    outlined
+                    variant="outline"
+                    class="rounded-full w-full justify-center"
                     @click="() => unpublishTrip(trip)"
                 />
             </div>
@@ -32,10 +32,9 @@
             <p>
                 {{ $t('INFO_PUBLISH_TO_WEB_DESC') }}
             </p>
-            <PrimeButton
-                rounded
+            <UButton
                 :label="$t('ACTION_PUBLISH')"
-                class="w-full"
+                class="rounded-full w-full justify-center"
                 @click="() => publishTrip(trip)"
             />
         </template>

@@ -298,9 +298,9 @@
         v-else
     >
         <template #actions>
-            <PrimeButton
+            <UButton
                 :label="$t('ACTION_BACK_TO_TRIPS')"
-                rounded
+                class="rounded-full"
                 @click="$router.push('/trips')"
             />
         </template>

@@ -1,24 +1,27 @@
 <template>
     <div class="weight-distribution-bar">
-        <div
-            v-if="items.length && totalWeight > 0"
-            v-for="item in items"
-            :key="item.label"
-            v-tooltip.top="
-                `${item.label} ${formatWeight(item.weight)} (${_round((item.weight / totalWeight) * 100)}%)`
-            "
-            :class="[
-                'weight-bar-chart__section',
-                {
-                    'border border-solid border-surface-500 dark:border-surface-300':
-                        item.addBorder,
-                },
-            ]"
-            :style="{
-                backgroundColor: item.color,
-                width: `${(item.weight / totalWeight) * 100}%`,
-            }"
-        ></div>
+        <template v-if="items.length && totalWeight > 0">
+            <UTooltip
+                v-for="item in items"
+                :key="item.label"
+                :text="`${item.label} ${formatWeight(item.weight)} (${_round((item.weight / totalWeight) * 100)}%)`"
+                :content="{ side: 'top' }"
+            >
+                <div
+                    :class="[
+                        'weight-bar-chart__section',
+                        {
+                            'border border-solid border-surface-500 dark:border-surface-300':
+                                item.addBorder,
+                        },
+                    ]"
+                    :style="{
+                        backgroundColor: item.color,
+                        width: `${(item.weight / totalWeight) * 100}%`,
+                    }"
+                ></div>
+            </UTooltip>
+        </template>
         <div
             v-else
             class="weight-bar-chart__section w-full"

@@ -45,27 +45,28 @@
                                 </FormField>
                                 <!-- form actions -->
                                 <div class="flex gap-2 justify-end">
-                                    <PrimeButton
-                                        size="small"
+                                    <UButton
+                                        size="sm"
                                         :label="$t('ACTION_CANCEL')"
-                                        text
-                                        severity="secondary"
-                                        outlined
-                                        rounded
+                                        color="secondary"
+                                        variant="outline"
+                                        class="rounded-full"
                                         @click="
                                             hasLastVisited
                                                 ? $router.back()
                                                 : $router.push('/gears')
                                         "
                                     />
-                                    <PrimeButton
-                                        size="small"
+                                    <UButton
+                                        size="sm"
                                         :label="$t('ACTION_START')"
-                                        icon="pi pi-arrow-right"
-                                        iconPos="right"
-                                        rounded
+                                        class="rounded-full"
                                         @click="onStart"
-                                    />
+                                    >
+                                        <template #trailing>
+                                            <i class="pi pi-arrow-right" />
+                                        </template>
+                                    </UButton>
                                 </div>
                             </div>
                         </div>

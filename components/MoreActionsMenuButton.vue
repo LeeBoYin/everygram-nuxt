@@ -2,17 +2,27 @@
     <div>
         <div v-if="isLargeScreen">
             <UDropdownMenu :items="dropdownItems">
-                <PrimeButton
+                <UButton
                     type="button"
-                    rounded
-                    :text="text"
-                    :outlined="outlined"
-                    :raised="raised"
-                    :severity="severity"
-                    :size="size"
-                    :icon="`pi ${icon || 'pi-ellipsis-v'}`"
+                    :variant="text ? 'ghost' : outlined ? 'outline' : 'solid'"
+                    :color="
+                        severity === 'secondary'
+                            ? 'secondary'
+                            : severity === 'danger'
+                              ? 'error'
+                              : severity === 'contrast'
+                                ? 'neutral'
+                                : 'primary'
+                    "
+                    :size="
+                        size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'md'
+                    "
+                    square
+                    class="rounded-full"
                     aria-haspopup="true"
-                />
+                >
+                    <i :class="`pi ${icon || 'pi-ellipsis-v'}`" />
+                </UButton>
                 <template #item-leading="{ item }">
                     <i
                         v-if="item.piIcon"
@@ -23,18 +33,26 @@
             </UDropdownMenu>
         </div>
         <div v-else>
-            <PrimeButton
+            <UButton
                 type="button"
-                rounded
-                :text="text"
-                :outlined="outlined"
-                :raised="raised"
-                :severity="severity"
-                :size="size"
-                :icon="`pi ${icon || 'pi-ellipsis-v'}`"
+                :variant="text ? 'ghost' : outlined ? 'outline' : 'solid'"
+                :color="
+                    severity === 'secondary'
+                        ? 'secondary'
+                        : severity === 'danger'
+                          ? 'error'
+                          : severity === 'contrast'
+                            ? 'neutral'
+                            : 'primary'
+                "
+                :size="size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'md'"
+                square
+                class="rounded-full"
                 aria-haspopup="true"
                 @click="isOpenBottomMenu = true"
-            />
+            >
+                <i :class="`pi ${icon || 'pi-ellipsis-v'}`" />
+            </UButton>
             <BottomSheetMenu
                 :menuItems="items"
                 :isOpen="isOpenBottomMenu"

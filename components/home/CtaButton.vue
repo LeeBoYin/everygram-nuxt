@@ -1,21 +1,19 @@
 <template>
     <!-- the session is still being restored: a sign-in button here makes
     signed-in users think they were signed out -->
-    <PrimeButton
+    <UButton
         v-if="!isAuthReady"
-        :severity="severity"
-        rounded
+        :color="buttonColor"
+        class="rounded-full"
         loading
         :label="$t('ACTION_START_USING_EVERYGRAM')"
         disabled
     />
     <template v-else-if="!user || isSigningIn">
-        <PrimeButton
+        <UButton
             :label="$t('ACTION_SIGN_IN_WITH_GOOGLE')"
-            icon="pi pi-arrow-right"
-            icon-pos="right"
-            :severity="severity"
-            rounded
+            :color="buttonColor"
+            class="rounded-full"
             :loading="isSigningIn"
             @click="
                 () => {
@@ -26,17 +24,23 @@
                     );
                 }
             "
-        />
+        >
+            <template #trailing>
+                <i class="pi pi-arrow-right" />
+            </template>
+        </UButton>
     </template>
     <template v-else>
         <NuxtLink to="/trips">
-            <PrimeButton
-                icon="pi pi-arrow-right"
-                icon-pos="right"
-                :severity="severity"
-                rounded
+            <UButton
+                :color="buttonColor"
+                class="rounded-full"
                 :label="$t('ACTION_START_USING_EVERYGRAM')"
-            />
+            >
+                <template #trailing>
+                    <i class="pi pi-arrow-right" />
+                </template>
+            </UButton>
         </NuxtLink>
     </template>
 </template>
@@ -53,6 +57,16 @@ const props = defineProps<{
         | 'contrast';
     containerName?: string; // for analytics
 }>();
+
+const buttonColor = computed(() => {
+    if (props.severity === 'secondary') return 'secondary';
+    if (props.severity === 'danger') return 'error';
+    if (props.severity === 'contrast') return 'neutral';
+    if (props.severity === 'success') return 'success';
+    if (props.severity === 'info') return 'info';
+    if (props.severity === 'warning') return 'warning';
+    return 'primary';
+});
 
 const userStore = useUserStore();
 const { user, isAuthReady } = storeToRefs(userStore);

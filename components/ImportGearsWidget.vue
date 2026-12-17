@@ -8,17 +8,20 @@
                 <slot name="message" />
                 <!-- actions -->
                 <div class="flex gap-2 justify-between mt-4">
-                    <PrimeButton
-                        size="small"
-                        rounded
+                    <UButton
+                        size="sm"
+                        variant="ghost"
+                        class="rounded-full"
                         :label="$t('ACTION_BACK')"
-                        icon="pi pi-arrow-left"
-                        text
                         @click="$emit('back')"
-                    />
-                    <PrimeButton
-                        size="small"
-                        rounded
+                    >
+                        <template #leading>
+                            <i class="pi pi-arrow-left" />
+                        </template>
+                    </UButton>
+                    <UButton
+                        size="sm"
+                        class="rounded-full"
                         :label="
                             $t(
                                 'ACTION_IMPORT_NUM_GEARS',
@@ -26,33 +29,42 @@
                                 selectedCount,
                             )
                         "
-                        icon="pi pi-download"
                         :loading="isImporting"
                         :disabled="
                             isLoading || selectedCount === 0 || isImporting
                         "
                         @click="onImport"
-                    />
+                    >
+                        <template #leading>
+                            <i class="pi pi-download" />
+                        </template>
+                    </UButton>
                 </div>
             </div>
         </Panel>
         <div class="flex justify-end gap-2">
-            <PrimeButton
-                size="small"
-                rounded
+            <UButton
+                size="sm"
+                variant="outline"
+                class="rounded-full"
                 :label="$t('ACTION_SELECT_ALL')"
-                icon="pi pi-check"
-                outlined
                 @click="selected.fill(true)"
-            />
-            <PrimeButton
-                size="small"
-                rounded
+            >
+                <template #leading>
+                    <i class="pi pi-check" />
+                </template>
+            </UButton>
+            <UButton
+                size="sm"
+                variant="outline"
+                class="rounded-full"
                 :label="$t('ACTION_DESELECT_ALL')"
-                icon="pi pi-times"
-                outlined
                 @click="selected.fill(false)"
-            />
+            >
+                <template #leading>
+                    <i class="pi pi-times" />
+                </template>
+            </UButton>
         </div>
         <GearCardList v-if="isLoading" :gears="fakeGears">
             <template #gear-card>

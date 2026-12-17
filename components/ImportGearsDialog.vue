@@ -13,131 +13,134 @@
         @update:open="(value: boolean) => !value && emit('close')"
     >
         <template #body>
-            <PrimeStepper
-                :activeStep="activeStep"
-                linear
-                :pt="{ nav: { class: 'p-2' } }"
-            >
-                <PrimeStepperPanel>
-                    <div class="flex flex-col gap-4">
-                        <h3>{{ $t('INFO_DOWNLOAD_GEARS_TEMPLATE') }}</h3>
-                        <ol class="leading-normal pl-8">
-                            <li
-                                v-for="item in $t(
-                                    'INFO_DOWNLOAD_GEARS_TEMPLATE_DESC',
-                                    { max: constants.LIMIT.importLimit },
-                                ).split(';')"
-                            >
-                                {{ item }}
-                            </li>
-                        </ol>
-                        <a
-                            href="/file/everygram_gears.csv"
-                            download="everygram_gears.csv"
-                            @click="
-                                analyticsUtils.log(
-                                    constants.ANALYTICS_EVENTS
-                                        .DOWNLOAD_IMPORT_GEARS_TEMPLATE,
-                                )
-                            "
-                        >
-                            <PrimeButton
-                                :label="$t('ACTION_DOWNLOAD_GEARS_TEMPLATE')"
-                                outlined
-                                rounded
-                                icon="pi pi-download"
-                            />
-                        </a>
-                    </div>
-                </PrimeStepperPanel>
-                <PrimeStepperPanel>
-                    <div class="flex flex-col gap-4">
-                        <h3>{{ $t('INFO_UPLOAD_GEARS_FILE') }}</h3>
-                        <FileUploadDropZone
-                            ref="fileUploadDropZone"
-                            accept=".csv"
-                            :is-loading="isFormatting"
-                            :buttonLabel="$t('ACTION_UPLOAD_GEARS_FILE')"
-                            :description="
-                                $t('INFO_DROP_FILE_TYPE_HERE', {
-                                    fileType: '.csv',
-                                })
-                            "
-                            @file-selected="
-                                async (file) => {
-                                    await onFileSelected(file);
-                                    activeStep = activeStep + 1;
-                                }
-                            "
-                        />
-                    </div>
-                </PrimeStepperPanel>
-                <PrimeStepperPanel>
-                    <div class="flex flex-col gap-4">
-                        <GearSelectDataTable
-                            v-if="formattedGearsData.length"
-                            :selectableGears="formattedGearsData"
-                            :selectedIndices="selectedIndices"
-                            dataKey="name"
-                            :additionalFields="[
-                                'description',
-                                'currency',
-                                'price',
-                                'acquiredDate',
-                            ]"
-                            @update="
-                                (newSelectedIndices) => {
-                                    selectedIndices = newSelectedIndices;
-                                }
-                            "
-                        />
-                        <PrimePanel
-                            v-if="invalidRows.length"
-                            :header="
+            <UStepper
+                :model-value="activeStep"
+                :items="[{ title: '1' }, { title: '2' }, { title: '3' }]"
+                disabled
+                class="p-2 mb-4"
+            />
+            <div v-show="activeStep === 0" class="flex flex-col gap-4">
+                <h3>{{ $t('INFO_DOWNLOAD_GEARS_TEMPLATE') }}</h3>
+                <ol class="leading-normal pl-8">
+                    <li
+                        v-for="item in $t('INFO_DOWNLOAD_GEARS_TEMPLATE_DESC', {
+                            max: constants.LIMIT.importLimit,
+                        }).split(';')"
+                    >
+                        {{ item }}
+                    </li>
+                </ol>
+                <a
+                    href="/file/everygram_gears.csv"
+                    download="everygram_gears.csv"
+                    @click="
+                        analyticsUtils.log(
+                            constants.ANALYTICS_EVENTS
+                                .DOWNLOAD_IMPORT_GEARS_TEMPLATE,
+                        )
+                    "
+                >
+                    <UButton
+                        :label="$t('ACTION_DOWNLOAD_GEARS_TEMPLATE')"
+                        variant="outline"
+                        class="rounded-full"
+                    >
+                        <template #leading>
+                            <i class="pi pi-download" />
+                        </template>
+                    </UButton>
+                </a>
+            </div>
+            <div v-show="activeStep === 1" class="flex flex-col gap-4">
+                <h3>{{ $t('INFO_UPLOAD_GEARS_FILE') }}</h3>
+                <FileUploadDropZone
+                    ref="fileUploadDropZone"
+                    accept=".csv"
+                    :is-loading="isFormatting"
+                    :buttonLabel="$t('ACTION_UPLOAD_GEARS_FILE')"
+                    :description="
+                        $t('INFO_DROP_FILE_TYPE_HERE', {
+                            fileType: '.csv',
+                        })
+                    "
+                    @file-selected="
+                        async (file) => {
+                            await onFileSelected(file);
+                            activeStep = activeStep + 1;
+                        }
+                    "
+                />
+            </div>
+            <div v-show="activeStep === 2" class="flex flex-col gap-4">
+                <GearSelectDataTable
+                    v-if="formattedGearsData.length"
+                    :selectableGears="formattedGearsData"
+                    :selectedIndices="selectedIndices"
+                    dataKey="name"
+                    :additionalFields="[
+                        'description',
+                        'currency',
+                        'price',
+                        'acquiredDate',
+                    ]"
+                    @update="
+                        (newSelectedIndices) => {
+                            selectedIndices = newSelectedIndices;
+                        }
+                    "
+                />
+                <UCard v-if="invalidRows.length">
+                    <template #header>
+                        <div class="font-bold">
+                            {{
                                 $t('INFO_INVALID_GEAR_DATA', {
                                     num: invalidRows.length,
                                 })
-                            "
-                        >
-                            <ul class="text-danger pl-4 leading-normal">
-                                <li v-for="row in invalidRows">
-                                    {{
-                                        $t('INFO_INVALID_GEAR_DATA_ROW', {
-                                            index: row.index + 2,
-                                            data: row.data.join(', '),
-                                            reason: row.reason,
-                                        })
-                                    }}
-                                </li>
-                            </ul>
-                        </PrimePanel>
-                    </div>
-                </PrimeStepperPanel>
-            </PrimeStepper>
+                            }}
+                        </div>
+                    </template>
+                    <ul class="text-danger pl-4 leading-normal">
+                        <li v-for="row in invalidRows">
+                            {{
+                                $t('INFO_INVALID_GEAR_DATA_ROW', {
+                                    index: row.index + 2,
+                                    data: row.data.join(', '),
+                                    reason: row.reason,
+                                })
+                            }}
+                        </li>
+                    </ul>
+                </UCard>
+            </div>
         </template>
         <template #footer>
             <div class="flex w-full justify-between">
                 <div>
-                    <PrimeButton
+                    <UButton
                         v-if="activeStep > 0"
                         :label="$t('ACTION_BACK')"
-                        outlined
-                        rounded
-                        icon="pi pi-arrow-left"
+                        variant="outline"
+                        class="rounded-full"
                         @click="activeStep = activeStep - 1"
-                    />
+                    >
+                        <template #leading>
+                            <i class="pi pi-arrow-left" />
+                        </template>
+                    </UButton>
                 </div>
                 <div>
-                    <PrimeButton
+                    <UButton
                         v-if="activeStep < 2"
                         :label="$t('ACTION_NEXT')"
-                        icon="pi pi-arrow-right"
-                        iconPos="right"
-                        rounded
+                        class="rounded-full"
                         :disabled="activeStep === 1 && !importedGearRows.length"
                         @click="activeStep = activeStep + 1"
-                    />
-                    <PrimeButton
+                    >
+                        <template #trailing>
+                            <i class="pi pi-arrow-right" />
+                        </template>
+                    </UButton>
+                    <UButton
                         v-else-if="activeStep === 2"
                         :label="
                             $t(
@@ -146,12 +149,15 @@
                                 selectedIndices.length,
                             )
                         "
-                        icon="pi pi-download"
-                        rounded
+                        class="rounded-full"
                         :loading="isImporting"
                         :disabled="!selectedIndices.length || isImporting"
                         @click="onImportGears"
-                    />
+                    >
+                        <template #leading>
+                            <i class="pi pi-download" />
+                        </template>
+                    </UButton>
                 </div>
             </div>
         </template>
