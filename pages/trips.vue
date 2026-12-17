@@ -37,8 +37,8 @@
                             <div @click.prevent.stop>
                                 <MoreActionsMenuButton
                                     size="small"
-                                    severity="contrast"
-                                    raised
+                                    text
+                                    button-class="bg-white/85 hover:bg-white text-color backdrop-blur-sm"
                                     :items="getTripMenuItems(trip)"
                                 />
                             </div>

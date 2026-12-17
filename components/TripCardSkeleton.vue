@@ -14,9 +14,7 @@
                     class="h-4 w-28 animate-none bg-surface-subtle"
                 />
             </div>
-            <div
-                class="pt-2 border-t border-surface-border/60 flex justify-between items-center"
-            >
+            <div class="pt-1 flex justify-between items-center">
                 <USkeleton
                     class="h-6 w-16 rounded-md animate-none bg-surface-subtle"
                 />

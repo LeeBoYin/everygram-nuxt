@@ -11,6 +11,7 @@
                     :color="buttonColor"
                     :size="buttonSize"
                     :icon="triggerIconName"
+                    :class="buttonClass"
                     square
                     aria-haspopup="true"
                 >
@@ -45,6 +46,7 @@
                 :color="buttonColor"
                 :size="buttonSize"
                 :icon="triggerIconName"
+                :class="buttonClass"
                 square
                 aria-haspopup="true"
                 @click="isOpenBottomMenu = true"
@@ -73,6 +75,7 @@ const props = defineProps<{
     raised?: boolean;
     severity?: string;
     size?: 'small' | 'large';
+    buttonClass?: string;
 }>();
 
 const { isLargeScreen } = useDeviceMeta();

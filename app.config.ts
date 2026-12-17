@@ -93,6 +93,9 @@ export default defineAppConfig({
                     class: 'p-0 size-11 justify-center',
                 },
             ],
+            defaultVariants: {
+                size: 'lg',
+            },
         },
         input: {
             slots: {

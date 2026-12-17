@@ -63,7 +63,7 @@
                     </template>
                 </div>
             </div>
-            <div class="flex justify-between items-center gap-2 pt-2 border-t border-surface-border/60">
+            <div class="flex justify-between items-center gap-2 pt-1">
                 <!-- pack weight -->
                 <GearWeightTag :weight="props.packWeight || 0" size="sm" />
                 <!-- owner label -->
