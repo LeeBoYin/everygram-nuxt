@@ -10,7 +10,7 @@
         --app-footer-height: 120px;
     }
 
-    --app-background-color: #{$eg-c-background};
+    --app-background-color: var(--surface-ground);
     --max-page-width: 1600px;
     --page-container-padding: 0.75rem;
     @media (min-width: $lg) {
@@ -22,10 +22,11 @@
 @layer base {
     body {
         font-family: var(--font-family);
-        letter-spacing: 0.5px;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
         margin: 0;
         background-color: var(--app-background-color);
-        color: $eg-c-text;
+        color: var(--text-color);
     }
 
     h1,
@@ -42,6 +43,12 @@
 
     a {
         text-decoration: none;
+    }
+
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    a[href] {
+        cursor: pointer;
     }
 
     img {

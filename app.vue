@@ -1,5 +1,8 @@
 <template>
-    <UApp :toaster="{ position: 'top-center' }">
+    <UApp
+        :toaster="{ position: 'top-center' }"
+        :tooltip="{ delayDuration: 0 }"
+    >
         <NuxtLayout>
             <NuxtPage />
         </NuxtLayout>

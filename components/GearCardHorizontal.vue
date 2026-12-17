@@ -1,13 +1,14 @@
 <template>
     <div
         :class="[
-            'gear-card-horizontal',
-            'flex flex-col bg-white rounded-md shadow-sm',
-            'p-2 lg:p-4',
-            'gap-2',
+            'gear-card-horizontal group cursor-pointer',
+            'flex flex-col justify-between h-full',
+            'bg-surface-card rounded-xl border border-surface-border',
+            'hover:border-surface-border-strong hover:bg-eg-brown-50 transition-colors duration-300 ease-out',
+            'p-3.5 lg:p-4 gap-3',
         ]"
     >
-        <div class="flex items-start justify-between">
+        <div class="flex items-start justify-between gap-2">
             <GearLabel
                 :gear="gear"
                 :size="isLargeScreen ? 'lg' : 'md'"
@@ -26,11 +27,13 @@
                     @gear-unarchive="$emit('gear-unarchive', $event)"
                     @gear-delete="$emit('gear-delete', $event)"
                     @gear-remove="$emit('gear-remove', $event)"
-                    class="gear-card-horizontal__actions"
+                    class="gear-card-horizontal__actions shrink-0"
                 />
             </slot>
         </div>
-        <div class="flex items-center justify-between gap-2">
+        <div
+            class="flex items-center justify-between gap-2 pt-2.5 border-t border-surface-border/60"
+        >
             <slot name="info-left"></slot>
             <slot name="info-right"></slot>
         </div>
@@ -61,16 +64,13 @@ const { isLargeScreen } = useDeviceMeta();
 <style lang="scss">
 @import '~/assets/theme/_breakpoints.scss';
 .gear-card-horizontal {
-    transition-property: box-shadow;
-    transition-duration: 0.1s;
-    transition-timing-function: ease-out;
     &__actions {
         position: relative;
         top: -0.25rem;
         right: -0.25rem;
         @media (min-width: $lg) {
-            top: -0.5rem;
-            right: -0.5rem;
+            top: -0.35rem;
+            right: -0.35rem;
         }
     }
 }

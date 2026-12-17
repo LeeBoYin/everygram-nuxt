@@ -1,10 +1,9 @@
 <template>
     <div
         :class="[
-            'gear-photo flex items-center justify-center rounded-md overflow-hidden',
+            'gear-photo flex items-center justify-center rounded-lg overflow-hidden border border-surface-border/70',
             {
-                'bg-surface-100 dark:bg-surface-700 text-color-lightest border-2 border-surface-100 dark:border-surface-700':
-                    !displayImageUrl,
+                'bg-surface-subtle text-color-lightest': !displayImageUrl,
                 'w-12 h-12': !size || size === 'xs',
                 'w-16 h-16': size === 'sm',
                 'w-24 h-24': size === 'md',
@@ -18,12 +17,14 @@
             v-if="displayImageUrl"
             :src="displayImageUrl"
             :alt="gear.name"
-            class="gear-photo__img"
+            class="gear-photo__img transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
         />
-        <span v-else class="material-symbols-outlined text-2xl">{{
-            gearCategoryIcon
-        }}</span>
+        <span
+            v-else
+            class="material-symbols-outlined text-2xl transition-transform duration-300 group-hover:scale-105"
+            >{{ gearCategoryIcon }}</span
+        >
     </div>
 </template>
 

@@ -1,9 +1,324 @@
+const sharedFieldOutline =
+    'text-color bg-surface-card ring-1 ring-inset ring-surface-border hover:ring-surface-border-strong';
+const sharedFieldFocus =
+    'outline-primary/25 focus-visible:outline-3 focus-visible:ring-1 focus-visible:ring-primary';
+
 export default defineAppConfig({
     ui: {
         colors: {
             primary: 'eg-brown',
             secondary: 'eg-blue',
             neutral: 'eg-gray',
+        },
+        icons: {
+            arrowLeft: 'i-material-symbols-light-arrow-back-rounded',
+            arrowRight: 'i-material-symbols-light-arrow-forward-rounded',
+            check: 'i-material-symbols-light-check-rounded',
+            chevronDoubleLeft:
+                'i-material-symbols-light-keyboard-double-arrow-left-rounded',
+            chevronDoubleRight:
+                'i-material-symbols-light-keyboard-double-arrow-right-rounded',
+            chevronDown: 'i-material-symbols-light-keyboard-arrow-down-rounded',
+            chevronLeft: 'i-material-symbols-light-chevron-left-rounded',
+            chevronRight: 'i-material-symbols-light-chevron-right-rounded',
+            chevronUp: 'i-material-symbols-light-keyboard-arrow-up-rounded',
+            close: 'i-material-symbols-light-close-rounded',
+            ellipsis: 'i-material-symbols-light-more-horiz',
+            minus: 'i-material-symbols-light-remove-rounded',
+            plus: 'i-material-symbols-light-add-rounded',
+            search: 'i-material-symbols-light-search-rounded',
+        },
+        button: {
+            slots: {
+                base: 'rounded-lg font-normal inline-flex items-center cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:opacity-75 aria-disabled:opacity-75 transition-colors',
+            },
+            variants: {
+                size: {
+                    md: {
+                        base: 'h-10 px-3.5 text-base leading-6 gap-2',
+                        leadingIcon: 'size-5',
+                        trailingIcon: 'size-5',
+                    },
+                    lg: {
+                        base: 'h-11 px-4 text-base leading-6 gap-2',
+                        leadingIcon: 'size-5',
+                        trailingIcon: 'size-5',
+                    },
+                },
+            },
+            compoundVariants: [
+                {
+                    color: 'neutral',
+                    variant: 'outline',
+                    class: 'ring ring-inset ring-surface-border text-color bg-surface-card hover:bg-surface-hover hover:ring-surface-border-strong',
+                },
+                {
+                    color: 'neutral',
+                    variant: 'ghost',
+                    class: 'text-color-light hover:text-color hover:bg-eg-brown-200/60 active:bg-eg-brown-200/80',
+                },
+                {
+                    color: 'primary',
+                    variant: 'ghost',
+                    class: 'text-eg-brown-600 hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80',
+                },
+                {
+                    color: 'secondary',
+                    variant: 'ghost',
+                    class: 'text-eg-blue-600 hover:bg-eg-blue-100 active:bg-eg-blue-200/70',
+                },
+                {
+                    size: 'md',
+                    square: true,
+                    class: 'p-0 size-10 justify-center',
+                },
+                {
+                    size: 'lg',
+                    square: true,
+                    class: 'p-0 size-11 justify-center',
+                },
+            ],
+        },
+        input: {
+            slots: {
+                base: 'w-full rounded-lg border-0 appearance-none placeholder:text-color-lighter disabled:cursor-not-allowed disabled:opacity-75 transition-colors',
+                leadingIcon: 'shrink-0 text-color-lighter',
+                trailingIcon: 'shrink-0 text-color-lighter',
+            },
+            variants: {
+                variant: {
+                    outline: sharedFieldOutline,
+                },
+                size: {
+                    md: {
+                        base: 'h-10 px-3.5 text-base leading-6 gap-2',
+                        leading: 'ps-3.5',
+                        trailing: 'pe-3.5',
+                        leadingIcon: 'size-5',
+                        trailingIcon: 'size-5',
+                    },
+                    lg: {
+                        base: 'h-11 px-3.5 text-base leading-6 gap-2',
+                        leading: 'ps-3.5',
+                        trailing: 'pe-3.5',
+                        leadingIcon: 'size-5',
+                        trailingIcon: 'size-5',
+                    },
+                },
+            },
+            compoundVariants: [
+                {
+                    color: 'primary',
+                    variant: ['outline', 'subtle'],
+                    class: sharedFieldFocus,
+                },
+                {
+                    fixed: false,
+                    size: 'md',
+                    class: 'md:text-base',
+                },
+                {
+                    fixed: false,
+                    size: 'lg',
+                    class: 'md:text-base',
+                },
+            ],
+        },
+        select: {
+            slots: {
+                base: 'rounded-lg border-0 placeholder:text-color-lighter cursor-pointer transition-colors',
+                content:
+                    'max-h-[min(15rem,var(--reka-select-content-available-height,15rem))] w-(--reka-select-trigger-width) bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border overflow-hidden origin-(--reka-select-content-transform-origin) pointer-events-auto data-[state=closed]:pointer-events-none! flex flex-col',
+                group: 'p-1.5 isolate',
+                item: 'group relative w-full flex items-center select-none outline-none cursor-pointer before:absolute before:z-[-1] before:inset-px before:rounded-lg data-disabled:cursor-not-allowed data-disabled:opacity-75 text-color data-highlighted:not-data-disabled:text-color data-highlighted:not-data-disabled:before:bg-eg-brown-200/55 hover:before:bg-eg-brown-200/55 transition-colors before:transition-colors',
+                itemLeadingIcon:
+                    'shrink-0 text-color-lighter group-data-highlighted:not-group-data-disabled:text-color-light transition-colors',
+            },
+            variants: {
+                variant: {
+                    outline: sharedFieldOutline,
+                },
+                size: {
+                    md: {
+                        base: 'h-10 px-3.5 text-base leading-6 gap-2',
+                        item: 'px-3 py-2.5 text-base gap-2.5',
+                        itemLeadingIcon: 'size-5',
+                    },
+                    lg: {
+                        base: 'h-11 px-3.5 text-base leading-6 gap-2',
+                        item: 'px-3 py-2.5 text-base gap-2.5',
+                        itemLeadingIcon: 'size-5',
+                    },
+                },
+            },
+            compoundVariants: [
+                {
+                    color: 'primary',
+                    variant: ['outline', 'subtle'],
+                    class: sharedFieldFocus,
+                },
+                {
+                    fixed: false,
+                    size: 'md',
+                    class: 'md:text-base',
+                },
+                {
+                    fixed: false,
+                    size: 'lg',
+                    class: 'md:text-base',
+                },
+            ],
+        },
+        dropdownMenu: {
+            slots: {
+                content:
+                    'min-w-44 max-h-(--reka-dropdown-menu-content-available-height) bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border overflow-hidden data-[state=open]:animate-[scale-in_100ms_var(--ease-out)] data-[state=closed]:animate-[scale-out_100ms_var(--ease-out)] origin-(--reka-dropdown-menu-content-transform-origin) flex flex-col',
+                group: 'p-1.5 isolate flex flex-col gap-0.5',
+                item: 'group relative w-full flex items-center select-none outline-none cursor-pointer before:absolute before:z-[-1] before:inset-px before:rounded-lg data-disabled:cursor-not-allowed data-disabled:opacity-75',
+                itemLeadingIcon: 'shrink-0',
+            },
+            variants: {
+                active: {
+                    false: {
+                        item: 'text-color data-highlighted:text-color data-[state=open]:text-color data-highlighted:before:bg-eg-brown-200/55 hover:before:bg-eg-brown-200/55 data-[state=open]:before:bg-eg-brown-200/55 transition-colors before:transition-colors',
+                        itemLeadingIcon:
+                            'text-color-lighter group-data-highlighted:text-color-light group-data-[state=open]:text-color-light transition-colors',
+                    },
+                },
+                size: {
+                    md: {
+                        item: 'px-3 py-2.5 text-base gap-3',
+                        itemLeadingIcon: 'size-5',
+                        itemTrailingIcon: 'size-5',
+                    },
+                    lg: {
+                        item: 'px-3.5 py-2.5 text-base gap-3',
+                        itemLeadingIcon: 'size-5',
+                        itemTrailingIcon: 'size-5',
+                    },
+                },
+            },
+        },
+        modal: {
+            slots: {
+                header: 'relative flex items-start gap-2 p-5 sm:px-6',
+                title: 'text-xl font-semibold text-color leading-7 pr-10',
+                description: 'mt-1 text-sm text-color-light',
+                close: 'absolute top-3.5 end-4',
+            },
+            variants: {
+                overlay: {
+                    true: {
+                        overlay: 'bg-black/45',
+                    },
+                },
+                fullscreen: {
+                    false: {
+                        content:
+                            'w-[calc(100vw-2rem)] max-w-lg rounded-xl shadow-lg ring-1 ring-surface-border',
+                    },
+                },
+            },
+        },
+        drawer: {
+            slots: {
+                overlay: 'fixed inset-0 bg-black/45',
+            },
+        },
+        slideover: {
+            slots: {
+                overlay: 'fixed inset-0 bg-transparent',
+                content:
+                    'fixed bg-surface-overlay divide-y divide-surface-border sm:ring-1 ring-surface-border sm:shadow-xl flex flex-col focus:outline-none',
+            },
+            variants: {
+                side: {
+                    right: {
+                        content: 'sm:max-w-xl',
+                    },
+                    left: {
+                        content: 'sm:max-w-xl',
+                    },
+                },
+            },
+        },
+        popover: {
+            slots: {
+                content:
+                    'bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border overflow-hidden data-[state=open]:animate-[scale-in_100ms_var(--ease-out)] data-[state=closed]:animate-[scale-out_100ms_var(--ease-out)] origin-(--reka-popover-content-transform-origin) focus:outline-none pointer-events-auto',
+            },
+        },
+        checkbox: {
+            slots: {
+                base: 'cursor-pointer',
+                label: 'cursor-pointer text-base text-color',
+            },
+        },
+        textarea: {
+            slots: {
+                base: 'w-full rounded-lg border-0 appearance-none placeholder:text-color-lighter transition-colors',
+            },
+            variants: {
+                variant: {
+                    outline: sharedFieldOutline,
+                },
+                size: {
+                    md: {
+                        base: 'px-3.5 py-2 text-base leading-6',
+                    },
+                    lg: {
+                        base: 'px-3.5 py-2.5 text-base leading-6',
+                    },
+                },
+            },
+            compoundVariants: [
+                {
+                    color: 'primary',
+                    variant: ['outline', 'subtle'],
+                    class: sharedFieldFocus,
+                },
+                {
+                    fixed: false,
+                    size: 'md',
+                    class: 'md:text-base',
+                },
+                {
+                    fixed: false,
+                    size: 'lg',
+                    class: 'md:text-base',
+                },
+            ],
+        },
+        inputNumber: {
+            slots: {
+                base: 'w-full rounded-lg border-0 placeholder:text-color-lighter tabular-nums transition-colors',
+            },
+            variants: {
+                variant: {
+                    outline: sharedFieldOutline,
+                },
+                size: {
+                    md: 'h-10 text-base leading-6',
+                    lg: 'h-11 text-base leading-6',
+                },
+            },
+            compoundVariants: [
+                {
+                    color: 'primary',
+                    variant: ['outline', 'subtle'],
+                    class: sharedFieldFocus,
+                },
+                {
+                    fixed: false,
+                    size: 'md',
+                    class: 'md:text-base',
+                },
+                {
+                    fixed: false,
+                    size: 'lg',
+                    class: 'md:text-base',
+                },
+            ],
         },
     },
 });

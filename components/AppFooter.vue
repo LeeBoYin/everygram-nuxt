@@ -18,11 +18,8 @@
             <div class="app-footer__hr-line"></div>
         </div>
         <div class="app-footer__content">
-            <div class="text-color-light">
-                <small
-                    >Copyright &copy; {{ currentYear }}
-                    {{ $t('APP_NAME') }}</small
-                >
+            <div class="text-base text-color-light">
+                Copyright &copy; {{ currentYear }} {{ $t('APP_NAME') }}
             </div>
             <div class="flex flex-col lg:flex-row gap-2 items-center">
                 <!-- facebook page -->
@@ -78,7 +75,7 @@
                     to="/release-notes"
                     :aria-label="$t('PAGE_RELEASE_NOTES')"
                 >
-                    <UButton variant="ghost" size="sm" class="rounded-full">
+                    <UButton variant="ghost" class="rounded-lg">
                         {{ $t('PAGE_RELEASE_NOTES') }}
                     </UButton>
                 </NuxtLink>
@@ -87,7 +84,7 @@
                     :to="`/privacy/${$i18n.locale}`"
                     :aria-label="$t('PAGE_PRIVACY_POLICY')"
                 >
-                    <UButton variant="ghost" size="sm" class="rounded-full">
+                    <UButton variant="ghost" class="rounded-lg">
                         {{ $t('PAGE_PRIVACY_POLICY') }}
                     </UButton>
                 </NuxtLink>
@@ -104,7 +101,7 @@
                             )
                     "
                 >
-                    <UButton variant="ghost" size="sm" class="rounded-full">
+                    <UButton variant="ghost" class="rounded-lg">
                         {{ $t('ACTION_FEEDBACK') }}
                     </UButton>
                 </NuxtLink>

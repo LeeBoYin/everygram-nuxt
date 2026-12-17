@@ -43,6 +43,7 @@
     },
     "dependencies": {
         "@iconify-json/lucide": "^1.2.167",
+        "@iconify-json/material-symbols-light": "^1.2.104",
         "@nuxt/ui": "^4.13.3",
         "@vuelidate/core": "^2.0.3",
         "@vuelidate/validators": "^2.0.4",
