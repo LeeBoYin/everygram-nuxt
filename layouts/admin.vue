@@ -79,7 +79,7 @@ const navItems = computed(() => [
 </script>
 
 <style scoped lang="scss">
-@import '~/assets/theme/themes/mytheme/_variables.scss';
+@import '~/assets/theme/_eg-colors.scss';
 
 $sidebar-width: 220px;
 

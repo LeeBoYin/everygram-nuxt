@@ -44,7 +44,6 @@ useSeoMeta({
 </script>
 
 <style scoped lang="scss">
-@import '~/assets/theme/themes/mytheme/_variables.scss';
 @import '~/assets/theme/_breakpoints.scss';
 
 .error-container {

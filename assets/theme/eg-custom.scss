@@ -1,5 +1,4 @@
 @import './eg-colors';
-@import '~/assets/theme/themes/mytheme/_variables.scss';
 @import '~/assets/theme/_breakpoints.scss';
 
 /* custom CSS properties */
@@ -26,7 +25,7 @@
         letter-spacing: 0.5px;
         margin: 0;
         background-color: var(--app-background-color);
-        color: $textColor;
+        color: $eg-c-text;
     }
 
     h1,
@@ -50,42 +49,8 @@
     }
 }
 
-/* prime components & layout customization */
+/* components & layout customization */
 @layer components {
-    // data table
-    .p-datatable-hide-thead {
-        thead {
-            display: none;
-        }
-        tr:last-child td {
-            border-bottom: 0;
-        }
-    }
-
-    .p-datatable-left-no-padding {
-        th:first-child,
-        td:first-child {
-            padding-left: 0;
-        }
-    }
-
-    // select button
-    .p-selectbutton--stretch {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-    }
-
-    // input number
-    .p-inputnumber.text-right .p-inputtext {
-        text-align: right !important;
-    }
-
-    // tag
-    .p-tag-primary-light {
-        background-color: $eg-c-primary-lighter;
-        color: $eg-c-primary-dark;
-    }
-
     .material-symbols-outlined {
         font-size: 1.25em;
     }

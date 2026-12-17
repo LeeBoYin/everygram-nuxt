@@ -141,10 +141,10 @@ const onSignOut = async () => {
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/themes/mytheme/_variables.scss';
+@import '~/assets/theme/_eg-colors.scss';
 .user-mobile-menu {
     &__button--active {
-        background-color: rgba($buttonBg, $textButtonActiveBgOpacity);
+        background-color: $eg-c-primary-lighter;
     }
 }
 </style>

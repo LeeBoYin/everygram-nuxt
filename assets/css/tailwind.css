@@ -1,4 +1,4 @@
-@layer theme, base, primevue, components, utilities;
+@layer theme, base, components, utilities;
 @import 'tailwindcss';
 @import '@nuxt/ui';
 @custom-variant dark (&:where(.dark, .dark *));

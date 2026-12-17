@@ -100,7 +100,6 @@ export default defineNuxtConfig({
     css: [
         '~/assets/css/tailwind.css', // tailwind css 4
         'primeicons/primeicons.css', // prime icons
-        '~/assets/theme/themes/mytheme/theme.scss', // prime components
         '~/assets/theme/eg-custom.scss', // everygram custom styles
     ],
     // loader for client-only pages until the app mounts (see the file)
@@ -136,9 +135,6 @@ export default defineNuxtConfig({
                 global: true,
             },
         ],
-    },
-    build: {
-        transpile: ['primevue'],
     },
     i18n: {
         // resolved relative to the `i18n/` directory

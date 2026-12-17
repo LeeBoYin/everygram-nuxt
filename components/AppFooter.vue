@@ -124,7 +124,7 @@ const onClickBrandIcon = () => {
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/themes/mytheme/_variables.scss';
+@import '~/assets/theme/_eg-colors.scss';
 @import '~/assets/theme/_breakpoints.scss';
 
 .app-footer {

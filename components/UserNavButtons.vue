@@ -45,7 +45,7 @@
 </template>
 
 <style lang="scss">
-@import '~/assets/theme/themes/mytheme/_variables.scss';
+@import '~/assets/theme/_eg-colors.scss';
 .user-nav-buttons {
     &__button--active {
         background-color: $eg-c-primary-lighter;

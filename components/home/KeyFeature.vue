@@ -63,7 +63,6 @@ const props = defineProps<{
 </script>
 
 <style lang="scss" scoped>
-@import '~/assets/theme/themes/mytheme/_variables.scss';
 @import '~/assets/theme/_breakpoints.scss';
 @import '~/assets/theme/_eg-colors.scss';
 
