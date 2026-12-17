@@ -69,8 +69,8 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
             .first()
             .click();
 
-        // Scope to `aria-modal="true"` to ignore Nuxt 4.7's hidden `@nuxt/devtools-onboard` dialog in dev mode.
-        const gearDialog = page.locator('[role="dialog"][aria-modal="true"]');
+        // Scope to `data-state="open"` for Nuxt UI UModal (Reka UI Dialog) and ignore Nuxt 4.7's hidden `@nuxt/devtools-onboard` dialog in dev mode.
+        const gearDialog = page.locator('[role="dialog"][data-state="open"]');
         await expect(gearDialog).toBeVisible();
 
         await gearDialog
@@ -97,7 +97,7 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
             .first()
             .click();
 
-        const tripDialog = page.locator('[role="dialog"][aria-modal="true"]');
+        const tripDialog = page.locator('[role="dialog"][data-state="open"]');
         await expect(tripDialog).toBeVisible();
 
         await tripDialog
@@ -121,7 +121,7 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
             .first()
             .click();
 
-        const selectDialog = page.locator('[role="dialog"][aria-modal="true"]');
+        const selectDialog = page.locator('[role="dialog"][data-state="open"]');
         await expect(selectDialog).toBeVisible();
         await selectDialog.getByText('E2E Ultralight Tent').click();
         await selectDialog
@@ -133,7 +133,7 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
         await expect(page.getByText('850 g').first()).toBeVisible();
 
         // 5. Publish trip & verify public SSR share + OG image pages
-        await page.getByRole('button', { name: /^Share$/i }).click();
+        await page.getByRole('button', { name: /\bShare$/i }).click();
         await page.getByRole('button', { name: /^Publish$/i }).click();
         await expect(
             page.getByRole('button', { name: /Unpublish/i }),
