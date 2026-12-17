@@ -22,13 +22,14 @@
                         :errors="vuelidate.name.$errors"
                         required
                     >
-                        <PrimeInputText
+                        <UInput
                             v-model="formState.name"
                             class="w-full"
                             :minlength="constants.LIMIT.minNameLength"
                             :maxlength="constants.LIMIT.maxNameLength"
                             :autofocus="!editingGear"
-                            :invalid="vuelidate.name.$error"
+                            :highlight="vuelidate.name.$error"
+                            :color="vuelidate.name.$error ? 'error' : 'primary'"
                             @keypress.enter="onSubmit"
                         />
                     </FormField>
@@ -37,20 +38,29 @@
                         :label="$t('LABEL_WEIGHT')"
                         :errors="vuelidate.weight.$errors"
                     >
-                        <PrimeInputGroup>
-                            <PrimeInputNumber
+                        <UFieldGroup class="w-full">
+                            <UInputNumber
                                 v-model="formState.weight"
-                                class="w-full text-right"
-                                :maxFractionDigits="
-                                    constants.LIMIT.maxFractionDigits
-                                "
+                                class="w-full"
+                                :ui="{ base: 'text-right' }"
+                                :increment="false"
+                                :decrement="false"
+                                :format-options="{
+                                    maximumFractionDigits:
+                                        constants.LIMIT.maxFractionDigits,
+                                }"
                                 :min="constants.LIMIT.minWeight"
                                 :max="constants.LIMIT.maxWeight"
-                                :invalid="vuelidate.weight.$error"
+                                :highlight="vuelidate.weight.$error"
+                                :color="
+                                    vuelidate.weight.$error
+                                        ? 'error'
+                                        : 'primary'
+                                "
                                 @keypress.enter="onSubmit"
                             />
                             <WeightUnitAddon />
-                        </PrimeInputGroup>
+                        </UFieldGroup>
                     </FormField>
                     <!-- brand -->
                     <FormField :label="$t('LABEL_BRAND')">
@@ -61,29 +71,27 @@
                     </FormField>
                     <!-- category -->
                     <FormField :label="$t('LABEL_CATEGORY')">
-                        <PrimeDropdown
+                        <USelect
                             v-model="formState.category"
-                            :options="categoryOptions"
-                            optionLabel="label"
-                            optionValue="value"
+                            :items="categoryOptions"
+                            value-key="value"
+                            label-key="label"
                             :placeholder="$t('ACTION_SELECT_A_CATEGORY')"
                             class="w-full"
                         >
-                            <template #value="slotProps">
+                            <template #default="{ modelValue }">
                                 <CategoryLabel
-                                    v-if="slotProps.value"
-                                    :category="slotProps.value"
+                                    v-if="modelValue"
+                                    :category="modelValue"
                                 />
-                                <span v-else>
-                                    {{ slotProps.placeholder }}
+                                <span v-else class="text-color-lighter">
+                                    {{ $t('ACTION_SELECT_A_CATEGORY') }}
                                 </span>
                             </template>
-                            <template #option="slotProps">
-                                <CategoryLabel
-                                    :category="slotProps.option.value"
-                                />
+                            <template #item="{ item }">
+                                <CategoryLabel :category="item.value" />
                             </template>
-                        </PrimeDropdown>
+                        </USelect>
                     </FormField>
                     <!-- photo upload -->
                     <FormField :label="$t('LABEL_PHOTO')">
@@ -111,68 +119,68 @@
                 <div class="col-span-12 lg:col-span-6">
                     <!-- price -->
                     <FormField :label="$t('LABEL_PRICE')">
-                        <PrimeInputGroup>
-                            <PrimeDropdown
+                        <UFieldGroup class="w-full">
+                            <USelect
                                 v-model="formState.currency"
-                                :options="currencyOptions"
-                                optionLabel="code"
-                                optionValue="code"
-                                class="w-auto"
-                                :pt="{
-                                    input: {
-                                        class: 'w-16',
-                                    },
-                                    trigger: {
-                                        class: 'hidden',
-                                    },
-                                }"
+                                :items="currencyOptions"
+                                label-key="code"
+                                value-key="code"
+                                class="w-16 shrink-0"
+                                :ui="{ trailing: 'hidden' }"
                                 :tabindex="-1"
                             />
-                            <PrimeInputNumber
+                            <UInputNumber
                                 v-model="formState.price"
                                 :min="0"
-                                :maxFractionDigits="
-                                    constants.CURRENCIES[formState.currency]
-                                        .fraction
+                                :increment="false"
+                                :decrement="false"
+                                :format-options="{
+                                    maximumFractionDigits:
+                                        constants.CURRENCIES[formState.currency]
+                                            .fraction,
+                                }"
+                                :highlight="vuelidate.price?.$error"
+                                :color="
+                                    vuelidate.price?.$error
+                                        ? 'error'
+                                        : 'primary'
                                 "
-                                :invalid="vuelidate.price?.$error"
-                                class="w-full text-right"
+                                class="w-full"
+                                :ui="{ base: 'text-right' }"
                                 @keypress.enter="onSubmit"
                             />
-                        </PrimeInputGroup>
+                        </UFieldGroup>
                     </FormField>
                     <!-- date -->
                     <FormField :label="$t('LABEL_ACQUIRED_DATE')">
-                        <PrimeCalendar
+                        <DatePickerInput
                             v-model="formState.acquiredDate"
                             class="w-full"
-                            :dateFormat="constants.DATE_FORMAT"
                             :placeholder="constants.DATE_PLACEHOLDER"
-                            @keypress.enter="onSubmit"
                         />
                     </FormField>
                     <!-- description -->
                     <FormField :label="$t('LABEL_DESCRIPTION')">
-                        <PrimeTextarea
+                        <UTextarea
                             v-model="formState.description"
                             :maxlength="
                                 constants.LIMIT.maxGearDescriptionLength
                             "
-                            rows="1"
+                            :rows="1"
+                            autoresize
                             class="w-full"
-                            autoResize
                         />
                     </FormField>
                     <!-- private note -->
                     <FormField :label="$t('LABEL_PRIVATE_NOTE')">
-                        <PrimeTextarea
+                        <UTextarea
                             v-model="formState.privateNote"
                             :maxlength="
                                 constants.LIMIT.maxGearDescriptionLength
                             "
-                            rows="1"
+                            :rows="1"
+                            autoresize
                             class="w-full"
-                            autoResize
                         />
                     </FormField>
                 </div>
@@ -184,14 +192,11 @@
                 class="flex self-center gap-2 w-full"
                 v-if="props.isInTripPage && !editingGear"
             >
-                <PrimeCheckbox
+                <UCheckbox
                     v-model="formState.addToGears"
-                    inputId="for-one-trip"
-                    binary
+                    id="for-one-trip"
+                    :label="$t('LABEL_ADD_TO_GEARS')"
                 />
-                <label for="for-one-trip">
-                    {{ $t('LABEL_ADD_TO_GEARS') }}
-                </label>
             </div>
             <!-- Hint for editing gear -->
             <HintInfo

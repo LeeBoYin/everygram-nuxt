@@ -12,11 +12,12 @@
     </div>
     <template v-else>
         <div class="flex items-center gap-4 mb-4">
-            <PrimeDropdown
-                v-model="selectedPeriod"
-                :options="periods"
+            <USelect
+                :model-value="selectedPeriod ?? undefined"
+                :items="periods"
                 aria-label="月份"
                 class="w-56"
+                @update:model-value="(v) => (selectedPeriod = v)"
             />
             <span class="text-sm text-muted-color">
                 {{ selected.period }} 的月底數據，計算時間：{{

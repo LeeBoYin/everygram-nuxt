@@ -8,14 +8,10 @@
             }}
         </h3>
         <template v-if="trip.isPublished">
-            <PrimeInputGroup>
-                <PrimeInputText
-                    :value="tripShareLink"
-                    readonly
-                    class="w-full"
-                ></PrimeInputText>
+            <UFieldGroup class="w-full">
+                <UInput :model-value="tripShareLink" readonly class="w-full" />
                 <PrimeButton :icon="copyIcon" @click="onCopyLink" />
-            </PrimeInputGroup>
+            </UFieldGroup>
             <div class="flex flex-col lg:flex-row-reverse gap-2">
                 <PrimeButton
                     rounded

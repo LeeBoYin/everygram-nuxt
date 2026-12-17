@@ -19,14 +19,24 @@
                     :key="metric.key"
                     class="flex items-center gap-2"
                 >
-                    <PrimeCheckbox
-                        v-model="selectedKeys"
-                        :inputId="`metric-${metric.key}`"
-                        :value="metric.key"
+                    <UCheckbox
+                        :model-value="selectedKeys.includes(metric.key)"
+                        :id="`metric-${metric.key}`"
+                        :label="metric.label"
+                        @update:model-value="
+                            (checked) => {
+                                if (checked) {
+                                    if (!selectedKeys.includes(metric.key)) {
+                                        selectedKeys.push(metric.key);
+                                    }
+                                } else {
+                                    selectedKeys = selectedKeys.filter(
+                                        (k) => k !== metric.key,
+                                    );
+                                }
+                            }
+                        "
                     />
-                    <label :for="`metric-${metric.key}`">
-                        {{ metric.label }}
-                    </label>
                 </div>
             </div>
             <p v-if="partialMonth" class="mb-0 text-sm text-muted-color">

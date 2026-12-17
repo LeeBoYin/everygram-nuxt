@@ -33,14 +33,15 @@
                     :errors="vuelidate.title.$errors"
                     required
                 >
-                    <PrimeInputText
+                    <UInput
                         ref="titleInputRef"
                         v-model="formState.title"
                         class="w-full"
                         :minlength="constants.LIMIT.minNameLength"
                         :maxlength="constants.LIMIT.maxNameLength"
                         autofocus
-                        :invalid="vuelidate.title.$error"
+                        :highlight="vuelidate.title.$error"
+                        :color="vuelidate.title.$error ? 'error' : 'primary'"
                         @keypress.enter="onSubmit"
                     />
                 </FormField>
@@ -61,28 +62,26 @@
                         aria-labelledby="Date Mode"
                         class="mb-2 p-selectbutton--stretch"
                     />
-                    <PrimeInputGroup v-if="formState.dateMode === 'multi'">
-                        <PrimeCalendar
+                    <div
+                        v-if="formState.dateMode === 'multi'"
+                        class="flex items-center gap-2"
+                    >
+                        <DatePickerInput
                             v-model="formState.startDate"
-                            :dateFormat="constants.DATE_FORMAT"
                             :placeholder="constants.DATE_PLACEHOLDER"
-                            class="w-28"
+                            class="flex-1 min-w-0"
                         />
-                        <PrimeInputGroupAddon class="min-w-0 p-1"
-                            >~</PrimeInputGroupAddon
-                        >
-                        <PrimeCalendar
+                        <span class="text-color-light shrink-0">~</span>
+                        <DatePickerInput
                             v-model="formState.endDate"
                             :minDate="minEndDate"
-                            :dateFormat="constants.DATE_FORMAT"
                             :placeholder="constants.DATE_PLACEHOLDER"
-                            class="w-28"
+                            class="flex-1 min-w-0"
                         />
-                    </PrimeInputGroup>
-                    <PrimeCalendar
+                    </div>
+                    <DatePickerInput
                         v-else-if="formState.dateMode === 'single'"
                         v-model="formState.startDate"
-                        :dateFormat="constants.DATE_FORMAT"
                         :placeholder="constants.DATE_PLACEHOLDER"
                         class="w-full"
                     />
@@ -96,10 +95,9 @@
                         <!-- Base gears -->
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
-                                <PrimeCheckbox
+                                <UCheckbox
                                     v-model="formState.includeBaseGears"
-                                    inputId="clone-base-gears"
-                                    binary
+                                    id="clone-base-gears"
                                     :disabled="!hasAnyBaseGears"
                                 />
                                 <label
@@ -127,10 +125,9 @@
                         <!-- Worn gears -->
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
-                                <PrimeCheckbox
+                                <UCheckbox
                                     v-model="formState.includeWornGears"
-                                    inputId="clone-worn-gears"
-                                    binary
+                                    id="clone-worn-gears"
                                     :disabled="!hasAnyWornGears"
                                 />
                                 <label
@@ -158,10 +155,9 @@
                         <!-- Consumables -->
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
-                                <PrimeCheckbox
+                                <UCheckbox
                                     v-model="formState.includeConsumables"
-                                    inputId="clone-consumables"
-                                    binary
+                                    id="clone-consumables"
                                     :disabled="summary.consumablesCount === 0"
                                 />
                                 <label
@@ -192,10 +188,9 @@
                             class="flex items-center justify-between gap-2"
                         >
                             <div class="flex items-center gap-2">
-                                <PrimeCheckbox
+                                <UCheckbox
                                     v-model="formState.includeDescription"
-                                    inputId="clone-description"
-                                    binary
+                                    id="clone-description"
                                 />
                                 <label
                                     for="clone-description"
@@ -213,10 +208,9 @@
                                 class="flex items-center justify-between gap-2"
                             >
                                 <div class="flex items-center gap-2">
-                                    <PrimeCheckbox
+                                    <UCheckbox
                                         v-model="formState.includeArchivedGears"
-                                        inputId="clone-archived-gears"
-                                        binary
+                                        id="clone-archived-gears"
                                         :disabled="!canIncludeArchivedGears"
                                     />
                                     <label

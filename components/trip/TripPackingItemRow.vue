@@ -11,9 +11,8 @@
         @keydown.enter.prevent="emit('toggle')"
         @keydown.space.prevent="emit('toggle')"
     >
-        <PrimeCheckbox
+        <UCheckbox
             :model-value="packed"
-            binary
             tabindex="-1"
             class="pointer-events-none shrink-0"
         />

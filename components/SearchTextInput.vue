@@ -1,36 +1,27 @@
 <template>
-    <PrimeIconField iconPosition="left">
-        <PrimeInputIcon class="pi pi-search" />
-        <PrimeInputText
-            v-model="value"
-            ref="filterNameInput"
-            :size="size"
-            :placeholder="placeholder || $t('ACTION_SEARCH')"
-            class="w-full"
-            v-bind="$attrs"
-        />
-        <PrimeButton
-            v-if="value"
-            icon="pi pi-times"
-            severity="secondary"
-            text
-            rounded
-            size="small"
-            aria-label="clear"
-            :class="[
-                'absolute z-10 right-0 top-0',
-                {
-                    'mt-1 mr-1': size === 'large',
-                },
-            ]"
-            @click="onClickClearButton"
-        />
-    </PrimeIconField>
+    <UInput
+        ref="filterNameInput"
+        v-model="value"
+        :size="uiSize"
+        :placeholder="placeholder || $t('ACTION_SEARCH')"
+        icon="i-lucide-search"
+        class="w-full"
+        v-bind="$attrs"
+    >
+        <template v-if="value" #trailing>
+            <UButton
+                color="neutral"
+                variant="ghost"
+                size="xs"
+                icon="i-lucide-x"
+                aria-label="clear"
+                @click="onClickClearButton"
+            />
+        </template>
+    </UInput>
 </template>
 
 <script setup lang="ts">
-import PrimeInputText from 'primevue/inputtext';
-
 defineOptions({
     inheritAttrs: false,
 });
@@ -39,10 +30,16 @@ const props = defineProps<{
     size?: 'small' | 'large';
     placeholder?: string;
 }>();
-const filterNameInput = ref<InstanceType<typeof PrimeInputText> | null>(null);
+
+const uiSize = computed(() => {
+    if (props.size === 'small') return 'sm';
+    if (props.size === 'large') return 'lg';
+    return 'md';
+});
+
+const filterNameInput = ref<{ inputRef?: HTMLInputElement } | null>(null);
 const onClickClearButton = () => {
     value.value = '';
-    // @ts-ignore
-    filterNameInput.value?.$el.focus();
+    filterNameInput.value?.inputRef?.focus();
 };
 </script>

@@ -15,14 +15,19 @@
                                     required
                                     :errors="vuelidate.lighterpackUrl.$errors"
                                 >
-                                    <PrimeInputText
+                                    <UInput
                                         id="lighterpack-url"
                                         v-model="formState.lighterpackUrl"
                                         type="text"
                                         placeholder="https://lighterpack.com/r/xxxxxx"
                                         class="w-full"
-                                        :invalid="
+                                        :highlight="
                                             vuelidate.lighterpackUrl.$error
+                                        "
+                                        :color="
+                                            vuelidate.lighterpackUrl.$error
+                                                ? 'error'
+                                                : 'primary'
                                         "
                                         @keypress.enter="onStart"
                                     />
@@ -30,11 +35,11 @@
                                 <FormField
                                     :label="$t('LABEL_LIGHTERPACK_CURRENCY')"
                                 >
-                                    <PrimeDropdown
+                                    <USelect
                                         v-model="formState.currency"
-                                        :options="currencyOptions"
-                                        optionLabel="code"
-                                        optionValue="code"
+                                        :items="currencyOptions"
+                                        label-key="code"
+                                        value-key="code"
                                         class="w-full"
                                     />
                                 </FormField>

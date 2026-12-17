@@ -1,33 +1,32 @@
 <template>
-    <PrimeAutoComplete
-        :modelValue="inputValue"
-        :suggestions="suggestions"
-        optionLabel="label"
-        :optionDisabled="(option: BrandOption) => !option.value"
-        dropdown
-        dropdownClass="gear-brand-dropdown__trigger"
-        :inputProps="{ maxlength: constants.LIMIT.maxNameLength }"
-        :virtualScrollerOptions="{ itemSize: 40, autoSize: true }"
-        @update:modelValue="onModelUpdate"
-        @complete="onSearch"
+    <UInputMenu
+        :model-value="inputValue as any"
+        mode="autocomplete"
+        :items="suggestions"
+        label-key="label"
+        :ignore-filter="true"
+        :open-on-click="true"
+        :open-on-focus="true"
+        :maxlength="constants.LIMIT.maxNameLength"
+        class="w-full"
+        @update:model-value="onModelUpdate"
         @blur="onBlur"
     >
-        <template #option="{ option }">
+        <template #item="{ item }">
             <div class="flex items-center justify-between gap-2 w-full">
-                <span class="text-ellipsis">{{ option.label }}</span>
+                <span class="text-ellipsis">{{ item.label }}</span>
                 <span
-                    v-if="option.isCustom"
+                    v-if="item.isCustom"
                     class="text-xs text-muted-color shrink-0"
                 >
                     {{ $t('LABEL_CUSTOM_BRAND') }}
                 </span>
             </div>
         </template>
-    </PrimeAutoComplete>
+    </UInputMenu>
 </template>
 
 <script setup lang="ts">
-import type { AutoCompleteCompleteEvent } from 'primevue/autocomplete';
 import { uniq as _uniq } from 'lodash-es';
 
 type BrandOption = {
@@ -106,8 +105,6 @@ const allBrowseOptions = computed<BrandOption[]>(() => [
         : []),
 ]);
 
-const suggestions = ref<BrandOption[]>([]);
-
 const resolveDisplayLabel = (brandValue: string | undefined): string => {
     if (!brandValue) {
         return '';
@@ -125,6 +122,43 @@ watch(value, (nextValue) => {
     if (currentResolved !== nextValue) {
         inputValue.value = resolveDisplayLabel(nextValue);
     }
+});
+
+const suggestions = computed<BrandOption[]>(() => {
+    const query = inputValue.value.trim();
+    if (!query) {
+        return allBrowseOptions.value;
+    }
+
+    const queryLower = query.toLowerCase();
+    const queryNormalized = constants.normalizeBrandForMatch(query);
+    const searchable = [...builtInOptions, ...customBrandOptions.value];
+
+    const prefixMatches: BrandOption[] = [];
+    const containsMatches: BrandOption[] = [];
+
+    for (const option of searchable) {
+        const isPrefix = option.searchTerms.some(
+            (term) =>
+                term.startsWith(queryLower) ||
+                (queryNormalized.length > 0 &&
+                    term.startsWith(queryNormalized)),
+        );
+        if (isPrefix) {
+            prefixMatches.push(option);
+            continue;
+        }
+        const isContains = option.searchTerms.some(
+            (term) =>
+                term.includes(queryLower) ||
+                (queryNormalized.length > 0 && term.includes(queryNormalized)),
+        );
+        if (isContains) {
+            containsMatches.push(option);
+        }
+    }
+
+    return [...prefixMatches, ...containsMatches];
 });
 
 const onModelUpdate = (next: string | BrandOption | null | undefined) => {
@@ -165,63 +199,4 @@ const onBlur = () => {
         value.value = trimmed;
     }
 };
-
-const onSearch = (event: AutoCompleteCompleteEvent) => {
-    const query = event.query.trim();
-    if (!query) {
-        suggestions.value = allBrowseOptions.value;
-        return;
-    }
-
-    const queryLower = query.toLowerCase();
-    const queryNormalized = constants.normalizeBrandForMatch(query);
-    const searchable = [...builtInOptions, ...customBrandOptions.value];
-
-    const prefixMatches: BrandOption[] = [];
-    const containsMatches: BrandOption[] = [];
-
-    for (const option of searchable) {
-        const isPrefix = option.searchTerms.some(
-            (term) =>
-                term.startsWith(queryLower) ||
-                (queryNormalized.length > 0 &&
-                    term.startsWith(queryNormalized)),
-        );
-        if (isPrefix) {
-            prefixMatches.push(option);
-            continue;
-        }
-        const isContains = option.searchTerms.some(
-            (term) =>
-                term.includes(queryLower) ||
-                (queryNormalized.length > 0 && term.includes(queryNormalized)),
-        );
-        if (isContains) {
-            containsMatches.push(option);
-        }
-    }
-
-    suggestions.value = [...prefixMatches, ...containsMatches];
-};
 </script>
-
-<style lang="scss">
-.gear-brand-dropdown__trigger.p-button {
-    background: var(--surface-0);
-    color: var(--text-color-secondary);
-    border-color: var(--surface-300);
-    border-left: 0;
-
-    &:enabled:hover {
-        background: var(--surface-100);
-        color: var(--text-color);
-        border-color: var(--surface-400);
-    }
-
-    &:enabled:active {
-        background: var(--surface-200);
-        color: var(--text-color);
-        border-color: var(--surface-400);
-    }
-}
-</style>

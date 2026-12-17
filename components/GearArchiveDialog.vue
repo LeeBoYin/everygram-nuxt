@@ -13,18 +13,22 @@
                 :errors="vuelidate.archiveReason.$errors"
                 required
             >
-                <PrimeDropdown
-                    v-model="formState.archiveReason"
-                    :options="reasonOptions"
-                    optionValue="value"
-                    optionLabel="label"
+                <USelect
+                    :model-value="formState.archiveReason ?? undefined"
+                    :items="reasonOptions"
+                    value-key="value"
+                    label-key="label"
                     class="w-full"
-                    :invalid="vuelidate.archiveReason.$error"
+                    :highlight="vuelidate.archiveReason.$error"
+                    :color="
+                        vuelidate.archiveReason.$error ? 'error' : 'primary'
+                    "
+                    @update:model-value="(v) => (formState.archiveReason = v)"
                 />
             </FormField>
             <!-- Archive note input -->
             <FormField :label="$t('LABEL_ARCHIVE_NOTE')">
-                <PrimeInputText
+                <UInput
                     v-model="formState.archiveNote"
                     class="w-full"
                     :maxlength="constants.LIMIT.maxGearArchiveNoteLength"

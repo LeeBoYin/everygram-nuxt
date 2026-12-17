@@ -64,7 +64,7 @@
 
     <AdminCard title="使用者列表（即時資料）" class="mt-4">
         <div class="flex justify-between items-center mb-4">
-            <PrimeInputText
+            <UInput
                 v-model="filters.global.value"
                 type="search"
                 placeholder="搜尋 email、名字"

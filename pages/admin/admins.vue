@@ -8,18 +8,18 @@
         class="flex items-center gap-2 bg-white border border-surface-200 dark:border-surface-600 rounded-md p-4 mb-4"
         @submit.prevent="onAdd"
     >
-        <PrimeInputText
+        <UInput
             v-model="newEmail"
             type="email"
             placeholder="對方註冊用的 email"
             aria-label="email"
             class="w-80"
         />
-        <PrimeDropdown
+        <USelect
             v-model="newRole"
-            :options="ROLE_OPTIONS"
-            optionLabel="label"
-            optionValue="value"
+            :items="ROLE_OPTIONS"
+            label-key="label"
+            value-key="value"
             aria-label="角色"
             class="w-56"
         />
@@ -43,15 +43,15 @@
         <PrimeColumn field="displayName" header="名字" sortable />
         <PrimeColumn header="角色">
             <template #body="{ data }">
-                <PrimeDropdown
-                    :modelValue="data.role"
-                    :options="ROLE_OPTIONS"
-                    optionLabel="label"
-                    optionValue="value"
+                <USelect
+                    :model-value="data.role"
+                    :items="ROLE_OPTIONS"
+                    label-key="label"
+                    value-key="value"
                     :aria-label="`${data.email} 的角色`"
                     :disabled="data.uid === user?.uid || savingEmail !== null"
                     class="w-56"
-                    @update:modelValue="
+                    @update:model-value="
                         (role: AdminRole) => confirmChangeRole(data, role)
                     "
                 />

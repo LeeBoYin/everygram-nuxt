@@ -9,7 +9,7 @@
         @click="toggle"
     >
         <template #actions>
-            <PrimeCheckbox :modelValue="selected" binary />
+            <UCheckbox :model-value="selected" />
         </template>
         <template #info-left>
             <slot name="info-left" />

@@ -29,12 +29,13 @@
                 :errors="vuelidate.displayName.$errors"
                 required
             >
-                <PrimeInputText
+                <UInput
                     v-model="formState.displayName"
                     class="w-full"
                     :minlength="constants.LIMIT.minNameLength"
                     :maxlength="constants.LIMIT.maxNameLength"
-                    :invalid="vuelidate.displayName.$error"
+                    :highlight="vuelidate.displayName.$error"
+                    :color="vuelidate.displayName.$error ? 'error' : 'primary'"
                     @keypress.enter="onSubmit"
                 />
             </FormField>

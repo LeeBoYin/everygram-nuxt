@@ -21,13 +21,16 @@
                         :errors="vuelidate.title.$errors"
                         required
                     >
-                        <PrimeInputText
+                        <UInput
                             v-model="formState.title"
                             class="w-full"
                             :minlength="constants.LIMIT.minNameLength"
                             :maxlength="constants.LIMIT.maxNameLength"
                             :autofocus="!editingTrip"
-                            :invalid="vuelidate.title.$error"
+                            :highlight="vuelidate.title.$error"
+                            :color="
+                                vuelidate.title.$error ? 'error' : 'primary'
+                            "
                             @keypress.enter="onSubmit"
                         />
                     </FormField>
@@ -46,43 +49,45 @@
                             aria-labelledby="Date Mode"
                             class="mb-2 p-selectbutton--stretch"
                         />
-                        <PrimeInputGroup v-if="formState.dateMode === 'multi'">
-                            <PrimeCalendar
+                        <div
+                            v-if="formState.dateMode === 'multi'"
+                            class="flex items-center gap-2"
+                        >
+                            <DatePickerInput
                                 v-model="formState.startDate"
-                                :dateFormat="constants.DATE_FORMAT"
                                 :placeholder="constants.DATE_PLACEHOLDER"
-                                class="w-28"
+                                class="flex-1 min-w-0"
                             />
-                            <PrimeInputGroupAddon class="min-w-0 p-1"
-                                >~</PrimeInputGroupAddon
-                            >
-                            <PrimeCalendar
+                            <span class="text-color-light shrink-0">~</span>
+                            <DatePickerInput
                                 v-model="formState.endDate"
-                                :dateFormat="constants.DATE_FORMAT"
                                 :placeholder="constants.DATE_PLACEHOLDER"
-                                class="w-28"
+                                class="flex-1 min-w-0"
                             />
-                        </PrimeInputGroup>
-                        <PrimeCalendar
+                        </div>
+                        <DatePickerInput
                             v-else-if="formState.dateMode === 'single'"
                             v-model="formState.startDate"
-                            :dateFormat="constants.DATE_FORMAT"
                             :placeholder="constants.DATE_PLACEHOLDER"
                             class="w-full"
-                        >
-                        </PrimeCalendar>
+                        />
                     </FormField>
                 </div>
                 <!-- secondary data: right column -->
                 <div class="col-span-12 lg:col-span-7">
                     <!-- textarea form field for trip description -->
                     <FormField :label="$t('LABEL_DESCRIPTION')">
-                        <PrimeTextarea
+                        <UTextarea
                             v-model="formState.description"
                             class="w-full"
-                            rows="6"
-                            autoResize
-                            :invalid="vuelidate.description.$error"
+                            :rows="6"
+                            autoresize
+                            :highlight="vuelidate.description.$error"
+                            :color="
+                                vuelidate.description.$error
+                                    ? 'error'
+                                    : 'primary'
+                            "
                             :maxlength="
                                 constants.LIMIT.maxTripDescriptionLength
                             "

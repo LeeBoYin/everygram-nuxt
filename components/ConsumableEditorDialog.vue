@@ -23,13 +23,14 @@
                 :errors="vuelidate.name.$errors"
                 required
             >
-                <PrimeInputText
+                <UInput
                     v-model="formState.name"
                     class="w-full"
                     :minlength="constants.LIMIT.minNameLength"
                     :maxlength="constants.LIMIT.maxNameLength"
                     :autofocus="!editingConsumable"
-                    :invalid="vuelidate.name.$error"
+                    :highlight="vuelidate.name.$error"
+                    :color="vuelidate.name.$error ? 'error' : 'primary'"
                     @keypress.enter="onSubmit"
                 />
             </FormField>
@@ -38,62 +39,61 @@
                 :label="$t('LABEL_WEIGHT')"
                 :errors="vuelidate.weight.$errors"
             >
-                <PrimeInputGroup>
-                    <PrimeInputNumber
+                <UFieldGroup class="w-full">
+                    <UInputNumber
                         v-model="formState.weight"
-                        class="w-full text-right"
-                        :maxFractionDigits="constants.LIMIT.maxFractionDigits"
+                        class="w-full"
+                        :ui="{ base: 'text-right' }"
+                        :increment="false"
+                        :decrement="false"
+                        :format-options="{
+                            maximumFractionDigits:
+                                constants.LIMIT.maxFractionDigits,
+                        }"
                         :min="constants.LIMIT.minWeight"
                         :max="constants.LIMIT.maxWeight"
-                        :invalid="vuelidate.weight.$error"
+                        :highlight="vuelidate.weight.$error"
+                        :color="vuelidate.weight.$error ? 'error' : 'primary'"
                         @keypress.enter="onSubmit"
                     />
                     <WeightUnitAddon />
-                </PrimeInputGroup>
+                </UFieldGroup>
             </FormField>
             <!-- quantity -->
             <FormField :label="$t('LABEL_QUANTITY')">
-                <PrimeInputNumber
+                <UInputNumber
                     v-model="formState.quantity"
                     :min="constants.LIMIT.minQuantity"
                     :max="constants.LIMIT.maxQuantity"
-                    class="text-right flex w-full"
-                    @keypress.enter="onSubmit"
-                    showButtons
-                    buttonLayout="horizontal"
+                    class="w-full"
+                    :ui="{ base: 'text-right' }"
                     :step="1"
-                >
-                    <template #incrementbuttonicon>
-                        <span class="pi pi-plus" />
-                    </template>
-                    <template #decrementbuttonicon>
-                        <span class="pi pi-minus" />
-                    </template>
-                </PrimeInputNumber>
+                    @keypress.enter="onSubmit"
+                />
             </FormField>
             <!-- category -->
             <FormField :label="$t('LABEL_CATEGORY')">
-                <PrimeDropdown
+                <USelect
                     v-model="formState.category"
-                    :options="categoryOptions"
-                    optionLabel="label"
-                    optionValue="value"
+                    :items="categoryOptions"
+                    value-key="value"
+                    label-key="label"
                     :placeholder="$t('ACTION_SELECT_A_CATEGORY')"
                     class="w-full"
                 >
-                    <template #value="slotProps">
+                    <template #default="{ modelValue }">
                         <CategoryLabel
-                            v-if="slotProps.value"
-                            :category="slotProps.value"
+                            v-if="modelValue"
+                            :category="modelValue"
                         />
-                        <span v-else>
-                            {{ slotProps.placeholder }}
+                        <span v-else class="text-color-lighter">
+                            {{ $t('ACTION_SELECT_A_CATEGORY') }}
                         </span>
                     </template>
-                    <template #option="slotProps">
-                        <CategoryLabel :category="slotProps.option.value" />
+                    <template #item="{ item }">
+                        <CategoryLabel :category="item.value" />
                     </template>
-                </PrimeDropdown>
+                </USelect>
             </FormField>
         </template>
         <template #footer>

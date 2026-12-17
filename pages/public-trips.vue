@@ -7,26 +7,26 @@
                     {{ $t('PAGE_PUBLIC_TRIPS') }}
                 </div>
                 <!-- sort and order dropdowns -->
-                <div>
-                    <PrimeDropdown
+                <div class="flex items-center gap-2">
+                    <USelect
                         v-model="sortValue"
-                        :options="sortOptions"
-                        option-label="label"
-                        option-value="value"
+                        :items="sortOptions"
+                        label-key="label"
+                        value-key="value"
                         :placeholder="$t('ACTION_SORT_BY')"
                         class="w-48"
                     />
-                    <PrimeDropdown
+                    <USelect
                         v-model="orderValue"
-                        :options="
+                        :items="
                             sortValue === 'tripShareCreated'
                                 ? shareCreatedOrderOptions
                                 : packWeightOrderOptions
                         "
-                        option-label="label"
-                        option-value="value"
+                        label-key="label"
+                        value-key="value"
                         :placeholder="$t('ACTION_ORDER_BY')"
-                        class="w-48 ml-2"
+                        class="w-48"
                     />
                 </div>
             </div>

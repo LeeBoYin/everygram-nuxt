@@ -34,7 +34,7 @@
                 </GearNameWithBrand>
             </template>
             <template #editor="{ data, field }">
-                <PrimeInputText
+                <UInput
                     v-model="data[field]"
                     :minlength="constants.LIMIT.minNameLength"
                     :maxlength="constants.LIMIT.maxNameLength"
@@ -51,16 +51,22 @@
                 {{ data.weight ? formatWeight(data.weight) : '-' }}
             </template>
             <template #editor="{ data, field }">
-                <PrimeInputGroup class="w-28">
-                    <PrimeInputNumber
+                <UFieldGroup class="w-28">
+                    <UInputNumber
                         v-model="data[field]"
-                        :maxFractionDigits="constants.LIMIT.maxFractionDigits"
+                        :increment="false"
+                        :decrement="false"
+                        :format-options="{
+                            maximumFractionDigits:
+                                constants.LIMIT.maxFractionDigits,
+                        }"
                         :min="constants.LIMIT.minWeight"
                         :max="constants.LIMIT.maxWeight"
-                        class="text-right"
+                        class="w-full"
+                        :ui="{ base: 'text-right' }"
                     />
                     <WeightUnitAddon />
-                </PrimeInputGroup>
+                </UFieldGroup>
             </template>
         </PrimeColumn>
     </PrimeDataTable>

@@ -7,24 +7,16 @@
     >
         <template v-if="isOpen" #body>
             <FormField :label="$t('LABEL_QUANTITY')" required>
-                <PrimeInputNumber
+                <UInputNumber
                     v-model="quantity"
                     :min="constants.LIMIT.minQuantity"
                     :max="constants.LIMIT.maxQuantity"
-                    class="text-right flex w-min"
-                    @keypress.enter="onSubmit"
-                    showButtons
-                    buttonLayout="horizontal"
+                    class="w-36"
+                    :ui="{ base: 'text-right' }"
                     :step="1"
                     autofocus
-                >
-                    <template #incrementbuttonicon>
-                        <span class="pi pi-plus" />
-                    </template>
-                    <template #decrementbuttonicon>
-                        <span class="pi pi-minus" />
-                    </template>
-                </PrimeInputNumber>
+                    @keypress.enter="onSubmit"
+                />
             </FormField>
         </template>
         <template #footer>
