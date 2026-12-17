@@ -21,9 +21,9 @@
             :pt="{ nav: { class: 'p-2' } }"
         >
             <PrimeStepperPanel>
-                <div class="flex flex-column gap-3">
+                <div class="flex flex-col gap-4">
                     <h3>{{ $t('INFO_DOWNLOAD_GEARS_TEMPLATE') }}</h3>
-                    <ol class="line-height-3 pl-5">
+                    <ol class="leading-normal pl-8">
                         <li
                             v-for="item in $t(
                                 'INFO_DOWNLOAD_GEARS_TEMPLATE_DESC',
@@ -53,7 +53,7 @@
                 </div>
             </PrimeStepperPanel>
             <PrimeStepperPanel>
-                <div class="flex flex-column gap-3">
+                <div class="flex flex-col gap-4">
                     <h3>{{ $t('INFO_UPLOAD_GEARS_FILE') }}</h3>
                     <FileUploadDropZone
                         ref="fileUploadDropZone"
@@ -75,7 +75,7 @@
                 </div>
             </PrimeStepperPanel>
             <PrimeStepperPanel>
-                <div class="flex flex-column gap-3">
+                <div class="flex flex-col gap-4">
                     <GearSelectDataTable
                         v-if="formattedGearsData.length"
                         :selectableGears="formattedGearsData"
@@ -101,7 +101,7 @@
                             })
                         "
                     >
-                        <ul class="text-danger pl-3 line-height-3">
+                        <ul class="text-danger pl-4 leading-normal">
                             <li v-for="row in invalidRows">
                                 {{
                                     $t('INFO_INVALID_GEAR_DATA_ROW', {
@@ -117,7 +117,7 @@
             </PrimeStepperPanel>
         </PrimeStepper>
         <template #footer>
-            <div class="flex w-full justify-content-between">
+            <div class="flex w-full justify-between">
                 <div>
                     <PrimeButton
                         v-if="activeStep > 0"

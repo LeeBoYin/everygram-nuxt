@@ -1,7 +1,7 @@
 <template>
     <div v-if="formattedDate" class="trip-date">
         <!-- calendar icon -->
-        <i class="pi pi-calendar mr-1 text-600" />
+        <i class="pi pi-calendar mr-1 text-surface-600 dark:text-surface-200" />
         <!-- dates -->
         {{ formattedDate }}
         <!-- days for multi-day trips -->

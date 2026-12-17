@@ -1,5 +1,5 @@
 <template>
-    <div class="flex gap-2 align-items-center min-w-0">
+    <div class="flex gap-2 items-center min-w-0">
         <UserAvatar :user="user" :avatarSize="avatarSize" />
         <div class="text-ellipsis text-color">
             {{ user.displayName }}

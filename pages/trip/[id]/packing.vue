@@ -1,9 +1,9 @@
 <!-- A dedicated packing checklist page for a trip -->
 <template>
-    <div v-if="trip" class="trip-packing-page flex flex-column gap-4">
+    <div v-if="trip" class="trip-packing-page flex flex-col gap-6">
         <!-- header -->
-        <div class="flex flex-column gap-1 pt-2">
-            <div class="flex align-items-center gap-2 text-color-light text-sm">
+        <div class="flex flex-col gap-1 pt-2">
+            <div class="flex items-center gap-2 text-color-light text-sm">
                 <span class="material-symbols-outlined">checklist</span>
                 <span>{{ $t('LABEL_PACKING_CHECKLIST') }}</span>
             </div>
@@ -32,17 +32,15 @@
         <template v-else>
             <!-- sticky progress & filter bar -->
             <div
-                class="trip-packing-page__toolbar surface-glass sticky z-2 p-3 lg:border-round-md border-bottom-1 lg:border-1 border-200 flex flex-column gap-3"
+                class="trip-packing-page__toolbar surface-glass sticky z-20 p-4 lg:rounded-md border-b lg:border border-surface-200 dark:border-surface-600 flex flex-col gap-4"
             >
                 <!-- progress row -->
-                <div class="flex flex-column gap-2">
-                    <div
-                        class="flex align-items-center justify-content-between gap-2"
-                    >
-                        <div class="flex align-items-center gap-2">
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
                             <span
                                 v-if="summary.isComplete"
-                                class="flex align-items-center gap-1 font-bold text-green-600"
+                                class="flex items-center gap-1 font-bold text-green-600"
                             >
                                 <i class="pi pi-check-circle" />
                                 {{ $t('INFO_PACKING_ALL_PACKED') }}
@@ -58,7 +56,7 @@
                             </span>
                         </div>
                         <span
-                            class="text-sm text-color-light white-space-nowrap"
+                            class="text-sm text-color-light whitespace-nowrap"
                         >
                             {{ summary.packedCount }} /
                             {{ summary.totalCount }} ({{ summary.percentage }}%)
@@ -85,9 +83,7 @@
                 </div>
 
                 <!-- controls row -->
-                <div
-                    class="flex align-items-center justify-content-between gap-2 flex-wrap"
-                >
+                <div class="flex items-center justify-between gap-2 flex-wrap">
                     <PrimeSelectButton
                         v-model="filterMode"
                         :options="filterOptions"
@@ -112,10 +108,10 @@
             <!-- completion banner when all items are packed -->
             <div
                 v-if="summary.isComplete"
-                class="trip-packing-page__complete-card bg-white lg:border-round-md p-4 flex flex-column align-items-center text-center gap-3 border-1 border-green-200"
+                class="trip-packing-page__complete-card bg-white lg:rounded-md p-6 flex flex-col items-center text-center gap-4 border border-green-200"
             >
                 <i class="pi pi-check-circle text-green-600 text-4xl" />
-                <div class="flex flex-column gap-1">
+                <div class="flex flex-col gap-1">
                     <div class="font-bold text-lg">
                         {{ $t('INFO_PACKING_COMPLETED_TITLE') }}
                     </div>
@@ -123,7 +119,7 @@
                         {{ $t('INFO_PACKING_COMPLETED_DESC') }}
                     </div>
                 </div>
-                <div class="flex gap-2 flex-wrap justify-content-center">
+                <div class="flex gap-2 flex-wrap justify-center">
                     <PrimeButton
                         v-if="showUnpackedOnly"
                         :label="$t('ACTION_SHOW_ALL_ITEMS')"

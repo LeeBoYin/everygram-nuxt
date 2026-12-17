@@ -1,16 +1,17 @@
 <template>
     <div
         :class="[
-            'gear-photo flex align-items-center justify-content-center border-round-md overflow-hidden relative cursor-pointer',
+            'gear-photo flex items-center justify-center rounded-md overflow-hidden relative cursor-pointer',
             {
-                'gear-photo--empty surface-100 text-color-lightest border-2 border-100 hover:border-dashed hover:border-400':
+                'gear-photo--empty bg-surface-100 dark:bg-surface-700 text-color-lightest border-2 border-surface-100 dark:border-surface-700 hover:border-dashed hover:border-surface-400 dark:hover:border-surface-400':
                     !displayImageUrl,
                 'opacity-50': isHovering || isCompressing || isLoading,
                 // show dashed border when hovering on empty gear photo
-                'border-dashed border-400': isHovering && !displayImageUrl,
-                'w-3rem h-3rem': !size || size === 'xs',
-                'w-4rem h-4rem': size === 'sm',
-                'w-6rem h-6rem': size === 'md',
+                'border-dashed border-surface-400 dark:border-surface-400':
+                    isHovering && !displayImageUrl,
+                'w-12 h-12': !size || size === 'xs',
+                'w-16 h-16': size === 'sm',
+                'w-24 h-24': size === 'md',
             },
         ]"
     >

@@ -24,7 +24,7 @@
                     {{ $t('APP_NAME') }}</small
                 >
             </div>
-            <div class="flex flex-column lg:flex-row gap-2 align-items-center">
+            <div class="flex flex-col lg:flex-row gap-2 items-center">
                 <!-- facebook page -->
                 <NuxtLink
                     to="https://www.facebook.com/everygram"

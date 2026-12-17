@@ -1,10 +1,12 @@
 <template>
     <div
         :class="[
-            'image-upload-box  border-round-md text-color-lightest flex align-items-center justify-content-center cursor-pointer relative',
+            'image-upload-box  rounded-md text-color-lightest flex items-center justify-center cursor-pointer relative',
             {
-                'border-dashed border-2 border-400': !displayImageUrl,
-                'border-solid border-1 border-300': displayImageUrl,
+                'border-dashed border-2 border-surface-400 dark:border-surface-400':
+                    !displayImageUrl,
+                'border-solid border border-surface-300 dark:border-surface-500':
+                    displayImageUrl,
                 'opacity-80': isHovering,
             },
         ]"

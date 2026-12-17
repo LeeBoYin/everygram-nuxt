@@ -2,12 +2,12 @@
     <div
         :class="[
             'gear-card-horizontal',
-            'flex flex-column bg-white border-round-md shadow-1',
-            'p-2 lg:p-3',
+            'flex flex-col bg-white rounded-md shadow-sm',
+            'p-2 lg:p-4',
             'gap-2',
         ]"
     >
-        <div class="flex align-items-start justify-content-between">
+        <div class="flex items-start justify-between">
             <GearLabel
                 :gear="gear"
                 :size="isLargeScreen ? 'lg' : 'md'"
@@ -30,7 +30,7 @@
                 />
             </slot>
         </div>
-        <div class="flex align-items-center justify-content-between gap-2">
+        <div class="flex items-center justify-between gap-2">
             <slot name="info-left"></slot>
             <slot name="info-right"></slot>
         </div>

@@ -1,32 +1,32 @@
 <template>
     <h1 class="text-2xl mt-0">使用者</h1>
     <AdminStatsState v-slot="{ stats }">
-        <div class="grid">
-            <div class="col-3">
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-3">
                 <AdminKpiCard
                     label="DAU（1 天內活躍）"
                     :value="formatAdminNumber(stats.users.dau)"
                 />
             </div>
-            <div class="col-3">
+            <div class="col-span-3">
                 <AdminKpiCard
                     label="WAU（7 天內活躍）"
                     :value="formatAdminNumber(stats.users.wau)"
                 />
             </div>
-            <div class="col-3">
+            <div class="col-span-3">
                 <AdminKpiCard
                     label="MAU（30 天內活躍）"
                     :value="formatAdminNumber(stats.users.mau)"
                 />
             </div>
-            <div class="col-3">
+            <div class="col-span-3">
                 <AdminKpiCard
                     label="沉睡（超過 90 天沒活躍）"
                     :value="formatAdminNumber(stats.users.dormant90d)"
                 />
             </div>
-            <div class="col-4">
+            <div class="col-span-4">
                 <AdminCard title="登入方式" class="h-full">
                     <AdminBarChart
                         :items="
@@ -38,7 +38,7 @@
                     />
                 </AdminCard>
             </div>
-            <div class="col-4">
+            <div class="col-span-4">
                 <AdminCard title="語言" class="h-full">
                     <AdminBarChart
                         :items="
@@ -47,7 +47,7 @@
                     />
                 </AdminCard>
             </div>
-            <div class="col-4">
+            <div class="col-span-4">
                 <AdminCard title="幣別" class="h-full">
                     <AdminBarChart
                         :items="
@@ -62,16 +62,16 @@
         </div>
     </AdminStatsState>
 
-    <AdminCard title="使用者列表（即時資料）" class="mt-3">
-        <div class="flex justify-content-between align-items-center mb-3">
+    <AdminCard title="使用者列表（即時資料）" class="mt-4">
+        <div class="flex justify-between items-center mb-4">
             <PrimeInputText
                 v-model="filters.global.value"
                 type="search"
                 placeholder="搜尋 email、名字"
                 aria-label="搜尋使用者"
-                class="w-20rem"
+                class="w-80"
             />
-            <span class="text-sm text-color-secondary">
+            <span class="text-sm text-muted-color">
                 共 {{ rows.length }} 位
             </span>
         </div>

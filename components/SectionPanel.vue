@@ -1,7 +1,7 @@
 <template>
-    <div class="section-panel flex flex-column bg-white lg:border-round-md">
+    <div class="section-panel flex flex-col bg-white lg:rounded-md">
         <slot name="header" />
-        <div v-if="$slots.default" class="flex flex-column gap-6 p-3">
+        <div v-if="$slots.default" class="flex flex-col gap-12 p-4">
             <slot />
         </div>
     </div>

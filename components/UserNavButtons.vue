@@ -3,8 +3,8 @@
         <NuxtLink to="/trips">
             <PrimeButton
                 :class="[
-                    'user-nav-buttons__button border-round-md ',
-                    'py-1 px-2 lg:py-2 lg:px-3',
+                    'user-nav-buttons__button rounded-md ',
+                    'py-1 px-2 lg:py-2 lg:px-4',
                     'text-sm lg:text-base',
                     {
                         'user-nav-buttons__button--active':
@@ -25,8 +25,8 @@
         <NuxtLink to="/gears">
             <PrimeButton
                 :class="[
-                    'user-nav-buttons__button border-round-md ',
-                    'py-1 px-2 lg:py-2 lg:px-3',
+                    'user-nav-buttons__button rounded-md ',
+                    'py-1 px-2 lg:py-2 lg:px-4',
                     'text-sm lg:text-base',
                     {
                         'user-nav-buttons__button--active':

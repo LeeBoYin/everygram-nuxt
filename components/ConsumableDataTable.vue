@@ -11,10 +11,10 @@
         <PrimeColumn
             field="weight"
             :header="$t('LABEL_WEIGHT')"
-            class="text-right white-space-nowrap"
+            class="text-right whitespace-nowrap"
         >
             <template #body="{ data }">
-                <div class="flex flex-column gap-1 lg:gap-2">
+                <div class="flex flex-col gap-1 lg:gap-2">
                     <div>
                         {{ data.weight ? formatWeight(data.weight) : '-' }}
                     </div>
@@ -32,7 +32,7 @@
         <PrimeColumn
             v-if="editable"
             :exportable="false"
-            class="w-1rem px-0 lg:pl-2"
+            class="w-4 px-0 lg:pl-2"
         >
             <template #body="{ data }">
                 <MoreActionsMenuButton

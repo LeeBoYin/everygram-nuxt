@@ -1,6 +1,6 @@
 <template>
     <AdminCard title="本月瀏覽增加 Top 20">
-        <p v-if="!previous" class="m-0 text-color-secondary">
+        <p v-if="!previous" class="m-0 text-muted-color">
             {{
                 isLoading
                     ? '讀取中…'
@@ -8,10 +8,10 @@
             }}
         </p>
         <template v-else>
-            <p class="mt-0 text-sm text-color-secondary">
+            <p class="mt-0 text-sm text-muted-color">
                 和 {{ previous.period }} 的 snapshot 相比，只列目前公開的行程。
             </p>
-            <p v-if="isLoadingRows" class="m-0 text-color-secondary">讀取中…</p>
+            <p v-if="isLoadingRows" class="m-0 text-muted-color">讀取中…</p>
             <AdminRankTable v-else :columns="COLUMNS" :rows="rows">
                 <template #title="{ row }">
                     <NuxtLink

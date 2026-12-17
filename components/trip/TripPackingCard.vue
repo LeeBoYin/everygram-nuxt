@@ -1,5 +1,5 @@
 <template>
-    <div v-if="displayMode !== 'hidden'" class="trip-packing-card mt-3">
+    <div v-if="displayMode !== 'hidden'" class="trip-packing-card mt-4">
         <!-- Lightweight button: 0% not started or past trip -->
         <NuxtLink
             v-if="displayMode === 'button'"
@@ -24,22 +24,22 @@
         <!-- In-progress card (1%-99%, upcoming/ongoing/dateless) -->
         <div
             v-else-if="displayMode === 'progress'"
-            class="trip-packing-card__panel p-3 bg-white lg:border-round-md flex flex-column gap-3"
+            class="trip-packing-card__panel p-4 bg-white lg:rounded-md flex flex-col gap-4"
         >
-            <div class="flex align-items-center justify-content-between gap-2">
+            <div class="flex items-center justify-between gap-2">
                 <NuxtLink
                     :to="packingRoute"
-                    class="flex align-items-center gap-2 text-color flex-1 min-w-0"
+                    class="flex items-center gap-2 text-color flex-1 min-w-0"
                 >
                     <span
-                        class="material-symbols-outlined text-color-light flex-shrink-0"
+                        class="material-symbols-outlined text-color-light shrink-0"
                     >
                         checklist
                     </span>
                     <span class="font-bold text-base">
                         {{ $t('LABEL_PACKING_PROGRESS') }}
                     </span>
-                    <span class="text-sm text-color-light white-space-nowrap">
+                    <span class="text-sm text-color-light whitespace-nowrap">
                         {{ summary.packedCount }} / {{ summary.totalCount }}
                     </span>
                 </NuxtLink>
@@ -61,7 +61,7 @@
             </div>
 
             <template v-if="!isCollapsed">
-                <div class="flex flex-column gap-2">
+                <div class="flex flex-col gap-2">
                     <div
                         class="trip-packing-card__bar-track"
                         role="progressbar"
@@ -74,9 +74,7 @@
                             :style="{ width: `${summary.percentage}%` }"
                         />
                     </div>
-                    <div
-                        class="flex justify-content-between text-xs text-color-light"
-                    >
+                    <div class="flex justify-between text-xs text-color-light">
                         <span>
                             {{
                                 $t(
@@ -112,11 +110,11 @@
         <!-- Completed card (100%, upcoming/ongoing/dateless) -->
         <div
             v-else-if="displayMode === 'complete'"
-            class="trip-packing-card__panel p-3 bg-white lg:border-round-md flex align-items-center justify-content-between gap-2"
+            class="trip-packing-card__panel p-4 bg-white lg:rounded-md flex items-center justify-between gap-2"
         >
-            <div class="flex align-items-center gap-2 min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
                 <i class="pi pi-check-circle text-green-600 text-lg" />
-                <div class="flex flex-column min-w-0">
+                <div class="flex flex-col min-w-0">
                     <span class="font-bold text-sm lg:text-base">
                         {{ $t('INFO_PACKING_ALL_PACKED') }}
                     </span>
@@ -125,7 +123,7 @@
                     </span>
                 </div>
             </div>
-            <NuxtLink :to="packingRoute" class="flex-shrink-0">
+            <NuxtLink :to="packingRoute" class="shrink-0">
                 <PrimeButton
                     :label="$t('ACTION_VIEW_PACKING_CHECKLIST')"
                     severity="secondary"

@@ -1,7 +1,5 @@
 <template>
-    <div
-        class="gear-infos flex align-items-center justify-content-between gap-2"
-    >
+    <div class="gear-infos flex items-center justify-between gap-2">
         <template v-for="(infoComponent, index) in infoComponents" :key="index">
             <VerticalSeparatorLine v-if="index > 0" />
             <component

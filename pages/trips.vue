@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-column gap-5">
+    <div class="flex flex-col gap-8">
         <template v-if="isFetchingTrips || trips.length > 0">
             <SectionTitleBar>
                 <div class="text-color-light">

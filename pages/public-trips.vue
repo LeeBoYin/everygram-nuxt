@@ -1,7 +1,7 @@
 <template>
-    <div class="flex flex-column gap-5">
+    <div class="flex flex-col gap-8">
         <SectionTitleBar>
-            <div class="flex align-items-center justify-content-between w-full">
+            <div class="flex items-center justify-between w-full">
                 <!-- page title -->
                 <div class="font-bold text-xl">
                     {{ $t('PAGE_PUBLIC_TRIPS') }}
@@ -14,7 +14,7 @@
                         option-label="label"
                         option-value="value"
                         :placeholder="$t('ACTION_SORT_BY')"
-                        class="w-12rem"
+                        class="w-48"
                     />
                     <PrimeDropdown
                         v-model="orderValue"
@@ -26,7 +26,7 @@
                         option-label="label"
                         option-value="value"
                         :placeholder="$t('ACTION_ORDER_BY')"
-                        class="w-12rem ml-2"
+                        class="w-48 ml-2"
                     />
                 </div>
             </div>

@@ -16,9 +16,9 @@
         "
     >
         <template v-if="isOpen" #default>
-            <div class="grid">
+            <div class="grid grid-cols-12 gap-4">
                 <!-- primary data: left column -->
-                <div class="col-12 lg:col-5">
+                <div class="col-span-12 lg:col-span-5">
                     <FormField
                         :label="$t('LABEL_NAME')"
                         :errors="vuelidate.title.$errors"
@@ -54,7 +54,7 @@
                                 v-model="formState.startDate"
                                 :dateFormat="constants.DATE_FORMAT"
                                 :placeholder="constants.DATE_PLACEHOLDER"
-                                class="w-7rem"
+                                class="w-28"
                             />
                             <PrimeInputGroupAddon class="min-w-0 p-1"
                                 >~</PrimeInputGroupAddon
@@ -63,7 +63,7 @@
                                 v-model="formState.endDate"
                                 :dateFormat="constants.DATE_FORMAT"
                                 :placeholder="constants.DATE_PLACEHOLDER"
-                                class="w-7rem"
+                                class="w-28"
                             />
                         </PrimeInputGroup>
                         <PrimeCalendar
@@ -77,7 +77,7 @@
                     </FormField>
                 </div>
                 <!-- secondary data: right column -->
-                <div class="col-12 lg:col-7">
+                <div class="col-span-12 lg:col-span-7">
                     <!-- textarea form field for trip description -->
                     <FormField :label="$t('LABEL_DESCRIPTION')">
                         <PrimeTextarea

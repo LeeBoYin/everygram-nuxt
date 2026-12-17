@@ -1,8 +1,8 @@
 <template>
     <div
         :class="[
-            'section-title-bar flex justify-content-between align-items-center',
-            { 'surface-glass sticky z-1': sticky },
+            'section-title-bar flex justify-between items-center',
+            { 'surface-glass sticky z-10': sticky },
         ]"
     >
         <slot />

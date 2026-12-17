@@ -1,5 +1,5 @@
 <template>
-    <div class="flex align-items-center gap-1">
+    <div class="flex items-center gap-1">
         <UserLabel
             :user="{
                 ...tripShare.owner,

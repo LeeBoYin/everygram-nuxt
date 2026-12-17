@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-column gap-3">
+    <div class="flex flex-col gap-4">
         <h3 class="py-2">
             {{
                 trip.isPublished
@@ -16,7 +16,7 @@
                 ></PrimeInputText>
                 <PrimeButton :icon="copyIcon" @click="onCopyLink" />
             </PrimeInputGroup>
-            <div class="flex flex-column lg:flex-row-reverse gap-2">
+            <div class="flex flex-col lg:flex-row-reverse gap-2">
                 <PrimeButton
                     rounded
                     :label="$t('ACTION_VIEW_SHARED_TRIP_PAGE')"

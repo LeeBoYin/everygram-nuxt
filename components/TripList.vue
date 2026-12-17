@@ -1,9 +1,9 @@
 <template>
-    <div class="grid">
+    <div class="grid grid-cols-12 gap-4">
         <!-- trip cards -->
         <div
             v-for="trip in trips"
-            class="col-12 md:col-6 lg:col-3"
+            class="col-span-12 md:col-span-6 lg:col-span-3"
             :key="trip.id"
         >
             <slot :trip="trip"></slot>
@@ -12,7 +12,7 @@
         <div
             v-if="isFetching"
             v-for="i in 4"
-            class="col-12 md:col-6 lg:col-3"
+            class="col-span-12 md:col-span-6 lg:col-span-3"
             :key="i"
         >
             <TripCardSkeleton />

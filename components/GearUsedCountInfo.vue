@@ -1,6 +1,6 @@
 <template>
     <div
-        class="gear-used-count-info inline-flex align-items-center gap-1"
+        class="gear-used-count-info inline-flex items-center gap-1"
         v-tooltip.bottom="{
             value: $t('INFO_GEAR_USED_COUNT', { count }, count),
             class: 'text-xs',

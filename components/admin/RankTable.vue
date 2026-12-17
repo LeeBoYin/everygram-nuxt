@@ -1,7 +1,7 @@
 <template>
     <PrimeDataTable :value="rows" size="small">
         <template #empty>沒有資料</template>
-        <PrimeColumn header="#" class="w-3rem">
+        <PrimeColumn header="#" class="w-12">
             <template #body="{ index }">{{ index + 1 }}</template>
         </PrimeColumn>
         <PrimeColumn

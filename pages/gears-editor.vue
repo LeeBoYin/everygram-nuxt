@@ -1,8 +1,8 @@
 <template>
     <PageLoading v-if="isFetchingGears" />
-    <div v-else-if="visibleGears.length" class="grid">
-        <div class="col-12 lg:col-10 lg:col-offset-1">
-            <div class="flex flex-column gap-2 lg:gap-3">
+    <div v-else-if="visibleGears.length" class="grid grid-cols-12 gap-4">
+        <div class="col-span-12 lg:col-span-10 lg:col-start-2">
+            <div class="flex flex-col gap-2 lg:gap-4">
                 <h1>⚠️ Working in Progress ⚠️</h1>
                 <SectionPanel
                     v-for="category in displayGearCategories"
@@ -16,7 +16,7 @@
                     <template #header>
                         <CategoryHeader
                             :category="category"
-                            class="p-3 border-round-md"
+                            class="p-4 rounded-md"
                             sticky
                             sticky-theme="surface-glass"
                         />

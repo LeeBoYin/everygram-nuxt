@@ -1,23 +1,25 @@
 <template>
     <div class="hero w-full relative">
         <div
-            class="hero__img absolute top-0 right-0 left-0 bottom-50 lg:left-50 lg:bottom-0"
+            class="hero__img absolute top-0 right-0 left-0 bottom-1/2 lg:left-1/2 lg:bottom-0"
         ></div>
         <div class="container h-full">
-            <div class="grid h-full align-items-end lg:align-items-stretch">
+            <div
+                class="grid grid-cols-12 gap-4 h-full items-end lg:items-stretch"
+            >
                 <div
-                    class="col-10 col-offset-1 lg:col-4 lg:h-full"
+                    class="col-span-10 col-start-2 lg:col-span-4 lg:h-full"
                     style="height: 50%"
                 >
                     <div
-                        class="h-full flex flex-column justify-content-center gap-4 lg:gap-6"
+                        class="h-full flex flex-col justify-center gap-6 lg:gap-12"
                     >
                         <h1
                             class="hero__slogan text-4xl lg:text-6xl text-white"
                         >
                             {{ $t('APP_SLOGAN') }}
                         </h1>
-                        <div class="flex flex-column align-items-start gap-4">
+                        <div class="flex flex-col items-start gap-6">
                             <HomeCtaButton
                                 severity="contrast"
                                 rounded

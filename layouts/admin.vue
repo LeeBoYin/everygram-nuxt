@@ -2,9 +2,9 @@
     <!-- admin dashboard: desktop only, zh-TW only -->
     <div class="admin-layout">
         <aside
-            class="admin-layout__sidebar flex flex-column gap-1 p-3 bg-white border-right-1 border-200"
+            class="admin-layout__sidebar flex flex-col gap-1 p-4 bg-white border-r border-surface-200 dark:border-surface-600"
         >
-            <div class="px-2 pt-2 pb-4">
+            <div class="px-2 pt-2 pb-6">
                 <NuxtLink to="/admin">
                     <img
                         src="/image/logo-horizontal.svg"
@@ -12,7 +12,7 @@
                         height="24px"
                     />
                 </NuxtLink>
-                <div class="text-sm text-color-secondary mt-2">管理後台</div>
+                <div class="text-sm text-muted-color mt-2">管理後台</div>
             </div>
             <NuxtLink
                 v-for="item in navItems"
@@ -29,10 +29,8 @@
         </aside>
         <div class="admin-layout__main">
             <div class="admin-layout__content">
-                <div
-                    class="flex justify-content-end align-items-center gap-3 mb-3"
-                >
-                    <span class="text-sm text-color-secondary">
+                <div class="flex justify-end items-center gap-4 mb-4">
+                    <span class="text-sm text-muted-color">
                         最後更新：{{ lastUpdated }}
                     </span>
                     <PrimeButton

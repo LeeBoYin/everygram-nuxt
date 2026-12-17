@@ -1,5 +1,5 @@
 <template>
-    <div class="tape-panel p-5">
+    <div class="tape-panel p-8">
         <slot></slot>
         <img
             src="/image/washi-tape.png"

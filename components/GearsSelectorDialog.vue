@@ -28,7 +28,7 @@
                 </template>
             </EmptyState>
             <template v-else>
-                <div class="bg-white sticky top-0 z-1 p-2 lg:p-3">
+                <div class="bg-white sticky top-0 z-10 p-2 lg:p-4">
                     <SearchTextInput v-model="filterValue" />
                 </div>
                 <GearSelectDataTable
@@ -47,9 +47,7 @@
                 />
             </template>
             <template v-if="categorySortedGears.length" #footer>
-                <div
-                    class="flex justify-content-between align-items-center gap-3 w-full"
-                >
+                <div class="flex justify-between items-center gap-4 w-full">
                     <div class="flex-1">
                         {{
                             $t(
@@ -61,7 +59,7 @@
                             )
                         }}
                         |
-                        <span class="white-space-nowrap">
+                        <span class="whitespace-nowrap">
                             {{ formatWeight(weightOfSelectedGears) }}
                         </span>
                     </div>

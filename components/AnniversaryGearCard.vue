@@ -4,7 +4,7 @@
             'anniversary-gear-card',
             `anniversary-gear-card--${type}`,
             'relative overflow-hidden',
-            'bg-white border-round-lg p-3',
+            'bg-white rounded-lg p-4',
         ]"
     >
         <GearLabel :gear="gear" size="md" />

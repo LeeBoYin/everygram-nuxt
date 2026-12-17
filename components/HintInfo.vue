@@ -1,7 +1,7 @@
 <template>
     <div
         :class="[
-            'flex gap-2 align-items-start text-color-light',
+            'flex gap-2 items-start text-color-light',
             {
                 'text-xs': props.size === 'xs',
                 'text-sm': props.size === 'sm',
@@ -11,13 +11,13 @@
     >
         <span
             :class="[
-                'pi pi-info-circle line-height-2',
+                'pi pi-info-circle leading-tight',
                 {
-                    'line-height-3': props.size === 'md' || !props.size,
+                    'leading-normal': props.size === 'md' || !props.size,
                 },
             ]"
         ></span>
-        <p class="line-height-3">
+        <p class="leading-normal">
             {{ props.description }}
         </p>
     </div>

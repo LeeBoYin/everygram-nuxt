@@ -3,7 +3,8 @@
         :class="[
             'app-header top-0 w-full',
             {
-                'bg-white border-bottom-1 border-200': !colorReverse,
+                'bg-white border-b border-surface-200 dark:border-surface-600':
+                    !colorReverse,
             },
         ]"
     >

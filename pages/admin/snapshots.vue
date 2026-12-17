@@ -2,7 +2,7 @@
     <h1 class="text-2xl mt-0">歷史</h1>
     <div
         v-if="!selected"
-        class="bg-white border-1 border-200 border-round-md p-5 text-color-secondary"
+        class="bg-white border border-surface-200 dark:border-surface-600 rounded-md p-8 text-muted-color"
     >
         <template v-if="isLoading">讀取中…</template>
         <template v-else-if="hasError">讀取失敗，請重新整理。</template>
@@ -11,14 +11,14 @@
         </template>
     </div>
     <template v-else>
-        <div class="flex align-items-center gap-3 mb-3">
+        <div class="flex items-center gap-4 mb-4">
             <PrimeDropdown
                 v-model="selectedPeriod"
                 :options="periods"
                 aria-label="月份"
-                class="w-14rem"
+                class="w-56"
             />
-            <span class="text-sm text-color-secondary">
+            <span class="text-sm text-muted-color">
                 {{ selected.period }} 的月底數據，計算時間：{{
                     formatAdminDate(selected.computedAt)
                 }}

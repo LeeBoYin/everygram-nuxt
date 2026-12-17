@@ -1,13 +1,13 @@
 <template>
-    <div class="flex flex-column gap-4">
+    <div class="flex flex-col gap-6">
         <Panel>
-            <div class="flex flex-column gap-3">
+            <div class="flex flex-col gap-4">
                 <h3>
                     {{ title }}
                 </h3>
                 <slot name="message" />
                 <!-- actions -->
-                <div class="flex gap-2 justify-content-between mt-3">
+                <div class="flex gap-2 justify-between mt-4">
                     <PrimeButton
                         size="small"
                         rounded
@@ -36,7 +36,7 @@
                 </div>
             </div>
         </Panel>
-        <div class="flex justify-content-end gap-2">
+        <div class="flex justify-end gap-2">
             <PrimeButton
                 size="small"
                 rounded

@@ -5,7 +5,7 @@
             editingGear ? $t('ACTION_EDIT_GEAR') : $t('ACTION_CREATE_GEAR')
         "
         modal
-        class="w-full mx-2 max-w-30rem"
+        class="w-full mx-2 max-w-[30rem]"
         @update:visible="
             (value: boolean) => {
                 if (!value) {
@@ -16,9 +16,9 @@
         "
     >
         <template v-if="isOpen" #default>
-            <div class="grid">
+            <div class="grid grid-cols-12 gap-4">
                 <!-- primary data: left column -->
-                <div class="col-12 lg:col-6">
+                <div class="col-span-12 lg:col-span-6">
                     <!-- name -->
                     <FormField
                         :label="$t('LABEL_NAME')"
@@ -107,11 +107,11 @@
                         />
                     </FormField>
                 </div>
-                <div class="col-12 lg:hidden">
+                <div class="col-span-12 lg:hidden">
                     <HorizontalLine />
                 </div>
                 <!-- secondary data: right column -->
-                <div class="col-12 lg:col-6">
+                <div class="col-span-12 lg:col-span-6">
                     <!-- price -->
                     <FormField :label="$t('LABEL_PRICE')">
                         <PrimeInputGroup>
@@ -123,7 +123,7 @@
                                 class="w-auto"
                                 :pt="{
                                     input: {
-                                        class: 'w-4rem',
+                                        class: 'w-16',
                                     },
                                     trigger: {
                                         class: 'hidden',
@@ -184,7 +184,7 @@
         <template #footer>
             <!-- Checkbox for adding the new gear to the users gears when creating gear in trip page, checked by default -->
             <div
-                class="flex align-self-center gap-2 w-full"
+                class="flex self-center gap-2 w-full"
                 v-if="props.isInTripPage && !editingGear"
             >
                 <PrimeCheckbox
@@ -204,7 +204,7 @@
                         ? $t('INFO_EDIT_GEAR_SYNC_TO_GEARS')
                         : $t('INFO_EDIT_GEAR_SYNC_TO_TRIPS')
                 "
-                class="align-self-center w-full"
+                class="self-center w-full"
                 size="sm"
             />
             <PrimeButton
@@ -225,7 +225,7 @@
                 :label="editingGear ? $t('ACTION_SAVE') : $t('ACTION_CREATE')"
                 rounded
                 :loading="isSaving"
-                class="flex-shrink-0"
+                class="shrink-0"
                 @click="onSubmit"
             />
         </template>

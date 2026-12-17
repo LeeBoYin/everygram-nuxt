@@ -1,8 +1,8 @@
 <template>
-    <div class="flex flex-column gap-3 w-full">
+    <div class="flex flex-col gap-4 w-full">
         <div
             :class="[
-                'file-upload-drop-zone flex flex-column gap-4 align-items-center justify-content-center text-center text-primary cursor-pointer w-full h-10rem border-dashed border-primary border-round-md p-5',
+                'file-upload-drop-zone flex flex-col gap-6 items-center justify-center text-center text-primary cursor-pointer w-full h-40 border-dashed border-primary rounded-md p-8',
                 { 'opacity-80': isHovering },
             ]"
             @dragover.prevent="onDragOver"

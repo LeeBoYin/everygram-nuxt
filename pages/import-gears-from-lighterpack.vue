@@ -1,15 +1,15 @@
 <template>
-    <div class="grid">
-        <div class="col-12 lg:col-10 lg:col-offset-1">
+    <div class="grid grid-cols-12 gap-4">
+        <div class="col-span-12 lg:col-span-10 lg:col-start-2">
             <Panel v-if="activeStep === 0">
-                <div class="flex flex-column gap-3">
+                <div class="flex flex-col gap-4">
                     <h3>
                         {{ $t('ACTION_IMPORT_GEARS_FROM_LIGHTERPACK') }}
                     </h3>
-                    <div class="grid lg:flex-row-reverse">
+                    <div class="grid grid-cols-12 gap-4 lg:flex-row-reverse">
                         <!-- form -->
-                        <div class="col-12 lg:col-6">
-                            <div class="flex flex-column gap-3">
+                        <div class="col-span-12 lg:col-span-6">
+                            <div class="flex flex-col gap-4">
                                 <FormField
                                     :label="$t('LABEL_LIGHTERPACK_URL')"
                                     required
@@ -39,7 +39,7 @@
                                     />
                                 </FormField>
                                 <!-- form actions -->
-                                <div class="flex gap-2 justify-content-end">
+                                <div class="flex gap-2 justify-end">
                                     <PrimeButton
                                         size="small"
                                         :label="$t('ACTION_CANCEL')"
@@ -64,12 +64,12 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12 lg:hidden">
+                        <div class="col-span-12 lg:hidden">
                             <HorizontalLine />
                         </div>
                         <!-- instructions -->
-                        <div class="col-12 lg:col-6">
-                            <ul class="pl-5 line-height-3">
+                        <div class="col-span-12 lg:col-span-6">
+                            <ul class="pl-8 leading-normal">
                                 <li
                                     v-for="item in $t(
                                         'INFO_IMPORT_LIGHTERPACK_GEARS_DESC',
