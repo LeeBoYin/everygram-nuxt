@@ -106,7 +106,12 @@ export default defineNuxtConfig({
     spaLoadingTemplate: 'spa-loading-template.html',
     routeRules: {
         '/': { ssr: true },
-        '/trip-share/**': { ssr: true },
+        '/trip-share/**': {
+            ssr: true,
+            headers: {
+                Vary: 'Accept-Language',
+            },
+        },
         '/trip-og-image/**': { ssr: true },
         '/privacy/**': { ssr: true },
         '/release-notes': { ssr: true },

@@ -53,4 +53,13 @@ test.describe('Public SSR routes & locale switching', () => {
         await page.goto('/gears');
         await expect(page).toHaveURL(/\/$/);
     });
+
+    test('nonexistent trip-share returns 404 with no-store cache headers', async ({
+        page,
+    }) => {
+        const response = await page.goto('/trip-share/__nonexistent_trip_id__');
+        expect(response?.status()).toBe(404);
+        const cacheControl = response?.headers()['cache-control'] || '';
+        expect(cacheControl).toContain('no-store');
+    });
 });
