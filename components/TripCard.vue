@@ -1,8 +1,8 @@
 <template>
     <div
         :class="[
-            'trip-card border-round-md overflow-hidden bg-white flex flex-column w-full',
-            'shadow-1 hover:shadow-3',
+            'trip-card rounded-md overflow-hidden bg-white flex flex-col w-full',
+            'shadow-sm hover:shadow-md',
         ]"
     >
         <!-- card image -->
@@ -22,7 +22,7 @@
             <!-- public label -->
             <div
                 v-if="props.isPublic"
-                class="trip-card__public-label flex align-items-center gap-1 p-2 absolute top-0 left-0 text-white"
+                class="trip-card__public-label flex items-center gap-1 p-2 absolute top-0 left-0 text-white"
             >
                 <i class="pi pi-globe"></i>
                 <div>{{ $t('LABEL_PUBLIC') }}</div>
@@ -35,7 +35,7 @@
                 <slot name="actions" />
             </div>
         </picture>
-        <div class="px-4 py-3">
+        <div class="px-6 py-4">
             <!-- trip title -->
             <h3
                 class="text-lg text-color mb-2 text-ellipsis"
@@ -46,7 +46,7 @@
                 {{ trip.title }}
             </h3>
             <!-- trip date -->
-            <div class="text-color-light mb-3 text-ellipsis">
+            <div class="text-color-light mb-4 text-ellipsis">
                 <template v-if="trip.startDate">
                     {{ trip.startDate }}
                     <template v-if="trip.dateMode === 'multi'">
@@ -57,10 +57,10 @@
                     <div class="text-white">-</div>
                 </template>
             </div>
-            <div class="flex justify-content-between align-items-end gap-2">
+            <div class="flex justify-between items-end gap-2">
                 <!-- pack weight -->
                 <PrimeTag
-                    class="p-tag-primary-light flex-shrink-0"
+                    class="p-tag-primary-light shrink-0"
                     :value="formatWeight(props.packWeight || 0)"
                 />
                 <!-- owner label -->
@@ -89,7 +89,7 @@ const days = computed(() => dataUtils.getTripDays(props.trip));
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 
 .trip-card {
     transition-property: box-shadow;

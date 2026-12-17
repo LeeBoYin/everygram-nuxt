@@ -1,21 +1,21 @@
 <template>
     <AppHeader />
     <div class="page-container">
-        <div class="grid">
+        <div class="grid grid-cols-12 gap-4">
             <div
                 :class="[
-                    'flex flex-column gap-5',
-                    'col-12 lg:col-10 lg:col-offset-1',
+                    'flex flex-col gap-8',
+                    'col-span-12 lg:col-span-10 lg:col-start-2',
                 ]"
             >
                 <div
                     :class="[
                         'doc-page-banner',
-                        'flex align-items-center justify-content-start',
-                        'border-round-lg',
+                        'flex items-center justify-start',
+                        'rounded-lg',
                     ]"
                 >
-                    <h1 class="px-3 lg:px-6">
+                    <h1 class="px-4 lg:px-12">
                         {{ title }}
                     </h1>
                 </div>

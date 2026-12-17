@@ -10,19 +10,19 @@
                 <img
                     :src="mobileBannerImage"
                     alt="Trip Banner Image"
-                    class="lg:border-round-md"
+                    class="lg:rounded-md"
                     :style="{
                         viewTransitionName: `trip-image-${trip.id}`,
                     }"
                 />
             </picture>
             <!-- banner actions -->
-            <div class="absolute bottom-0 right-0 p-3">
+            <div class="absolute bottom-0 right-0 p-4">
                 <slot name="banner-actions" />
             </div>
         </div>
-        <div class="grid row-gap-3 lg:row-gap-5 py-4">
-            <div class="col-12 lg:col-8">
+        <div class="grid grid-cols-12 gap-4 gap-y-4 lg:gap-y-8 py-6">
+            <div class="col-span-12 lg:col-span-8">
                 <!-- title -->
                 <h1
                     class="text-2xl lg:text-3xl"
@@ -42,7 +42,7 @@
                 />
             </div>
             <div
-                class="col-12 lg:col-4 flex align-items-start lg:justify-content-end hide-when-empty"
+                class="col-span-12 lg:col-span-4 flex items-start lg:justify-end hide-when-empty"
             >
                 <slot name="actions" />
             </div>
@@ -65,7 +65,7 @@ const desktopBannerImage = computed(() =>
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 @import '~/assets/theme/_eg-colors.scss';
 
 .trip-header {

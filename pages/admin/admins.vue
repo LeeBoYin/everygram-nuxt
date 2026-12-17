@@ -1,11 +1,11 @@
 <template>
     <h1 class="text-2xl mt-0 mb-2">管理者</h1>
-    <p class="mt-0 text-color-secondary">
+    <p class="mt-0 text-muted-color">
         新增、改角色或移除後，對方要重新登入才會生效。
     </p>
 
     <form
-        class="flex align-items-center gap-2 bg-white border-1 border-200 border-round-md p-3 mb-3"
+        class="flex items-center gap-2 bg-white border border-surface-200 dark:border-surface-600 rounded-md p-4 mb-4"
         @submit.prevent="onAdd"
     >
         <PrimeInputText
@@ -13,7 +13,7 @@
             type="email"
             placeholder="對方註冊用的 email"
             aria-label="email"
-            class="w-20rem"
+            class="w-80"
         />
         <PrimeDropdown
             v-model="newRole"
@@ -21,7 +21,7 @@
             optionLabel="label"
             optionValue="value"
             aria-label="角色"
-            class="w-14rem"
+            class="w-56"
         />
         <PrimeButton
             type="submit"
@@ -36,7 +36,7 @@
         :value="adminUsers"
         :loading="isLoading"
         dataKey="uid"
-        class="border-1 border-200"
+        class="border border-surface-200 dark:border-surface-600"
     >
         <template #empty>沒有資料</template>
         <PrimeColumn field="email" header="email" sortable />
@@ -50,7 +50,7 @@
                     optionValue="value"
                     :aria-label="`${data.email} 的角色`"
                     :disabled="data.uid === user?.uid || savingEmail !== null"
-                    class="w-14rem"
+                    class="w-56"
                     @update:modelValue="
                         (role: AdminRole) => confirmChangeRole(data, role)
                     "
@@ -71,7 +71,7 @@
             <template #body="{ data }">
                 <span
                     v-if="data.uid === user?.uid"
-                    class="text-sm text-color-secondary"
+                    class="text-sm text-muted-color"
                 >
                     你自己
                 </span>
@@ -90,8 +90,8 @@
         </PrimeColumn>
     </PrimeDataTable>
 
-    <AdminCard title="歷史資料" class="mt-3">
-        <p class="mt-0 text-color-secondary">
+    <AdminCard title="歷史資料" class="mt-4">
+        <p class="mt-0 text-muted-color">
             用現有資料的建立時間，回補每個月新增的使用者、裝備和行程數。可以重複執行，會覆寫上次的結果。已刪除的資料不會算到。
         </p>
         <PrimeButton

@@ -18,7 +18,7 @@
             size="small"
             aria-label="clear"
             :class="[
-                'absolute z-1 right-0 top-0',
+                'absolute z-10 right-0 top-0',
                 {
                     'mt-1 mr-1': size === 'large',
                 },

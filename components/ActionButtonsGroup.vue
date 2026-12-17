@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-row flex-wrap gap-1 justify-content-end">
+    <div class="flex flex-row flex-wrap gap-1 justify-end">
         <PrimeButton
             v-for="(action, index) in props.actions"
             :key="index"

@@ -1,11 +1,11 @@
 <template>
-    <div class="weight-bar-chart flex flex-column gap-3">
+    <div class="weight-bar-chart flex flex-col gap-4">
         <!-- labels -->
-        <div v-if="showLabel" class="flex flex-column gap-1">
+        <div v-if="showLabel" class="flex flex-col gap-1">
             <div v-for="(item, index) in sortedItems" :key="item.label">
                 <div
                     :class="[
-                        'flex gap-2 align-items-center py-1',
+                        'flex gap-2 items-center py-1',
                         { 'cursor-pointer': item.subItems },
                     ]"
                     @click="itemsToggle[index] = !itemsToggle[index]"
@@ -20,7 +20,7 @@
                                 : '',
                         }"
                     ></div>
-                    <div class="text-ellipsis flex-shrink-1">
+                    <div class="text-ellipsis shrink">
                         {{ item.label }}
                         <span
                             v-if="item.subItems"
@@ -34,11 +34,11 @@
                         ></span>
                     </div>
                     <DashedLine />
-                    <div class="white-space-nowrap">
+                    <div class="whitespace-nowrap">
                         {{ formatWeight(item.weight) }}
                     </div>
                     <div
-                        class="w-2rem text-color-light text-right white-space-nowrap"
+                        class="w-8 text-color-light text-right whitespace-nowrap"
                     >
                         {{
                             _round(
@@ -51,17 +51,17 @@
                 <!-- sub items -->
                 <div
                     v-if="item.subItems && itemsToggle[index]"
-                    class="flex flex-column gap-1 mt-1 ml-3 text-color-light"
+                    class="flex flex-col gap-1 mt-1 ml-4 text-color-light"
                 >
                     <div
                         v-for="subItem in item.subItems"
-                        class="flex gap-2 align-items-center py-1"
+                        class="flex gap-2 items-center py-1"
                         :key="subItem.label"
                     >
                         <div>{{ subItem.label }}</div>
                         <DashedLine />
                         <div>{{ formatWeight(subItem.weight) }}</div>
-                        <div class="w-2rem text-color-light text-right">
+                        <div class="w-8 text-color-light text-right">
                             {{
                                 _round(
                                     (totalWeight

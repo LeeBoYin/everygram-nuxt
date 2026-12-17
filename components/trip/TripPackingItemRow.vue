@@ -4,7 +4,7 @@
         :aria-checked="packed"
         tabindex="0"
         :class="[
-            'trip-packing-item-row flex align-items-center gap-3 py-2 px-2 lg:px-3 border-round-md cursor-pointer select-none',
+            'trip-packing-item-row flex items-center gap-4 py-2 px-2 lg:px-4 rounded-md cursor-pointer select-none',
             { 'trip-packing-item-row--packed': packed },
         ]"
         @click="emit('toggle')"
@@ -15,7 +15,7 @@
             :model-value="packed"
             binary
             tabindex="-1"
-            class="pointer-events-none flex-shrink-0"
+            class="pointer-events-none shrink-0"
         />
 
         <template v-if="gear">
@@ -23,7 +23,7 @@
                 :gear="gear"
                 size="xs"
                 :clickable="false"
-                class="flex-shrink-0"
+                class="shrink-0"
             />
             <GearNameWithBrand
                 :gear="gear"
@@ -41,7 +41,7 @@
 
         <div
             v-if="quantity && quantity > 1"
-            class="trip-packing-item-row__qty flex-shrink-0 text-xs lg:text-sm font-medium surface-100 text-color-light border-round-md px-2 py-1 white-space-nowrap"
+            class="trip-packing-item-row__qty shrink-0 text-xs lg:text-sm font-medium bg-surface-100 dark:bg-surface-700 text-color-light rounded-md px-2 py-1 whitespace-nowrap"
         >
             x {{ quantity }}
         </div>

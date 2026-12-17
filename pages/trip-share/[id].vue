@@ -3,7 +3,7 @@
         <template #header>
             <TripHeader :trip="tripShare">
                 <template #actions>
-                    <div class="flex align-items-center gap-2">
+                    <div class="flex items-center gap-2">
                         <TripShareOwnerLabel
                             :tripShare="tripShare"
                             :displayName="isOwnerViewing ? $t('LABEL_YOU') : ''"
@@ -31,7 +31,7 @@
             />
             <NuxtLink
                 to="/"
-                class="block w-full mt-3"
+                class="block w-full mt-4"
                 @click="
                     () =>
                         analyticsUtils.log(
@@ -61,7 +61,7 @@
                     <GearDataTable
                         :gears="gears"
                         :hasQuantity="true"
-                        class="lg:ml-6"
+                        class="lg:ml-12"
                     />
                 </template>
             </TripGearSection>
@@ -79,7 +79,7 @@
                 <template #category-body="{ consumables }">
                     <ConsumableDataTable
                         :consumables="consumables"
-                        class="lg:ml-6"
+                        class="lg:ml-12"
                     />
                 </template>
             </TripConsumableSection>
@@ -99,7 +99,7 @@
                     <GearDataTable
                         :gears="gears"
                         :hasQuantity="true"
-                        class="lg:ml-6"
+                        class="lg:ml-12"
                     />
                 </template>
             </TripGearSection>

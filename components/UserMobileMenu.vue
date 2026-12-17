@@ -11,9 +11,9 @@
     />
     <PrimeSidebar v-model:visible="isOpen" position="right">
         <template #header>
-            <div class="user-menu flex gap-2 align-items-center">
+            <div class="user-menu flex gap-2 items-center">
                 <img
-                    class="border-circle"
+                    class="rounded-full"
                     width="32px"
                     height="32px"
                     :src="user?.photoURL"
@@ -25,10 +25,8 @@
             </div>
         </template>
         <template #default>
-            <div
-                class="user-mobile-menu flex flex-column justify-content-between h-full"
-            >
-                <div class="flex flex-column gap-2">
+            <div class="user-mobile-menu flex flex-col justify-between h-full">
+                <div class="flex flex-col gap-2">
                     <NuxtLink
                         to="/trips"
                         class="block w-full"
@@ -87,7 +85,7 @@
                         </PrimeButton>
                     </NuxtLink>
                 </div>
-                <div class="flex flex-column gap-2">
+                <div class="flex flex-col gap-2">
                     <PrimeButton
                         :class="['text-left', 'user-mobile-menu__button']"
                         :label="

@@ -7,7 +7,7 @@
                 : $t('ACTION_CREATE_CONSUMABLE')
         "
         modal
-        class="w-full mx-2 max-w-20rem"
+        class="w-full mx-2 max-w-80"
         @update:visible="
             (value: boolean) => {
                 if (!value) {

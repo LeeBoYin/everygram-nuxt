@@ -2,11 +2,11 @@
     <div class="trip-weight-info">
         <div
             :class="[
-                'flex flex-column gap-3 p-3 bg-white lg:border-round-top-md',
-                { 'lg:border-round-bottom-md': !wornGears.length },
+                'flex flex-col gap-4 p-4 bg-white lg:rounded-t-md',
+                { 'lg:rounded-b-md': !wornGears.length },
             ]"
         >
-            <h3 class="flex justify-content-between text-lg">
+            <h3 class="flex justify-between text-lg">
                 <div>
                     {{ $t('LABEL_PACK_WEIGHT') }}
                 </div>
@@ -15,9 +15,11 @@
                 </div>
             </h3>
             <WeightBarChart :items="backpackWeightItems" :showLabel="true" />
-            <div class="flex flex-column gap-1">
-                <div class="surface-100 px-3 py-2 border-round-top-md">
-                    <div class="flex justify-content-between my-1">
+            <div class="flex flex-col gap-1">
+                <div
+                    class="bg-surface-100 dark:bg-surface-700 px-4 py-2 rounded-t-md"
+                >
+                    <div class="flex justify-between my-1">
                         <div>
                             {{ $t('LABEL_BASE_WEIGHT') }}
                         </div>
@@ -26,8 +28,10 @@
                         </div>
                     </div>
                 </div>
-                <div class="surface-100 px-3 py-2 border-round-bottom-md">
-                    <div class="flex justify-content-between my-1">
+                <div
+                    class="bg-surface-100 dark:bg-surface-700 px-4 py-2 rounded-b-md"
+                >
+                    <div class="flex justify-between my-1">
                         <div>
                             {{ $t('LABEL_CONSUMABLES') }}
                         </div>
@@ -40,10 +44,12 @@
         </div>
         <div
             v-if="wornGears.length"
-            class="flex flex-column gap-3 p-3 bg-white lg:border-round-bottom-md border-top-solid border-top-1 border-200"
+            class="flex flex-col gap-4 p-4 bg-white lg:rounded-b-md border-solid border-t border-surface-200 dark:border-surface-600"
         >
-            <div class="surface-100 px-3 py-2 border-round-md">
-                <div class="flex justify-content-between my-1">
+            <div
+                class="bg-surface-100 dark:bg-surface-700 px-4 py-2 rounded-md"
+            >
+                <div class="flex justify-between my-1">
                     <div>
                         {{ $t('LABEL_WORN_GEARS') }}
                     </div>
@@ -131,7 +137,7 @@ const wornGearsWeight = computed(() =>
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 .trip-weight-info {
     margin: 0 calc(-1 * var(--page-container-padding));
     @media (min-width: $lg) {

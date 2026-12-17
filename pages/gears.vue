@@ -1,12 +1,9 @@
 <!-- a page to list all gear the user has -->
 <template>
     <PageLoading v-if="isFetchingGears" />
-    <div
-        v-else-if="visibleGears.length"
-        class="flex flex-column gap-2 lg:gap-3"
-    >
+    <div v-else-if="visibleGears.length" class="flex flex-col gap-2 lg:gap-4">
         <!-- header -->
-        <div class="grid align-items-center">
+        <div class="grid grid-cols-12 gap-4 items-center">
             <!-- left -->
             <div :class="sidebarClass">
                 <GearNum
@@ -14,20 +11,18 @@
                     :lang-key="
                         isFiltered ? 'INFO_GEAR_NUM_FILTERED' : undefined
                     "
-                    class="px-4"
+                    class="px-6"
                 />
             </div>
             <!-- right -->
             <div :class="mainClass">
                 <div
                     :class="[
-                        'flex flex-column gap-3',
-                        'md:flex-row-reverse md:justify-content-between md:align-items-center',
+                        'flex flex-col gap-4',
+                        'md:flex-row-reverse md:justify-between md:items-center',
                     ]"
                 >
-                    <div
-                        class="flex justify-content-between align-items-center"
-                    >
+                    <div class="flex justify-between items-center">
                         <GearNum
                             :num="displayGears.length"
                             :lang-key="
@@ -37,7 +32,7 @@
                             "
                             class="md:hidden"
                         />
-                        <div class="flex align-items-center gap-2">
+                        <div class="flex items-center gap-2">
                             <!-- view archive -->
                             <NuxtLink to="/archived-gears">
                                 <PrimeButton
@@ -74,7 +69,7 @@
                     <SearchTextInput
                         v-model="filterValue"
                         :placeholder="$t('ACTION_SEARCH_GEARS')"
-                        class="flex-1 md:flex-none surface-200 border-none"
+                        class="flex-1 md:flex-none bg-surface-200 dark:bg-surface-600 border-0"
                     />
                 </div>
             </div>
@@ -85,11 +80,11 @@
             :title="$t('INFO_NO_GEARS_FOUND')"
             image-src="/image/empty-gear.jpg"
         />
-        <div v-else class="grid">
+        <div v-else class="grid grid-cols-12 gap-4">
             <!-- sidebar -->
             <div :class="sidebarClass">
                 <div
-                    class="flex flex-column gap-1 align-items-start sticky z-1"
+                    class="flex flex-col gap-1 items-start sticky z-10"
                     style="top: var(--app-header-height)"
                 >
                     <PrimeButton
@@ -108,7 +103,7 @@
                             <GearCategoryAvatar
                                 :category="category"
                                 size="medium"
-                                class="mr-3 flex-none"
+                                class="mr-4 flex-none"
                             />
                         </template>
                     </PrimeButton>
@@ -116,7 +111,7 @@
             </div>
             <!-- main -->
             <div :class="mainClass">
-                <div class="flex flex-column gap-4">
+                <div class="flex flex-col gap-6">
                     <TapePanel
                         v-if="
                             !isFiltered &&
@@ -132,7 +127,7 @@
                         v-for="category in displayGearCategories"
                         :id="`category-section-${category}`"
                         :key="category"
-                        class="flex flex-column gap-3"
+                        class="flex flex-col gap-4"
                         style="scroll-margin-top: var(--app-header-height)"
                     >
                         <CategoryHeader
@@ -289,8 +284,8 @@ const scrollGearCardIntoView = (gear: Gear) => {
     });
 };
 
-const sidebarClass = 'hidden md:block md:col-3 lg:col-2';
-const mainClass = 'col-12 md:col-9 lg:col-10';
+const sidebarClass = 'hidden md:block md:col-span-3 lg:col-span-2';
+const mainClass = 'col-span-12 md:col-span-9 lg:col-span-10';
 
 useHead({
     title: i18n.t('PAGE_GEARS'),

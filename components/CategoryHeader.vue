@@ -1,8 +1,8 @@
 <template>
     <div
         :class="[
-            'category-header flex align-items-center gap-3',
-            { 'sticky z-1': sticky },
+            'category-header flex items-center gap-4',
+            { 'sticky z-10': sticky },
             { 'surface-glass': sticky && stickyTheme === 'surface-glass' },
             {
                 'category-header--app-background':
@@ -10,7 +10,7 @@
             },
         ]"
     >
-        <div class="flex-1 flex align-items-center gap-3">
+        <div class="flex-1 flex items-center gap-4">
             <template v-if="isGearCategory">
                 <GearCategoryAvatar :category="gearCategory" size="medium" />
                 <h3 class="text-lg">

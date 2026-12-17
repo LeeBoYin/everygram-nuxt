@@ -1,5 +1,5 @@
 <template>
-    <p v-if="!items.length" class="m-0 text-color-secondary">沒有資料</p>
+    <p v-if="!items.length" class="m-0 text-muted-color">沒有資料</p>
     <div
         v-else
         :style="{ height: `${items.length * ROW_HEIGHT + AXIS_HEIGHT}px` }"

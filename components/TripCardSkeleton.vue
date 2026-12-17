@@ -1,14 +1,14 @@
 <template>
     <div
-        class="trip-card-skeleton border-round-md shadow-1 bg-white flex flex-column overflow-hidden"
+        class="trip-card-skeleton rounded-md shadow-sm bg-white flex flex-col overflow-hidden"
     >
         <PrimeSkeleton
-            class="trip-card-skeleton__image border-noround"
+            class="trip-card-skeleton__image rounded-none"
             height=""
         ></PrimeSkeleton>
-        <div class="px-4 py-3">
-            <PrimeSkeleton height="1.5rem" class="mb-3" />
-            <PrimeSkeleton width="5rem" class="mb-3" />
+        <div class="px-6 py-4">
+            <PrimeSkeleton height="1.5rem" class="mb-4" />
+            <PrimeSkeleton width="5rem" class="mb-4" />
             <PrimeSkeleton height="1.625rem" width="2rem" />
         </div>
     </div>

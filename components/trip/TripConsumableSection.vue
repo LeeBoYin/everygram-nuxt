@@ -1,10 +1,7 @@
 <template>
     <SectionPanel>
         <template #header>
-            <SectionTitleBar
-                class="px-3 py-2 lg:py-3 border-round-top-md"
-                sticky
-            >
+            <SectionTitleBar class="px-4 py-2 lg:py-4 rounded-t-md" sticky>
                 <h2>{{ title }}</h2>
                 <slot name="header-actions" />
             </SectionTitleBar>
@@ -13,7 +10,7 @@
             v-if="displayConsumableCatergories.length"
             v-for="category in displayConsumableCatergories"
             :key="category"
-            class="flex flex-column gap-3"
+            class="flex flex-col gap-4"
         >
             <CategoryHeader
                 :category="category"

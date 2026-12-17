@@ -1,0 +1,52 @@
+@layer theme, base, primevue, components, utilities;
+@import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --color-primary: var(--primary-color);
+    --color-surface-0: var(--surface-0);
+    --color-surface-50: var(--surface-50);
+    --color-surface-100: var(--surface-100);
+    --color-surface-200: var(--surface-200);
+    --color-surface-300: var(--surface-300);
+    --color-surface-400: var(--surface-400);
+    --color-surface-500: var(--surface-500);
+    --color-surface-600: var(--surface-600);
+    --color-surface-700: var(--surface-700);
+    --color-surface-800: var(--surface-800);
+    --color-surface-900: var(--surface-900);
+    --color-surface-ground: var(--surface-ground);
+    --color-surface-section: var(--surface-section);
+    --color-surface-card: var(--surface-card);
+    --color-surface-overlay: var(--surface-overlay);
+    --color-surface-border: var(--surface-border);
+    --color-surface-hover: var(--surface-hover);
+}
+
+@utility text-color {
+    color: var(--text-color);
+}
+
+@utility text-color-secondary {
+    color: var(--text-color-secondary);
+}
+
+@utility text-color-light {
+    color: var(--text-color-light);
+}
+
+@utility text-color-lighter {
+    color: var(--text-color-lighter);
+}
+
+@utility text-color-lightest {
+    color: var(--text-color-lightest);
+}
+
+@utility text-muted-color {
+    color: var(--text-color-secondary);
+}
+
+@utility border-color {
+    border-color: var(--surface-border);
+}

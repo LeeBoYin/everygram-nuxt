@@ -27,13 +27,13 @@
                 getIsDisabled?.(rowData) ? 'gear-select-data-row--disabled' : ''
         "
     >
-        <PrimeColumn selectionMode="multiple" class="w-2rem" />
+        <PrimeColumn selectionMode="multiple" class="w-8" />
         <!-- hide photo on mobile due to limited space -->
         <PrimeColumn
             v-if="showPhoto && isLargeScreen"
             field="photo"
             :header="$t('LABEL_PHOTO')"
-            class="w-3rem"
+            class="w-12"
         >
             <template #body="{ data }">
                 <GearPhoto :gear="data" :size="isLargeScreen ? 'sm' : 'xs'" />
@@ -49,10 +49,10 @@
         <PrimeColumn
             field="formattedWeight"
             :header="$t('LABEL_WEIGHT')"
-            class="text-right w-5rem"
+            class="text-right w-20"
         >
             <template #body="{ data }">
-                <div class="flex flex-column align-items-end gap-2">
+                <div class="flex flex-col items-end gap-2">
                     <div>{{ data.formattedWeight }}</div>
                     <div v-if="data.gearHint" class="text-color-light text-sm">
                         {{ data.gearHint }}
@@ -65,14 +65,14 @@
             v-if="isLargeScreen"
             field="category"
             :header="$t('LABEL_CATEGORY')"
-            class="w-10rem"
+            class="w-40"
         >
             <template #body="{ data }">
                 <CategoryLabel :category="data.category" />
             </template>
         </PrimeColumn>
         <!-- mobile category -->
-        <PrimeColumn v-else field="category" class="w-2rem">
+        <PrimeColumn v-else field="category" class="w-8">
             <template #body="{ data }">
                 <GearCategoryAvatar :category="data.category" size="small" />
             </template>
@@ -84,7 +84,7 @@
             :header="$t('LABEL_DESCRIPTION')"
         >
             <template #body="{ data }">
-                <div class="w-10rem text-ellipsis">{{ data.description }}</div>
+                <div class="w-40 text-ellipsis">{{ data.description }}</div>
             </template>
         </PrimeColumn>
         <!-- additional field: currency -->
@@ -92,21 +92,21 @@
             v-if="additionalFields?.includes('currency')"
             field="currency"
             :header="$t('LABEL_CURRENCY')"
-            class="white-space-nowrap"
+            class="whitespace-nowrap"
         />
         <!-- additional field: price -->
         <PrimeColumn
             v-if="additionalFields?.includes('price')"
             field="price"
             :header="$t('LABEL_PRICE')"
-            class="text-right white-space-nowrap"
+            class="text-right whitespace-nowrap"
         />
         <!-- additional field: acquired date -->
         <PrimeColumn
             v-if="additionalFields?.includes('acquiredDate')"
             field="acquiredDate"
             :header="$t('LABEL_ACQUIRED_DATE')"
-            class="white-space-nowrap"
+            class="whitespace-nowrap"
         />
     </PrimeDataTable>
 </template>

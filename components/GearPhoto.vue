@@ -1,13 +1,13 @@
 <template>
     <div
         :class="[
-            'gear-photo flex align-items-center justify-content-center border-round-md overflow-hidden',
+            'gear-photo flex items-center justify-center rounded-md overflow-hidden',
             {
-                'surface-100 text-color-lightest border-2 border-100':
+                'bg-surface-100 dark:bg-surface-700 text-color-lightest border-2 border-surface-100 dark:border-surface-700':
                     !displayImageUrl,
-                'w-3rem h-3rem': !size || size === 'xs',
-                'w-4rem h-4rem': size === 'sm',
-                'w-6rem h-6rem': size === 'md',
+                'w-12 h-12': !size || size === 'xs',
+                'w-16 h-16': size === 'sm',
+                'w-24 h-24': size === 'md',
                 'gear-photo--enlargable cursor-pointer': isEnlargable,
             },
         ]"

@@ -7,7 +7,7 @@
         class="text-color"
         text
     >
-        <div class="user-menu flex gap-2 align-items-center w-full">
+        <div class="user-menu flex gap-2 items-center w-full">
             <UserLabel v-if="user" :user="user" avatarSize="sm" />
             <span class="pi pi-angle-down flex-0"></span>
         </div>

@@ -9,7 +9,10 @@
             "
             :class="[
                 'weight-bar-chart__section',
-                { 'border-1 border-solid border-500': item.addBorder },
+                {
+                    'border border-solid border-surface-500 dark:border-surface-300':
+                        item.addBorder,
+                },
             ]"
             :style="{
                 backgroundColor: item.color,

@@ -10,13 +10,15 @@
             <PrimeMenu
                 :model="menuItems"
                 @click="$emit('close')"
-                class="border-round-lg p-3"
+                class="rounded-lg p-4"
                 :pt="{
                     menu: {
-                        class: 'flex flex-column gap-1 border-round-lg overflow-hidden',
+                        class: 'flex flex-col gap-1 rounded-lg overflow-hidden',
                     },
-                    content: { class: 'surface-100 hover:surface-300' },
-                    action: { class: 'py-3' },
+                    content: {
+                        class: 'bg-surface-100 dark:bg-surface-700 hover:bg-surface-300 dark:hover:bg-surface-500',
+                    },
+                    action: { class: 'py-4' },
                 }"
             />
         </template>

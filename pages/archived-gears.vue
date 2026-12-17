@@ -1,21 +1,21 @@
 <template>
     <PageLoading v-if="isFetchingGears" />
-    <div v-else-if="archivedGears.length" class="grid">
-        <div class="col-12 lg:col-10 lg:col-offset-1">
-            <div class="flex flex-column gap-2 lg:gap-3">
+    <div v-else-if="archivedGears.length" class="grid grid-cols-12 gap-4">
+        <div class="col-span-12 lg:col-span-10 lg:col-start-2">
+            <div class="flex flex-col gap-2 lg:gap-4">
                 <!-- header -->
-                <div class="py-3">
+                <div class="py-4">
                     <GearNum
                         :num="archivedGears.length"
                         :lang-key="'INFO_ARCHIVED_GEAR_NUM'"
                     />
                 </div>
                 <!-- archived gears list -->
-                <div class="flex flex-column gap-4">
+                <div class="flex flex-col gap-6">
                     <div
                         v-for="(gears, year) in archivedGearsByYear"
                         :key="year"
-                        class="flex flex-column gap-2"
+                        class="flex flex-col gap-2"
                     >
                         <!-- year label -->
                         <h2 class="text-color mb-2 text-xl lg:text-2xl">

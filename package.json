@@ -28,6 +28,7 @@
         "@nuxtjs/i18n": "^10.8.0",
         "@pinia/nuxt": "1.0.2",
         "@playwright/test": "^1.66.0",
+        "@tailwindcss/vite": "^4.3.5",
         "@types/lodash-es": "^4.17.12",
         "@types/papaparse": "^5.5.2",
         "husky": "^9.1.7",
@@ -35,6 +36,7 @@
         "nuxt": "~4.7.1",
         "prettier": "3.10.1",
         "sass": "^1.108.2",
+        "tailwindcss": "^4.3.5",
         "typescript": "^6.0.3",
         "unplugin": "^3.7.0",
         "vue-tsc": "^3.4.2"

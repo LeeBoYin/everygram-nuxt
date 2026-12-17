@@ -1,11 +1,11 @@
 <template>
     <SectionPanel v-if="visibleCategories.length > 0">
         <template #header>
-            <SectionTitleBar class="px-3 py-2 lg:py-3 border-round-top-md">
+            <SectionTitleBar class="px-4 py-2 lg:py-4 rounded-t-md">
                 <h2 class="text-xl lg:text-2xl">{{ title }}</h2>
                 <div
                     :class="[
-                        'flex align-items-center gap-1 text-sm font-medium white-space-nowrap',
+                        'flex items-center gap-1 text-sm font-medium whitespace-nowrap',
                         isSectionComplete
                             ? 'text-green-600'
                             : 'text-color-light',
@@ -22,13 +22,13 @@
         <div
             v-for="group in visibleCategories"
             :key="group.category"
-            class="flex flex-column gap-2"
+            class="flex flex-col gap-2"
         >
             <CategoryHeader :category="group.category">
                 <template #actions>
                     <div
                         :class="[
-                            'flex align-items-center gap-1 text-sm white-space-nowrap',
+                            'flex items-center gap-1 text-sm whitespace-nowrap',
                             group.isComplete
                                 ? 'text-green-600 font-medium'
                                 : 'text-color-light',
@@ -39,7 +39,7 @@
                     </div>
                 </template>
             </CategoryHeader>
-            <div class="flex flex-column lg:ml-6">
+            <div class="flex flex-col lg:ml-12">
                 <TripPackingItemRow
                     v-for="gear in group.visibleItems"
                     :key="gear.id"

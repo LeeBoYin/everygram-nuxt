@@ -1,6 +1,6 @@
 <template>
-    <p v-if="!months.length" class="m-0 text-color-secondary">沒有資料</p>
-    <div v-else class="h-15rem" role="img" :aria-label="description">
+    <p v-if="!months.length" class="m-0 text-muted-color">沒有資料</p>
+    <div v-else class="h-60" role="img" :aria-label="description">
         <PrimeChart
             type="line"
             :data="chartData"

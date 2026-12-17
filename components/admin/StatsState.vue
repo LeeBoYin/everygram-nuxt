@@ -2,7 +2,7 @@
     <slot v-if="latest" :stats="latest" :previous="previous" />
     <div
         v-else
-        class="bg-white border-1 border-200 border-round-md p-5 text-color-secondary"
+        class="bg-white border border-surface-200 dark:border-surface-600 rounded-md p-8 text-muted-color"
     >
         {{ isLoading ? '讀取中…' : '還沒有統計資料，請按「重新計算」。' }}
     </div>

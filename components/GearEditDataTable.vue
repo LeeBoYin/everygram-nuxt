@@ -7,7 +7,7 @@
         class="p-datatable-hide-thead p-datatable-left-no-padding"
     >
         <!-- desktop -->
-        <PrimeColumn field="photo" :header="$t('LABEL_PHOTO')" class="w-3rem">
+        <PrimeColumn field="photo" :header="$t('LABEL_PHOTO')" class="w-12">
             <template #body="{ data }">
                 <!-- TODO: extend GearPhoto as GearPhotoEditable -->
                 <GearPhotoEditable
@@ -19,7 +19,7 @@
         <PrimeColumn
             field="name"
             :header="$t('LABEL_NAME')"
-            :class="['hover:surface-50']"
+            :class="['hover:bg-surface-50']"
         >
             <template #body="{ data }">
                 <GearNameWithBrand :gear="data">
@@ -45,13 +45,13 @@
         <PrimeColumn
             field="weight"
             :header="$t('LABEL_WEIGHT')"
-            :class="['text-right white-space-nowrap w-8rem hover:surface-50']"
+            :class="['text-right whitespace-nowrap w-32 hover:bg-surface-50']"
         >
             <template #body="{ data }">
                 {{ data.weight ? formatWeight(data.weight) : '-' }}
             </template>
             <template #editor="{ data, field }">
-                <PrimeInputGroup class="w-7rem">
+                <PrimeInputGroup class="w-28">
                     <PrimeInputNumber
                         v-model="data[field]"
                         :maxFractionDigits="constants.LIMIT.maxFractionDigits"

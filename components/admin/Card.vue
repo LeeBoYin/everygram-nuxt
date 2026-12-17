@@ -1,6 +1,8 @@
 <template>
-    <section class="bg-white border-1 border-200 border-round-md p-3">
-        <h2 class="text-lg mt-0 mb-3">{{ title }}</h2>
+    <section
+        class="bg-white border border-surface-200 dark:border-surface-600 rounded-md p-4"
+    >
+        <h2 class="text-lg mt-0 mb-4">{{ title }}</h2>
         <slot />
     </section>
 </template>

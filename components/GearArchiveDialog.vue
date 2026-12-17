@@ -3,11 +3,11 @@
         :visible="isOpen"
         :header="$t('ACTION_ARCHIVE_GEAR')"
         modal
-        class="w-full mx-2 max-w-20rem"
+        class="w-full mx-2 max-w-80"
         @update:visible="onCancel"
     >
         <template v-if="isOpen && archivingGear" #default>
-            <GearLabel :gear="archivingGear" class="mt-1 mb-4" />
+            <GearLabel :gear="archivingGear" class="mt-1 mb-6" />
             <!-- Archive reason selection -->
             <FormField
                 :label="$t('LABEL_ARCHIVE_REASON')"

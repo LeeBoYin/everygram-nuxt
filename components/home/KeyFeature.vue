@@ -1,16 +1,18 @@
 <template>
     <div :class="['key-feature', { 'key-feature--reverse': reverse }]">
-        <div
-            :class="['grid grid-nogutter', { 'lg:flex-row-reverse': reverse }]"
-        >
+        <div class="grid grid-cols-12">
             <!-- text -->
-            <div v-if="reverse" class="lg:col-offset-1"></div>
-            <div :class="['col-12 lg:col-offset-1 lg:col-4']">
+            <div
+                :class="[
+                    'col-span-12 lg:col-span-4',
+                    reverse ? 'lg:order-2 lg:col-start-8' : 'lg:col-start-2',
+                ]"
+            >
                 <div
-                    class="h-full flex flex-column justify-content-center align-items-start p-3 lg:p-0"
+                    class="h-full flex flex-col justify-center items-start p-4 lg:p-0"
                 >
                     <PrimeTag
-                        class="p-tag-primary-light flex align-items-center gap-2 p-2 mb-3"
+                        class="p-tag-primary-light flex items-center gap-2 p-2 mb-4"
                     >
                         <img
                             src="/image/key-feature-stars.svg"
@@ -18,17 +20,22 @@
                         />
                         <span class="text-sm">KEY FEATURE</span>
                     </PrimeTag>
-                    <h2 class="text-3xl lg:text-5xl mb-4">
+                    <h2 class="text-3xl lg:text-5xl mb-6">
                         <slot name="title" />
                     </h2>
-                    <p class="text-color-light text-lg line-height-3 w-full">
+                    <p class="text-color-light text-lg leading-normal w-full">
                         <slot name="description" />
                     </p>
                 </div>
             </div>
             <!-- image -->
-            <div :class="['col-12 lg:col-6', { 'lg:col-offset-1': !reverse }]">
-                <div class="key-feature__img p-3 lg:p-0">
+            <div
+                :class="[
+                    'col-span-12 lg:col-span-6',
+                    reverse ? 'lg:order-1' : 'lg:col-start-7',
+                ]"
+            >
+                <div class="key-feature__img p-4 lg:p-0">
                     <picture>
                         <source
                             :media="`(min-width: ${constants.BREAK_POINTS.lg}px)`"
@@ -36,7 +43,7 @@
                         />
                         <img
                             :src="props.imageSrcMobile"
-                            class="border-round-xl"
+                            class="rounded-xl"
                             alt="Key Feature Image"
                             loading="lazy"
                         />
@@ -57,7 +64,7 @@ const props = defineProps<{
 
 <style lang="scss" scoped>
 @import '~/assets/theme/themes/mytheme/_variables.scss';
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 @import '~/assets/theme/_eg-colors.scss';
 
 .key-feature {

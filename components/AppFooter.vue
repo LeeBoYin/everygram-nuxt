@@ -24,7 +24,7 @@
                     {{ $t('APP_NAME') }}</small
                 >
             </div>
-            <div class="flex flex-column lg:flex-row gap-2 align-items-center">
+            <div class="flex flex-col lg:flex-row gap-2 items-center">
                 <!-- facebook page -->
                 <NuxtLink
                     to="https://www.facebook.com/everygram"
@@ -104,7 +104,7 @@ const onClickBrandIcon = () => {
 
 <style lang="scss">
 @import '~/assets/theme/themes/mytheme/_variables.scss';
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 
 .app-footer {
     height: var(--app-footer-height);

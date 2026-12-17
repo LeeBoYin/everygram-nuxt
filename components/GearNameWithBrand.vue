@@ -1,5 +1,5 @@
 <template>
-    <div class="gear-name-with-brand flex flex-column min-w-0 gap-1">
+    <div class="gear-name-with-brand flex flex-col min-w-0 gap-1">
         <!-- brand -->
         <div
             v-if="gear.brand"

@@ -30,11 +30,11 @@
                 <template #actions>
                     <div
                         v-if="trip.isPublished || isLargeScreen"
-                        class="flex gap-3"
+                        class="flex gap-4"
                     >
                         <div
                             v-if="trip.isPublished"
-                            class="flex align-items-center gap-1 text-color-light"
+                            class="flex items-center gap-1 text-color-light"
                         >
                             <i class="material-symbols-outlined">language</i>
                             <div>
@@ -147,7 +147,7 @@
                             (gear: Gear) =>
                                 onMoveGear(gear, 'gears', 'wornGears')
                         "
-                        class="lg:ml-6"
+                        class="lg:ml-12"
                         editable
                     />
                 </template>
@@ -181,7 +181,7 @@
                         :consumables="consumables"
                         @consumable-edit="onEditConsumable"
                         @consumable-delete="onDeleteConsumable"
-                        class="lg:ml-6"
+                        class="lg:ml-12"
                         editable
                     />
                 </template>
@@ -280,7 +280,7 @@
                             (gear: Gear) =>
                                 onMoveGear(gear, 'wornGears', 'gears')
                         "
-                        class="lg:ml-6"
+                        class="lg:ml-12"
                         editable
                     />
                 </template>

@@ -1,7 +1,7 @@
 <template>
     <AppHeader class="sticky">
         <template #left>
-            <NuxtLink :to="'/trips'" class="line-height-1">
+            <NuxtLink :to="'/trips'" class="leading-none">
                 <picture>
                     <source
                         :media="`(min-width: ${constants.BREAK_POINTS.lg}px)`"

@@ -1,14 +1,14 @@
 <template>
-    <div class="admin-overview__kpis gap-3 mb-3">
+    <div class="admin-overview__kpis gap-4 mb-4">
         <AdminKpiCard v-for="card in cards" :key="card.label" v-bind="card" />
     </div>
-    <div class="grid">
-        <div class="col-6">
+    <div class="grid grid-cols-12 gap-4">
+        <div class="col-span-6">
             <AdminCard title="啟用漏斗" class="h-full">
                 <AdminBarChart :items="funnel" />
             </AdminCard>
         </div>
-        <div class="col-6">
+        <div class="col-span-6">
             <AdminCard title="語言分佈" class="h-full">
                 <AdminBarChart
                     :items="toAdminChartItems(stats.users.byLocale, 'locale')"

@@ -7,9 +7,7 @@
         @update:visible="(value: boolean) => !value && closeGearCardDialog()"
     >
         <template v-if="isOpenGearCardDialog && displayingGear" #container>
-            <div
-                class="flex flex-column border-round-lg overflow-auto bg-white"
-            >
+            <div class="flex flex-col rounded-lg overflow-auto bg-white">
                 <!-- show a square placeholder with loading -->
                 <div
                     v-if="!isImgLoaded || !displayImageUrl"
@@ -29,8 +27,8 @@
                 />
                 <div
                     :class="[
-                        'p-3 sticky bottom-0 bg-white shadow-2',
-                        'flex flex-column gap-3',
+                        'p-4 sticky bottom-0 bg-white shadow',
+                        'flex flex-col gap-4',
                     ]"
                 >
                     <!-- gear name and brand -->

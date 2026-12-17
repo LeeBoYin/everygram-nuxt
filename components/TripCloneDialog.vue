@@ -3,7 +3,7 @@
         :visible="isOpen"
         :header="$t('ACTION_CLONE_TRIP')"
         modal
-        class="w-full mx-2 max-w-30rem"
+        class="w-full mx-2 max-w-[30rem]"
         @update:visible="
             (value: boolean) => {
                 if (!value) {
@@ -13,12 +13,12 @@
         "
     >
         <template v-if="isOpen && cloningTrip" #default>
-            <div class="flex flex-column">
+            <div class="flex flex-col">
                 <!-- Source trip indicator -->
                 <div
-                    class="flex align-items-center gap-2 text-sm text-color-light mb-3"
+                    class="flex items-center gap-2 text-sm text-color-light mb-4"
                 >
-                    <i class="pi pi-copy text-xs flex-shrink-0" />
+                    <i class="pi pi-copy text-xs shrink-0" />
                     <span class="text-ellipsis">
                         {{
                             $t('INFO_CLONE_TRIP_FROM', {
@@ -67,7 +67,7 @@
                             v-model="formState.startDate"
                             :dateFormat="constants.DATE_FORMAT"
                             :placeholder="constants.DATE_PLACEHOLDER"
-                            class="w-7rem"
+                            class="w-28"
                         />
                         <PrimeInputGroupAddon class="min-w-0 p-1"
                             >~</PrimeInputGroupAddon
@@ -77,7 +77,7 @@
                             :minDate="minEndDate"
                             :dateFormat="constants.DATE_FORMAT"
                             :placeholder="constants.DATE_PLACEHOLDER"
-                            class="w-7rem"
+                            class="w-28"
                         />
                     </PrimeInputGroup>
                     <PrimeCalendar
@@ -92,13 +92,11 @@
                 <!-- Content selection -->
                 <FormField :label="$t('LABEL_CLONE_CONTENT')">
                     <div
-                        class="surface-50 border-round-md p-3 flex flex-column gap-3"
+                        class="bg-surface-50 dark:bg-surface-800 rounded-md p-4 flex flex-col gap-4"
                     >
                         <!-- Base gears -->
-                        <div
-                            class="flex align-items-center justify-content-between gap-2"
-                        >
-                            <div class="flex align-items-center gap-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
                                 <PrimeCheckbox
                                     v-model="formState.includeBaseGears"
                                     inputId="clone-base-gears"
@@ -128,10 +126,8 @@
                         </div>
 
                         <!-- Worn gears -->
-                        <div
-                            class="flex align-items-center justify-content-between gap-2"
-                        >
-                            <div class="flex align-items-center gap-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
                                 <PrimeCheckbox
                                     v-model="formState.includeWornGears"
                                     inputId="clone-worn-gears"
@@ -161,10 +157,8 @@
                         </div>
 
                         <!-- Consumables -->
-                        <div
-                            class="flex align-items-center justify-content-between gap-2"
-                        >
-                            <div class="flex align-items-center gap-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
                                 <PrimeCheckbox
                                     v-model="formState.includeConsumables"
                                     inputId="clone-consumables"
@@ -196,9 +190,9 @@
                         <!-- Description (only shown if source trip has one) -->
                         <div
                             v-if="summary.hasDescription"
-                            class="flex align-items-center justify-content-between gap-2"
+                            class="flex items-center justify-between gap-2"
                         >
-                            <div class="flex align-items-center gap-2">
+                            <div class="flex items-center gap-2">
                                 <PrimeCheckbox
                                     v-model="formState.includeDescription"
                                     inputId="clone-description"
@@ -217,9 +211,9 @@
                         <template v-if="summary.archivedGearsCount > 0">
                             <HorizontalLine />
                             <div
-                                class="flex align-items-center justify-content-between gap-2"
+                                class="flex items-center justify-between gap-2"
                             >
-                                <div class="flex align-items-center gap-2">
+                                <div class="flex items-center gap-2">
                                     <PrimeCheckbox
                                         v-model="formState.includeArchivedGears"
                                         inputId="clone-archived-gears"

@@ -1,3 +1,5 @@
+import tailwindcss from '@tailwindcss/vite';
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
     // Uses the modern `netlify` Nitro preset (Netlify Functions 2.0 / native ESM / Node 24).
@@ -98,11 +100,14 @@ export default defineNuxtConfig({
         },
     },
     css: [
+        '~/assets/css/tailwind.css', // tailwind css 4
         'primeicons/primeicons.css', // prime icons
         '~/assets/theme/themes/mytheme/theme.scss', // prime components
-        '~/assets/theme/primeflex/primeflex.scss', // prime flex utilities
         '~/assets/theme/eg-custom.scss', // everygram custom styles
     ],
+    vite: {
+        plugins: [tailwindcss()],
+    },
     // loader for client-only pages until the app mounts (see the file)
     spaLoadingTemplate: 'spa-loading-template.html',
     routeRules: {

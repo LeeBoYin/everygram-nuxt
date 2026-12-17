@@ -1,12 +1,12 @@
 <template>
     <div
         :class="[
-            'flex align-items-center min-w-0',
-            size === 'lg' ? 'gap-3' : 'gap-2',
+            'flex items-center min-w-0',
+            size === 'lg' ? 'gap-4' : 'gap-2',
         ]"
     >
         <GearPhoto
-            class="flex-shrink-0"
+            class="shrink-0"
             :gear="gear"
             :size="size === 'lg' ? 'md' : 'sm'"
             :clickable="photoClickable"

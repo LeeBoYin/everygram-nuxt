@@ -4,7 +4,7 @@
         @click="isOpenUserMenu = !isOpenUserMenu"
         aria-haspopup="true"
         unstyled
-        class="appearance-none border-none bg-transparent cursor-pointer p-0"
+        class="appearance-none border-0 bg-transparent cursor-pointer p-0"
     >
         <UserAvatar :user="user" avatarSize="sm" />
     </PrimeButton>

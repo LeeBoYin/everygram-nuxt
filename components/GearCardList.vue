@@ -17,7 +17,7 @@ defineProps<{
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 
 .gear-card-list {
     display: grid;

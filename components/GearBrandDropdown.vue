@@ -13,13 +13,11 @@
         @blur="onBlur"
     >
         <template #option="{ option }">
-            <div
-                class="flex align-items-center justify-content-between gap-2 w-full"
-            >
+            <div class="flex items-center justify-between gap-2 w-full">
                 <span class="text-ellipsis">{{ option.label }}</span>
                 <span
                     v-if="option.isCustom"
-                    class="text-xs text-color-secondary flex-shrink-0"
+                    class="text-xs text-muted-color shrink-0"
                 >
                     {{ $t('LABEL_CUSTOM_BRAND') }}
                 </span>

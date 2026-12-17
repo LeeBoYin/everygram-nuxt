@@ -15,9 +15,9 @@
             <div
                 v-if="!isExpanded"
                 :class="[
-                    'absolute bottom-0 left-0 right-0 h-4rem cursor-pointer',
+                    'absolute bottom-0 left-0 right-0 h-16 cursor-pointer',
                     'trip-description__bottom-gradient',
-                    'flex align-items-end justify-content-end',
+                    'flex items-end justify-end',
                 ]"
                 role="button"
                 @click="isExpanded = true"
@@ -33,7 +33,7 @@
                 />
             </div>
             <!-- collapse button when expanded -->
-            <div v-else class="flex justify-content-end mt-2">
+            <div v-else class="flex justify-end mt-2">
                 <PrimeButton
                     :label="$t('ACTION_COLLAPSE')"
                     text

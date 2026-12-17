@@ -5,7 +5,7 @@
         class="p-datatable-hide-thead p-datatable-left-no-padding"
     >
         <!-- photo -->
-        <PrimeColumn field="photo" :header="$t('LABEL_PHOTO')" class="w-3rem">
+        <PrimeColumn field="photo" :header="$t('LABEL_PHOTO')" class="w-12">
             <template #body="{ data }">
                 <GearPhoto
                     :gear="data"
@@ -36,9 +36,9 @@
         </PrimeColumn>
 
         <!-- weight & quantity -->
-        <PrimeColumn class="text-right white-space-nowrap text-sm lg:text-base">
+        <PrimeColumn class="text-right whitespace-nowrap text-sm lg:text-base">
             <template #body="{ data }">
-                <div class="flex flex-column gap-1 lg:gap-2">
+                <div class="flex flex-col gap-1 lg:gap-2">
                     <div>
                         {{ data.weight ? formatWeight(data.weight) : '-' }}
                     </div>
@@ -56,7 +56,7 @@
         <PrimeColumn
             v-if="editable && actions"
             :exportable="false"
-            class="w-1rem px-0 lg:pl-2"
+            class="w-4 px-0 lg:pl-2"
         >
             <template #body="{ data }">
                 <GearActionsMenuButton

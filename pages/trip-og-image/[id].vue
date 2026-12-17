@@ -6,8 +6,8 @@
         <div
             :class="[
                 'trip-og-image__trip-info',
-                'p-5 gap-6',
-                'flex flex-column h-full justify-content-center align-items-start',
+                'p-8 gap-12',
+                'flex flex-col h-full justify-center items-start',
             ]"
         >
             <!-- app logo -->
@@ -21,7 +21,7 @@
                 {{ tripShare.title }}
             </h1>
             <!-- owner -->
-            <div class="flex gap-4 align-items-center min-w-0 text-5xl">
+            <div class="flex gap-6 items-center min-w-0 text-5xl">
                 <UserAvatar :user="tripShare.owner" avatar-size="xl" />
                 <div class="text-ellipsis text-color">
                     {{ tripShare.owner.displayName }}

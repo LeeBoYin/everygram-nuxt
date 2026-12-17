@@ -2,14 +2,16 @@
     <BottomSheet :isOpen="isOpen" @close="$emit('close')">
         <PrimeMenu
             :model="menuItems"
-            class="border-none"
+            class="border-0"
             @click="$emit('close')"
             :pt="{
                 menu: {
-                    class: 'flex flex-column gap-1 border-round-lg overflow-hidden',
+                    class: 'flex flex-col gap-1 rounded-lg overflow-hidden',
                 },
-                content: { class: 'surface-100 hover:surface-300' },
-                action: { class: 'py-3' },
+                content: {
+                    class: 'bg-surface-100 dark:bg-surface-700 hover:bg-surface-300 dark:hover:bg-surface-500',
+                },
+                action: { class: 'py-4' },
             }"
         />
     </BottomSheet>

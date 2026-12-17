@@ -1,11 +1,11 @@
 <template>
     <PublicPage>
-        <div class="grid">
-            <div class="col-12 lg:col-offset-2 lg:col-8">
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-12 lg:col-start-3 lg:col-span-8">
                 <div
-                    class="error-container flex flex-column py-8 align-items-center justify-content-center"
+                    class="error-container flex flex-col py-20 items-center justify-center"
                 >
-                    <h1 class="error-container__title text-8xl mb-5">
+                    <h1 class="error-container__title text-8xl mb-8">
                         {{ error?.statusCode }}
                     </h1>
                     <PrimeButton
@@ -43,7 +43,7 @@ useSeoMeta({
 
 <style scoped lang="scss">
 @import '~/assets/theme/themes/mytheme/_variables.scss';
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 
 .error-container {
     aspect-ratio: 1;

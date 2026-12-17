@@ -3,7 +3,8 @@
         :class="[
             'app-header top-0 w-full',
             {
-                'bg-white border-bottom-1 border-200': !colorReverse,
+                'bg-white border-b border-surface-200 dark:border-surface-600':
+                    !colorReverse,
             },
         ]"
     >
@@ -46,7 +47,7 @@ const { user } = storeToRefs(userStore);
 
 <style lang="scss">
 @import '~/assets/theme/themes/mytheme/_variables.scss';
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 
 .app-header {
     height: var(--app-header-height);

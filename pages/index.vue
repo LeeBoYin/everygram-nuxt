@@ -92,7 +92,7 @@
                 {{ $t('HOME_KEY_FEATURE_3_DESCRIPTION') }}
                 <NuxtLink
                     to="/trip-share/68wdPrCDnUbGJ17a53Mp"
-                    class="block mt-5 text-center lg:text-left"
+                    class="block mt-8 text-center lg:text-left"
                     @click="
                         () =>
                             analyticsUtils.log(
@@ -115,7 +115,7 @@
         <HomeTriangleConnectLine />
         <HomeBrandIconSection class="are-you-ready">
             <h3 class="mb-2">{{ $t('HOME_READY_TITLE') }}</h3>
-            <p class="text-color-light mb-4">
+            <p class="text-color-light mb-6">
                 {{
                     user
                         ? $t('HOME_READY_DESCRIPTION')
@@ -128,9 +128,9 @@
     </div>
     <div class="bg-white">
         <div class="container">
-            <div class="grid py-8">
-                <div class="col-12 lg:col-offset-1 lg:col-10">
-                    <h2 class="text-2xl lg:text-4xl text-center mb-6">
+            <div class="grid grid-cols-12 gap-4 py-20">
+                <div class="col-span-12 lg:col-start-2 lg:col-span-10">
+                    <h2 class="text-2xl lg:text-4xl text-center mb-12">
                         {{ $t('LABEL_ALL_DEVICES_COMPATIBLE') }}
                     </h2>
                     <picture>
@@ -244,7 +244,7 @@ useSeoMeta({
 
 <style lang="scss" scoped>
 @import '~/assets/theme/themes/mytheme/_variables.scss';
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 @import '~/assets/theme/_eg-colors.scss';
 
 .app-header--home {
