@@ -1,10 +1,12 @@
 <template>
-    <NuxtLayout>
-        <NuxtPage />
-    </NuxtLayout>
-    <PrimeToast position="top-center" />
-    <PrimeConfirmDialog />
-    <GearCardDialog />
+    <UApp :toaster="{ position: 'top-center' }">
+        <NuxtLayout>
+            <NuxtPage />
+        </NuxtLayout>
+        <PrimeToast position="top-center" />
+        <PrimeConfirmDialog />
+        <GearCardDialog />
+    </UApp>
 </template>
 
 <script setup lang="ts">

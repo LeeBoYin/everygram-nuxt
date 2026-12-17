@@ -19,7 +19,7 @@ export default function (
         openFilePicker,
         onFileChange,
         onRemoveFile,
-    } = useFileUpload({
+    } = useLocalFileUpload({
         onFileSelected: options?.onFileSelected,
         onFileRemoved: options?.onFileRemoved,
     });

@@ -1,9 +1,9 @@
 export default defineAppConfig({
-    title: 'Hello Nuxt',
-    theme: {
-        dark: true,
+    ui: {
         colors: {
-            primary: '#ff0000',
+            primary: 'eg-brown',
+            secondary: 'eg-blue',
+            neutral: 'eg-gray',
         },
     },
 });

@@ -56,7 +56,7 @@ const {
     fileInput,
     openFilePicker,
     onFileChange,
-} = useFileUpload({
+} = useLocalFileUpload({
     onFileSelected: ({ file }) => {
         emit('file-selected', file);
     },

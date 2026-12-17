@@ -1,5 +1,3 @@
-import tailwindcss from '@tailwindcss/vite';
-
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
     // Uses the modern `netlify` Nitro preset (Netlify Functions 2.0 / native ESM / Node 24).
@@ -105,9 +103,6 @@ export default defineNuxtConfig({
         '~/assets/theme/themes/mytheme/theme.scss', // prime components
         '~/assets/theme/eg-custom.scss', // everygram custom styles
     ],
-    vite: {
-        plugins: [tailwindcss()],
-    },
     // loader for client-only pages until the app mounts (see the file)
     spaLoadingTemplate: 'spa-loading-template.html',
     routeRules: {
@@ -127,7 +122,10 @@ export default defineNuxtConfig({
         '/import-gears-from-lighterpack': { ssr: false },
         '/admin/**': { ssr: false },
     },
-    modules: ['@pinia/nuxt', '@nuxtjs/i18n', '@nuxt/fonts'],
+    modules: ['@nuxt/ui', '@pinia/nuxt', '@nuxtjs/i18n', '@nuxt/fonts'],
+    colorMode: {
+        preference: 'light',
+    },
     fonts: {
         families: [
             {

@@ -1,8 +1,46 @@
 @layer theme, base, primevue, components, utilities;
 @import 'tailwindcss';
+@import '@nuxt/ui';
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+    /* Everygram earth-tone color scales (from assets/theme/_eg-colors.scss) */
+    --color-eg-brown-50: #fdfcfb;
+    --color-eg-brown-100: #fbfaf9;
+    --color-eg-brown-200: #eeebe7;
+    --color-eg-brown-300: #d5cdc3;
+    --color-eg-brown-400: #9d8b73;
+    --color-eg-brown-500: #7e6e58;
+    --color-eg-brown-600: #6c5647;
+    --color-eg-brown-700: #544236;
+    --color-eg-brown-800: #41332a;
+    --color-eg-brown-900: #332720;
+    --color-eg-brown-950: #1f1712;
+
+    --color-eg-blue-50: #fcfcfd;
+    --color-eg-blue-100: #f9fafb;
+    --color-eg-blue-200: #e7eaee;
+    --color-eg-blue-300: #b7c1cc;
+    --color-eg-blue-400: #8192a7;
+    --color-eg-blue-500: #5e7087;
+    --color-eg-blue-600: #47586c;
+    --color-eg-blue-700: #364454;
+    --color-eg-blue-800: #2a3441;
+    --color-eg-blue-900: #1f2731;
+    --color-eg-blue-950: #131820;
+
+    --color-eg-gray-50: #fafafa;
+    --color-eg-gray-100: #f5f5f5;
+    --color-eg-gray-200: #ededed;
+    --color-eg-gray-300: #e8e8e8;
+    --color-eg-gray-400: #e0e0e0;
+    --color-eg-gray-500: #cccccc;
+    --color-eg-gray-600: #999999;
+    --color-eg-gray-700: #666666;
+    --color-eg-gray-800: #333333;
+    --color-eg-gray-900: #212121;
+    --color-eg-gray-950: #121212;
+
     --color-primary: var(--primary-color);
     --color-surface-0: var(--surface-0);
     --color-surface-50: var(--surface-50);
@@ -21,6 +59,63 @@
     --color-surface-overlay: var(--surface-overlay);
     --color-surface-border: var(--surface-border);
     --color-surface-hover: var(--surface-hover);
+}
+
+:root {
+    --font-family:
+        'Lato', 'SF Pro', 'SF Pro Display', 'Helvetica Neue', 'Helvetica',
+        'PingFang TC', 'Noto Sans TC', 'Arial', 'Microsoft YaHei', sans-serif;
+    --text-color: #333333;
+    --text-color-light: #666666;
+    --text-color-lighter: #999999;
+    --text-color-lightest: #cccccc;
+    --text-color-secondary: #666666;
+    --primary-color: #7e6e58;
+    --primary-color-text: #ffffff;
+    --surface-0: #ffffff;
+    --surface-50: #fafafa;
+    --surface-100: #f5f5f5;
+    --surface-200: #ededed;
+    --surface-300: #e8e8e8;
+    --surface-400: #e0e0e0;
+    --surface-500: #cccccc;
+    --surface-600: #999999;
+    --surface-700: #666666;
+    --surface-800: #333333;
+    --surface-900: #212121;
+    --surface-ground: #f8f9fa;
+    --surface-section: #ffffff;
+    --surface-card: #ffffff;
+    --surface-overlay: #ffffff;
+    --surface-border: #dee2e6;
+    --surface-hover: #e9ecef;
+    --red-700: #d32f2f;
+}
+
+.dark {
+    --text-color: #f5f5f5;
+    --text-color-light: #cccccc;
+    --text-color-lighter: #999999;
+    --text-color-lightest: #666666;
+    --text-color-secondary: #cccccc;
+    --surface-0: #121212;
+    --surface-50: #1a1a1a;
+    --surface-100: #212121;
+    --surface-200: #2c2c2c;
+    --surface-300: #383838;
+    --surface-400: #4a4a4a;
+    --surface-500: #666666;
+    --surface-600: #999999;
+    --surface-700: #cccccc;
+    --surface-800: #ededed;
+    --surface-900: #fafafa;
+    --surface-ground: #121212;
+    --surface-section: #1a1a1a;
+    --surface-card: #1e1e1e;
+    --surface-overlay: #242424;
+    --surface-border: #333333;
+    --surface-hover: #2c2c2c;
+    --red-700: #ef5350;
 }
 
 @utility text-color {
