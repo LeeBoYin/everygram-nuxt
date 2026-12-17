@@ -3,8 +3,8 @@
 ## Tech Stack & Architecture
 
 - **Frontend**: Nuxt 4 (`master` branch, root directory layout — do **not** migrate to `app/` unless explicitly asked), Vue 3 (`<script setup>`), Pinia 4 setup stores, `@nuxtjs/i18n` 10 (`en`, `zh-tw`, `ja`), Netlify hybrid SSR/SPA (`routeRules` in `nuxt.config.ts`).
-- **UI Layer (under staged refactor)**: Currently PrimeVue 3 + custom SASS theme + PrimeFlex SCSS; migrating to Tailwind CSS 4 + PrimeVue 4/5 design tokens (`tailwindcss-primeui`).
-- **Backend**: Firebase 13 (Auth, Firestore, Storage, App Check) + Cloud Functions in `functions/` (Node 24, separate `package.json` & `tsconfig.json`).
+- **UI Layer (under staged refactor)**: Currently PrimeVue 3 + custom SASS theme + PrimeFlex SCSS; migrating to Tailwind CSS 4 first (Stage 2), followed by a Decision Gate to adopt **Nuxt UI (Recommended)** or upgrade to **PrimeVue 4/5** (see `docs/plans/tech-stack-upgrade.md`).
+- **Backend**: Firebase 13 (Auth, Firestore, Storage, App Check) + Cloud Functions in `functions/` (Node 24, separate `package.json` & `tsconfig.json`). Staying on Firebase long-term; follow the Firestore guardrails in `docs/plans/tech-stack-upgrade.md` when adding new Roadmap collections/media.
 
 ## Hard Boundaries
 
@@ -39,4 +39,4 @@ Key SSR routes that must stay healthy on build / Netlify Deploy Preview:
 
 - **Deterministic tools first**: for bulk syntax/class migrations (e.g. PrimeFlex → Tailwind), run CLI/codemod tools (`primeclt pf2tw`) first and reserve agent edits for remaining edge cases.
 - **Tight scope**: work on one stage or one component group per conversation; fix issues from concrete compiler/test output rather than scanning unrelated files.
-- **Skills**: consult `.agents/skills/` for phase-specific runbooks (e.g. `primevue-migration` for Stages 2–4).
+- **Skills & Plans**: consult `docs/plans/tech-stack-upgrade.md` for architecture decisions and `.agents/skills/` for phase-specific runbooks (e.g. `primevue-migration` for Stages 2–4).
