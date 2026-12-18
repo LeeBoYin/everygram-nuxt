@@ -2,7 +2,7 @@
     <div
         :class="[
             'trip-card group rounded-xl overflow-hidden bg-surface-card flex flex-col w-full h-full',
-            'border border-surface-border hover:border-surface-border-strong hover:bg-eg-brown-50',
+            'border border-surface-border hover:border-surface-border-strong hover:bg-eg-brown-50 dark:hover:bg-surface-hover',
             'transition-colors duration-300 ease-out',
         ]"
     >
@@ -16,6 +16,10 @@
                           constants.DEFAULT_TRIP_BANNER_IMAGE_PATH
                 "
                 alt="Trip Banner"
+                :class="{
+                    'dark:brightness-[0.38] dark:contrast-[1.15] dark:sepia-[0.18]':
+                        !trip.bannerImage,
+                }"
                 :style="{
                     viewTransitionName: `trip-image-${trip.id}`,
                 }"
@@ -23,7 +27,7 @@
             <!-- public label -->
             <span
                 v-if="props.isPublic"
-                class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-sm font-normal bg-eg-blue-100 text-eg-blue-700"
+                class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-sm font-normal bg-eg-blue-100 text-eg-blue-700 dark:bg-[#221f1c]/90 dark:text-[#9eb2c9] dark:backdrop-blur-xs"
             >
                 <UIcon
                     name="i-material-symbols-light-language"
@@ -43,7 +47,7 @@
             <div class="flex flex-col gap-1.5">
                 <!-- trip title -->
                 <h3
-                    class="text-base font-semibold text-color group-hover:text-eg-blue-700 transition-colors line-clamp-2 leading-snug"
+                    class="text-base font-semibold text-color group-hover:text-eg-blue-700 dark:group-hover:text-[#9eb2c9] transition-colors line-clamp-2 leading-snug"
                     :style="{
                         viewTransitionName: `trip-title-${trip.id}`,
                     }"

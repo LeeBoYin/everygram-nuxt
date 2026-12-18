@@ -102,6 +102,10 @@
         backdrop-filter: blur(6px);
     }
 
+    .dark .surface-glass {
+        background: rgba(38, 35, 32, 0.88);
+    }
+
     /* toggled by the v-sticky-near-top directive */
     [data-sticky-idle] {
         position: static !important;

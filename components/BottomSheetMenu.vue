@@ -6,7 +6,7 @@
                 v-for="(item, idx) in normalItems"
                 :key="`normal-${idx}`"
                 type="button"
-                class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 transition-colors cursor-pointer"
+                class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors cursor-pointer"
                 @click="onItemClick(item)"
             >
                 <UIcon
@@ -29,7 +29,7 @@
                 v-for="(item, idx) in separatedItems"
                 :key="`separated-${idx}`"
                 type="button"
-                class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 transition-colors cursor-pointer"
+                class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors cursor-pointer"
                 @click="onItemClick(item)"
             >
                 <UIcon
@@ -55,7 +55,7 @@
                 v-for="(item, idx) in dangerItems"
                 :key="`danger-${idx}`"
                 type="button"
-                class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-danger hover:bg-[#fdf4f3] active:bg-[#fae8e6] transition-colors cursor-pointer"
+                class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-danger hover:bg-[#fdf4f3] active:bg-[#fae8e6] dark:hover:bg-[#e5928c]/15 dark:active:bg-[#e5928c]/22 transition-colors cursor-pointer"
                 @click="onItemClick(item)"
             >
                 <UIcon

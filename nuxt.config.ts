@@ -138,7 +138,8 @@ export default defineNuxtConfig({
         mode: 'svg',
     },
     colorMode: {
-        preference: 'light',
+        preference: 'system',
+        fallback: 'light',
     },
     fonts: {
         families: [

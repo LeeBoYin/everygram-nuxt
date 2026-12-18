@@ -1,26 +1,21 @@
 <template>
     <div :class="{ 'home-page--header-hidden': !isNavVisible }">
         <AppHeader
-            class="app-header--home fixed left-0 right-0 lg:bg-transparent! lg:border-b-0! lg:absolute transition-colors duration-200"
+            class="app-header--home fixed left-0 right-0 transition-colors duration-200"
             :color-reverse="isAtTop"
         >
             <template #actions>
-                <UButton
-                    color="neutral"
-                    :label="localeToLabel(getCurrentLocale())"
-                    icon="i-material-symbols-light-translate-rounded"
-                    variant="ghost"
-                    size="sm"
-                    class="home-lang-btn"
-                    @click="isOpenLocaleMenuDialog = true"
-                />
+                <UserMenu :color-reverse="isAtTop" />
             </template>
             <template #mobile-actions>
                 <UserMobileMenuV2 :color-reverse="isAtTop" />
             </template>
         </AppHeader>
     <HomeHero ref="heroRef" @see-key-features="onSeeFeatures" />
-    <div class="intro" ref="introRef">
+    <div
+        class="intro bg-eg-brown-200 dark:bg-surface-section"
+        ref="introRef"
+    >
         <HomeTriangleLine />
         <HomeBrandIconSection class="intro-description lg:px-40">
             <p class="text-color-light">
@@ -29,7 +24,7 @@
         </HomeBrandIconSection>
         <HomeTriangleLine />
     </div>
-    <div class="key-features">
+    <div class="key-features bg-eg-brown-100 dark:bg-surface-ground">
         <HomeTriangleConnectLine reverse />
         <HomeKeyFeature class="key-feature-1">
             <template #title>
@@ -123,7 +118,7 @@
         </HomeBrandIconSection>
         <HomeTriangleLine />
     </div>
-    <div class="bg-white">
+    <div class="bg-surface-section">
         <div class="container">
             <div class="grid grid-cols-12 gap-4 py-20">
                 <div class="col-span-12 lg:col-start-2 lg:col-span-10">
@@ -139,10 +134,6 @@
         <AppFooter />
     </div>
     </div>
-    <LocaleMenuDialog
-        :isOpen="isOpenLocaleMenuDialog"
-        @close="isOpenLocaleMenuDialog = false"
-    />
     <UserSettingsDialog />
 </template>
 
@@ -150,13 +141,12 @@
 import type { HomeHero } from '#build/components';
 
 const i18n = useI18n();
+const colorMode = useColorMode();
 const userStore = useUserStore();
 const { user } = storeToRefs(userStore);
 const heroRef = ref<InstanceType<typeof HomeHero> | null>(null);
 const heroIntersectionObserver = ref<IntersectionObserver | null>(null);
 const introRef = ref<HTMLElement | null>(null);
-const { localeToLabel, getCurrentLocale } = useLangUtils();
-const isOpenLocaleMenuDialog = ref(false);
 const { isNavVisible, isAtTop } = useScrollDirection();
 
 const onSeeFeatures = () => {
@@ -168,17 +158,28 @@ const onSeeFeatures = () => {
     }
 };
 
+const isHeroIntersecting = ref(true);
+
+const syncLandingThemeColor = () => {
+    const isDark = colorMode.value === 'dark';
+    const heroThemeColor = isDark ? '#584d3f' : '#9d8b73';
+    const defaultThemeColor = isDark ? '#221f1c' : '#ffffff';
+    document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute(
+            'content',
+            isHeroIntersecting.value ? heroThemeColor : defaultThemeColor,
+        );
+};
+
+watch(() => colorMode.value, syncLandingThemeColor);
+
 onMounted(() => {
     heroIntersectionObserver.value = new IntersectionObserver(
         ([entry]) => {
             if (!entry) return;
-            // update theme-color meta tag in head
-            document
-                .querySelector('meta[name="theme-color"]')
-                ?.setAttribute(
-                    'content',
-                    entry.isIntersecting ? '#9d8b73' : '#fff',
-                );
+            isHeroIntersecting.value = entry.isIntersecting;
+            syncLandingThemeColor();
         },
         {
             threshold: 0.001,
@@ -241,47 +242,65 @@ useSeoMeta({
         top 0.3s cubic-bezier(0, 0, 0.2, 1),
         background-color 0.2s cubic-bezier(0, 0, 0.2, 1);
 }
-@media (max-width: 1023px) {
-    .home-page--header-hidden {
-        --sticky-header-offset: 0px;
-    }
-}
-.home-lang-btn {
-    background-color: transparent !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    &:hover {
-        background-color: rgba(255, 255, 255, 0.15) !important;
-        border-color: #ffffff;
-    }
-}
-.intro {
-    background-color: var(--color-eg-brown-200);
-}
-.key-features {
-    background-color: var(--color-eg-brown-100);
+.home-page--header-hidden {
+    --sticky-header-offset: 0px;
 }
 
 // deco images
 @media (min-width: $lg) {
-    .intro-description {
+    .intro-description,
+    .key-feature-1,
+    .key-feature-2,
+    .key-feature-3,
+    .are-you-ready {
+        position: relative;
+
+        > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+    }
+    .intro-description::before {
         background:
             url(/image/deco-poles.png) no-repeat 40px center / 100px,
             url(/image/deco-silverware.png) no-repeat right 40px center / 100px;
     }
-    .key-feature-1 {
+    .key-feature-1::before {
         background: url(/image/deco-merinohat.png) no-repeat left bottom 120px /
             120px;
     }
-    .key-feature-2 {
+    .key-feature-2::before {
         background: url(/image/deco-sacks.png) no-repeat right top 120px / 120px;
     }
-    .key-feature-3 {
+    .key-feature-3::before {
         background: url(/image/deco-hat.png) no-repeat left bottom 80px / 120px;
     }
-    .are-you-ready {
+    .are-you-ready::before {
         background: url(/image/deco-socks.png) no-repeat right 120px bottom /
             120px;
+    }
+}
+</style>
+
+<style lang="scss">
+@import '~/assets/theme/_breakpoints.scss';
+
+@media (min-width: $lg) {
+    .dark .intro-description::before,
+    .dark .key-feature-1::before,
+    .dark .key-feature-2::before,
+    .dark .key-feature-3::before,
+    .dark .are-you-ready::before {
+        filter: invert(1);
+        opacity: 0.3;
     }
 }
 </style>

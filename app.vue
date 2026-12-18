@@ -13,6 +13,7 @@
 
 <script setup lang="ts">
 const i18n = useI18n();
+const colorMode = useColorMode();
 useHead({
     titleTemplate: (pageTitle) => {
         return pageTitle
@@ -23,6 +24,10 @@ useHead({
         {
             name: 'keywords',
             content: () => i18n.t('META_KEYWORDS'),
+        },
+        {
+            name: 'theme-color',
+            content: () => (colorMode.value === 'dark' ? '#221f1c' : '#ffffff'),
         },
     ],
 });

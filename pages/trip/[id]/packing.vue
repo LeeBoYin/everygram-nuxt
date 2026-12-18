@@ -44,7 +44,7 @@
                         <div class="flex items-center gap-2">
                             <span
                                 v-if="summary.isComplete"
-                                class="flex items-center gap-1.5 font-semibold text-[#4a7c59]"
+                                class="flex items-center gap-1.5 font-semibold text-success"
                             >
                                 <UIcon
                                     name="i-material-symbols-light-check-circle-outline-rounded"
@@ -115,7 +115,7 @@
             >
                 <UIcon
                     name="i-material-symbols-light-check-circle-outline-rounded"
-                    class="size-10 text-[#4a7c59]"
+                    class="size-10 text-success"
                 />
                 <div class="flex flex-col gap-1">
                     <div class="font-semibold text-lg text-color">
@@ -304,13 +304,13 @@ useHead({
     &__bar-fill {
         height: 100%;
         border-radius: 999px;
-        background-color: $eg-c-primary;
+        background-color: var(--primary-color);
         transition:
             width 0.2s ease,
             background-color 0.2s ease;
 
         &--complete {
-            background-color: #4a7c59;
+            background-color: var(--ui-success);
         }
     }
 
@@ -318,5 +318,9 @@ useHead({
         padding: 0.4rem 0.85rem;
         font-size: 0.875rem;
     }
+}
+
+.dark .trip-packing-page__bar-track {
+    background-color: var(--surface-hover);
 }
 </style>

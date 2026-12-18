@@ -1,5 +1,5 @@
 <template>
-    <div class="triangle-line"></div>
+    <div class="triangle-line dark:opacity-15"></div>
 </template>
 
 <style lang="scss" scoped>

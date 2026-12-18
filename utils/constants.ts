@@ -22,10 +22,8 @@ const ROLES = {
 };
 
 const COLORS = {
-    BASE_WEIGHT: '#444444',
-    WORN_WEIGHT: '#888888',
-    CONSUMABLES_WEIGHT: '#ffffff',
-    EMPTY_WEIGHT: '#cccccc',
+    CONSUMABLES_WEIGHT: 'var(--weight-consumables-color)',
+    EMPTY_WEIGHT: 'var(--weight-empty-color)',
 };
 
 const EMPTY_GEAR_DATA: Omit<Gear, 'id'> = {
