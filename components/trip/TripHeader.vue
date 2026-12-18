@@ -13,7 +13,7 @@
                     :class="[
                         'lg:rounded-xl',
                         {
-                            'dark:brightness-[0.38] dark:contrast-[1.15] dark:sepia-[0.18]':
+                            'dark:brightness-[0.62] dark:contrast-[1.45] dark:sepia-[0.32] dark:saturate-[1.1]':
                                 !trip.bannerImage,
                         },
                     ]"
