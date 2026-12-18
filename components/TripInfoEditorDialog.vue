@@ -2,7 +2,7 @@
     <UModal
         :open="isOpen"
         :title="editingTrip ? $t('ACTION_EDIT_TRIP') : $t('ACTION_CREATE_TRIP')"
-        :ui="{ content: 'sm:max-w-[50rem] mx-2' }"
+        :ui="{ content: 'sm:max-w-[50rem]' }"
         @update:open="
             (value: boolean) => {
                 if (!value) {

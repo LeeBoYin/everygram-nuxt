@@ -1,7 +1,7 @@
 <template>
     <UModal
         :open="isOpen"
-        :ui="{ content: 'sm:max-w-sm mx-2 p-2 rounded-xl bg-surface-overlay' }"
+        :ui="{ content: 'sm:max-w-sm p-2 rounded-xl bg-surface-overlay' }"
         @update:open="(value: boolean) => !value && $emit('close')"
     >
         <template #content>

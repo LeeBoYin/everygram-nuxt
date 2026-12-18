@@ -2,7 +2,7 @@
     <UModal
         :open="isOpen"
         :title="editingGear ? $t('ACTION_EDIT_GEAR') : $t('ACTION_CREATE_GEAR')"
-        :ui="{ content: 'sm:max-w-[30rem] mx-2' }"
+        :ui="{ content: 'sm:max-w-[30rem]' }"
         @update:open="
             (value: boolean) => {
                 if (!value) {
