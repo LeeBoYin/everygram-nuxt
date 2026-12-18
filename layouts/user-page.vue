@@ -38,7 +38,7 @@
         style="margin-bottom: env(safe-area-inset-bottom, 0px)"
     >
         <div
-            class="surface-glass border border-surface-border rounded-2xl shadow-lg p-1.5"
+            class="surface-glass border border-surface-border rounded-2xl shadow-[0_2px_6px_rgba(61,53,45,0.08)] p-1.5"
         >
             <UserNavButtons variant="mobile-dock" />
         </div>
