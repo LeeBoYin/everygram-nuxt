@@ -121,37 +121,42 @@
             </NuxtLink>
         </template>
     </EmptyState>
-    <div
-        v-if="tripShare"
-        :class="[
-            'lg:hidden fixed bottom-4 left-4 right-4 z-40 transition-all duration-300 ease-out',
-            isNavVisible
-                ? 'translate-y-0 opacity-100'
-                : 'translate-y-24 opacity-0 pointer-events-none',
-        ]"
-        style="margin-bottom: env(safe-area-inset-bottom, 0px)"
+    <Transition
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="opacity-0 scale-95"
+        enter-to-class="opacity-100 scale-100"
+        leave-active-class="transition duration-200 ease-in"
+        leave-from-class="opacity-100 scale-100"
+        leave-to-class="opacity-0 scale-95"
     >
-        <NuxtLink
-            to="/"
-            class="block w-full"
-            @click="
-                () =>
-                    analyticsUtils.log(
-                        constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
-                        { trip_id: tripShare?.id, page_name: 'trip-share' },
-                    )
-            "
+        <div
+            v-if="tripShare"
+            v-show="isNavVisible"
+            class="lg:hidden fixed bottom-4 left-4 right-4 z-40"
+            style="margin-bottom: env(safe-area-inset-bottom, 0px)"
         >
-            <UButton
-                color="secondary"
-                size="lg"
-                trailing
-                icon="i-material-symbols-light-arrow-forward-rounded"
-                :label="$t('ACTION_CREATE_YOUR_GEAR_LIST')"
-                class="w-full justify-center shadow-lg"
-            />
-        </NuxtLink>
-    </div>
+            <NuxtLink
+                to="/"
+                class="block w-full"
+                @click="
+                    () =>
+                        analyticsUtils.log(
+                            constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
+                            { trip_id: tripShare?.id, page_name: 'trip-share' },
+                        )
+                "
+            >
+                <UButton
+                    color="secondary"
+                    size="lg"
+                    trailing
+                    icon="i-material-symbols-light-arrow-forward-rounded"
+                    :label="$t('ACTION_CREATE_YOUR_GEAR_LIST')"
+                    class="w-full justify-center shadow-lg"
+                />
+            </NuxtLink>
+        </div>
+    </Transition>
 </template>
 
 <script setup lang="ts">

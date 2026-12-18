@@ -3,7 +3,7 @@
         :class="[
             'category-header flex items-center gap-4',
             { 'sticky z-10': sticky },
-            { 'bg-surface-ground': sticky && stickyTheme === 'surface-glass' },
+            { 'surface-glass': sticky && stickyTheme === 'surface-glass' },
             {
                 'category-header--app-background':
                     sticky && stickyTheme === 'app-background',
