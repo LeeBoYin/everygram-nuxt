@@ -1,31 +1,24 @@
 <template>
-    <AppHeader
-        class="app-header--home lg:bg-transparent lg:absolute"
-        color-reverse
-    >
-        <template #actions>
-            <UButton
-                color="neutral"
-                :label="localeToLabel(getCurrentLocale())"
-                icon="i-material-symbols-light-translate-rounded"
-                variant="ghost"
-                size="sm"
-                class="home-lang-btn"
-                @click="isOpenLocaleMenuDialog = true"
-            />
-        </template>
-        <template #mobile-actions>
-            <UButton
-                color="neutral"
-                :label="localeToLabel(getCurrentLocale())"
-                icon="i-material-symbols-light-translate-rounded"
-                variant="ghost"
-                size="sm"
-                class="home-lang-btn"
-                @click="isOpenLocaleMenuBottomSheet = true"
-            />
-        </template>
-    </AppHeader>
+    <div :class="{ 'home-page--header-hidden': !isNavVisible }">
+        <AppHeader
+            class="app-header--home fixed left-0 right-0 lg:bg-transparent! lg:border-b-0! lg:absolute transition-colors duration-200"
+            :color-reverse="isAtTop"
+        >
+            <template #actions>
+                <UButton
+                    color="neutral"
+                    :label="localeToLabel(getCurrentLocale())"
+                    icon="i-material-symbols-light-translate-rounded"
+                    variant="ghost"
+                    size="sm"
+                    class="home-lang-btn"
+                    @click="isOpenLocaleMenuDialog = true"
+                />
+            </template>
+            <template #mobile-actions>
+                <UserMobileMenuV2 :color-reverse="isAtTop" />
+            </template>
+        </AppHeader>
     <HomeHero ref="heroRef" @see-key-features="onSeeFeatures" />
     <div class="intro" ref="introRef">
         <HomeTriangleLine />
@@ -145,14 +138,12 @@
         </div>
         <AppFooter />
     </div>
+    </div>
     <LocaleMenuDialog
         :isOpen="isOpenLocaleMenuDialog"
         @close="isOpenLocaleMenuDialog = false"
     />
-    <LocaleMenuBottomSheet
-        :isOpen="isOpenLocaleMenuBottomSheet"
-        @close="isOpenLocaleMenuBottomSheet = false"
-    />
+    <UserSettingsDialog />
 </template>
 
 <script setup lang="ts">
@@ -166,7 +157,7 @@ const heroIntersectionObserver = ref<IntersectionObserver | null>(null);
 const introRef = ref<HTMLElement | null>(null);
 const { localeToLabel, getCurrentLocale } = useLangUtils();
 const isOpenLocaleMenuDialog = ref(false);
-const isOpenLocaleMenuBottomSheet = ref(false);
+const { isNavVisible, isAtTop } = useScrollDirection();
 
 const onSeeFeatures = () => {
     if (introRef.value) {
@@ -242,7 +233,18 @@ useSeoMeta({
 @import '~/assets/theme/_breakpoints.scss';
 
 .app-header--home {
-    background-color: var(--color-eg-brown-400);
+    top: calc(
+        var(--sticky-header-offset, var(--app-header-height)) -
+            var(--app-header-height)
+    );
+    transition:
+        top 0.3s cubic-bezier(0, 0, 0.2, 1),
+        background-color 0.2s cubic-bezier(0, 0, 0.2, 1);
+}
+@media (max-width: 1023px) {
+    .home-page--header-hidden {
+        --sticky-header-offset: 0px;
+    }
 }
 .home-lang-btn {
     background-color: transparent !important;

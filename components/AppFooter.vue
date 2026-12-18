@@ -1,5 +1,5 @@
 <template>
-    <footer class="app-footer">
+    <footer class="app-footer hidden lg:block">
         <div class="app-footer__hr">
             <div class="app-footer__hr-line"></div>
             <div

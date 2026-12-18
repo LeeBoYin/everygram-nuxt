@@ -30,7 +30,7 @@
     <nav
         aria-label="Mobile Navigation"
         :class="[
-            'lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 transition-all duration-200 ease-out',
+            'lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ease-out',
             isNavVisible
                 ? 'translate-y-0 opacity-100'
                 : 'translate-y-24 opacity-0 pointer-events-none',
@@ -58,7 +58,7 @@ const { isNavVisible } = useScrollDirection();
         var(--sticky-header-offset, var(--app-header-height)) -
             var(--app-header-height)
     );
-    transition: top 0.2s cubic-bezier(0, 0, 0.2, 1);
+    transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
 }
 @media (max-width: 1023px) {
     .user-page--header-hidden {

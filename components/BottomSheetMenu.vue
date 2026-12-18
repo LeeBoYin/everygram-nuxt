@@ -1,5 +1,6 @@
 <template>
     <BottomSheet :isOpen="isOpen" @close="$emit('close')">
+        <slot name="header" />
         <div class="flex flex-col gap-0.5">
             <button
                 v-for="(item, idx) in normalItems"

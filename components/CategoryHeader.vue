@@ -64,7 +64,7 @@ const consumableCategory = computed(() => props.category as ConsumableCategory);
 <style lang="scss">
 .category-header {
     top: var(--sticky-header-offset, var(--app-header-height));
-    transition: top 0.2s cubic-bezier(0, 0, 0.2, 1);
+    transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
     &--app-background {
         background-color: var(--app-background-color);
     }

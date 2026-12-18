@@ -82,7 +82,7 @@
         <EmptyState
             v-if="isFiltered && !displayGears.length"
             :title="$t('INFO_NO_GEARS_FOUND')"
-            image-src="/image/empty-gear.jpg"
+            image-src="/image/empty-gear.png"
         />
         <div v-else class="grid grid-cols-12 gap-4 lg:gap-6">
             <!-- left category index sidebar -->
@@ -160,7 +160,7 @@
                             ]"
                         >
                             <div
-                                class="flex items-center justify-between gap-3 py-2 sticky z-10 bg-surface-ground/95 backdrop-blur-sm transition-[top] duration-200 ease-out"
+                                class="flex items-center justify-between gap-3 py-2 sticky z-10 bg-surface-ground/95 backdrop-blur-sm transition-[top] duration-300 ease-out"
                                 style="top: var(--sticky-header-offset, var(--app-header-height))"
                             >
                                 <div class="flex items-center gap-3 min-w-0">
@@ -277,7 +277,7 @@
         v-else
         :title="$t('INFO_NO_USER_GEARS')"
         :description="$t('INFO_NO_USER_GEARS_DESC')"
-        image-src="/image/empty-gear.jpg"
+        image-src="/image/empty-gear.png"
     >
         <template #actions>
             <UButton
