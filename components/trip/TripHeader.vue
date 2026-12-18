@@ -10,7 +10,13 @@
                 <img
                     :src="mobileBannerImage"
                     alt="Trip Banner Image"
-                    class="lg:rounded-xl"
+                    :class="[
+                        'lg:rounded-xl',
+                        {
+                            'dark:brightness-[0.38] dark:contrast-[1.15] dark:sepia-[0.18]':
+                                !trip.bannerImage,
+                        },
+                    ]"
                     :style="{
                         viewTransitionName: `trip-image-${trip.id}`,
                     }"

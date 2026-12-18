@@ -24,7 +24,7 @@
                         ]"
                     >
                         <h1
-                            class="px-4 lg:px-12 text-2xl lg:text-3xl font-semibold text-color"
+                            class="relative z-1 px-4 lg:px-12 text-2xl lg:text-3xl font-semibold text-color"
                         >
                             {{ title }}
                         </h1>
@@ -73,17 +73,35 @@ const { isNavVisible } = useScrollDirection();
     }
 }
 .doc-page-banner {
+    position: relative;
+    overflow: hidden;
     background-color: var(--color-eg-brown-200);
-    background-image:
-        url('/image/doc-page-banner-pattern.png'),
-        url('/image/doc-page-banner-bg.png');
-    background-position:
-        top left,
-        center right;
-    background-repeat: repeat, no-repeat;
-    background-size:
-        auto,
-        auto 100%;
     height: 160px;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+            url('/image/doc-page-banner-pattern.png'),
+            url('/image/doc-page-banner-bg.png');
+        background-position:
+            top left,
+            center right;
+        background-repeat: repeat, no-repeat;
+        background-size:
+            auto,
+            auto 100%;
+    }
+}
+.dark .doc-page-banner {
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--surface-border);
+
+    &::before {
+        filter: invert(1);
+        opacity: 0.22;
+    }
 }
 </style>

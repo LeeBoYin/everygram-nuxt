@@ -9,7 +9,7 @@
         <AdminBaseChart
             type="bar"
             :data="chartData"
-            :options="CHART_OPTIONS"
+            :options="chartOptions"
             class="h-full"
         />
     </div>
@@ -18,11 +18,12 @@
 <script setup lang="ts">
 const ROW_HEIGHT = 32;
 const AXIS_HEIGHT = 32;
-// $eg-c-primary, canvas cannot read SCSS variables
-const BAR_COLOR = '#7e6e58';
 
-// must not change, PrimeVue re-creates the chart when the options change
-const CHART_OPTIONS = {
+const colorMode = useColorMode();
+const isDark = computed(() => colorMode.value === 'dark');
+const barColor = computed(() => (isDark.value ? '#c4b299' : '#7e6e58'));
+
+const chartOptions = computed(() => ({
     indexAxis: 'y' as const,
     maintainAspectRatio: false,
     animation: false as const,
@@ -30,13 +31,19 @@ const CHART_OPTIONS = {
     scales: {
         x: {
             beginAtZero: true,
-            ticks: { precision: 0 },
-            grid: { color: '#ededed' },
+            ticks: {
+                precision: 0,
+                color: isDark.value ? '#c2bbb2' : '#665f58',
+            },
+            grid: { color: isDark.value ? '#3e3934' : '#ededed' },
             border: { display: false },
         },
-        y: { grid: { display: false } },
+        y: {
+            grid: { display: false },
+            ticks: { color: isDark.value ? '#c2bbb2' : '#665f58' },
+        },
     },
-};
+}));
 
 const props = defineProps<{ items: { label: string; count: number }[] }>();
 
@@ -52,7 +59,7 @@ const chartData = computed(() => ({
         {
             label: '數量',
             data: props.items.map(({ count }) => count),
-            backgroundColor: BAR_COLOR,
+            backgroundColor: barColor.value,
             borderRadius: 4,
             maxBarThickness: 18,
         },

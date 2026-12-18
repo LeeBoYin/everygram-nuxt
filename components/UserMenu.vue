@@ -1,6 +1,6 @@
 <template>
     <UDropdownMenu
-        v-if="user"
+        v-if="userInfo"
         :items="dropdownItems"
         :content="{ align: 'end' }"
     >
@@ -10,38 +10,72 @@
             variant="ghost"
             aria-haspopup="true"
             aria-controls="user-menu"
-            class="text-color"
+            :class="
+                colorReverse
+                    ? 'text-white hover:bg-white/15 active:bg-white/20'
+                    : 'text-color'
+            "
         >
             <div class="user-menu flex gap-2 items-center w-full">
-                <UserLabel :user="user" avatarSize="sm" />
+                <UserLabel :user="userInfo" avatarSize="sm" />
                 <UIcon
                     name="i-material-symbols-light-keyboard-arrow-down-rounded"
-                    class="size-5 text-color-lighter shrink-0"
+                    :class="[
+                        'size-5 shrink-0',
+                        colorReverse ? 'text-white/80' : 'text-color-lighter',
+                    ]"
                 />
             </div>
         </UButton>
     </UDropdownMenu>
-    <UButton
-        v-else-if="isAuthReady"
-        type="button"
-        color="neutral"
-        variant="outline"
-        icon="i-material-symbols-light-login-rounded"
-        :label="$t('ACTION_SIGN_IN')"
-        :loading="isSigningIn"
-        @click="onSignInWithGoogle"
-    />
+    <UDropdownMenu
+        v-else
+        :items="guestDropdownItems"
+        :content="{ align: 'end' }"
+    >
+        <UButton
+            type="button"
+            variant="ghost"
+            color="neutral"
+            size="lg"
+            square
+            icon="i-material-symbols-light-menu-rounded"
+            :class="
+                colorReverse
+                    ? 'text-white hover:bg-white/15 active:bg-white/20'
+                    : 'text-color'
+            "
+            aria-haspopup="true"
+            aria-label="Menu"
+        />
+    </UDropdownMenu>
     <LocaleMenuDialog
         :isOpen="isOpenLocaleMenu"
         @close="isOpenLocaleMenu = false"
     />
+    <ThemeMenuDialog
+        :isOpen="isOpenThemeMenu"
+        @close="isOpenThemeMenu = false"
+    />
 </template>
 
-<script setup>
+<script setup lang="ts">
+defineProps<{
+    colorReverse?: boolean;
+}>();
+
 const { localeToLabel, getCurrentLocale } = useLangUtils();
 const i18n = useI18n();
 const userStore = useUserStore();
 const { user, isAuthReady } = storeToRefs(userStore);
+const userInfo = computed<UserInfo | null>(() =>
+    user.value
+        ? {
+              displayName: user.value.displayName || '',
+              photoURL: user.value.photoURL || '',
+          }
+        : null,
+);
 const { onSignInWithGoogle, isSigningIn } = useSignIn();
 
 const onSignOut = async () => {
@@ -50,10 +84,33 @@ const onSignOut = async () => {
 };
 
 const isOpenLocaleMenu = ref(false);
+const isOpenThemeMenu = ref(false);
+const { currentThemeLabel, currentThemeIcon } = useThemeMenuItems();
 const { openUserSettingsDialog } = useUserSettingsDialog();
 const { isAdmin } = useAdminRole();
 
-const items = computed(() => [
+const localeAndThemeItems = computed(() => [
+    {
+        label: i18n.t('LABEL_LOCALE_CURRENT', {
+            locale: localeToLabel(getCurrentLocale()),
+        }),
+        icon: 'i-material-symbols-light-translate-rounded',
+        onSelect: () => {
+            isOpenLocaleMenu.value = true;
+        },
+    },
+    {
+        label: i18n.t('LABEL_THEME_CURRENT', {
+            theme: currentThemeLabel.value,
+        }),
+        icon: currentThemeIcon.value,
+        onSelect: () => {
+            isOpenThemeMenu.value = true;
+        },
+    },
+]);
+
+const dropdownItems = computed(() => [
     // the admin dashboard is zh-TW only, so is its entry
     ...(isAdmin.value
         ? [
@@ -69,15 +126,7 @@ const items = computed(() => [
         icon: 'i-material-symbols-light-manage-accounts-outline-rounded',
         onSelect: () => openUserSettingsDialog(),
     },
-    {
-        label: i18n.t('LABEL_LOCALE_CURRENT', {
-            locale: localeToLabel(getCurrentLocale()),
-        }),
-        icon: 'i-material-symbols-light-translate-rounded',
-        onSelect: () => {
-            isOpenLocaleMenu.value = true;
-        },
-    },
+    ...localeAndThemeItems.value,
     {
         label: i18n.t('ACTION_SIGN_OUT'),
         icon: 'i-material-symbols-light-logout-rounded',
@@ -85,5 +134,13 @@ const items = computed(() => [
     },
 ]);
 
-const dropdownItems = computed(() => items.value);
+const guestDropdownItems = computed(() => [
+    {
+        label: i18n.t('ACTION_SIGN_IN'),
+        icon: 'i-material-symbols-light-login-rounded',
+        disabled: !isAuthReady.value || isSigningIn.value,
+        onSelect: () => onSignInWithGoogle(),
+    },
+    ...localeAndThemeItems.value,
+]);
 </script>

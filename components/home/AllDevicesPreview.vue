@@ -17,7 +17,7 @@
                         <span>{{ $t('ACTION_BACK_TO_TRIPS') }}</span>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <span class="size-4 rounded-full bg-eg-brown-200 inline-block" />
+                        <span class="size-4 rounded-full bg-eg-brown-200 dark:bg-surface-border inline-block" />
                         <span class="text-[10px] font-medium text-color">
                             Everygram
                         </span>
@@ -32,7 +32,7 @@
                             <img
                                 :src="constants.DEFAULT_TRIP_BANNER_IMAGE_PATH"
                                 alt="Trip Banner"
-                                class="w-full h-full object-cover"
+                                class="w-full h-full object-cover dark:brightness-[0.38] dark:contrast-[1.15] dark:sepia-[0.18]"
                                 loading="lazy"
                             />
                             <span
@@ -208,7 +208,7 @@
                     <img
                         :src="constants.DEFAULT_TRIP_BANNER_IMAGE_PATH"
                         alt="Tablet Preview"
-                        class="w-full h-14 object-cover"
+                        class="w-full h-14 object-cover dark:brightness-[0.38] dark:contrast-[1.15] dark:sepia-[0.18]"
                         loading="lazy"
                     />
                     <div class="p-2">
@@ -251,14 +251,14 @@
             class="absolute right-0 bottom-0 w-[36%] sm:w-[24%] md:w-[19%] z-10 rounded-[1.25rem] border-[5px] border-eg-brown-300 bg-surface-ground overflow-hidden flex flex-col"
         >
             <div class="bg-surface-card px-2 py-1 flex justify-center shrink-0">
-                <span class="w-8 h-1 rounded-full bg-eg-brown-200" />
+                <span class="w-8 h-1 rounded-full bg-eg-brown-200 dark:bg-surface-border" />
             </div>
             <div class="p-1.5 flex flex-col gap-1.5">
                 <div class="bg-surface-card rounded-lg overflow-hidden">
                     <img
                         :src="constants.DEFAULT_TRIP_BANNER_IMAGE_PATH"
                         alt="Mobile Preview"
-                        class="w-full h-9 object-cover"
+                        class="w-full h-9 object-cover dark:brightness-[0.38] dark:contrast-[1.15] dark:sepia-[0.18]"
                         loading="lazy"
                     />
                     <div class="p-1.5">

@@ -24,9 +24,9 @@
                         :class="[
                             'size-8 rounded-full flex items-center justify-center text-sm font-medium tabular-nums shrink-0 transition-colors',
                             activeStep + 1 === step
-                                ? 'bg-eg-brown-500 text-white'
+                                ? 'bg-eg-brown-500 text-white dark:bg-[#c4b299] dark:text-[#141210]'
                                 : activeStep + 1 > step
-                                  ? 'bg-eg-brown-200 text-eg-brown-700'
+                                  ? 'bg-eg-brown-200 text-eg-brown-700 dark:bg-[#c4b299]/20 dark:text-[#c4b299]'
                                   : 'bg-surface-subtle text-color-lighter',
                         ]"
                     >
@@ -37,7 +37,7 @@
                         :class="[
                             'flex-1 h-px mx-3 transition-colors',
                             activeStep + 1 > step
-                                ? 'bg-eg-brown-400'
+                                ? 'bg-eg-brown-400 dark:bg-[#c4b299]'
                                 : 'bg-surface-border',
                         ]"
                     />

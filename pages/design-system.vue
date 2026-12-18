@@ -1014,59 +1014,11 @@
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <article
-                                class="group bg-surface-card border border-surface-border hover:border-surface-border-strong hover:bg-eg-brown-50 rounded-xl overflow-hidden transition-colors duration-300 ease-out cursor-pointer"
-                            >
-                                <div
-                                    class="aspect-[2/1] bg-eg-brown-200/70 relative overflow-hidden flex items-center justify-center"
-                                >
-                                    <div
-                                        class="flex flex-col items-center gap-1 text-eg-brown-500"
-                                    >
-                                        <UIcon
-                                            name="i-material-symbols-light-landscape-outline-rounded"
-                                            class="size-8 opacity-60"
-                                        />
-                                        <span class="text-xs opacity-75"
-                                            >Trip Cover 2:1</span
-                                        >
-                                    </div>
-                                    <span
-                                        class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-sm font-normal bg-eg-blue-100 text-eg-blue-700"
-                                    >
-                                        <UIcon
-                                            name="i-material-symbols-light-language"
-                                            class="size-4"
-                                        />
-                                        已公開
-                                    </span>
-                                </div>
-                                <div class="p-4 flex flex-col gap-2">
-                                    <h4
-                                        class="text-base font-semibold text-color group-hover:text-eg-blue-700 transition-colors"
-                                    >
-                                        南湖大山四天三夜輕量化行程
-                                    </h4>
-                                    <div
-                                        class="text-sm text-color-light tabular-nums"
-                                    >
-                                        2026-10-12 · 4 天
-                                    </div>
-                                    <div
-                                        class="pt-2 flex items-center justify-between"
-                                    >
-                                        <GearWeightTag
-                                            :weight="6420"
-                                            size="sm"
-                                        />
-                                        <span
-                                            class="text-sm text-color-lighter tabular-nums"
-                                        >
-                                            基礎重量 4.18 kg
-                                        </span>
-                                    </div>
-                                </div>
-                            </article>
+                            <TripCard
+                                :trip="sampleTrip"
+                                :pack-weight="6420"
+                                :is-public="true"
+                            />
                         </div>
                     </div>
                 </section>
@@ -1837,4 +1789,17 @@ const sampleGears: Gear[] = [
         privateNote: '使用 6 次 · NT$ 850',
     },
 ];
+
+const sampleTrip: Trip = {
+    id: 'demo-trip-1',
+    title: '南湖大山四天三夜輕量化行程',
+    description: '',
+    startDate: '2026-10-12',
+    endDate: '2026-10-15',
+    dateMode: 'multi',
+    role: {},
+    gears: {},
+    wornGears: {},
+    consumables: {},
+};
 </script>

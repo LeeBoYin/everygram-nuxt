@@ -31,7 +31,7 @@
             <button
                 v-if="userInfo"
                 type="button"
-                class="flex items-center justify-between gap-3 w-full p-3 mb-2 rounded-xl border border-surface-border bg-surface-card hover:border-surface-border-strong hover:bg-eg-brown-50 transition-colors cursor-pointer text-left"
+                class="flex items-center justify-between gap-3 w-full p-3 mb-2 rounded-xl border border-surface-border bg-surface-card hover:border-surface-border-strong hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors cursor-pointer text-left"
                 @click="onOpenSettings"
             >
                 <UserLabel
@@ -48,12 +48,12 @@
                 v-else
                 type="button"
                 :disabled="!isAuthReady || isSigningIn"
-                class="flex items-center justify-between gap-3 w-full p-3 mb-2 rounded-xl border border-surface-border bg-surface-card hover:border-surface-border-strong hover:bg-eg-brown-50 transition-colors cursor-pointer text-left disabled:opacity-55"
+                class="flex items-center justify-between gap-3 w-full p-3 mb-2 rounded-xl border border-surface-border bg-surface-card hover:border-surface-border-strong hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors cursor-pointer text-left disabled:opacity-55"
                 @click="onSignIn"
             >
                 <div class="flex items-center gap-3 min-w-0">
                     <div
-                        class="size-10 rounded-full bg-eg-brown-200 flex items-center justify-center text-color-light shrink-0"
+                        class="size-10 rounded-full bg-eg-brown-200 dark:bg-surface-subtle flex items-center justify-center text-color-light shrink-0"
                     >
                         <UIcon
                             name="i-material-symbols-light-person-outline-rounded"
@@ -74,7 +74,7 @@
             <button
                 v-if="user && isAdmin"
                 type="button"
-                class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 transition-colors cursor-pointer"
+                class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors cursor-pointer"
                 @click="onOpenAdmin"
             >
                 <UIcon
@@ -87,7 +87,7 @@
             <!-- Language switcher -->
             <button
                 type="button"
-                class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 transition-colors cursor-pointer"
+                class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors cursor-pointer"
                 @click="onOpenLocaleMenu"
             >
                 <UIcon
@@ -103,11 +103,30 @@
                 </span>
             </button>
 
+            <!-- Theme switcher -->
+            <button
+                type="button"
+                class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors cursor-pointer"
+                @click="onOpenThemeMenu"
+            >
+                <UIcon
+                    :name="currentThemeIcon"
+                    class="size-5 text-color-lighter shrink-0"
+                />
+                <span>
+                    {{
+                        $t('LABEL_THEME_CURRENT', {
+                            theme: currentThemeLabel,
+                        })
+                    }}
+                </span>
+            </button>
+
             <!-- Sign out (logged-in only) -->
             <button
                 v-if="user"
                 type="button"
-                class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-danger hover:bg-[#fdf4f3] active:bg-[#fae8e6] transition-colors cursor-pointer"
+                class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-danger hover:bg-[#fdf4f3] active:bg-[#fae8e6] dark:hover:bg-[#e5928c]/15 dark:active:bg-[#e5928c]/22 transition-colors cursor-pointer"
                 @click="onSignOut"
             >
                 <UIcon
@@ -126,14 +145,14 @@
             </div>
             <NuxtLink
                 to="/release-notes"
-                class="flex items-center w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 transition-colors"
+                class="flex items-center w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors"
                 @click="isOpenUserMenu = false"
             >
                 {{ $t('PAGE_RELEASE_NOTES') }}
             </NuxtLink>
             <NuxtLink
                 :to="`/privacy/${$i18n.locale}`"
-                class="flex items-center w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 transition-colors"
+                class="flex items-center w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors"
                 @click="isOpenUserMenu = false"
             >
                 {{ $t('PAGE_PRIVACY_POLICY') }}
@@ -142,7 +161,7 @@
                 to="https://docs.google.com/forms/d/e/1FAIpQLSdYyYfy1i7yfBjf-KrqlpD97UVxxtMrAqEyBlRoqWb3INEgeg/viewform"
                 target="_blank"
                 rel="noopener"
-                class="flex items-center w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 transition-colors"
+                class="flex items-center w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors"
                 @click="onClickFeedback"
             >
                 {{ $t('ACTION_FEEDBACK') }}
@@ -178,21 +197,6 @@
                         :aria-label="$t('PAGE_INSTAGRAM')"
                     />
                 </NuxtLink>
-                <NuxtLink
-                    to="https://github.com/LeeBoYin/everygram-nuxt"
-                    target="_blank"
-                    rel="noopener"
-                    :aria-label="$t('PAGE_GITHUB')"
-                >
-                    <UButton
-                        variant="ghost"
-                        size="md"
-                        class="rounded-full text-color-lighter"
-                        square
-                        icon="i-lucide-github"
-                        :aria-label="$t('PAGE_GITHUB')"
-                    />
-                </NuxtLink>
             </div>
         </div>
     </BottomSheet>
@@ -201,6 +205,12 @@
         show-back
         @back="onBackFromLocaleMenu"
         @close="isOpenLocaleMenu = false"
+    />
+    <ThemeMenuBottomSheet
+        :isOpen="isOpenThemeMenu"
+        show-back
+        @back="onBackFromThemeMenu"
+        @close="isOpenThemeMenu = false"
     />
 </template>
 
@@ -222,6 +232,8 @@ const userInfo = computed<UserInfo | null>(() =>
 );
 const isOpenUserMenu = ref(false);
 const isOpenLocaleMenu = ref(false);
+const isOpenThemeMenu = ref(false);
+const { currentThemeLabel, currentThemeIcon } = useThemeMenuItems();
 const { openUserSettingsDialog } = useUserSettingsDialog();
 const { isAdmin } = useAdminRole();
 const { onSignInWithGoogle, isSigningIn } = useSignIn();
@@ -248,6 +260,16 @@ const onOpenLocaleMenu = () => {
 
 const onBackFromLocaleMenu = () => {
     isOpenLocaleMenu.value = false;
+    isOpenUserMenu.value = true;
+};
+
+const onOpenThemeMenu = () => {
+    isOpenUserMenu.value = false;
+    isOpenThemeMenu.value = true;
+};
+
+const onBackFromThemeMenu = () => {
+    isOpenThemeMenu.value = false;
     isOpenUserMenu.value = true;
 };
 

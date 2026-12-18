@@ -39,4 +39,14 @@
         right: var(--tape-offset);
     }
 }
+
+.dark .tape-panel {
+    background-color: var(--surface-section);
+
+    &__tape-a,
+    &__tape-b {
+        filter: invert(0.85) sepia(0.2) brightness(0.75);
+        opacity: 0.7;
+    }
+}
 </style>

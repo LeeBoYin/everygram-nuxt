@@ -16,8 +16,8 @@
                         :class="[
                             'flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base transition-colors cursor-pointer',
                             item.color === 'error'
-                                ? 'text-danger hover:bg-[#fdf4f3] active:bg-[#fae8e6]'
-                                : 'text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80',
+                                ? 'text-danger hover:bg-[#fdf4f3] active:bg-[#fae8e6] dark:hover:bg-[#e5928c]/15 dark:active:bg-[#e5928c]/22'
+                                : 'text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle',
                         ]"
                         @click="onItemClick(item)"
                     >

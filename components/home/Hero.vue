@@ -3,7 +3,10 @@
         <div
             class="hero__img absolute top-0 right-0 left-0 bottom-1/2 lg:left-1/2 lg:bottom-0"
         ></div>
-        <div class="container h-full">
+        <div
+            class="pointer-events-none absolute inset-0 hidden dark:block bg-[#141210]/48"
+        ></div>
+        <div class="container h-full relative z-10">
             <div
                 class="grid grid-cols-12 gap-4 h-full items-end lg:items-stretch"
             >

@@ -97,7 +97,7 @@
                         type="button"
                         :class="[
                             'flex items-center justify-between gap-2 w-full px-2.5 py-2 rounded-lg text-left text-base transition-colors duration-150 cursor-pointer',
-                            'text-color hover:bg-eg-brown-200/60',
+                            'text-color hover:bg-eg-brown-200/60 dark:hover:bg-surface-hover',
                             { 'opacity-45': !gearsGroupByCategory[category] },
                         ]"
                         @click="scrollToCategory(category)"

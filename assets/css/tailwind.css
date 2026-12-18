@@ -64,6 +64,7 @@
 }
 
 :root {
+    color-scheme: light;
     --font-family:
         'Lato', 'SF Pro', 'SF Pro Display', 'Helvetica Neue', 'Helvetica',
         'PingFang TC', 'Noto Sans TC', 'Arial', 'Microsoft YaHei', sans-serif;
@@ -103,34 +104,70 @@
     --ui-error: #a8524d;
     --green-700: #4a7c59;
     --ui-success: #4a7c59;
+    /* Weight distribution bar */
+    --weight-consumables-color: #ffffff;
+    --weight-consumables-border: var(--surface-border-strong);
+    --weight-empty-color: #cccccc;
 }
 
 .dark {
-    --text-color: #f5f3ef;
-    --text-color-light: #c5beb5;
-    --text-color-lighter: #8f877e;
-    --text-color-lightest: #665f58;
-    --text-color-secondary: #c5beb5;
+    color-scheme: dark;
+    /* Warm high-contrast text hierarchy */
+    --text-color: #f2efe9;
+    --text-color-light: #c2bbb2;
+    --text-color-lighter: #918980;
+    --text-color-lightest: #686159;
+    --text-color-secondary: #c2bbb2;
+    /* Brand primary (Warm Sand) & secondary (Mist Blue) — inverted high contrast */
+    --primary-color: #c4b299;
+    --primary-color-text: #141210;
+    --secondary-color: #9eb2c9;
+    /* Hybrid dark warm neutral surface scale */
     --surface-0: #141210;
     --surface-50: #1a1715;
-    --surface-100: #211e1b;
-    --surface-200: #2b2723;
-    --surface-300: #38322d;
-    --surface-400: #4a433d;
-    --surface-500: #665f58;
-    --surface-600: #8f877e;
-    --surface-700: #c5beb5;
-    --surface-800: #efede8;
-    --surface-900: #fbfaf8;
+    --surface-100: #221f1c;
+    --surface-200: #262320;
+    --surface-300: #2f2b27;
+    --surface-400: #3e3934;
+    --surface-500: #575049;
+    --surface-600: #918980;
+    --surface-700: #c2bbb2;
+    --surface-800: #e5e0d8;
+    --surface-900: #f2efe9;
     --surface-ground: #141210;
-    --surface-section: #1a1715;
-    --surface-card: #1d1a17;
-    --surface-subtle: #25211d;
-    --surface-overlay: #26221e;
-    --surface-border: #332e29;
-    --surface-border-strong: #4a433d;
-    --surface-hover: #2b2723;
-    --red-700: #ef5350;
+    --surface-section: #221f1c;
+    --surface-card: #262320;
+    --surface-subtle: #2f2b27;
+    --surface-overlay: #2a2622;
+    --surface-border: #3e3934;
+    --surface-border-strong: #575049;
+    --surface-hover: #35312c;
+    /* Nuxt UI semantic overrides */
+    --ui-primary: #c4b299;
+    --ui-secondary: #9eb2c9;
+    --ui-bg: var(--surface-ground);
+    --ui-bg-muted: var(--surface-subtle);
+    --ui-bg-elevated: var(--surface-card);
+    --ui-bg-accented: var(--surface-hover);
+    --ui-bg-inverted: #f2efe9;
+    --ui-text: var(--text-color);
+    --ui-text-highlighted: var(--text-color);
+    --ui-text-toned: var(--text-color-light);
+    --ui-text-muted: var(--text-color-lighter);
+    --ui-text-dimmed: var(--text-color-lightest);
+    --ui-text-inverted: #141210;
+    --ui-border: var(--surface-border);
+    --ui-border-muted: var(--surface-border);
+    --ui-border-accented: var(--surface-border-strong);
+    /* Semantic danger & success (inverted high contrast) */
+    --red-700: #e5928c;
+    --ui-error: #e5928c;
+    --green-700: #8cc49e;
+    --ui-success: #8cc49e;
+    /* Weight distribution bar */
+    --weight-consumables-color: #2f2b27;
+    --weight-consumables-border: #7a7268;
+    --weight-empty-color: #35312c;
 }
 
 @utility text-color {
@@ -159,6 +196,10 @@
 
 @utility border-color {
     border-color: var(--surface-border);
+}
+
+@utility text-success {
+    color: var(--ui-success);
 }
 
 /* Tune Material Symbols Light (wght 200) to ~wght 300 middle stroke */

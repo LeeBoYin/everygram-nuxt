@@ -65,7 +65,7 @@ const emit = defineEmits<{
 
 .trip-packing-item-row {
     min-height: 3.5rem;
-    border-bottom: 1px solid $eg-c-gray-200;
+    border-bottom: 1px solid var(--surface-border);
     transition:
         opacity 0.15s ease,
         background-color 0.15s ease;
@@ -75,11 +75,11 @@ const emit = defineEmits<{
     }
 
     &:hover {
-        background-color: $eg-c-primary-lightest;
+        background-color: var(--surface-hover);
     }
 
     &:focus-visible {
-        outline: 2px solid $eg-c-primary;
+        outline: 2px solid var(--primary-color);
         outline-offset: -2px;
     }
 

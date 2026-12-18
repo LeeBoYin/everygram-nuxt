@@ -10,8 +10,8 @@
             :class="[
                 'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap',
                 tab.active
-                    ? 'bg-eg-brown-200/75 text-eg-brown-800'
-                    : 'text-color-light hover:text-color hover:bg-eg-brown-200/40',
+                    ? 'bg-eg-brown-200/75 text-eg-brown-800 dark:bg-[#c4b299]/18 dark:text-[#c4b299]'
+                    : 'text-color-light hover:text-color hover:bg-eg-brown-200/40 dark:hover:bg-surface-hover',
             ]"
         >
             <UIcon :name="tab.icon" class="size-5 shrink-0" />
@@ -27,7 +27,7 @@
                 :class="[
                     'rounded-lg h-9 lg:h-10 px-2.5 lg:px-3.5 text-sm lg:text-base',
                     {
-                        'bg-eg-brown-200/70 text-eg-brown-800 hover:bg-eg-brown-200/90':
+                        'bg-eg-brown-200/70 text-eg-brown-800 hover:bg-eg-brown-200/90 dark:bg-[#c4b299]/18 dark:text-[#c4b299] dark:hover:bg-[#c4b299]/26':
                             tab.active,
                     },
                 ]"

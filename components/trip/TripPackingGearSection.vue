@@ -7,7 +7,7 @@
                     :class="[
                         'flex items-center gap-1.5 text-sm font-medium tabular-nums whitespace-nowrap',
                         isSectionComplete
-                            ? 'text-[#4a7c59]'
+                            ? 'text-success'
                             : 'text-color-light',
                     ]"
                 >
@@ -34,7 +34,7 @@
                         :class="[
                             'flex items-center gap-1 text-sm tabular-nums whitespace-nowrap',
                             group.isComplete
-                                ? 'text-[#4a7c59] font-medium'
+                                ? 'text-success font-medium'
                                 : 'text-color-light',
                         ]"
                     >

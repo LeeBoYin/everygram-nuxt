@@ -4,7 +4,7 @@
             'anniversary-gear-card',
             `anniversary-gear-card--${type}`,
             'relative overflow-hidden',
-            'bg-white rounded-lg p-4',
+            'bg-surface-card rounded-lg p-4',
         ]"
     >
         <GearLabel :gear="gear" size="md" />
@@ -47,16 +47,18 @@ const { formatMonthDateString } = useLangUtils();
 
     &--today {
         --card-border-color: #{$eg-c-brown-300};
+        --label-bg-color: #{$eg-c-brown-300};
         --label-text-color: #{$eg-c-brown-800};
     }
     &--upcoming {
         --card-border-color: #{$eg-c-blue-300};
+        --label-bg-color: #{$eg-c-blue-300};
         --label-text-color: #{$eg-c-blue-800};
     }
 
     &__label {
         color: var(--label-text-color);
-        background-color: var(--card-border-color);
+        background-color: var(--label-bg-color);
         font-size: 0.875rem;
         line-height: 1.25rem;
         padding: 0 10px;
@@ -67,6 +69,19 @@ const { formatMonthDateString } = useLangUtils();
         height: 30px;
         top: 0px;
         left: 66px;
+    }
+}
+
+.dark .anniversary-gear-card {
+    &--today {
+        --card-border-color: #6b5d4b;
+        --label-bg-color: #3d352b;
+        --label-text-color: #c4b299;
+    }
+    &--upcoming {
+        --card-border-color: #4f5c6b;
+        --label-bg-color: #2c3540;
+        --label-text-color: #9eb2c9;
     }
 }
 </style>

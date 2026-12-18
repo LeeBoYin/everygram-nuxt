@@ -13,7 +13,7 @@
                             <VerticalSeparatorLine class="text-color-lighter" />
                             <NuxtLink
                                 :to="`/trip/${tripId}`"
-                                class="inline-flex items-center gap-1 text-eg-blue-700 hover:underline"
+                                class="inline-flex items-center gap-1 text-eg-blue-700 dark:text-[#9eb2c9] hover:underline"
                                 target="_blank"
                             >
                                 <span>{{ $t('ACTION_EDIT') }}</span>

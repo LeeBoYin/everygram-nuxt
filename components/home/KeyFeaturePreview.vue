@@ -15,7 +15,7 @@
                     :class="[
                         'flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-sm',
                         idx === 0
-                            ? 'bg-eg-brown-200/70 text-color font-medium'
+                            ? 'bg-eg-brown-200/70 dark:bg-[#c4b299]/18 text-color font-medium'
                             : 'text-color-light',
                     ]"
                 >
@@ -241,12 +241,12 @@
                     <div class="flex items-center gap-2 text-sm font-semibold text-color">
                         <UIcon
                             name="i-material-symbols-light-language"
-                            class="size-5 text-eg-blue-600"
+                            class="size-5 text-eg-blue-600 dark:text-[#9eb2c9]"
                         />
                         <span>{{ $t('INFO_TRIP_HAS_BEEN_PUBLISHED') }}</span>
                     </div>
                     <span
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-eg-blue-500 text-white text-xs font-medium"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-eg-blue-500 text-white dark:bg-[#9eb2c9] dark:text-[#141210] text-xs font-medium"
                     >
                         <UIcon
                             name="i-material-symbols-light-share-outline"
@@ -283,11 +283,18 @@
                         <img
                             :src="trip.image"
                             :alt="trip.title"
-                            class="w-full h-full object-cover"
+                            :class="[
+                                'w-full h-full object-cover',
+                                {
+                                    'dark:brightness-[0.38] dark:contrast-[1.15] dark:sepia-[0.18]':
+                                        trip.image ===
+                                        constants.DEFAULT_TRIP_BANNER_IMAGE_PATH,
+                                },
+                            ]"
                             loading="lazy"
                         />
                         <span
-                            class="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-normal bg-eg-blue-100 text-eg-blue-700"
+                            class="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-normal bg-eg-blue-100 text-eg-blue-700 dark:bg-[#221f1c]/90 dark:text-[#9eb2c9]"
                         >
                             <UIcon
                                 name="i-material-symbols-light-language"
