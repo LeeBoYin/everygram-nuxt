@@ -31,3 +31,77 @@ export const isStandaloneDisplay = () =>
     // iOS Safari before display-mode support
     (window.navigator as Navigator & { standalone?: boolean }).standalone ===
         true;
+
+const FIRST_PARTY_AUTH_HOSTNAMES = new Set([
+    'everygram.app',
+    'www.everygram.app',
+]);
+const GOOGLE_REDIRECT_PENDING_KEY = 'everygram_google_redirect_pending';
+
+/**
+ * Uses the app's own hostname on production domains where `/__/auth/*` is
+ * reverse-proxied to Firebase Hosting so Safari ITP does not block redirect
+ * auth state, while keeping the configured `firebaseapp.com` domain on
+ * localhost and Netlify deploy previews.
+ */
+export const resolveAuthDomain = ({
+    configuredAuthDomain,
+    currentHostname,
+}: {
+    configuredAuthDomain: string;
+    currentHostname?: string;
+}): string => {
+    if (currentHostname && FIRST_PARTY_AUTH_HOSTNAMES.has(currentHostname)) {
+        return currentHostname;
+    }
+    return configuredAuthDomain;
+};
+
+export const getFirebaseAuthErrorCode = (
+    error: unknown,
+): string | undefined => {
+    if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        typeof (error as { code?: unknown }).code === 'string'
+    ) {
+        return (error as { code: string }).code;
+    }
+    return undefined;
+};
+
+export const shouldFallbackToRedirect = (error: unknown): boolean => {
+    const code = getFirebaseAuthErrorCode(error);
+    return (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment'
+    );
+};
+
+export const isPopupCancelledError = (error: unknown): boolean => {
+    const code = getFirebaseAuthErrorCode(error);
+    return (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request'
+    );
+};
+
+export const markGoogleRedirectPending = () => {
+    try {
+        window.sessionStorage.setItem(GOOGLE_REDIRECT_PENDING_KEY, '1');
+    } catch {
+        // Ignore storage errors (e.g. restricted private browsing)
+    }
+};
+
+export const consumeGoogleRedirectPending = (): boolean => {
+    try {
+        const pending =
+            window.sessionStorage.getItem(GOOGLE_REDIRECT_PENDING_KEY) === '1';
+        window.sessionStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY);
+        return pending;
+    } catch {
+        return false;
+    }
+};
