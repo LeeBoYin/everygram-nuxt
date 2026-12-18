@@ -7,7 +7,7 @@ import {
     shouldFallbackToRedirect,
 } from '../../utils/auth-utils.ts';
 
-test('resolveAuthDomain uses first-party hostname on production domains', () => {
+test('resolveAuthDomain uses first-party hostname on production and staging domains', () => {
     assert.equal(
         resolveAuthDomain({
             configuredAuthDomain: 'everygram.firebaseapp.com',
@@ -21,6 +21,13 @@ test('resolveAuthDomain uses first-party hostname on production domains', () => 
             currentHostname: 'www.everygram.app',
         }),
         'www.everygram.app',
+    );
+    assert.equal(
+        resolveAuthDomain({
+            configuredAuthDomain: 'everygram.firebaseapp.com',
+            currentHostname: 'develop--everygram.netlify.app',
+        }),
+        'develop--everygram.netlify.app',
     );
 });
 
