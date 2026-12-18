@@ -9,7 +9,10 @@
                 <h2 class="text-xl font-semibold text-color mb-6">
                     {{ section.year }}
                 </h2>
-                <MarkdownRenderer :content="section.body" />
+                <MarkdownRenderer
+                    :content="section.body"
+                    class="release-notes-body"
+                />
             </section>
         </div>
     </NuxtLayout>
@@ -47,3 +50,35 @@ useSeoMeta({
     robots: 'index, follow',
 });
 </script>
+
+<style scoped>
+.release-notes-body :deep(h3) {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+}
+
+.release-notes-body :deep(h3:first-child) {
+    margin-top: 0;
+}
+
+.release-notes-body :deep(ul) {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.release-notes-body :deep(li) {
+    font-size: 0.875rem;
+    line-height: 1.75;
+    color: var(--text-color-light);
+}
+
+.release-notes-body :deep(li > strong) {
+    display: inline-block;
+    margin-bottom: 0.125rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+    color: var(--text-color);
+}
+</style>

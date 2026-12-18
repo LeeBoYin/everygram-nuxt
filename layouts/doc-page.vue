@@ -54,7 +54,9 @@ withDefaults(
         top left,
         center right;
     background-repeat: repeat, no-repeat;
-    background-size: auto, contain;
+    background-size:
+        auto,
+        auto 100%;
     height: 160px;
 }
 </style>

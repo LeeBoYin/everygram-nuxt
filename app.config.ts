@@ -1,7 +1,7 @@
 const sharedFieldOutline =
     'text-color bg-surface-card ring-1 ring-inset ring-surface-border hover:ring-surface-border-strong';
 const sharedFieldFocus =
-    'outline-primary/25 focus-visible:outline-3 focus-visible:ring-1 focus-visible:ring-primary';
+    'outline-primary/12 focus-visible:outline-3 focus-visible:ring-1 focus-visible:ring-primary';
 
 export default defineAppConfig({
     ui: {
