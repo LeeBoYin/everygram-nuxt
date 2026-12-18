@@ -102,6 +102,11 @@
         backdrop-filter: blur(6px);
     }
 
+    /* toggled by the v-sticky-near-top directive */
+    [data-sticky-idle] {
+        position: static !important;
+    }
+
     .hide-when-empty:empty {
         display: none !important;
     }

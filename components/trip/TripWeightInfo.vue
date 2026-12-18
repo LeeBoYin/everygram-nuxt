@@ -2,13 +2,17 @@
     <div class="trip-weight-info">
         <div
             :class="[
-                'flex flex-col gap-4 p-4 lg:p-5 bg-surface-card lg:rounded-t-xl',
-                { 'lg:rounded-b-xl': !wornGears.length },
+                'flex flex-col gap-4 p-4 lg:p-5 bg-surface-card rounded-t-xl',
+                { 'rounded-b-xl': !wornGears.length },
             ]"
         >
-            <h3 class="flex justify-between items-baseline text-xl font-semibold text-color">
+            <h3
+                class="flex justify-between items-baseline text-xl font-semibold text-color"
+            >
                 <span>{{ $t('LABEL_PACK_WEIGHT') }}</span>
-                <span class="tabular-nums">{{ formatWeight(backpackWeight) }}</span>
+                <span class="tabular-nums">{{
+                    formatWeight(backpackWeight)
+                }}</span>
             </h3>
             <WeightBarChart :items="backpackWeightItems" :showLabel="true" />
             <div class="flex flex-col gap-1">
@@ -36,7 +40,7 @@
         </div>
         <div
             v-if="wornGears.length"
-            class="flex flex-col gap-4 p-4 lg:p-5 bg-surface-card lg:rounded-b-xl border-t border-surface-border"
+            class="flex flex-col gap-4 p-4 lg:p-5 bg-surface-card rounded-b-xl border-t border-surface-border"
         >
             <div class="bg-surface-subtle/70 px-4 py-2.5 rounded-lg">
                 <div class="flex justify-between items-center text-base">
@@ -125,13 +129,3 @@ const wornGearsWeight = computed(() =>
     _sumBy(props.wornGears, (gear) => (+gear.weight || 0) * gear.quantity),
 );
 </script>
-
-<style lang="scss">
-@import '~/assets/theme/_breakpoints.scss';
-.trip-weight-info {
-    margin: 0 calc(-1 * var(--page-container-padding));
-    @media (min-width: $lg) {
-        margin: 0;
-    }
-}
-</style>

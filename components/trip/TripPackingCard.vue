@@ -18,7 +18,7 @@
         <!-- In-progress card (1%-99%, upcoming/ongoing/dateless) -->
         <div
             v-else-if="displayMode === 'progress'"
-            class="trip-packing-card__panel p-4 lg:p-5 bg-surface-card lg:rounded-xl flex flex-col gap-4"
+            class="trip-packing-card__panel p-4 lg:p-5 bg-surface-card rounded-xl flex flex-col gap-4"
         >
             <div class="flex items-center justify-between gap-2">
                 <NuxtLink
@@ -32,7 +32,9 @@
                     <span class="font-semibold text-base">
                         {{ $t('LABEL_PACKING_PROGRESS') }}
                     </span>
-                    <span class="text-sm text-color-light tabular-nums whitespace-nowrap">
+                    <span
+                        class="text-sm text-color-light tabular-nums whitespace-nowrap"
+                    >
                         {{ summary.packedCount }} / {{ summary.totalCount }}
                     </span>
                 </NuxtLink>
@@ -69,7 +71,9 @@
                             :style="{ width: `${summary.percentage}%` }"
                         />
                     </div>
-                    <div class="flex justify-between text-sm text-color-light tabular-nums">
+                    <div
+                        class="flex justify-between text-sm text-color-light tabular-nums"
+                    >
                         <span>
                             {{
                                 $t(
@@ -98,7 +102,7 @@
         <!-- Completed card (100%, upcoming/ongoing/dateless) -->
         <div
             v-else-if="displayMode === 'complete'"
-            class="trip-packing-card__panel p-4 lg:p-5 bg-surface-card lg:rounded-xl flex items-center justify-between gap-2"
+            class="trip-packing-card__panel p-4 lg:p-5 bg-surface-card rounded-xl flex items-center justify-between gap-2"
         >
             <div class="flex items-center gap-2.5 min-w-0">
                 <UIcon
@@ -185,17 +189,9 @@ watch(() => props.trip.id, syncCollapsedState);
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/_breakpoints.scss';
 @import '~/assets/theme/_eg-colors.scss';
 
 .trip-packing-card {
-    &__panel {
-        margin: 0 calc(-1 * var(--page-container-padding));
-        @media (min-width: $lg) {
-            margin: 0;
-        }
-    }
-
     &__bar-track {
         width: 100%;
         height: 8px;

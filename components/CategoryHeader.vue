@@ -1,5 +1,6 @@
 <template>
     <div
+        v-sticky-near-top="sticky"
         :class="[
             'category-header flex items-center gap-4',
             { 'sticky z-10': sticky },

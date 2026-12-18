@@ -1,5 +1,6 @@
 <template>
     <div
+        v-sticky-near-top="sticky"
         :class="[
             'section-title-bar flex justify-between items-center',
             { 'surface-glass sticky z-10': sticky },
