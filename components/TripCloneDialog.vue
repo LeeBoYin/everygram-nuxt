@@ -2,7 +2,7 @@
     <UModal
         :open="isOpen"
         :title="$t('ACTION_CLONE_TRIP')"
-        :ui="{ content: 'sm:max-w-[30rem] mx-2' }"
+        :ui="{ content: 'sm:max-w-[30rem]' }"
         @update:open="
             (value: boolean) => {
                 if (!value) {

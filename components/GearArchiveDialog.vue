@@ -2,7 +2,7 @@
     <UModal
         :open="isOpen"
         :title="$t('ACTION_ARCHIVE_GEAR')"
-        :ui="{ content: 'sm:max-w-80 mx-2' }"
+        :ui="{ content: 'sm:max-w-80' }"
         @update:open="(value: boolean) => !value && onCancel()"
     >
         <template v-if="isOpen && archivingGear" #body>

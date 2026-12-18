@@ -2,7 +2,7 @@
     <UModal
         :open="isOpenUserSettingsDialog"
         :title="$t('ACTION_USER_SETTINGS')"
-        :ui="{ content: 'sm:max-w-80 mx-2' }"
+        :ui="{ content: 'sm:max-w-80' }"
         @update:open="(value: boolean) => !value && closeUserSettingsDialog()"
     >
         <template v-if="isOpenUserSettingsDialog" #body>

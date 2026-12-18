@@ -6,7 +6,7 @@
                 ? $t('ACTION_EDIT_CONSUMABLE')
                 : $t('ACTION_CREATE_CONSUMABLE')
         "
-        :ui="{ content: 'sm:max-w-80 mx-2' }"
+        :ui="{ content: 'sm:max-w-80' }"
         @update:open="
             (value: boolean) => {
                 if (!value) {

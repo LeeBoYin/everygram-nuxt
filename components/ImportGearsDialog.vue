@@ -4,10 +4,8 @@
         :title="$t('ACTION_IMPORT_GEARS')"
         :open="isOpen"
         :ui="{
-            content: [
-                'mx-2',
+            content:
                 activeStep === 2 ? 'sm:max-w-4xl' : 'sm:max-w-[30rem]',
-            ].join(' '),
             body: activeStep === 2 ? 'p-0 lg:p-2' : 'p-2',
         }"
         @update:open="(value: boolean) => !value && emit('close')"

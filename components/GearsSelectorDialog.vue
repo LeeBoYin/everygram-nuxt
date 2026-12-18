@@ -4,7 +4,7 @@
             :open="isOpen"
             :title="dialogTitle || $t('ACTION_SELECT_GEARS')"
             :ui="{
-                content: 'w-full h-full sm:max-w-[800px] mx-2',
+                content: 'w-full h-full sm:max-w-[800px]',
                 body: 'p-0 sm:p-0 flex-1 overflow-y-auto',
             }"
             @update:open="(value: boolean) => !value && $emit('cancel')"

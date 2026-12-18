@@ -3,7 +3,7 @@
         :open="isOpenGearCardDialog"
         :ui="{
             content:
-                'gear-card-dialog sm:max-w-[40rem] mx-2 p-0 overflow-hidden',
+                'gear-card-dialog sm:max-w-[40rem] p-0 overflow-hidden',
         }"
         @update:open="(value: boolean) => !value && closeGearCardDialog()"
     >
