@@ -1,9 +1,11 @@
 export function useScrollDirection(threshold = 8, topOffset = 48) {
     const isScrollingUp = ref(true);
+    const isAtTop = ref(true);
     let lastScrollY = 0;
 
     const onScroll = () => {
         const currentY = window.scrollY;
+        isAtTop.value = currentY <= topOffset;
 
         if (currentY <= topOffset) {
             isScrollingUp.value = true;
@@ -22,6 +24,7 @@ export function useScrollDirection(threshold = 8, topOffset = 48) {
 
     onMounted(() => {
         lastScrollY = window.scrollY;
+        isAtTop.value = lastScrollY <= topOffset;
         window.addEventListener('scroll', onScroll, { passive: true });
     });
 
@@ -31,5 +34,6 @@ export function useScrollDirection(threshold = 8, topOffset = 48) {
 
     return {
         isNavVisible: isScrollingUp,
+        isAtTop,
     };
 }

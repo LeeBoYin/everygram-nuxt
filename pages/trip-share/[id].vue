@@ -1,5 +1,5 @@
 <template>
-    <TripPageLayout v-if="tripShare">
+    <TripPageLayout v-if="tripShare" class="pb-20 lg:pb-0">
         <template #header>
             <TripHeader :trip="tripShare">
                 <template #actions>
@@ -34,7 +34,7 @@
             />
             <NuxtLink
                 to="/"
-                class="block w-full mt-4"
+                class="hidden lg:block w-full mt-4"
                 @click="
                     () =>
                         analyticsUtils.log(
@@ -119,6 +119,37 @@
             </NuxtLink>
         </template>
     </EmptyState>
+    <div
+        v-if="tripShare"
+        :class="[
+            'lg:hidden fixed bottom-4 left-4 right-4 z-40 transition-all duration-300 ease-out',
+            isNavVisible
+                ? 'translate-y-0 opacity-100'
+                : 'translate-y-24 opacity-0 pointer-events-none',
+        ]"
+        style="margin-bottom: env(safe-area-inset-bottom, 0px)"
+    >
+        <NuxtLink
+            to="/"
+            class="block w-full"
+            @click="
+                () =>
+                    analyticsUtils.log(
+                        constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
+                        { trip_id: tripShare?.id, page_name: 'trip-share' },
+                    )
+            "
+        >
+            <UButton
+                color="secondary"
+                size="lg"
+                trailing
+                icon="i-material-symbols-light-arrow-forward-rounded"
+                :label="$t('ACTION_CREATE_YOUR_GEAR_LIST')"
+                class="w-full justify-center shadow-lg"
+            />
+        </NuxtLink>
+    </div>
 </template>
 
 <script setup lang="ts">
@@ -130,6 +161,8 @@ import { getFunctions, httpsCallable } from 'firebase/functions';
 definePageMeta({
     layout: 'public-page',
 });
+
+const { isNavVisible } = useScrollDirection();
 
 // ! the values below are non-reactive //
 const app = getApp();

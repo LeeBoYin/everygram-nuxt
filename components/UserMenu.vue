@@ -1,5 +1,9 @@
 <template>
-    <UDropdownMenu :items="dropdownItems" :content="{ align: 'end' }">
+    <UDropdownMenu
+        v-if="user"
+        :items="dropdownItems"
+        :content="{ align: 'end' }"
+    >
         <UButton
             type="button"
             color="neutral"
@@ -9,7 +13,7 @@
             class="text-color"
         >
             <div class="user-menu flex gap-2 items-center w-full">
-                <UserLabel v-if="user" :user="user" avatarSize="sm" />
+                <UserLabel :user="user" avatarSize="sm" />
                 <UIcon
                     name="i-material-symbols-light-keyboard-arrow-down-rounded"
                     class="size-5 text-color-lighter shrink-0"
@@ -17,6 +21,16 @@
             </div>
         </UButton>
     </UDropdownMenu>
+    <UButton
+        v-else-if="isAuthReady"
+        type="button"
+        color="neutral"
+        variant="outline"
+        icon="i-material-symbols-light-login-rounded"
+        :label="$t('ACTION_SIGN_IN')"
+        :loading="isSigningIn"
+        @click="onSignInWithGoogle"
+    />
     <LocaleMenuDialog
         :isOpen="isOpenLocaleMenu"
         @close="isOpenLocaleMenu = false"
@@ -27,7 +41,8 @@
 const { localeToLabel, getCurrentLocale } = useLangUtils();
 const i18n = useI18n();
 const userStore = useUserStore();
-const { user } = storeToRefs(userStore);
+const { user, isAuthReady } = storeToRefs(userStore);
+const { onSignInWithGoogle, isSigningIn } = useSignIn();
 
 const onSignOut = async () => {
     await userStore.signOutUser();

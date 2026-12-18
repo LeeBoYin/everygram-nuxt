@@ -12,7 +12,7 @@
                 <!-- default show logo -->
                 <NuxtLink :to="user ? '/trips' : '/'" class="flex items-center">
                     <img
-                        class="app-header__logo h-6 w-auto"
+                        class="app-header__logo h-5 lg:h-6 w-auto"
                         :src="
                             colorReverse
                                 ? '/image/logo-horizontal-white.svg'

@@ -18,6 +18,6 @@ const props = defineProps<{
 <style lang="scss">
 .section-title-bar {
     top: var(--sticky-header-offset, var(--app-header-height));
-    transition: top 0.2s cubic-bezier(0, 0, 0.2, 1);
+    transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
 }
 </style>
