@@ -777,7 +777,7 @@
                                     color="neutral"
                                     size="lg"
                                     trailing-icon="i-material-symbols-light-arrow-forward-rounded"
-                                    class="bg-white text-color hover:bg-eg-brown-50"
+                                    class="bg-white text-color hover:bg-eg-brown-50 disabled:bg-white aria-disabled:bg-white disabled:text-color"
                                     label="反白主要 CTA"
                                 />
                                 <UButton
@@ -785,7 +785,7 @@
                                     variant="outline"
                                     size="lg"
                                     icon="i-material-symbols-light-arrow-downward-rounded"
-                                    class="bg-transparent text-white ring-white/60 hover:bg-white/15 hover:ring-white"
+                                    class="bg-transparent text-white ring-white/60 hover:bg-white/15 hover:ring-white disabled:bg-transparent aria-disabled:bg-transparent"
                                     label="反白次要操作 (LG)"
                                 />
                                 <UButton
@@ -793,8 +793,69 @@
                                     variant="outline"
                                     size="sm"
                                     icon="i-material-symbols-light-translate-rounded"
-                                    class="bg-transparent text-white ring-white/60 hover:bg-white/15 hover:ring-white"
+                                    class="bg-transparent text-white ring-white/60 hover:bg-white/15 hover:ring-white disabled:bg-transparent aria-disabled:bg-transparent"
                                     label="反白次要操作 (SM)"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- Button States: Disabled & Loading -->
+                        <div
+                            class="pt-5 border-t border-surface-border flex flex-col gap-3"
+                        >
+                            <div
+                                class="text-xs font-semibold uppercase tracking-wider text-color-lighter"
+                            >
+                                Button States 按鈕狀態（Disabled / Loading）
+                            </div>
+                            <p class="text-sm text-color-light">
+                                所有按鈕在 <code class="text-xs bg-surface-subtle px-1.5 py-0.5 rounded">disabled</code> 或 <code class="text-xs bg-surface-subtle px-1.5 py-0.5 rounded">loading</code> 狀態下，均維持原本的底色與框線層級並以 <code class="text-xs bg-surface-subtle px-1.5 py-0.5 rounded">opacity-55</code> 降階，不變成透明無底。
+                            </p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <span class="text-xs font-mono text-color-lighter w-16">Disabled</span>
+                                    <UButton color="secondary" size="lg" icon="i-material-symbols-light-add-rounded" label="主要操作" disabled />
+                                    <UButton color="neutral" variant="outline" size="lg" icon="i-material-symbols-light-upload-rounded" label="次要操作" disabled />
+                                    <UButton color="neutral" variant="ghost" size="lg" icon="i-material-symbols-light-archive-outline-rounded" label="輔助操作" disabled />
+                                    <UButton color="primary" variant="soft" size="lg" icon="i-material-symbols-light-star-outline-rounded" label="品牌柔和" disabled />
+                                    <UButton color="error" variant="soft" size="lg" icon="i-material-symbols-light-delete-outline-rounded" label="危險操作" disabled />
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <span class="text-xs font-mono text-color-lighter w-16">Loading</span>
+                                    <UButton color="secondary" size="lg" label="主要操作" loading />
+                                    <UButton color="neutral" variant="outline" size="lg" label="次要操作" loading />
+                                    <UButton color="neutral" variant="ghost" size="lg" label="輔助操作" loading />
+                                    <UButton color="primary" variant="soft" size="lg" label="品牌柔和" loading />
+                                    <UButton color="error" variant="soft" size="lg" label="危險操作" loading />
+                                </div>
+                            </div>
+                            <div
+                                class="p-4 rounded-xl bg-eg-brown-400 flex flex-wrap items-center gap-3"
+                            >
+                                <span class="text-xs font-medium text-white/85 mr-1">
+                                    Hero 反白狀態：
+                                </span>
+                                <UButton
+                                    color="neutral"
+                                    size="lg"
+                                    class="bg-white text-color disabled:bg-white aria-disabled:bg-white disabled:text-color"
+                                    label="反白 CTA (Disabled)"
+                                    disabled
+                                />
+                                <UButton
+                                    color="neutral"
+                                    size="lg"
+                                    class="bg-white text-color disabled:bg-white aria-disabled:bg-white disabled:text-color"
+                                    label="反白 CTA (Loading)"
+                                    loading
+                                />
+                                <UButton
+                                    color="neutral"
+                                    variant="outline"
+                                    size="lg"
+                                    class="bg-transparent text-white ring-white/60 disabled:bg-transparent aria-disabled:bg-transparent disabled:hover:bg-transparent disabled:hover:ring-white/60"
+                                    label="反白次要 (Disabled)"
+                                    disabled
                                 />
                             </div>
                         </div>

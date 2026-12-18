@@ -75,7 +75,7 @@ const buttonColor = computed(() => {
 
 const ctaClass = computed(() =>
     props.severity === 'contrast'
-        ? 'bg-white text-color hover:bg-eg-brown-50'
+        ? 'bg-white text-color hover:bg-eg-brown-50 disabled:bg-white aria-disabled:bg-white disabled:text-color aria-disabled:text-color'
         : '',
 );
 

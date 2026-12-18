@@ -30,7 +30,7 @@ export default defineAppConfig({
         },
         button: {
             slots: {
-                base: 'rounded-lg font-normal inline-flex items-center cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:opacity-75 aria-disabled:opacity-75 transition-colors',
+                base: 'rounded-lg font-normal inline-flex items-center cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:opacity-55 aria-disabled:opacity-55 transition-colors',
             },
             variants: {
                 size: {
@@ -60,32 +60,32 @@ export default defineAppConfig({
                 {
                     color: 'neutral',
                     variant: 'outline',
-                    class: 'ring ring-inset ring-surface-border text-color bg-surface-card hover:bg-surface-hover hover:ring-surface-border-strong',
+                    class: 'ring ring-inset ring-surface-border text-color bg-surface-card hover:bg-surface-hover hover:ring-surface-border-strong disabled:bg-surface-card aria-disabled:bg-surface-card disabled:hover:bg-surface-card disabled:hover:ring-surface-border',
                 },
                 {
                     color: 'neutral',
                     variant: 'ghost',
-                    class: 'text-color-light hover:text-color hover:bg-eg-brown-200/60 active:bg-eg-brown-200/80',
+                    class: 'text-color-light hover:text-color hover:bg-eg-brown-200/60 active:bg-eg-brown-200/80 disabled:bg-transparent aria-disabled:bg-transparent disabled:hover:bg-transparent disabled:hover:text-color-light aria-disabled:hover:text-color-light',
                 },
                 {
                     color: 'primary',
                     variant: 'ghost',
-                    class: 'text-eg-brown-600 hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80',
+                    class: 'text-eg-brown-600 hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 disabled:bg-transparent aria-disabled:bg-transparent disabled:hover:bg-transparent disabled:hover:text-eg-brown-600',
                 },
                 {
                     color: 'secondary',
                     variant: 'ghost',
-                    class: 'text-eg-blue-600 hover:bg-eg-blue-100 active:bg-eg-blue-200/70',
+                    class: 'text-eg-blue-600 hover:bg-eg-blue-100 active:bg-eg-blue-200/70 disabled:bg-transparent aria-disabled:bg-transparent disabled:hover:bg-transparent disabled:hover:text-eg-blue-600',
                 },
                 {
                     color: 'error',
                     variant: 'soft',
-                    class: 'bg-[#fdf4f3] text-[#a8524d] hover:bg-[#fae8e6]',
+                    class: 'bg-[#fdf4f3] text-[#a8524d] hover:bg-[#fae8e6] disabled:bg-[#fdf4f3] aria-disabled:bg-[#fdf4f3] disabled:hover:bg-[#fdf4f3]',
                 },
                 {
                     color: 'error',
                     variant: 'ghost',
-                    class: 'text-[#a8524d] hover:bg-[#fdf4f3]',
+                    class: 'text-[#a8524d] hover:bg-[#fdf4f3] disabled:bg-transparent aria-disabled:bg-transparent disabled:hover:bg-transparent',
                 },
                 {
                     size: 'sm',
