@@ -27,27 +27,22 @@
     </div>
     <AppFooter />
     <!-- mobile floating bottom tab bar -->
-    <Transition
-        enter-active-class="transition duration-200 ease-out"
-        enter-from-class="opacity-0 scale-95"
-        enter-to-class="opacity-100 scale-100"
-        leave-active-class="transition duration-200 ease-in"
-        leave-from-class="opacity-100 scale-100"
-        leave-to-class="opacity-0 scale-95"
+    <nav
+        aria-label="Mobile Navigation"
+        :class="[
+            'lg:hidden fixed bottom-2 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ease-out',
+            isNavVisible
+                ? 'translate-y-0 opacity-100'
+                : 'translate-y-14 opacity-0 pointer-events-none',
+        ]"
+        style="margin-bottom: env(safe-area-inset-bottom, 0px)"
     >
-        <nav
-            v-show="isNavVisible"
-            aria-label="Mobile Navigation"
-            class="lg:hidden fixed bottom-2 left-1/2 -translate-x-1/2 z-40"
-            style="margin-bottom: env(safe-area-inset-bottom, 0px)"
+        <div
+            class="surface-glass border border-surface-border rounded-2xl shadow-[0_2px_6px_rgba(61,53,45,0.08)] p-1.5"
         >
-            <div
-                class="surface-glass border border-surface-border rounded-2xl shadow-[0_2px_6px_rgba(61,53,45,0.08)] p-1.5"
-            >
-                <UserNavButtons variant="mobile-dock" />
-            </div>
-        </nav>
-    </Transition>
+            <UserNavButtons variant="mobile-dock" />
+        </div>
+    </nav>
         <!-- dialogs available in all user pages -->
         <UserSettingsDialog />
     </div>
