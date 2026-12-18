@@ -1,16 +1,17 @@
 <template>
-    <h1 class="text-2xl mt-0 mb-2">管理者</h1>
-    <p class="mt-0 text-muted-color">
+    <h1 class="text-2xl font-semibold text-color mt-0 mb-2">管理者</h1>
+    <p class="mt-0 text-color-light mb-4">
         新增、改角色或移除後，對方要重新登入才會生效。
     </p>
 
     <form
-        class="flex items-center gap-2 bg-white border border-surface-200 dark:border-surface-600 rounded-md p-4 mb-4"
+        class="flex items-center gap-2 bg-surface-card rounded-xl p-5 mb-4"
         @submit.prevent="onAdd"
     >
         <UInput
             v-model="newEmail"
             type="email"
+            size="lg"
             placeholder="對方註冊用的 email"
             aria-label="email"
             class="w-80"
@@ -20,42 +21,38 @@
             :items="ROLE_OPTIONS"
             label-key="label"
             value-key="value"
+            size="lg"
             aria-label="角色"
             class="w-56"
         />
         <UButton
             type="submit"
             label="新增管理者"
+            size="lg"
+            icon="i-material-symbols-light-add-rounded"
             :loading="savingEmail !== null && savingEmail === newEmail.trim()"
             :disabled="!newEmail.trim() || savingEmail !== null"
-        >
-            <template #leading>
-                <i class="pi pi-plus" />
-            </template>
-        </UButton>
+        />
     </form>
 
-    <div
-        class="overflow-x-auto bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-600 rounded-md"
-    >
+    <div class="overflow-x-auto bg-surface-card rounded-xl">
         <table class="w-full text-sm text-left border-collapse">
             <thead>
-                <tr
-                    class="border-b border-surface-200 dark:border-surface-600 text-color-light"
-                >
+                <tr class="border-b border-surface-border text-color-light">
                     <th
                         class="py-3 px-4 font-semibold cursor-pointer select-none"
                         @click="toggleAdminSort('email')"
                     >
                         <span class="inline-flex items-center gap-1">
                             email
-                            <i
+                            <UIcon
                                 v-if="adminSortField === 'email'"
-                                :class="
+                                :name="
                                     adminSortOrder === 1
-                                        ? 'pi pi-sort-amount-up-alt text-xs'
-                                        : 'pi pi-sort-amount-down text-xs'
+                                        ? 'i-material-symbols-light-arrow-upward-rounded'
+                                        : 'i-material-symbols-light-arrow-downward-rounded'
                                 "
+                                class="size-4"
                             />
                         </span>
                     </th>
@@ -65,13 +62,14 @@
                     >
                         <span class="inline-flex items-center gap-1">
                             名字
-                            <i
+                            <UIcon
                                 v-if="adminSortField === 'displayName'"
-                                :class="
+                                :name="
                                     adminSortOrder === 1
-                                        ? 'pi pi-sort-amount-up-alt text-xs'
-                                        : 'pi pi-sort-amount-down text-xs'
+                                        ? 'i-material-symbols-light-arrow-upward-rounded'
+                                        : 'i-material-symbols-light-arrow-downward-rounded'
                                 "
+                                class="size-4"
                             />
                         </span>
                     </th>
@@ -102,7 +100,7 @@
                     v-else
                     v-for="data in sortedAdminUsers"
                     :key="data.uid"
-                    class="border-b border-surface-200 dark:border-surface-600 last:border-b-0"
+                    class="border-b border-surface-border last:border-b-0"
                 >
                     <td class="py-3 px-4">{{ data.email }}</td>
                     <td class="py-3 px-4">{{ data.displayName }}</td>
@@ -140,14 +138,11 @@
                             color="error"
                             size="sm"
                             variant="ghost"
+                            icon="i-material-symbols-light-delete-outline-rounded"
                             :loading="savingEmail === data.email"
                             :disabled="savingEmail !== null"
                             @click="confirmRemove(data)"
-                        >
-                            <template #leading>
-                                <i class="pi pi-trash" />
-                            </template>
-                        </UButton>
+                        />
                     </td>
                 </tr>
             </tbody>
@@ -160,14 +155,12 @@
         </p>
         <UButton
             label="回補歷史資料"
+            color="neutral"
             variant="outline"
+            icon="i-material-symbols-light-history-rounded"
             :loading="isBackfilling"
             @click="onBackfill"
-        >
-            <template #leading>
-                <i class="pi pi-history" />
-            </template>
-        </UButton>
+        />
     </AdminCard>
 </template>
 

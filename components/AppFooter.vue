@@ -18,14 +18,12 @@
             <div class="app-footer__hr-line"></div>
         </div>
         <div class="app-footer__content">
-            <div class="text-color-light">
-                <small
-                    >Copyright &copy; {{ currentYear }}
-                    {{ $t('APP_NAME') }}</small
-                >
+            <div class="text-base text-color-light">
+                Copyright &copy; {{ currentYear }} {{ $t('APP_NAME') }}
             </div>
-            <div class="flex flex-col lg:flex-row gap-2 items-center">
-                <!-- facebook page -->
+            <div class="flex flex-col md:flex-row flex-wrap gap-2 items-center">
+                <div class="flex items-center justify-center gap-2">
+                    <!-- facebook page -->
                 <NuxtLink
                     to="https://www.facebook.com/everygram"
                     target="_blank"
@@ -34,12 +32,12 @@
                 >
                     <UButton
                         variant="ghost"
+                        size="lg"
                         class="rounded-full"
                         square
+                        icon="i-lucide-facebook"
                         :aria-label="$t('PAGE_FACEBOOK_PAGE')"
-                    >
-                        <i class="pi pi-facebook" />
-                    </UButton>
+                    />
                 </NuxtLink>
                 <!-- instagram -->
                 <NuxtLink
@@ -50,12 +48,12 @@
                 >
                     <UButton
                         variant="ghost"
+                        size="lg"
                         class="rounded-full"
                         square
+                        icon="i-lucide-instagram"
                         :aria-label="$t('PAGE_INSTAGRAM')"
-                    >
-                        <i class="pi pi-instagram" />
-                    </UButton>
+                    />
                 </NuxtLink>
                 <!-- github page -->
                 <NuxtLink
@@ -66,19 +64,21 @@
                 >
                     <UButton
                         variant="ghost"
+                        size="lg"
                         class="rounded-full"
                         square
+                        icon="i-lucide-github"
                         :aria-label="$t('PAGE_GITHUB')"
-                    >
-                        <i class="pi pi-github" />
-                    </UButton>
+                    />
                 </NuxtLink>
-                <!-- release notes -->
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-1">
+                    <!-- release notes -->
                 <NuxtLink
                     to="/release-notes"
                     :aria-label="$t('PAGE_RELEASE_NOTES')"
                 >
-                    <UButton variant="ghost" size="sm" class="rounded-full">
+                    <UButton variant="ghost" class="rounded-lg">
                         {{ $t('PAGE_RELEASE_NOTES') }}
                     </UButton>
                 </NuxtLink>
@@ -87,7 +87,7 @@
                     :to="`/privacy/${$i18n.locale}`"
                     :aria-label="$t('PAGE_PRIVACY_POLICY')"
                 >
-                    <UButton variant="ghost" size="sm" class="rounded-full">
+                    <UButton variant="ghost" class="rounded-lg">
                         {{ $t('PAGE_PRIVACY_POLICY') }}
                     </UButton>
                 </NuxtLink>
@@ -104,10 +104,11 @@
                             )
                     "
                 >
-                    <UButton variant="ghost" size="sm" class="rounded-full">
+                    <UButton variant="ghost" class="rounded-lg">
                         {{ $t('ACTION_FEEDBACK') }}
                     </UButton>
                 </NuxtLink>
+                </div>
             </div>
         </div>
     </footer>
@@ -128,7 +129,7 @@ const onClickBrandIcon = () => {
 @import '~/assets/theme/_breakpoints.scss';
 
 .app-footer {
-    height: var(--app-footer-height);
+    min-height: var(--app-footer-height);
     &__hr {
         display: grid;
         grid-template-columns: 1fr auto 1fr;
@@ -178,11 +179,11 @@ const onClickBrandIcon = () => {
         padding: 12px 20px 20px;
     }
 
-    @media (min-width: $lg) {
+    @media (min-width: $md) {
         &__content {
             flex-direction: row;
             justify-content: space-between;
-            gap: 0;
+            gap: 16px;
             padding: 20px 40px;
         }
     }

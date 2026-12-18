@@ -56,8 +56,10 @@
     --color-surface-ground: var(--surface-ground);
     --color-surface-section: var(--surface-section);
     --color-surface-card: var(--surface-card);
+    --color-surface-subtle: var(--surface-subtle);
     --color-surface-overlay: var(--surface-overlay);
     --color-surface-border: var(--surface-border);
+    --color-surface-border-strong: var(--surface-border-strong);
     --color-surface-hover: var(--surface-hover);
 }
 
@@ -65,56 +67,69 @@
     --font-family:
         'Lato', 'SF Pro', 'SF Pro Display', 'Helvetica Neue', 'Helvetica',
         'PingFang TC', 'Noto Sans TC', 'Arial', 'Microsoft YaHei', sans-serif;
-    --text-color: #333333;
-    --text-color-light: #666666;
-    --text-color-lighter: #999999;
-    --text-color-lightest: #cccccc;
-    --text-color-secondary: #666666;
+    /* Warm-tinted text hierarchy */
+    --text-color: #2b2622;
+    --text-color-light: #665f58;
+    --text-color-lighter: #8f877e;
+    --text-color-lightest: #c5beb5;
+    --text-color-secondary: #665f58;
+    /* Brand primary (Earth Brown) & secondary (Sky/Slate Blue) */
     --primary-color: #7e6e58;
     --primary-color-text: #ffffff;
+    --secondary-color: #5e7087;
+    /* Warm neutral surface scale (Japanese outdoor minimalism) */
     --surface-0: #ffffff;
-    --surface-50: #fafafa;
-    --surface-100: #f5f5f5;
-    --surface-200: #ededed;
-    --surface-300: #e8e8e8;
-    --surface-400: #e0e0e0;
-    --surface-500: #cccccc;
-    --surface-600: #999999;
-    --surface-700: #666666;
-    --surface-800: #333333;
-    --surface-900: #212121;
-    --surface-ground: #f8f9fa;
+    --surface-50: #fbfaf8;
+    --surface-100: #f7f6f3;
+    --surface-200: #efede8;
+    --surface-300: #e6e2da;
+    --surface-400: #d5cdc3;
+    --surface-500: #b8b0a6;
+    --surface-600: #8f877e;
+    --surface-700: #665f58;
+    --surface-800: #3d3630;
+    --surface-900: #2b2622;
+    --surface-ground: #f7f6f3;
     --surface-section: #ffffff;
     --surface-card: #ffffff;
+    --surface-subtle: #f2f0ec;
     --surface-overlay: #ffffff;
-    --surface-border: #dee2e6;
-    --surface-hover: #e9ecef;
-    --red-700: #d32f2f;
+    --surface-border: #efede8;
+    --surface-border-strong: #b8aea0;
+    --surface-hover: #f5f3ef;
+    --ui-border: var(--surface-border);
+    --ui-border-accented: var(--surface-border);
+    --red-700: #a8524d;
+    --ui-error: #a8524d;
+    --green-700: #4a7c59;
+    --ui-success: #4a7c59;
 }
 
 .dark {
-    --text-color: #f5f5f5;
-    --text-color-light: #cccccc;
-    --text-color-lighter: #999999;
-    --text-color-lightest: #666666;
-    --text-color-secondary: #cccccc;
-    --surface-0: #121212;
-    --surface-50: #1a1a1a;
-    --surface-100: #212121;
-    --surface-200: #2c2c2c;
-    --surface-300: #383838;
-    --surface-400: #4a4a4a;
-    --surface-500: #666666;
-    --surface-600: #999999;
-    --surface-700: #cccccc;
-    --surface-800: #ededed;
-    --surface-900: #fafafa;
-    --surface-ground: #121212;
-    --surface-section: #1a1a1a;
-    --surface-card: #1e1e1e;
-    --surface-overlay: #242424;
-    --surface-border: #333333;
-    --surface-hover: #2c2c2c;
+    --text-color: #f5f3ef;
+    --text-color-light: #c5beb5;
+    --text-color-lighter: #8f877e;
+    --text-color-lightest: #665f58;
+    --text-color-secondary: #c5beb5;
+    --surface-0: #141210;
+    --surface-50: #1a1715;
+    --surface-100: #211e1b;
+    --surface-200: #2b2723;
+    --surface-300: #38322d;
+    --surface-400: #4a433d;
+    --surface-500: #665f58;
+    --surface-600: #8f877e;
+    --surface-700: #c5beb5;
+    --surface-800: #efede8;
+    --surface-900: #fbfaf8;
+    --surface-ground: #141210;
+    --surface-section: #1a1715;
+    --surface-card: #1d1a17;
+    --surface-subtle: #25211d;
+    --surface-overlay: #26221e;
+    --surface-border: #332e29;
+    --surface-border-strong: #4a433d;
+    --surface-hover: #2b2723;
     --red-700: #ef5350;
 }
 
@@ -144,4 +159,25 @@
 
 @utility border-color {
     border-color: var(--surface-border);
+}
+
+/* Tune Material Symbols Light (wght 200) to ~wght 300 middle stroke */
+svg.iconify[class*='material-symbols-light'] path {
+    stroke: currentColor;
+    stroke-width: 0.45;
+    stroke-linejoin: round;
+}
+
+@keyframes eg-skeleton-pulse {
+    0%,
+    100% {
+        opacity: 0.95;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+@utility animate-eg-skeleton {
+    animation: eg-skeleton-pulse 1.6s ease-in-out infinite;
 }

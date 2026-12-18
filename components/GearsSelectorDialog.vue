@@ -5,7 +5,7 @@
             :title="dialogTitle || $t('ACTION_SELECT_GEARS')"
             :ui="{
                 content: 'w-full h-full sm:max-w-[800px] mx-2',
-                body: 'p-0 flex-1 overflow-y-auto',
+                body: 'p-0 sm:p-0 flex-1 overflow-y-auto',
             }"
             @update:open="(value: boolean) => !value && $emit('cancel')"
         >
@@ -19,19 +19,19 @@
                     <template v-if="!visibleGears.length" #actions>
                         <NuxtLink to="/gears">
                             <UButton
-                                :label="$t('ACTION_CREATE_GEAR_IN_GEARS')"
+                                color="neutral"
                                 variant="outline"
-                                class="rounded-full"
-                            >
-                                <template #trailing>
-                                    <i class="pi pi-arrow-right" />
-                                </template>
-                            </UButton>
+                                trailing
+                                icon="i-material-symbols-light-arrow-forward-rounded"
+                                :label="$t('ACTION_CREATE_GEAR_IN_GEARS')"
+                            />
                         </NuxtLink>
                     </template>
                 </EmptyState>
                 <template v-else>
-                    <div class="bg-white sticky top-0 z-10 p-2 lg:p-4">
+                    <div
+                        class="bg-surface-overlay border-b border-surface-border sticky top-0 z-10 px-4 py-3 lg:px-6"
+                    >
                         <SearchTextInput v-model="filterValue" />
                     </div>
                     <GearSelectDataTable
@@ -52,7 +52,7 @@
             </template>
             <template v-if="categorySortedGears.length" #footer>
                 <div class="flex justify-between items-center gap-4 w-full">
-                    <div class="flex-1">
+                    <div class="flex-1 text-base tabular-nums">
                         {{
                             $t(
                                 'INFO_SELECTED_GEAR_NUM',
@@ -62,14 +62,14 @@
                                 selectedIndices.length,
                             )
                         }}
-                        |
+                        ·
                         <span class="whitespace-nowrap">
                             {{ formatWeight(weightOfSelectedGears) }}
                         </span>
                     </div>
                     <div class="flex flex-row gap-2">
                         <UButton
-                            class="rounded-full"
+                            color="secondary"
                             :label="actionLabel || $t('ACTION_ADD')"
                             :disabled="!selectedIndices.length"
                             @click="onSubmit()"

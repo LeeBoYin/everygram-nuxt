@@ -7,14 +7,10 @@
             >
                 <UButton
                     :label="backButton.label"
+                    color="neutral"
                     variant="ghost"
-                    size="sm"
-                    class="rounded-full"
-                >
-                    <template #leading>
-                        <i class="pi pi-arrow-left" />
-                    </template>
-                </UButton>
+                    icon="i-material-symbols-light-arrow-back-rounded"
+                />
             </NuxtLink>
         </template>
         <template #navigation>

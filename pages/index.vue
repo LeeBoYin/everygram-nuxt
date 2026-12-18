@@ -7,32 +7,29 @@
             <UButton
                 color="neutral"
                 :label="localeToLabel(getCurrentLocale())"
+                icon="i-material-symbols-light-translate-rounded"
                 variant="ghost"
+                size="sm"
+                class="home-lang-btn"
                 @click="isOpenLocaleMenuDialog = true"
-            >
-                <template #leading>
-                    <i class="pi pi-language" />
-                </template>
-            </UButton>
+            />
         </template>
         <template #mobile-actions>
             <UButton
                 color="neutral"
                 :label="localeToLabel(getCurrentLocale())"
+                icon="i-material-symbols-light-translate-rounded"
                 variant="ghost"
                 size="sm"
+                class="home-lang-btn"
                 @click="isOpenLocaleMenuBottomSheet = true"
-            >
-                <template #leading>
-                    <i class="pi pi-language" />
-                </template>
-            </UButton>
+            />
         </template>
     </AppHeader>
     <HomeHero ref="heroRef" @see-key-features="onSeeFeatures" />
     <div class="intro" ref="introRef">
         <HomeTriangleLine />
-        <HomeBrandIconSection class="intro-description">
+        <HomeBrandIconSection class="intro-description lg:px-40">
             <p class="text-color-light">
                 {{ $t('HOME_INTRO_DESCRIPTION') }}
             </p>
@@ -41,11 +38,7 @@
     </div>
     <div class="key-features">
         <HomeTriangleConnectLine reverse />
-        <HomeKeyFeature
-            :image-src="$t('IMAGE_URL_HOME_KEY_FEATURE_1')"
-            :image-src-mobile="$t('IMAGE_URL_HOME_KEY_FEATURE_1_M')"
-            class="key-feature-1"
-        >
+        <HomeKeyFeature class="key-feature-1">
             <template #title>
                 <i18n-t keypath="HOME_KEY_FEATURE_1_TITLE">
                     <template #keyword>
@@ -58,14 +51,12 @@
             <template #description>
                 {{ $t('HOME_KEY_FEATURE_1_DESCRIPTION') }}
             </template>
+            <template #preview>
+                <HomeKeyFeaturePreview variant="gears" />
+            </template>
         </HomeKeyFeature>
         <HomeTriangleConnectLine />
-        <HomeKeyFeature
-            :image-src="$t('IMAGE_URL_HOME_KEY_FEATURE_2')"
-            :image-src-mobile="$t('IMAGE_URL_HOME_KEY_FEATURE_2_M')"
-            class="key-feature-2"
-            reverse
-        >
+        <HomeKeyFeature class="key-feature-2" reverse>
             <template #title>
                 <i18n-t keypath="HOME_KEY_FEATURE_2_TITLE">
                     <template #keyword>
@@ -78,13 +69,12 @@
             <template #description>
                 {{ $t('HOME_KEY_FEATURE_2_DESCRIPTION') }}
             </template>
+            <template #preview>
+                <HomeKeyFeaturePreview variant="trip" />
+            </template>
         </HomeKeyFeature>
         <HomeTriangleConnectLine reverse />
-        <HomeKeyFeature
-            :image-src="$t('IMAGE_URL_HOME_KEY_FEATURE_3')"
-            :image-src-mobile="$t('IMAGE_URL_HOME_KEY_FEATURE_3_M')"
-            class="key-feature-3"
-        >
+        <HomeKeyFeature class="key-feature-3">
             <template #title>
                 <i18n-t keypath="HOME_KEY_FEATURE_3_TITLE">
                     <template #keyword>
@@ -98,7 +88,7 @@
                 {{ $t('HOME_KEY_FEATURE_3_DESCRIPTION') }}
                 <NuxtLink
                     to="/trip-share/68wdPrCDnUbGJ17a53Mp"
-                    class="block mt-8 text-center lg:text-left"
+                    class="block mt-8 text-left"
                     @click="
                         () =>
                             analyticsUtils.log(
@@ -109,20 +99,22 @@
                 >
                     <UButton
                         :label="$t('ACTION_SEE_TRIP_SHARE_EXAMPLE')"
-                        color="secondary"
+                        color="neutral"
                         variant="outline"
-                        class="rounded-full"
-                    >
-                        <template #trailing>
-                            <i class="pi pi-arrow-right" />
-                        </template>
-                    </UButton>
+                        size="lg"
+                        trailing-icon="i-material-symbols-light-arrow-forward-rounded"
+                    />
                 </NuxtLink>
+            </template>
+            <template #preview>
+                <HomeKeyFeaturePreview variant="share" />
             </template>
         </HomeKeyFeature>
         <HomeTriangleConnectLine />
         <HomeBrandIconSection class="are-you-ready">
-            <h3 class="mb-2">{{ $t('HOME_READY_TITLE') }}</h3>
+            <h3 class="text-2xl font-semibold text-color mb-2">
+                {{ $t('HOME_READY_TITLE') }}
+            </h3>
             <p class="text-color-light mb-6">
                 {{
                     user
@@ -130,7 +122,11 @@
                         : $t('HOME_READY_SIGN_UP_DESCRIPTION')
                 }}
             </p>
-            <HomeCtaButton severity="secondary" container-name="key-features" />
+            <HomeCtaButton
+                severity="secondary"
+                size="xl"
+                container-name="key-features"
+            />
         </HomeBrandIconSection>
         <HomeTriangleLine />
     </div>
@@ -138,20 +134,12 @@
         <div class="container">
             <div class="grid grid-cols-12 gap-4 py-20">
                 <div class="col-span-12 lg:col-start-2 lg:col-span-10">
-                    <h2 class="text-2xl lg:text-4xl text-center mb-12">
+                    <h2
+                        class="text-2xl lg:text-4xl font-semibold text-color tracking-tight text-center mb-12"
+                    >
                         {{ $t('LABEL_ALL_DEVICES_COMPATIBLE') }}
                     </h2>
-                    <picture>
-                        <source
-                            :media="`(min-width: ${constants.BREAK_POINTS.lg}px)`"
-                            :srcset="$t('IMAGE_URL_COMPATIBLE_DEVICES')"
-                        />
-                        <img
-                            :src="$t('IMAGE_URL_COMPATIBLE_DEVICES_M')"
-                            alt="All Devices Compatible"
-                            loading="lazy"
-                        />
-                    </picture>
+                    <HomeAllDevicesPreview />
                 </div>
             </div>
         </div>
@@ -252,16 +240,24 @@ useSeoMeta({
 
 <style lang="scss" scoped>
 @import '~/assets/theme/_breakpoints.scss';
-@import '~/assets/theme/_eg-colors.scss';
 
 .app-header--home {
-    background-color: $eg-c-brand;
+    background-color: var(--color-eg-brown-400);
+}
+.home-lang-btn {
+    background-color: transparent !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    &:hover {
+        background-color: rgba(255, 255, 255, 0.15) !important;
+        border-color: #ffffff;
+    }
 }
 .intro {
-    background-color: $eg-c-brown-200;
+    background-color: var(--color-eg-brown-200);
 }
 .key-features {
-    background-color: $eg-c-brown-100;
+    background-color: var(--color-eg-brown-100);
 }
 
 // deco images

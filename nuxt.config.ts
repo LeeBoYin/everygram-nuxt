@@ -127,6 +127,9 @@ export default defineNuxtConfig({
         '/admin/**': { ssr: false },
     },
     modules: ['@nuxt/ui', '@pinia/nuxt', '@nuxtjs/i18n', '@nuxt/fonts'],
+    icon: {
+        mode: 'svg',
+    },
     colorMode: {
         preference: 'light',
     },

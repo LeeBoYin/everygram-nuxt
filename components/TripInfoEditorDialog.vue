@@ -100,12 +100,11 @@
             </div>
         </template>
         <template #footer>
-            <div class="flex justify-end gap-2 w-full">
+            <div class="flex justify-end gap-2.5 w-full">
                 <UButton
                     :label="$t('ACTION_CANCEL')"
                     variant="ghost"
                     color="neutral"
-                    class="rounded-full"
                     :disabled="isSaving"
                     @click="
                         () => {
@@ -115,7 +114,7 @@
                     "
                 />
                 <UButton
-                    class="rounded-full"
+                    color="secondary"
                     :label="
                         editingTrip ? $t('ACTION_SAVE') : $t('ACTION_CREATE')
                     "

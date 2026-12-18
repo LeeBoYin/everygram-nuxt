@@ -8,34 +8,31 @@
                 class="grid grid-cols-12 gap-4 h-full items-end lg:items-stretch"
             >
                 <div
-                    class="col-span-10 col-start-2 lg:col-span-4 lg:h-full"
-                    style="height: 50%"
+                    class="col-span-10 col-start-2 lg:col-span-4 h-1/2 lg:h-full lg:pt-16"
                 >
                     <div
-                        class="h-full flex flex-col justify-center gap-6 lg:gap-12"
+                        class="h-full flex flex-col justify-center gap-6 lg:gap-10"
                     >
                         <h1
-                            class="hero__slogan text-4xl lg:text-6xl text-white"
+                            class="hero__slogan text-4xl lg:text-5xl xl:text-6xl font-semibold tracking-tight leading-tight text-white"
                         >
                             {{ $t('APP_SLOGAN') }}
                         </h1>
-                        <div class="flex flex-col items-start gap-6">
+                        <div class="flex flex-col items-start gap-4">
                             <HomeCtaButton
                                 severity="contrast"
-                                rounded
+                                size="xl"
                                 container-name="hero"
                             />
                             <UButton
                                 color="neutral"
                                 variant="outline"
-                                class="rounded-full"
+                                size="lg"
+                                icon="i-material-symbols-light-arrow-downward-rounded"
+                                class="bg-transparent text-white ring-white/60 hover:bg-white/15 hover:ring-white"
                                 :label="$t('ACTION_SEE_KEY_FEATURES')"
                                 @click="() => emit('see-key-features')"
-                            >
-                                <template #leading>
-                                    <i class="pi pi-arrow-down" />
-                                </template>
-                            </UButton>
+                            />
                         </div>
                     </div>
                 </div>
@@ -52,10 +49,9 @@ const emit = defineEmits<{
 
 <style lang="scss" scoped>
 @import '~/assets/theme/_breakpoints.scss';
-@import '~/assets/theme/_eg-colors.scss';
 
 .hero {
-    background-color: $eg-c-brand;
+    background-color: var(--color-eg-brown-400);
     height: 600px;
     &__img {
         background-image: url(/image/home-hero-1x.jpg);
@@ -65,7 +61,7 @@ const emit = defineEmits<{
 
         @media (min-width: $lg) {
             background-image: url(/image/home-hero-2x.jpg);
-            background-size: contain;
+            background-size: cover;
             background-position: left center;
         }
     }

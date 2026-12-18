@@ -24,29 +24,23 @@
             >
                 <UButton
                     :label="$t('ACTION_READ_MORE')"
+                    color="neutral"
                     variant="outline"
-                    size="sm"
-                    class="rounded-full"
+                    size="md"
+                    icon="i-material-symbols-light-keyboard-arrow-down-rounded"
                     @click.stop="isExpanded = true"
-                >
-                    <template #leading>
-                        <i class="pi pi-chevron-down" />
-                    </template>
-                </UButton>
+                />
             </div>
             <!-- collapse button when expanded -->
             <div v-else class="flex justify-end mt-2">
                 <UButton
                     :label="$t('ACTION_COLLAPSE')"
+                    color="neutral"
                     variant="outline"
-                    size="sm"
-                    class="rounded-full"
+                    size="md"
+                    icon="i-material-symbols-light-keyboard-arrow-up-rounded"
                     @click="isExpanded = false"
-                >
-                    <template #leading>
-                        <i class="pi pi-chevron-up" />
-                    </template>
-                </UButton>
+                />
             </div>
         </template>
     </div>

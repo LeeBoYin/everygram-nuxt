@@ -1,11 +1,13 @@
 <template>
-    <UBadge
-        color="neutral"
-        variant="soft"
-        :class="['gear-weight-tag font-normal', size && `text-${size}`]"
+    <span
+        :class="[
+            'gear-weight-tag inline-flex items-center tabular-nums font-medium rounded-md px-2.5 py-0.5',
+            'bg-eg-brown-100 text-eg-brown-700 border border-eg-brown-200/90',
+            size ? `text-${size}` : 'text-sm',
+        ]"
     >
         {{ formattedWeight }}
-    </UBadge>
+    </span>
 </template>
 
 <script setup lang="ts">
@@ -18,10 +20,3 @@ const formattedWeight = computed(() =>
     props.weight ? formatWeight(props.weight) : '-- g',
 );
 </script>
-
-<style lang="scss">
-.gear-weight-tag {
-    background-color: var(--surface-100);
-    color: var(--text-color);
-}
-</style>

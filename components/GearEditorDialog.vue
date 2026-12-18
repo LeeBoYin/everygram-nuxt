@@ -98,7 +98,7 @@
                         <ImageUploadBox
                             :width="120"
                             :aspectRatio="1"
-                            :imageUrl="gearPhotoUrl"
+                            :imageUrl="isPhotoRemoved ? '' : gearPhotoUrl"
                             :isLoading="isSaving"
                             :compressorOptions="{
                                 width: constants.LIMIT.gearPhotoWidth,
@@ -106,9 +106,17 @@
                                 resize: 'cover',
                             }"
                             @file-compressed="
-                                (file) => (compressedPhotoFile = file)
+                                (file) => {
+                                    compressedPhotoFile = file;
+                                    isPhotoRemoved = false;
+                                }
                             "
-                            @file-removed="() => (compressedPhotoFile = null)"
+                            @file-removed="
+                                () => {
+                                    compressedPhotoFile = null;
+                                    isPhotoRemoved = true;
+                                }
+                            "
                         />
                     </FormField>
                 </div>
@@ -125,8 +133,12 @@
                                 :items="currencyOptions"
                                 label-key="code"
                                 value-key="code"
-                                class="w-16 shrink-0"
-                                :ui="{ trailing: 'hidden' }"
+                                class="w-24 shrink-0"
+                                :ui="{
+                                    base: 'px-3 pe-3 justify-center',
+                                    trailing: 'hidden',
+                                    content: 'min-w-28 w-auto',
+                                }"
                                 :tabindex="-1"
                             />
                             <UInputNumber
@@ -187,48 +199,56 @@
             </div>
         </template>
         <template #footer>
-            <!-- Checkbox for adding the new gear to the users gears when creating gear in trip page, checked by default -->
-            <div
-                class="flex self-center gap-2 w-full"
-                v-if="props.isInTripPage && !editingGear"
-            >
-                <UCheckbox
-                    v-model="formState.addToGears"
-                    id="for-one-trip"
-                    :label="$t('LABEL_ADD_TO_GEARS')"
+            <div class="flex items-center justify-between gap-3 w-full">
+                <!-- Checkbox for adding the new gear to the users gears when creating gear in trip page, checked by default -->
+                <div
+                    v-if="props.isInTripPage && !editingGear"
+                    class="flex items-center gap-2"
+                >
+                    <UCheckbox
+                        v-model="formState.addToGears"
+                        id="for-one-trip"
+                        :label="$t('LABEL_ADD_TO_GEARS')"
+                    />
+                </div>
+                <!-- Hint for editing gear -->
+                <HintInfo
+                    v-else-if="isEditingGear && !editingGear?.isForOneTrip"
+                    :description="
+                        props.isInTripPage
+                            ? $t('INFO_EDIT_GEAR_SYNC_TO_GEARS')
+                            : $t('INFO_EDIT_GEAR_SYNC_TO_TRIPS')
+                    "
+                    class="flex-1"
+                    size="sm"
                 />
+                <div class="flex items-center gap-2.5 ml-auto shrink-0">
+                    <UButton
+                        v-if="!props.isInTripPage || !isEditingGear"
+                        :label="$t('ACTION_CANCEL')"
+                        variant="ghost"
+                        color="neutral"
+                        :disabled="isSaving"
+                        @click="
+                            () => {
+                                $emit('cancel');
+                                onCancelEditGear();
+                            }
+                        "
+                    />
+                    <UButton
+                        color="secondary"
+                        :label="
+                            editingGear
+                                ? $t('ACTION_SAVE')
+                                : $t('ACTION_CREATE')
+                        "
+                        class="shrink-0"
+                        :loading="isSaving"
+                        @click="onSubmit"
+                    />
+                </div>
             </div>
-            <!-- Hint for editing gear -->
-            <HintInfo
-                v-else-if="isEditingGear && !editingGear?.isForOneTrip"
-                :description="
-                    props.isInTripPage
-                        ? $t('INFO_EDIT_GEAR_SYNC_TO_GEARS')
-                        : $t('INFO_EDIT_GEAR_SYNC_TO_TRIPS')
-                "
-                class="self-center w-full"
-                size="sm"
-            />
-            <UButton
-                v-else
-                :label="$t('ACTION_CANCEL')"
-                variant="ghost"
-                color="neutral"
-                class="rounded-full"
-                :disabled="isSaving"
-                @click="
-                    () => {
-                        $emit('cancel');
-                        onCancelEditGear();
-                    }
-                "
-            />
-            <UButton
-                :label="editingGear ? $t('ACTION_SAVE') : $t('ACTION_CREATE')"
-                class="rounded-full shrink-0"
-                :loading="isSaving"
-                @click="onSubmit"
-            />
         </template>
     </UModal>
 </template>
@@ -345,6 +365,7 @@ watch(isOpen, (newValue) => {
             ? new Date(editingGear.value.acquiredDate)
             : initialFormState.acquiredDate;
         compressedPhotoFile.value = null;
+        isPhotoRemoved.value = false;
         vuelidate.value.$reset();
     }
 });
@@ -358,6 +379,7 @@ const gearPhotoUrl = computed(() =>
     editingGear.value ? dataUtils.getGearPhotoUrl(editingGear.value, 'sm') : '',
 );
 const compressedPhotoFile = ref<Blob | null>(null);
+const isPhotoRemoved = ref(false);
 const { uploadFile } = useStorage();
 const { errorToast } = useErrorToast();
 const onSubmit = async () => {
@@ -377,6 +399,11 @@ const onSubmit = async () => {
         isSaving.value = true;
 
         if (editingGear.value) {
+            // remove photo if user cleared existing photo
+            if (isPhotoRemoved.value && !compressedPhotoFile.value) {
+                gearData.photo = undefined;
+                gearData.imgUrl = undefined;
+            }
             // upload gear photo first
             if (compressedPhotoFile.value) {
                 try {

@@ -2,60 +2,50 @@
     <div class="trip-weight-info">
         <div
             :class="[
-                'flex flex-col gap-4 p-4 bg-white lg:rounded-t-md',
-                { 'lg:rounded-b-md': !wornGears.length },
+                'flex flex-col gap-4 p-4 lg:p-5 bg-surface-card lg:rounded-t-xl',
+                { 'lg:rounded-b-xl': !wornGears.length },
             ]"
         >
-            <h3 class="flex justify-between text-lg">
-                <div>
-                    {{ $t('LABEL_PACK_WEIGHT') }}
-                </div>
-                <div>
-                    {{ formatWeight(backpackWeight) }}
-                </div>
+            <h3 class="flex justify-between items-baseline text-xl font-semibold text-color">
+                <span>{{ $t('LABEL_PACK_WEIGHT') }}</span>
+                <span class="tabular-nums">{{ formatWeight(backpackWeight) }}</span>
             </h3>
             <WeightBarChart :items="backpackWeightItems" :showLabel="true" />
             <div class="flex flex-col gap-1">
-                <div
-                    class="bg-surface-100 dark:bg-surface-700 px-4 py-2 rounded-t-md"
-                >
-                    <div class="flex justify-between my-1">
-                        <div>
+                <div class="bg-surface-subtle/70 px-4 py-2.5 rounded-t-lg">
+                    <div class="flex justify-between items-center text-base">
+                        <span class="text-color-light">
                             {{ $t('LABEL_BASE_WEIGHT') }}
-                        </div>
-                        <div>
+                        </span>
+                        <span class="tabular-nums font-medium text-color">
                             {{ formatWeight(gearsWeight) }}
-                        </div>
+                        </span>
                     </div>
                 </div>
-                <div
-                    class="bg-surface-100 dark:bg-surface-700 px-4 py-2 rounded-b-md"
-                >
-                    <div class="flex justify-between my-1">
-                        <div>
+                <div class="bg-surface-subtle/70 px-4 py-2.5 rounded-b-lg">
+                    <div class="flex justify-between items-center text-base">
+                        <span class="text-color-light">
                             {{ $t('LABEL_CONSUMABLES') }}
-                        </div>
-                        <div>
+                        </span>
+                        <span class="tabular-nums font-medium text-color">
                             {{ formatWeight(consumablesWeight) }}
-                        </div>
+                        </span>
                     </div>
                 </div>
             </div>
         </div>
         <div
             v-if="wornGears.length"
-            class="flex flex-col gap-4 p-4 bg-white lg:rounded-b-md border-solid border-t border-surface-200 dark:border-surface-600"
+            class="flex flex-col gap-4 p-4 lg:p-5 bg-surface-card lg:rounded-b-xl border-t border-surface-border"
         >
-            <div
-                class="bg-surface-100 dark:bg-surface-700 px-4 py-2 rounded-md"
-            >
-                <div class="flex justify-between my-1">
-                    <div>
+            <div class="bg-surface-subtle/70 px-4 py-2.5 rounded-lg">
+                <div class="flex justify-between items-center text-base">
+                    <span class="text-color-light">
                         {{ $t('LABEL_WORN_GEARS') }}
-                    </div>
-                    <div>
+                    </span>
+                    <span class="tabular-nums font-medium text-color">
                         {{ formatWeight(wornGearsWeight) }}
-                    </div>
+                    </span>
                 </div>
             </div>
         </div>

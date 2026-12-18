@@ -1,54 +1,67 @@
 <template>
-    <div class="user-nav-buttons flex gap-2">
-        <NuxtLink to="/trips">
-            <UButton
-                :class="[
-                    'user-nav-buttons__button rounded-md',
-                    'py-1 px-2 lg:py-2 lg:px-4',
-                    'text-sm lg:text-base',
-                    {
-                        'user-nav-buttons__button--active':
-                            $route.name === 'trips' ||
-                            $route.name === 'trip-id',
-                    },
-                ]"
-                :label="$t('PAGE_TRIPS')"
-                variant="ghost"
-            >
-                <template #leading>
-                    <span class="material-symbols-outlined mr-1"
-                        >landscape</span
-                    >
-                </template>
-            </UButton>
+    <div
+        v-if="variant === 'mobile-dock'"
+        class="flex items-center gap-1"
+    >
+        <NuxtLink
+            v-for="tab in tabs"
+            :key="tab.to"
+            :to="tab.to"
+            :class="[
+                'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap',
+                tab.active
+                    ? 'bg-eg-brown-200/75 text-eg-brown-800'
+                    : 'text-color-light hover:text-color hover:bg-eg-brown-200/40',
+            ]"
+        >
+            <UIcon :name="tab.icon" class="size-5 shrink-0" />
+            <span>{{ tab.label }}</span>
         </NuxtLink>
-        <NuxtLink to="/gears">
+    </div>
+    <div v-else class="user-nav-buttons flex gap-1.5">
+        <NuxtLink v-for="tab in tabs" :key="tab.to" :to="tab.to">
             <UButton
+                color="neutral"
+                variant="ghost"
+                :icon="tab.icon"
                 :class="[
-                    'user-nav-buttons__button rounded-md',
-                    'py-1 px-2 lg:py-2 lg:px-4',
-                    'text-sm lg:text-base',
+                    'rounded-lg h-9 lg:h-10 px-2.5 lg:px-3.5 text-sm lg:text-base',
                     {
-                        'user-nav-buttons__button--active':
-                            $route.name === 'gears',
+                        'bg-eg-brown-200/70 text-eg-brown-800 hover:bg-eg-brown-200/90':
+                            tab.active,
                     },
                 ]"
-                :label="$t('PAGE_GEARS')"
-                variant="ghost"
-            >
-                <template #leading>
-                    <span class="material-symbols-outlined mr-1">category</span>
-                </template>
-            </UButton>
+                :label="tab.label"
+            />
         </NuxtLink>
     </div>
 </template>
 
-<style lang="scss">
-@import '~/assets/theme/_eg-colors.scss';
-.user-nav-buttons {
-    &__button--active {
-        background-color: $eg-c-primary-lighter;
-    }
-}
-</style>
+<script setup lang="ts">
+withDefaults(
+    defineProps<{
+        variant?: 'header' | 'mobile-dock';
+    }>(),
+    {
+        variant: 'header',
+    },
+);
+
+const route = useRoute();
+const { t } = useI18n();
+
+const tabs = computed(() => [
+    {
+        to: '/trips',
+        icon: 'i-material-symbols-light-landscape-outline-rounded',
+        label: t('PAGE_TRIPS'),
+        active: route.name === 'trips' || route.name === 'trip-id',
+    },
+    {
+        to: '/gears',
+        icon: 'i-material-symbols-light-category-outline-rounded',
+        label: t('PAGE_GEARS'),
+        active: route.name === 'gears',
+    },
+]);
+</script>

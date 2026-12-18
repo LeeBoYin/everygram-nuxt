@@ -4,21 +4,24 @@
         <div class="col-span-12 lg:col-span-10 lg:col-start-2">
             <div class="flex flex-col gap-2 lg:gap-4">
                 <!-- header -->
-                <div class="py-4">
+                <div class="py-3">
                     <GearNum
                         :num="archivedGears.length"
                         :lang-key="'INFO_ARCHIVED_GEAR_NUM'"
+                        class="text-base tabular-nums"
                     />
                 </div>
                 <!-- archived gears list -->
-                <div class="flex flex-col gap-6">
+                <div class="flex flex-col gap-8">
                     <div
                         v-for="(gears, year) in archivedGearsByYear"
                         :key="year"
-                        class="flex flex-col gap-2"
+                        class="flex flex-col gap-3"
                     >
                         <!-- year label -->
-                        <h2 class="text-color mb-2 text-xl lg:text-2xl">
+                        <h2
+                            class="text-color text-lg lg:text-xl font-semibold tabular-nums"
+                        >
                             {{ year === 'others' ? $t('LABEL_NO_DATE') : year }}
                         </h2>
                         <!-- gear cards -->

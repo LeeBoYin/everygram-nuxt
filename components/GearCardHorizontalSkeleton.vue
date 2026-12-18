@@ -1,10 +1,9 @@
 <template>
     <div
         :class="[
-            'gear-card-horizontal-skeleton',
-            'flex flex-col bg-white rounded-md shadow-sm',
-            'p-2 lg:p-4',
-            'gap-2',
+            'gear-card-horizontal-skeleton animate-eg-skeleton',
+            'flex flex-col bg-surface-card rounded-xl border border-surface-border',
+            'p-3.5 lg:p-4 gap-3',
         ]"
     >
         <!-- main -->
@@ -15,17 +14,33 @@
             ]"
         >
             <!-- photo -->
-            <USkeleton :class="[isLargeScreen ? 'w-24 h-24' : 'w-16 h-16']" />
+            <USkeleton
+                :class="[
+                    'rounded-lg shrink-0 animate-none bg-surface-subtle',
+                    isLargeScreen ? 'w-24 h-24' : 'w-16 h-16',
+                ]"
+            />
             <!-- brand and name -->
-            <div class="flex flex-col gap-2">
-                <USkeleton class="h-3 w-16" />
-                <USkeleton class="h-4 w-32" />
+            <div class="flex flex-col gap-2 flex-1">
+                <USkeleton
+                    class="h-3.5 w-20 animate-none bg-surface-subtle"
+                />
+                <USkeleton
+                    class="h-4 w-40 animate-none bg-surface-subtle"
+                />
+                <USkeleton
+                    class="h-3.5 w-28 animate-none bg-surface-subtle"
+                />
             </div>
         </div>
         <!-- bottom infos -->
-        <div class="flex items-center justify-between gap-2">
-            <USkeleton class="h-6 w-12" />
-            <USkeleton class="h-6 w-16" />
+        <div
+            class="flex items-center justify-between gap-2 pt-2.5 border-t border-surface-border/60"
+        >
+            <USkeleton
+                class="h-6 w-16 rounded-md animate-none bg-surface-subtle"
+            />
+            <USkeleton class="h-4 w-24 animate-none bg-surface-subtle" />
         </div>
     </div>
 </template>

@@ -1,20 +1,22 @@
 <template>
     <div class="flex flex-col gap-8">
         <SectionTitleBar>
-            <div class="flex items-center justify-between w-full">
+            <div
+                class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full"
+            >
                 <!-- page title -->
-                <div class="font-bold text-xl">
+                <h1 class="text-2xl font-semibold text-color">
                     {{ $t('PAGE_PUBLIC_TRIPS') }}
-                </div>
+                </h1>
                 <!-- sort and order dropdowns -->
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2.5">
                     <USelect
                         v-model="sortValue"
                         :items="sortOptions"
                         label-key="label"
                         value-key="value"
                         :placeholder="$t('ACTION_SORT_BY')"
-                        class="w-48"
+                        class="w-44 sm:w-48"
                     />
                     <USelect
                         v-model="orderValue"
@@ -26,7 +28,7 @@
                         label-key="label"
                         value-key="value"
                         :placeholder="$t('ACTION_ORDER_BY')"
-                        class="w-48"
+                        class="w-44 sm:w-48"
                     />
                 </div>
             </div>

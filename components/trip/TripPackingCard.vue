@@ -9,35 +9,30 @@
             <UButton
                 :label="$t('ACTION_PACKING_CHECKLIST')"
                 color="neutral"
-                class="rounded-full w-full justify-center shadow-sm"
-            >
-                <template #leading>
-                    <span class="material-symbols-outlined mr-1">
-                        checklist
-                    </span>
-                </template>
-            </UButton>
+                variant="outline"
+                icon="i-material-symbols-light-checklist-rounded"
+                class="w-full justify-center"
+            />
         </NuxtLink>
 
         <!-- In-progress card (1%-99%, upcoming/ongoing/dateless) -->
         <div
             v-else-if="displayMode === 'progress'"
-            class="trip-packing-card__panel p-4 bg-white lg:rounded-md flex flex-col gap-4"
+            class="trip-packing-card__panel p-4 lg:p-5 bg-surface-card lg:rounded-xl flex flex-col gap-4"
         >
             <div class="flex items-center justify-between gap-2">
                 <NuxtLink
                     :to="packingRoute"
                     class="flex items-center gap-2 text-color flex-1 min-w-0"
                 >
-                    <span
-                        class="material-symbols-outlined text-color-light shrink-0"
-                    >
-                        checklist
-                    </span>
-                    <span class="font-bold text-base">
+                    <UIcon
+                        name="i-material-symbols-light-checklist-rounded"
+                        class="size-5 text-color-light shrink-0"
+                    />
+                    <span class="font-semibold text-base">
                         {{ $t('LABEL_PACKING_PROGRESS') }}
                     </span>
-                    <span class="text-sm text-color-light whitespace-nowrap">
+                    <span class="text-sm text-color-light tabular-nums whitespace-nowrap">
                         {{ summary.packedCount }} / {{ summary.totalCount }}
                     </span>
                 </NuxtLink>
@@ -49,19 +44,15 @@
                     "
                     variant="ghost"
                     size="sm"
-                    color="secondary"
+                    color="neutral"
+                    :icon="
+                        isCollapsed
+                            ? 'i-material-symbols-light-keyboard-arrow-down-rounded'
+                            : 'i-material-symbols-light-keyboard-arrow-up-rounded'
+                    "
                     square
-                    class="rounded-full"
                     @click="toggleCollapse"
-                >
-                    <i
-                        :class="
-                            isCollapsed
-                                ? 'pi pi-chevron-down'
-                                : 'pi pi-chevron-up'
-                        "
-                    />
-                </UButton>
+                />
             </div>
 
             <template v-if="!isCollapsed">
@@ -78,7 +69,7 @@
                             :style="{ width: `${summary.percentage}%` }"
                         />
                     </div>
-                    <div class="flex justify-between text-xs text-color-light">
+                    <div class="flex justify-between text-sm text-color-light tabular-nums">
                         <span>
                             {{
                                 $t(
@@ -97,15 +88,9 @@
                         :label="$t('ACTION_CONTINUE_PACKING')"
                         color="secondary"
                         variant="outline"
-                        size="sm"
-                        class="rounded-full w-full justify-center"
-                    >
-                        <template #leading>
-                            <span class="material-symbols-outlined mr-1">
-                                checklist
-                            </span>
-                        </template>
-                    </UButton>
+                        icon="i-material-symbols-light-checklist-rounded"
+                        class="w-full justify-center"
+                    />
                 </NuxtLink>
             </template>
         </div>
@@ -113,15 +98,18 @@
         <!-- Completed card (100%, upcoming/ongoing/dateless) -->
         <div
             v-else-if="displayMode === 'complete'"
-            class="trip-packing-card__panel p-4 bg-white lg:rounded-md flex items-center justify-between gap-2"
+            class="trip-packing-card__panel p-4 lg:p-5 bg-surface-card lg:rounded-xl flex items-center justify-between gap-2"
         >
-            <div class="flex items-center gap-2 min-w-0">
-                <i class="pi pi-check-circle text-green-600 text-lg" />
+            <div class="flex items-center gap-2.5 min-w-0">
+                <UIcon
+                    name="i-material-symbols-light-check-circle-outline-rounded"
+                    class="size-6 text-[#4a7c59] shrink-0"
+                />
                 <div class="flex flex-col min-w-0">
-                    <span class="font-bold text-sm lg:text-base">
+                    <span class="font-semibold text-base">
                         {{ $t('INFO_PACKING_ALL_PACKED') }}
                     </span>
-                    <span class="text-xs text-color-light">
+                    <span class="text-sm text-color-light tabular-nums">
                         {{ summary.packedCount }} / {{ summary.totalCount }}
                     </span>
                 </div>
@@ -131,8 +119,6 @@
                     :label="$t('ACTION_VIEW_PACKING_CHECKLIST')"
                     color="secondary"
                     variant="ghost"
-                    size="sm"
-                    class="rounded-full"
                 />
             </NuxtLink>
         </div>

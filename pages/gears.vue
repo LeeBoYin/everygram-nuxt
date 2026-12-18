@@ -1,28 +1,28 @@
 <!-- a page to list all gear the user has -->
 <template>
     <PageLoading v-if="isFetchingGears" />
-    <div v-else-if="visibleGears.length" class="flex flex-col gap-2 lg:gap-4">
-        <!-- header -->
-        <div class="grid grid-cols-12 gap-4 items-center">
-            <!-- left -->
+    <div v-else-if="visibleGears.length" class="flex flex-col gap-4 lg:gap-6">
+        <!-- header toolbar -->
+        <div class="grid grid-cols-12 gap-4 lg:gap-6 items-center">
+            <!-- left count (desktop) -->
             <div :class="sidebarClass">
                 <GearNum
                     :num="displayGears.length"
                     :lang-key="
                         isFiltered ? 'INFO_GEAR_NUM_FILTERED' : undefined
                     "
-                    class="px-6"
+                    class="px-2.5 text-base tabular-nums"
                 />
             </div>
-            <!-- right -->
+            <!-- right search & actions -->
             <div :class="mainClass">
                 <div
                     :class="[
-                        'flex flex-col gap-4',
+                        'flex flex-col gap-3',
                         'md:flex-row-reverse md:justify-between md:items-center',
                     ]"
                 >
-                    <div class="flex justify-between items-center">
+                    <div class="flex justify-between items-center gap-2.5">
                         <GearNum
                             :num="displayGears.length"
                             :lang-key="
@@ -30,96 +30,100 @@
                                     ? 'INFO_GEAR_NUM_FILTERED'
                                     : undefined
                             "
-                            class="md:hidden"
+                            class="md:hidden text-base tabular-nums"
                         />
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2.5">
                             <!-- view archive -->
                             <NuxtLink to="/archived-gears">
                                 <UButton
-                                    color="secondary"
+                                    color="neutral"
                                     :variant="
                                         isLargeScreen ? 'ghost' : 'outline'
                                     "
+                                    size="lg"
+                                    icon="i-material-symbols-light-archive-outline-rounded"
                                     :square="!isLargeScreen"
-                                    class="rounded-full"
                                     :label="
                                         isLargeScreen
                                             ? $t('ACTION_VIEW_ARCHIVES')
                                             : undefined
                                     "
-                                >
-                                    <template #leading>
-                                        <i class="pi pi-box" />
-                                    </template>
-                                </UButton>
+                                />
                             </NuxtLink>
                             <!-- import gears -->
                             <ImportGearsButton
                                 :type="isLargeScreen ? 'text' : 'icon'"
                             />
-                            <!-- create gear -->
+                            <!-- create gear (Primary CTA: Sky Blue) -->
                             <UButton
                                 color="secondary"
-                                class="rounded-full"
+                                size="lg"
+                                icon="i-material-symbols-light-add-rounded"
                                 :label="
                                     isLargeScreen
                                         ? $t('ACTION_CREATE_GEAR')
                                         : $t('ACTION_CREATE')
                                 "
                                 @click="() => onCreateGear()"
-                            >
-                                <template #leading>
-                                    <i class="pi pi-plus" />
-                                </template>
-                            </UButton>
+                            />
                         </div>
                     </div>
                     <SearchTextInput
                         v-model="filterValue"
+                        size="large"
                         :placeholder="$t('ACTION_SEARCH_GEARS')"
-                        class="flex-1 md:flex-none bg-surface-200 dark:bg-surface-600 border-0"
+                        class="flex-1 md:flex-none md:w-80"
                     />
                 </div>
             </div>
         </div>
+
         <!-- body -->
         <EmptyState
             v-if="isFiltered && !displayGears.length"
             :title="$t('INFO_NO_GEARS_FOUND')"
             image-src="/image/empty-gear.jpg"
         />
-        <div v-else class="grid grid-cols-12 gap-4">
-            <!-- sidebar -->
-            <div :class="sidebarClass">
-                <div
-                    class="flex flex-col gap-1 items-start sticky z-10"
-                    style="top: var(--app-header-height)"
+        <div v-else class="grid grid-cols-12 gap-4 lg:gap-6">
+            <!-- left category index sidebar -->
+            <aside :class="[sidebarClass, 'md:pr-4 lg:pr-6']">
+                <nav
+                    class="flex flex-col gap-0.5 sticky z-10"
+                    style="top: calc(var(--app-header-height) + 1rem)"
                 >
-                    <UButton
+                    <button
                         v-for="category in displayGearCategories"
                         :key="category"
-                        :label="`${gearCategoryToLabel(category)} (${gearsGroupByCategory[category]?.length || 0})`"
-                        variant="ghost"
-                        size="sm"
+                        type="button"
                         :class="[
-                            'py-2 text-color justify-start text-left w-full',
-                            { 'opacity-50': !gearsGroupByCategory[category] },
+                            'flex items-center justify-between gap-2 w-full px-2.5 py-2 rounded-lg text-left text-base transition-colors duration-150 cursor-pointer',
+                            'text-color hover:bg-eg-brown-200/60',
+                            { 'opacity-45': !gearsGroupByCategory[category] },
                         ]"
                         @click="scrollToCategory(category)"
                     >
-                        <template #leading>
+                        <span class="flex items-center gap-3 min-w-0">
                             <GearCategoryAvatar
                                 :category="category"
                                 size="medium"
-                                class="mr-3 flex-none"
+                                class="shrink-0"
                             />
-                        </template>
-                    </UButton>
-                </div>
-            </div>
-            <!-- main -->
+                            <span class="truncate">
+                                {{ gearCategoryToLabel(category) }}
+                            </span>
+                        </span>
+                        <span
+                            class="text-sm text-color-lighter tabular-nums shrink-0"
+                        >
+                            {{ gearsGroupByCategory[category]?.length || 0 }}
+                        </span>
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- main grouped gear lists -->
             <div :class="mainClass">
-                <div class="flex flex-col gap-6">
+                <div class="flex flex-col gap-4">
                     <TapePanel
                         v-if="
                             !isFiltered &&
@@ -131,83 +135,140 @@
                             @gear-clicked="scrollGearCardIntoView"
                         />
                     </TapePanel>
-                    <div
-                        v-for="category in displayGearCategories"
+
+                    <section
+                        v-for="(category, index) in displayGearCategories"
                         :id="`category-section-${category}`"
                         :key="category"
-                        class="flex flex-col gap-4"
-                        style="scroll-margin-top: var(--app-header-height)"
+                        style="
+                            scroll-margin-top: calc(
+                                var(--app-header-height) + 1rem
+                            );
+                        "
                     >
-                        <CategoryHeader
-                            :class="{
-                                'opacity-50': !gearsGroupByCategory[category],
-                            }"
-                            :category="category"
-                            class="py-2"
-                            sticky
-                            sticky-theme="app-background"
+                        <!-- Populated category: clean section header (no bottom line) + bordered card grid -->
+                        <div
+                            v-if="gearsGroupByCategory[category]?.length"
+                            :class="[
+                                'flex flex-col gap-3',
+                                {
+                                    'mb-5 lg:mb-6': hasExtraBottomGap(
+                                        category,
+                                        index,
+                                    ),
+                                },
+                            ]"
                         >
-                            <template #actions>
-                                <ActionButtonsGroup
-                                    text
-                                    type="icon"
-                                    size="small"
-                                    :actions="[
-                                        {
-                                            icon: 'pi pi-plus',
-                                            label: $t('ACTION_CREATE_GEAR'),
-                                            onClick: () =>
-                                                onCreateGear({ category }),
-                                        },
-                                    ]"
+                            <div
+                                class="flex items-center justify-between gap-3 py-2 sticky z-10 bg-surface-ground/95 backdrop-blur-sm transition-[top] duration-200 ease-out"
+                                style="top: var(--sticky-header-offset, var(--app-header-height))"
+                            >
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <GearCategoryAvatar
+                                        :category="category"
+                                        size="medium"
+                                        class="shrink-0"
+                                    />
+                                    <h2
+                                        class="text-lg font-semibold text-color truncate"
+                                    >
+                                        {{ gearCategoryToLabel(category) }}
+                                    </h2>
+                                    <span
+                                        class="text-sm text-color-lighter tabular-nums shrink-0"
+                                    >
+                                        ({{
+                                            gearsGroupByCategory[category]
+                                                .length
+                                        }})
+                                    </span>
+                                </div>
+                                <div class="flex items-center shrink-0">
+                                    <UButton
+                                        color="neutral"
+                                        variant="ghost"
+                                        size="md"
+                                        square
+                                        icon="i-material-symbols-light-add-rounded"
+                                        class="text-color-light hover:text-color"
+                                        :aria-label="$t('ACTION_CREATE_GEAR')"
+                                        @click="onCreateGear({ category })"
+                                    />
+                                </div>
+                            </div>
+
+                            <GearCardList
+                                :gears="
+                                    dataUtils.getWeightSortedItems(
+                                        gearsGroupByCategory[category],
+                                    )
+                                "
+                            >
+                                <template #gear-card="{ gear }">
+                                    <GearCardHorizontal
+                                        :id="`gear-card-${gear.id}`"
+                                        :gear="gear"
+                                        :action-items="[
+                                            'edit',
+                                            'archive',
+                                            'delete',
+                                        ]"
+                                        photo-clickable
+                                        @gear-edit="onEditGear"
+                                        @gear-archive="onArchiveGear"
+                                        @gear-delete="confirmDeleteGear"
+                                    >
+                                        <template #info-left>
+                                            <GearInfos
+                                                :gear="gear"
+                                                :infos="['weight']"
+                                            />
+                                        </template>
+                                        <template #info-right>
+                                            <GearInfos
+                                                :gear="gear"
+                                                :infos="[
+                                                    'usedCount',
+                                                    'price',
+                                                    'age',
+                                                ]"
+                                                class="text-color-lighter"
+                                            />
+                                        </template>
+                                    </GearCardHorizontal>
+                                </template>
+                            </GearCardList>
+                        </div>
+
+                        <!-- Empty category: compact unobtrusive bar -->
+                        <div
+                            v-else
+                            class="flex items-center justify-between gap-3 px-4 py-3 lg:px-5 rounded-xl border border-dashed border-surface-border bg-surface-card/40 text-color-lighter"
+                        >
+                            <div
+                                class="flex items-center gap-3 opacity-60 min-w-0"
+                            >
+                                <GearCategoryAvatar
+                                    :category="category"
+                                    size="medium"
+                                    class="shrink-0"
                                 />
-                            </template>
-                        </CategoryHeader>
-                        <GearCardList
-                            v-if="gearsGroupByCategory[category]"
-                            class="pb-2"
-                            :gears="
-                                dataUtils.getWeightSortedItems(
-                                    gearsGroupByCategory[category],
-                                )
-                            "
-                        >
-                            <!-- pb-2 for avoiding card shadow from leaking -->
-                            <template #gear-card="{ gear }">
-                                <GearCardHorizontal
-                                    :id="`gear-card-${gear.id}`"
-                                    :gear="gear"
-                                    :action-items="[
-                                        'edit',
-                                        'archive',
-                                        'delete',
-                                    ]"
-                                    photoClickable
-                                    @gear-edit="onEditGear"
-                                    @gear-archive="onArchiveGear"
-                                    @gear-delete="confirmDeleteGear"
-                                >
-                                    <template #info-left>
-                                        <GearInfos
-                                            :gear="gear"
-                                            :infos="['weight']"
-                                        />
-                                    </template>
-                                    <template #info-right>
-                                        <GearInfos
-                                            :gear="gear"
-                                            :infos="[
-                                                'usedCount',
-                                                'price',
-                                                'age',
-                                            ]"
-                                            class="text-color-lighter"
-                                        />
-                                    </template>
-                                </GearCardHorizontal>
-                            </template>
-                        </GearCardList>
-                    </div>
+                                <h2 class="text-base font-normal truncate">
+                                    {{ gearCategoryToLabel(category) }}
+                                </h2>
+                            </div>
+                            <UButton
+                                color="neutral"
+                                variant="ghost"
+                                size="md"
+                                square
+                                icon="i-material-symbols-light-add-rounded"
+                                class="text-color-lighter hover:text-color"
+                                :aria-label="$t('ACTION_CREATE_GEAR')"
+                                @click="onCreateGear({ category })"
+                            />
+                        </div>
+                    </section>
                 </div>
             </div>
         </div>
@@ -221,14 +282,11 @@
         <template #actions>
             <UButton
                 color="secondary"
-                class="rounded-full"
+                icon="i-material-symbols-light-add-rounded"
+                class="rounded-lg"
                 :label="$t('ACTION_CREATE_GEAR')"
                 @click="() => onCreateGear()"
-            >
-                <template #leading>
-                    <i class="pi pi-plus" />
-                </template>
-            </UButton>
+            />
             <ImportGearsButton type="text" />
         </template>
     </EmptyState>
@@ -265,6 +323,15 @@ const {
     anniversaryGearList,
     upcomingAnniversaryGears,
 } = useDisplayGears();
+
+const hasExtraBottomGap = (category: GearCategory, index: number) => {
+    const nextCategory = displayGearCategories.value[index + 1];
+    return !!(
+        gearsGroupByCategory.value[category]?.length &&
+        nextCategory &&
+        gearsGroupByCategory.value[nextCategory]?.length
+    );
+};
 
 onMounted(() => {
     analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_GEARS_PAGE);

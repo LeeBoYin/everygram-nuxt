@@ -4,7 +4,8 @@
     <UButton
         v-if="!isAuthReady"
         :color="buttonColor"
-        class="rounded-full"
+        :size="size"
+        :class="ctaClass"
         loading
         :label="$t('ACTION_START_USING_EVERYGRAM')"
         disabled
@@ -13,7 +14,9 @@
         <UButton
             :label="$t('ACTION_SIGN_IN_WITH_GOOGLE')"
             :color="buttonColor"
-            class="rounded-full"
+            :size="size"
+            trailing-icon="i-material-symbols-light-arrow-forward-rounded"
+            :class="ctaClass"
             :loading="isSigningIn"
             @click="
                 () => {
@@ -24,39 +27,41 @@
                     );
                 }
             "
-        >
-            <template #trailing>
-                <i class="pi pi-arrow-right" />
-            </template>
-        </UButton>
+        />
     </template>
     <template v-else>
         <NuxtLink to="/trips">
             <UButton
                 :color="buttonColor"
-                class="rounded-full"
+                :size="size"
+                trailing-icon="i-material-symbols-light-arrow-forward-rounded"
+                :class="ctaClass"
                 :label="$t('ACTION_START_USING_EVERYGRAM')"
-            >
-                <template #trailing>
-                    <i class="pi pi-arrow-right" />
-                </template>
-            </UButton>
+            />
         </NuxtLink>
     </template>
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
-    severity?:
-        | 'primary'
-        | 'secondary'
-        | 'success'
-        | 'info'
-        | 'warning'
-        | 'danger'
-        | 'contrast';
-    containerName?: string; // for analytics
-}>();
+const props = withDefaults(
+    defineProps<{
+        severity?:
+            | 'primary'
+            | 'secondary'
+            | 'success'
+            | 'info'
+            | 'warning'
+            | 'danger'
+            | 'contrast';
+        size?: 'lg' | 'xl';
+        containerName?: string; // for analytics
+    }>(),
+    {
+        severity: undefined,
+        size: 'lg',
+        containerName: undefined,
+    },
+);
 
 const buttonColor = computed(() => {
     if (props.severity === 'secondary') return 'secondary';
@@ -67,6 +72,12 @@ const buttonColor = computed(() => {
     if (props.severity === 'warning') return 'warning';
     return 'primary';
 });
+
+const ctaClass = computed(() =>
+    props.severity === 'contrast'
+        ? 'bg-white text-color hover:bg-eg-brown-50 disabled:bg-white aria-disabled:bg-white disabled:text-color aria-disabled:text-color'
+        : '',
+);
 
 const userStore = useUserStore();
 const { user, isAuthReady } = storeToRefs(userStore);

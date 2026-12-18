@@ -5,8 +5,11 @@
             readonly
             :placeholder="placeholder"
             :class="['cursor-pointer', inputClass]"
-            :ui="{ base: 'cursor-pointer' }"
-            icon="i-lucide-calendar"
+            :ui="{
+                base: 'cursor-pointer text-left ps-10',
+                leading: 'ps-3',
+            }"
+            icon="i-material-symbols-light-calendar-today-outline-rounded"
             @click="isOpen = true"
         >
             <template v-if="modelValue" #trailing>
@@ -14,7 +17,7 @@
                     color="neutral"
                     variant="ghost"
                     size="xs"
-                    icon="i-lucide-x"
+                    icon="i-material-symbols-light-close-rounded"
                     aria-label="Clear date"
                     @click.stop="clearDate"
                 />

@@ -1,7 +1,10 @@
 <template>
     <UTooltip :text="$t('INFO_NOT_IN_GEARS')" :content="{ side: 'bottom' }">
         <div class="not-in-gears-icon">
-            <span class="material-symbols-outlined">category</span>
+            <UIcon
+                name="i-material-symbols-light-category-outline-rounded"
+                class="size-4"
+            />
             <span class="slash"></span>
         </div>
     </UTooltip>

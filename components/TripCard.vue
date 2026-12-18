@@ -1,12 +1,13 @@
 <template>
     <div
         :class="[
-            'trip-card rounded-md overflow-hidden bg-white flex flex-col w-full',
-            'shadow-sm hover:shadow-md',
+            'trip-card group rounded-xl overflow-hidden bg-surface-card flex flex-col w-full h-full',
+            'border border-surface-border hover:border-surface-border-strong hover:bg-eg-brown-50',
+            'transition-colors duration-300 ease-out',
         ]"
     >
         <!-- card image -->
-        <picture class="trip-card__image relative">
+        <picture class="trip-card__image relative bg-surface-subtle">
             <img
                 :src="
                     trip.bannerImage
@@ -20,55 +21,57 @@
                 }"
             />
             <!-- public label -->
-            <div
+            <span
                 v-if="props.isPublic"
-                class="trip-card__public-label flex items-center gap-1 p-2 absolute top-0 left-0 text-white"
+                class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-sm font-normal bg-eg-blue-100 text-eg-blue-700"
             >
-                <i class="pi pi-globe"></i>
-                <div>{{ $t('LABEL_PUBLIC') }}</div>
-            </div>
+                <UIcon
+                    name="i-material-symbols-light-language"
+                    class="size-4 shrink-0"
+                />
+                <span>{{ $t('LABEL_PUBLIC') }}</span>
+            </span>
             <!-- card actions -->
             <div
                 v-if="$slots.actions"
-                class="trip-card__actions absolute top-0 right-0 p-2"
+                class="trip-card__actions absolute top-2 right-2"
             >
                 <slot name="actions" />
             </div>
         </picture>
-        <div class="px-6 py-4">
-            <!-- trip title -->
-            <h3
-                class="text-lg text-color mb-2 text-ellipsis"
-                :style="{
-                    viewTransitionName: `trip-title-${trip.id}`,
-                }"
-            >
-                {{ trip.title }}
-            </h3>
-            <!-- trip date -->
-            <div class="text-color-light mb-4 text-ellipsis">
-                <template v-if="trip.startDate">
-                    {{ trip.startDate }}
-                    <template v-if="trip.dateMode === 'multi'">
-                        ・{{ $t('INFO_DAYS', { num: days }, days) }}
+        <div class="p-4 lg:p-5 flex-1 flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+                <!-- trip title -->
+                <h3
+                    class="text-base font-semibold text-color group-hover:text-eg-blue-700 transition-colors line-clamp-2 leading-snug"
+                    :style="{
+                        viewTransitionName: `trip-title-${trip.id}`,
+                    }"
+                >
+                    {{ trip.title }}
+                </h3>
+                <!-- trip date -->
+                <div class="text-sm text-color-light tabular-nums truncate">
+                    <template v-if="trip.startDate">
+                        {{ trip.startDate }}
+                        <template v-if="trip.dateMode === 'multi'">
+                            · {{ $t('INFO_DAYS', { num: days }, days) }}
+                        </template>
                     </template>
-                </template>
-                <template v-else>
-                    <div class="text-white">-</div>
-                </template>
+                    <template v-else>
+                        <span class="text-color-lightest">-</span>
+                    </template>
+                </div>
             </div>
-            <div class="flex justify-between items-end gap-2">
+            <div class="flex justify-between items-center gap-2 pt-1">
                 <!-- pack weight -->
-                <UBadge
-                    class="bg-eg-brown-200 text-eg-brown-600 shrink-0 font-bold"
-                    :label="formatWeight(props.packWeight || 0)"
-                />
+                <GearWeightTag :weight="props.packWeight || 0" size="sm" />
                 <!-- owner label -->
                 <UserLabel
                     v-if="props.owner"
                     :user="props.owner"
                     avatar-size="xs"
-                    class="text-xs"
+                    class="text-sm text-color-light"
                 />
             </div>
         </div>
@@ -83,19 +86,11 @@ const props = defineProps<{
     owner?: UserInfo;
 }>();
 
-const { formatWeight } = useLangUtils();
-
 const days = computed(() => dataUtils.getTripDays(props.trip));
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/_breakpoints.scss';
-
 .trip-card {
-    transition-property: box-shadow;
-    transition-duration: 0.1s;
-    transition-timing-function: ease-out;
-
     &__image {
         &,
         & > img {
@@ -108,9 +103,6 @@ const days = computed(() => dataUtils.getTripDays(props.trip));
             height: 100%;
             object-fit: cover;
         }
-    }
-    &__public-label {
-        text-shadow: 0px 0px 3px rgba(0, 0, 0, 0.5);
     }
 }
 </style>

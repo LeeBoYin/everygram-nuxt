@@ -3,7 +3,7 @@
         <table class="w-full border-collapse">
             <thead>
                 <tr
-                    class="border-b border-surface-200 dark:border-surface-600 text-left text-sm text-color-light"
+                    class="border-b border-surface-border text-left text-sm text-color-light"
                 >
                     <th class="py-3 px-3 w-8">
                         <UCheckbox
@@ -63,10 +63,12 @@
                     v-for="data in filteredGears"
                     :key="(data as Record<string, any>)[dataKey] ?? data._index"
                     :class="[
-                        'border-b border-surface-200 dark:border-surface-600 last:border-b-0 transition-colors',
+                        'border-b border-surface-border last:border-b-0 transition-colors',
                         data.isDisabled
                             ? 'gear-select-data-row--disabled'
-                            : 'cursor-pointer hover:bg-surface-50 dark:hover:bg-surface-800',
+                            : selectedSet.has(data._index)
+                              ? 'cursor-pointer bg-eg-brown-50 hover:bg-eg-brown-100/70'
+                              : 'cursor-pointer hover:bg-eg-brown-50',
                     ]"
                     @click="!data.isDisabled && toggleRow(data._index)"
                 >

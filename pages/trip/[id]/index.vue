@@ -24,6 +24,7 @@
                                 : $t('ACTION_UPLOAD_PHOTO')
                         "
                         severity="contrast"
+                        outlined
                         @upload-complete="onUploadBannerImage"
                     />
                 </template>
@@ -36,7 +37,10 @@
                             v-if="trip.isPublished"
                             class="flex items-center gap-1 text-color-light"
                         >
-                            <i class="material-symbols-outlined">language</i>
+                            <UIcon
+                                name="i-material-symbols-light-language"
+                                class="size-5"
+                            />
                             <div>
                                 {{ $t('INFO_TRIP_HAS_BEEN_PUBLISHED') }}
                             </div>
@@ -45,11 +49,14 @@
                             <TripShareButton
                                 :trip="trip"
                                 severity="contrast"
+                                outlined
                                 raised
                             />
                             <MoreActionsMenuButton
                                 severity="contrast"
+                                outlined
                                 raised
+                                size="large"
                                 :items="moreActionsMenuItems"
                             />
                         </div>
@@ -71,12 +78,11 @@
                 <template #header-actions>
                     <ActionButtonsGroup
                         v-if="isLargeScreen"
-                        severity="secondary"
                         text
                         type="text"
                         :actions="[
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_ADD_FROM_GEARS'),
                                 onClick: () => {
                                     selectingGearType = 'gears';
@@ -84,7 +90,7 @@
                                 },
                             },
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_CREATE'),
                                 onClick: () => {
                                     creatingGearType = 'gears';
@@ -95,12 +101,11 @@
                     />
                     <MoreActionsMenuButton
                         v-else
-                        severity="secondary"
                         text
-                        icon="pi-plus"
+                        icon="i-material-symbols-light-add-rounded"
                         :items="[
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_ADD_FROM_GEARS'),
                                 command: () => {
                                     selectingGearType = 'gears';
@@ -108,7 +113,7 @@
                                 },
                             },
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_CREATE_GEAR'),
                                 command: () => {
                                     creatingGearType = 'gears';
@@ -120,36 +125,37 @@
                     />
                 </template>
                 <template #category-body="{ gears }">
-                    <GearDataTable
-                        :gears="gears"
-                        :hasQuantity="true"
-                        :actions="[
-                            'edit',
-                            'edit-qty',
-                            'move-to-worn',
-                            'add-to-gears',
-                            'remove',
-                        ]"
-                        @gear-edit="onEditGear"
-                        @gear-edit-quantity="
-                            (gear: GearWithQuantity) => {
-                                editingQuantityGearType = 'gears';
-                                onEditQuantity(gear);
-                            }
-                        "
-                        @gear-add-to-gears="
-                            (gear: Gear) => onAddGearToGears(gear)
-                        "
-                        @gear-remove="
-                            (gear: Gear) => onRemoveGear(gear, 'gears')
-                        "
-                        @gear-move-to-worn="
-                            (gear: Gear) =>
-                                onMoveGear(gear, 'gears', 'wornGears')
-                        "
-                        class="lg:ml-12"
-                        editable
-                    />
+                    <div class="lg:pl-12">
+                        <GearDataTable
+                            :gears="gears"
+                            :hasQuantity="true"
+                            :actions="[
+                                'edit',
+                                'edit-qty',
+                                'move-to-worn',
+                                'add-to-gears',
+                                'remove',
+                            ]"
+                            @gear-edit="onEditGear"
+                            @gear-edit-quantity="
+                                (gear: GearWithQuantity) => {
+                                    editingQuantityGearType = 'gears';
+                                    onEditQuantity(gear);
+                                }
+                            "
+                            @gear-add-to-gears="
+                                (gear: Gear) => onAddGearToGears(gear)
+                            "
+                            @gear-remove="
+                                (gear: Gear) => onRemoveGear(gear, 'gears')
+                            "
+                            @gear-move-to-worn="
+                                (gear: Gear) =>
+                                    onMoveGear(gear, 'gears', 'wornGears')
+                            "
+                            editable
+                        />
+                    </div>
                 </template>
                 <template #empty-state>
                     <HintInfo :description="$t('INFO_NO_BASE_GEAR_HINT')" />
@@ -163,12 +169,11 @@
             >
                 <template #header-actions>
                     <ActionButtonsGroup
-                        severity="secondary"
                         text
                         :type="isLargeScreen ? 'text' : 'icon'"
                         :actions="[
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_CREATE'),
                                 onClick: () => onCreateConsumable(),
                             },
@@ -177,13 +182,14 @@
                     />
                 </template>
                 <template #category-body="{ consumables }">
-                    <ConsumableDataTable
-                        :consumables="consumables"
-                        @consumable-edit="onEditConsumable"
-                        @consumable-delete="onDeleteConsumable"
-                        class="lg:ml-12"
-                        editable
-                    />
+                    <div class="lg:pl-12">
+                        <ConsumableDataTable
+                            :consumables="consumables"
+                            @consumable-edit="onEditConsumable"
+                            @consumable-delete="onDeleteConsumable"
+                            editable
+                        />
+                    </div>
                 </template>
                 <template #empty-state>
                     <HintInfo :description="$t('INFO_NO_CONSUMABLES_HINT')" />
@@ -198,12 +204,11 @@
                 <template #header-actions>
                     <ActionButtonsGroup
                         v-if="isLargeScreen"
-                        severity="secondary"
                         text
                         type="text"
                         :actions="[
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_ADD_FROM_GEARS'),
                                 onClick: () => {
                                     selectingGearType = 'wornGears';
@@ -211,7 +216,7 @@
                                 },
                             },
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_CREATE'),
                                 onClick: () => {
                                     creatingGearType = 'wornGears';
@@ -225,12 +230,11 @@
                     />
                     <MoreActionsMenuButton
                         v-else
-                        severity="secondary"
                         text
-                        icon="pi-plus"
+                        icon="i-material-symbols-light-add-rounded"
                         :items="[
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_ADD_FROM_GEARS'),
                                 command: () => {
                                     selectingGearType = 'wornGears';
@@ -238,7 +242,7 @@
                                 },
                             },
                             {
-                                icon: 'pi pi-plus',
+                                icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_CREATE_GEAR'),
                                 command: () => {
                                     creatingGearType = 'wornGears';
@@ -253,36 +257,37 @@
                     />
                 </template>
                 <template #category-body="{ gears }">
-                    <GearDataTable
-                        :gears="gears"
-                        :hasQuantity="true"
-                        :actions="[
-                            'edit',
-                            'edit-qty',
-                            'move-to-gears',
-                            'add-to-gears',
-                            'remove',
-                        ]"
-                        @gear-edit="onEditGear"
-                        @gear-edit-quantity="
-                            (gear: GearWithQuantity) => {
-                                editingQuantityGearType = 'wornGears';
-                                onEditQuantity(gear);
-                            }
-                        "
-                        @gear-add-to-gears="
-                            (gear: Gear) => onAddGearToGears(gear)
-                        "
-                        @gear-remove="
-                            (gear: Gear) => onRemoveGear(gear, 'wornGears')
-                        "
-                        @gear-move-to-gears="
-                            (gear: Gear) =>
-                                onMoveGear(gear, 'wornGears', 'gears')
-                        "
-                        class="lg:ml-12"
-                        editable
-                    />
+                    <div class="lg:pl-12">
+                        <GearDataTable
+                            :gears="gears"
+                            :hasQuantity="true"
+                            :actions="[
+                                'edit',
+                                'edit-qty',
+                                'move-to-gears',
+                                'add-to-gears',
+                                'remove',
+                            ]"
+                            @gear-edit="onEditGear"
+                            @gear-edit-quantity="
+                                (gear: GearWithQuantity) => {
+                                    editingQuantityGearType = 'wornGears';
+                                    onEditQuantity(gear);
+                                }
+                            "
+                            @gear-add-to-gears="
+                                (gear: Gear) => onAddGearToGears(gear)
+                            "
+                            @gear-remove="
+                                (gear: Gear) => onRemoveGear(gear, 'wornGears')
+                            "
+                            @gear-move-to-gears="
+                                (gear: Gear) =>
+                                    onMoveGear(gear, 'wornGears', 'gears')
+                            "
+                            editable
+                        />
+                    </div>
                 </template>
                 <template #empty-state>
                     <HintInfo :description="$t('INFO_NO_WORN_GEAR_HINT')" />
@@ -299,8 +304,8 @@
     >
         <template #actions>
             <UButton
+                color="secondary"
                 :label="$t('ACTION_BACK_TO_TRIPS')"
-                class="rounded-full"
                 @click="$router.push('/trips')"
             />
         </template>
@@ -585,11 +590,11 @@ const hasPackableItems = computed(
         consumablesInTrip.value.length > 0,
 );
 
-const moreActionsMenuItems = computed(() => [
+const moreActionsMenuItems = computed<AppMenuItem[]>(() => [
     ...(hasPackableItems.value
         ? [
               {
-                  icon: 'pi pi-check-square',
+                  icon: 'i-material-symbols-light-checklist-rounded',
                   label: i18n.t('ACTION_PACKING_CHECKLIST'),
                   command: () =>
                       trip.value &&
@@ -598,19 +603,19 @@ const moreActionsMenuItems = computed(() => [
           ]
         : []),
     {
-        icon: 'pi pi-pencil',
+        icon: 'i-material-symbols-light-edit-outline-rounded',
         label: i18n.t('ACTION_EDIT_TRIP'),
         command: () => trip.value && onEditTrip(trip.value),
     },
     {
-        icon: 'pi pi-copy',
+        icon: 'i-material-symbols-light-content-copy-outline-rounded',
         label: i18n.t('ACTION_CLONE_TRIP'),
         command: () => trip.value && onCloneTrip(trip.value),
     },
     {
-        icon: 'pi pi-trash',
+        icon: 'i-material-symbols-light-delete-outline-rounded',
         label: i18n.t('ACTION_DELETE_TRIP'),
-        severity: 'danger',
+        color: 'error',
         command: () => trip.value && confirmDeleteTrip(trip.value),
     },
 ]);

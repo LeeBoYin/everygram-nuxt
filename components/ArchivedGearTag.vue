@@ -4,10 +4,12 @@
         :disabled="!gear.archiveNote"
         :content="{ side: 'bottom' }"
     >
-        <UBadge
-            color="neutral"
-            variant="soft"
-            :class="['archived-gear-tag font-normal', size && `text-${size}`]"
+        <span
+            :class="[
+                'archived-gear-tag inline-flex items-center rounded-md px-2.5 py-0.5 font-normal',
+                'bg-surface-subtle text-color-light',
+                size ? `text-${size}` : 'text-sm',
+            ]"
         >
             {{
                 !gear.archiveReason ||
@@ -17,7 +19,7 @@
                           `LABEL_ARCHIVE_REASON_${gear.archiveReason?.toUpperCase()}`,
                       )
             }}
-        </UBadge>
+        </span>
     </UTooltip>
 </template>
 
@@ -27,10 +29,3 @@ defineProps<{
     size?: 'xs' | 'sm' | 'base';
 }>();
 </script>
-
-<style lang="scss">
-.archived-gear-tag {
-    background-color: var(--surface-200);
-    color: var(--text-color-light);
-}
-</style>

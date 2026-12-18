@@ -17,8 +17,11 @@
                 <div
                     class="flex items-center gap-2 text-sm text-color-light mb-4"
                 >
-                    <i class="pi pi-copy text-xs shrink-0" />
-                    <span class="text-ellipsis">
+                    <UIcon
+                        name="i-material-symbols-light-content-copy-outline-rounded"
+                        class="size-4 shrink-0 text-color-lighter"
+                    />
+                    <span class="truncate">
                         {{
                             $t('INFO_CLONE_TRIP_FROM', {
                                 tripName: cloningTrip.title,
@@ -88,7 +91,7 @@
                 <!-- Content selection -->
                 <FormField :label="$t('LABEL_CLONE_CONTENT')">
                     <div
-                        class="bg-surface-50 dark:bg-surface-800 rounded-md p-4 flex flex-col gap-4"
+                        class="bg-surface-subtle/70 rounded-xl p-4 flex flex-col gap-4"
                     >
                         <!-- Base gears -->
                         <div class="flex items-center justify-between gap-2">
@@ -252,25 +255,21 @@
             </div>
         </template>
         <template #footer>
-            <div class="flex justify-end gap-2 w-full">
+            <div class="flex justify-end gap-2.5 w-full">
                 <UButton
                     :label="$t('ACTION_CANCEL')"
                     variant="ghost"
                     color="neutral"
-                    class="rounded-full"
                     :disabled="isSaving"
                     @click="onCancel"
                 />
                 <UButton
-                    class="rounded-full"
+                    color="secondary"
+                    icon="i-material-symbols-light-content-copy-outline-rounded"
                     :label="$t('ACTION_CLONE')"
                     :loading="isSaving"
                     @click="onSubmit"
-                >
-                    <template #leading>
-                        <i class="pi pi-copy" />
-                    </template>
-                </UButton>
+                />
             </div>
         </template>
     </UModal>

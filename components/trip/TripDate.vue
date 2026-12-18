@@ -1,12 +1,15 @@
 <template>
-    <div v-if="formattedDate" class="trip-date">
-        <!-- calendar icon -->
-        <i class="pi pi-calendar mr-1 text-surface-600 dark:text-surface-200" />
-        <!-- dates -->
-        {{ formattedDate }}
-        <!-- days for multi-day trips -->
+    <div
+        v-if="formattedDate"
+        class="trip-date inline-flex w-fit self-start items-center gap-1.5 text-sm text-color-light bg-surface-subtle rounded-md px-2.5 py-1 tabular-nums"
+    >
+        <UIcon
+            name="i-material-symbols-light-calendar-today-outline-rounded"
+            class="size-4 text-color-lighter shrink-0"
+        />
+        <span>{{ formattedDate }}</span>
         <template v-if="trip.dateMode === 'multi'">
-            ・{{ $t('INFO_DAYS', { num: days }, days) }}
+            <span>· {{ $t('INFO_DAYS', { num: days }, days) }}</span>
         </template>
     </div>
 </template>
@@ -18,16 +21,3 @@ const props = defineProps<{
 const formattedDate = computed(() => dataUtils.formatTripDate(props.trip));
 const days = computed(() => dataUtils.getTripDays(props.trip));
 </script>
-
-<style lang="scss">
-@import '~/assets/theme/_eg-colors.scss';
-
-.trip-date {
-    display: inline-block;
-    font-size: 14px;
-    color: $eg-c-text;
-    background-color: $eg-c-gray-200;
-    padding: 2px 4px;
-    border-radius: 2px;
-}
-</style>

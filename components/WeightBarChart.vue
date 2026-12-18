@@ -16,22 +16,21 @@
                             backgroundColor: item.color,
                             width: getBarWidth(item.weight),
                             outline: item.addBorder
-                                ? '1px solid var(--gray-500)'
+                                ? '1px solid var(--surface-border-strong)'
                                 : '',
                         }"
                     ></div>
-                    <div class="text-ellipsis shrink">
+                    <div class="text-ellipsis shrink flex items-center gap-0.5">
                         {{ item.label }}
-                        <span
+                        <UIcon
                             v-if="item.subItems"
-                            :class="[
-                                'pi text-xs text-color-light',
-                                {
-                                    'pi-chevron-up': itemsToggle[index],
-                                    'pi-chevron-down': !itemsToggle[index],
-                                },
-                            ]"
-                        ></span>
+                            :name="
+                                itemsToggle[index]
+                                    ? 'i-material-symbols-light-keyboard-arrow-up-rounded'
+                                    : 'i-material-symbols-light-keyboard-arrow-down-rounded'
+                            "
+                            class="size-4 text-color-light"
+                        />
                     </div>
                     <DashedLine />
                     <div class="whitespace-nowrap">

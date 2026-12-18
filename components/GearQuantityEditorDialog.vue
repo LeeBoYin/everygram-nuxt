@@ -25,12 +25,11 @@
                     :label="$t('ACTION_CANCEL')"
                     variant="ghost"
                     color="neutral"
-                    class="rounded-full"
                     @click="onCancel"
                 />
                 <UButton
+                    color="secondary"
                     :label="$t('ACTION_SAVE')"
-                    class="rounded-full"
                     @click="onSubmit"
                 />
             </div>

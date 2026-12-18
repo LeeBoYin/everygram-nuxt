@@ -31,21 +31,21 @@ const userMenuItems = computed(() => {
     return [
         {
             label: i18n.t('ACTION_USER_SETTINGS'),
-            icon: 'pi pi-user-edit',
+            icon: 'i-material-symbols-light-manage-accounts-outline-rounded',
             command: () => openUserSettingsDialog(),
         },
         {
             label: i18n.t('LABEL_LOCALE_CURRENT', {
                 locale: localeToLabel(getCurrentLocale()),
             }),
-            icon: 'pi pi-language',
+            icon: 'i-material-symbols-light-translate-rounded',
             command: () => {
                 isOpenLocaleMenu.value = true;
             },
         },
         {
             label: i18n.t('ACTION_SIGN_OUT'),
-            icon: 'pi pi-sign-out',
+            icon: 'i-material-symbols-light-logout-rounded',
             command: onSignOut,
         },
     ];

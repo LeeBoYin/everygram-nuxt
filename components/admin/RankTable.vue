@@ -2,9 +2,7 @@
     <div class="overflow-x-auto">
         <table class="w-full text-sm text-left border-collapse">
             <thead>
-                <tr
-                    class="border-b border-surface-200 dark:border-surface-600 text-color-light"
-                >
+                <tr class="border-b border-surface-border text-color-light">
                     <th class="py-2 px-3 w-12 font-semibold">#</th>
                     <th
                         v-for="column in columns"
@@ -27,7 +25,7 @@
                 <tr
                     v-for="(row, index) in rows"
                     :key="index"
-                    class="border-b border-surface-200 dark:border-surface-600 last:border-b-0"
+                    class="border-b border-surface-border last:border-b-0"
                 >
                     <td class="py-2 px-3 text-color-light">{{ index + 1 }}</td>
                     <td

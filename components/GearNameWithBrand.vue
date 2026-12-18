@@ -3,21 +3,13 @@
         <!-- brand -->
         <div
             v-if="gear.brand"
-            :class="[
-                'text-color-light',
-                'line-clamp-1', // text-ellipsis doesn't work in data table
-                size === 'lg' ? 'text-xs lg:text-sm' : 'text-xs',
-            ]"
+            class="text-sm text-color-light line-clamp-1 leading-snug"
         >
             {{ formatBrand(gear.brand) }}
         </div>
         <!-- name -->
         <div
-            :class="[
-                'gear-name-with-brand__name',
-                'line-clamp-1',
-                'text-sm lg:text-base',
-            ]"
+            class="gear-name-with-brand__name text-base font-medium text-color group-hover:text-eg-blue-700 line-clamp-1 leading-snug transition-colors"
         >
             {{ gear.name }}
             <slot name="extra-info" />
@@ -25,10 +17,7 @@
         <!-- description -->
         <div
             v-if="gear.description"
-            :class="[
-                'text-color-light line-clamp-2',
-                size === 'lg' ? 'text-xs lg:text-sm' : 'text-xs',
-            ]"
+            class="text-sm text-color-light line-clamp-2 leading-relaxed"
         >
             {{ gear.description }}
         </div>
@@ -36,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
     gear: Gear;
     size?: 'md' | 'lg';
 }>();

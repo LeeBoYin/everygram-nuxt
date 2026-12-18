@@ -1,14 +1,13 @@
 <template>
     <div
         :class="[
-            'gear-photo flex items-center justify-center rounded-md overflow-hidden',
+            'gear-photo flex items-center justify-center rounded-lg overflow-hidden border border-surface-border/70',
             {
-                'bg-surface-100 dark:bg-surface-700 text-color-lightest border-2 border-surface-100 dark:border-surface-700':
-                    !displayImageUrl,
+                'bg-surface-subtle text-color-lightest': !displayImageUrl,
                 'w-12 h-12': !size || size === 'xs',
                 'w-16 h-16': size === 'sm',
                 'w-24 h-24': size === 'md',
-                'gear-photo--enlargable cursor-pointer': isEnlargable,
+                'cursor-pointer': isEnlargable,
             },
         ]"
         :role="isEnlargable ? 'button' : undefined"
@@ -21,9 +20,11 @@
             class="gear-photo__img"
             loading="lazy"
         />
-        <span v-else class="material-symbols-outlined text-2xl">{{
-            gearCategoryIcon
-        }}</span>
+        <UIcon
+            v-else
+            :name="getCategoryIconName(gearCategoryIcon)"
+            class="size-7"
+        />
     </div>
 </template>
 
@@ -52,10 +53,6 @@ const isEnlargable = computed(() => {
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform 0.1s ease-out;
-    }
-    &--enlargable:hover &__img {
-        transform: scale(1.1);
     }
 }
 </style>

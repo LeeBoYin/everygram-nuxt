@@ -3,9 +3,9 @@
         <div class="col-span-12 lg:col-span-10 lg:col-start-2">
             <Panel v-if="activeStep === 0">
                 <div class="flex flex-col gap-4">
-                    <h3>
+                    <h1 class="text-2xl font-semibold text-color">
                         {{ $t('ACTION_IMPORT_GEARS_FROM_LIGHTERPACK') }}
-                    </h3>
+                    </h1>
                     <div class="grid grid-cols-12 gap-4 lg:flex-row-reverse">
                         <!-- form -->
                         <div class="col-span-12 lg:col-span-6">
@@ -44,13 +44,11 @@
                                     />
                                 </FormField>
                                 <!-- form actions -->
-                                <div class="flex gap-2 justify-end">
+                                <div class="flex gap-2.5 justify-end">
                                     <UButton
-                                        size="sm"
+                                        color="neutral"
+                                        variant="ghost"
                                         :label="$t('ACTION_CANCEL')"
-                                        color="secondary"
-                                        variant="outline"
-                                        class="rounded-full"
                                         @click="
                                             hasLastVisited
                                                 ? $router.back()
@@ -58,15 +56,12 @@
                                         "
                                     />
                                     <UButton
-                                        size="sm"
+                                        color="secondary"
+                                        trailing
+                                        icon="i-material-symbols-light-arrow-forward-rounded"
                                         :label="$t('ACTION_START')"
-                                        class="rounded-full"
                                         @click="onStart"
-                                    >
-                                        <template #trailing>
-                                            <i class="pi pi-arrow-right" />
-                                        </template>
-                                    </UButton>
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -75,7 +70,9 @@
                         </div>
                         <!-- instructions -->
                         <div class="col-span-12 lg:col-span-6">
-                            <ul class="pl-8 leading-normal">
+                            <ol
+                                class="list-decimal list-outside pl-6 flex flex-col gap-2 text-base text-color-light leading-relaxed"
+                            >
                                 <li
                                     v-for="item in $t(
                                         'INFO_IMPORT_LIGHTERPACK_GEARS_DESC',
@@ -86,7 +83,7 @@
                                 >
                                     {{ item }}
                                 </li>
-                            </ul>
+                            </ol>
                         </div>
                     </div>
                 </div>

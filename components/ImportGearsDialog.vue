@@ -13,15 +13,45 @@
         @update:open="(value: boolean) => !value && emit('close')"
     >
         <template #body>
-            <UStepper
-                :model-value="activeStep"
-                :items="[{ title: '1' }, { title: '2' }, { title: '3' }]"
-                disabled
-                class="p-2 mb-4"
-            />
+            <div
+                role="progressbar"
+                aria-label="進度"
+                :aria-valuenow="activeStep + 1"
+                aria-valuemin="1"
+                aria-valuemax="3"
+                class="flex items-center justify-center px-4 pt-1 pb-5"
+            >
+                <template v-for="step in 3" :key="step">
+                    <div
+                        :class="[
+                            'size-8 rounded-full flex items-center justify-center text-sm font-medium tabular-nums shrink-0 transition-colors',
+                            activeStep + 1 === step
+                                ? 'bg-eg-brown-500 text-white'
+                                : activeStep + 1 > step
+                                  ? 'bg-eg-brown-200 text-eg-brown-700'
+                                  : 'bg-surface-subtle text-color-lighter',
+                        ]"
+                    >
+                        {{ step }}
+                    </div>
+                    <div
+                        v-if="step < 3"
+                        :class="[
+                            'flex-1 h-px mx-3 transition-colors',
+                            activeStep + 1 > step
+                                ? 'bg-eg-brown-400'
+                                : 'bg-surface-border',
+                        ]"
+                    />
+                </template>
+            </div>
             <div v-show="activeStep === 0" class="flex flex-col gap-4">
-                <h3>{{ $t('INFO_DOWNLOAD_GEARS_TEMPLATE') }}</h3>
-                <ol class="leading-normal pl-8">
+                <h3 class="text-lg font-semibold text-color">
+                    {{ $t('INFO_DOWNLOAD_GEARS_TEMPLATE') }}
+                </h3>
+                <ol
+                    class="list-decimal list-outside pl-6 flex flex-col gap-1.5 text-base text-color-light leading-relaxed"
+                >
                     <li
                         v-for="item in $t('INFO_DOWNLOAD_GEARS_TEMPLATE_DESC', {
                             max: constants.LIMIT.importLimit,
@@ -41,18 +71,17 @@
                     "
                 >
                     <UButton
-                        :label="$t('ACTION_DOWNLOAD_GEARS_TEMPLATE')"
+                        color="neutral"
                         variant="outline"
-                        class="rounded-full"
-                    >
-                        <template #leading>
-                            <i class="pi pi-download" />
-                        </template>
-                    </UButton>
+                        icon="i-material-symbols-light-download-rounded"
+                        :label="$t('ACTION_DOWNLOAD_GEARS_TEMPLATE')"
+                    />
                 </a>
             </div>
             <div v-show="activeStep === 1" class="flex flex-col gap-4">
-                <h3>{{ $t('INFO_UPLOAD_GEARS_FILE') }}</h3>
+                <h3 class="text-lg font-semibold text-color">
+                    {{ $t('INFO_UPLOAD_GEARS_FILE') }}
+                </h3>
                 <FileUploadDropZone
                     ref="fileUploadDropZone"
                     accept=".csv"
@@ -118,30 +147,27 @@
                 <div>
                     <UButton
                         v-if="activeStep > 0"
-                        :label="$t('ACTION_BACK')"
+                        color="neutral"
                         variant="outline"
-                        class="rounded-full"
+                        icon="i-material-symbols-light-arrow-back-rounded"
+                        :label="$t('ACTION_BACK')"
                         @click="activeStep = activeStep - 1"
-                    >
-                        <template #leading>
-                            <i class="pi pi-arrow-left" />
-                        </template>
-                    </UButton>
+                    />
                 </div>
                 <div>
                     <UButton
                         v-if="activeStep < 2"
+                        color="secondary"
+                        trailing
+                        icon="i-material-symbols-light-arrow-forward-rounded"
                         :label="$t('ACTION_NEXT')"
-                        class="rounded-full"
                         :disabled="activeStep === 1 && !importedGearRows.length"
                         @click="activeStep = activeStep + 1"
-                    >
-                        <template #trailing>
-                            <i class="pi pi-arrow-right" />
-                        </template>
-                    </UButton>
+                    />
                     <UButton
                         v-else-if="activeStep === 2"
+                        color="secondary"
+                        icon="i-material-symbols-light-download-rounded"
                         :label="
                             $t(
                                 'ACTION_IMPORT_NUM_GEARS',
@@ -149,15 +175,10 @@
                                 selectedIndices.length,
                             )
                         "
-                        class="rounded-full"
                         :loading="isImporting"
                         :disabled="!selectedIndices.length || isImporting"
                         @click="onImportGears"
-                    >
-                        <template #leading>
-                            <i class="pi pi-download" />
-                        </template>
-                    </UButton>
+                    />
                 </div>
             </div>
         </template>

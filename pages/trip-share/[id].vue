@@ -12,11 +12,14 @@
                             <VerticalSeparatorLine class="text-color-lighter" />
                             <NuxtLink
                                 :to="`/trip/${tripId}`"
-                                class="text-primary"
+                                class="inline-flex items-center gap-1 text-eg-blue-700 hover:underline"
                                 target="_blank"
                             >
-                                {{ $t('ACTION_EDIT') }}
-                                <i class="pi pi-external-link text-xs"></i>
+                                <span>{{ $t('ACTION_EDIT') }}</span>
+                                <UIcon
+                                    name="i-material-symbols-light-open-in-new-rounded"
+                                    class="size-4"
+                                />
                             </NuxtLink>
                         </template>
                     </div>
@@ -41,13 +44,12 @@
                 "
             >
                 <UButton
+                    color="secondary"
+                    trailing
+                    icon="i-material-symbols-light-arrow-forward-rounded"
                     :label="$t('ACTION_CREATE_YOUR_GEAR_LIST')"
-                    class="w-full justify-center rounded-full"
-                >
-                    <template #trailing>
-                        <i class="pi pi-arrow-right" />
-                    </template>
-                </UButton>
+                    class="w-full justify-center"
+                />
             </NuxtLink>
         </template>
         <template #main>
@@ -59,11 +61,9 @@
                     </div>
                 </template>
                 <template #category-body="{ gears }">
-                    <GearDataTable
-                        :gears="gears"
-                        :hasQuantity="true"
-                        class="lg:ml-12"
-                    />
+                    <div class="lg:pl-12">
+                        <GearDataTable :gears="gears" :hasQuantity="true" />
+                    </div>
                 </template>
             </TripGearSection>
 
@@ -78,10 +78,9 @@
                     </div>
                 </template>
                 <template #category-body="{ consumables }">
-                    <ConsumableDataTable
-                        :consumables="consumables"
-                        class="lg:ml-12"
-                    />
+                    <div class="lg:pl-12">
+                        <ConsumableDataTable :consumables="consumables" />
+                    </div>
                 </template>
             </TripConsumableSection>
 
@@ -97,11 +96,9 @@
                     </div>
                 </template>
                 <template #category-body="{ gears }">
-                    <GearDataTable
-                        :gears="gears"
-                        :hasQuantity="true"
-                        class="lg:ml-12"
-                    />
+                    <div class="lg:pl-12">
+                        <GearDataTable :gears="gears" :hasQuantity="true" />
+                    </div>
                 </template>
             </TripGearSection>
         </template>
@@ -116,7 +113,7 @@
             <!-- back to home -->
             <NuxtLink to="/">
                 <UButton
-                    class="rounded-full"
+                    color="secondary"
                     :label="$t('ACTION_BACK_TO_HOME')"
                 />
             </NuxtLink>

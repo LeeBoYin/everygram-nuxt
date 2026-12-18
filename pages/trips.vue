@@ -2,25 +2,22 @@
     <div class="flex flex-col gap-8">
         <template v-if="isFetchingTrips || trips.length > 0">
             <SectionTitleBar>
-                <div class="text-color-light">
+                <div class="text-base text-color-light tabular-nums">
                     {{
                         $t('INFO_TRIP_NUM', { num: trips.length }, trips.length)
                     }}
                 </div>
                 <UButton
                     color="secondary"
-                    class="rounded-full"
+                    size="lg"
+                    icon="i-material-symbols-light-add-rounded"
                     :label="
                         isLargeScreen
                             ? $t('ACTION_CREATE_TRIP')
                             : $t('ACTION_CREATE')
                     "
                     @click="onCreateTrip"
-                >
-                    <template #leading>
-                        <i class="pi pi-plus" />
-                    </template>
-                </UButton>
+                />
             </SectionTitleBar>
             <TripList
                 :trips="sortedTrips"
@@ -40,8 +37,8 @@
                             <div @click.prevent.stop>
                                 <MoreActionsMenuButton
                                     size="small"
-                                    severity="contrast"
-                                    raised
+                                    text
+                                    button-class="bg-white/85 hover:bg-white text-color backdrop-blur-sm"
                                     :items="getTripMenuItems(trip)"
                                 />
                             </div>
@@ -59,26 +56,21 @@
             <template #actions>
                 <NuxtLink to="/gears">
                     <UButton
-                        color="secondary"
+                        color="neutral"
                         variant="outline"
-                        class="rounded-full"
+                        size="lg"
+                        trailing
+                        icon="i-material-symbols-light-arrow-forward-rounded"
                         :label="$t('ACTION_CREATE_GEAR_IN_GEARS')"
-                    >
-                        <template #trailing>
-                            <i class="pi pi-arrow-right" />
-                        </template>
-                    </UButton>
+                    />
                 </NuxtLink>
                 <UButton
                     color="secondary"
-                    class="rounded-full"
+                    size="lg"
+                    icon="i-material-symbols-light-add-rounded"
                     :label="$t('ACTION_CREATE_TRIP')"
                     @click="onCreateTrip"
-                >
-                    <template #leading>
-                        <i class="pi pi-plus" />
-                    </template>
-                </UButton>
+                />
             </template>
         </EmptyState>
     </div>
@@ -102,30 +94,30 @@ const { confirmDeleteTrip } = useDeleteTrip();
 const { isLargeScreen } = useDeviceMeta();
 const i18n = useI18n();
 
-const getTripMenuItems = (trip: Trip) => [
+const getTripMenuItems = (trip: Trip): AppMenuItem[] => [
     ...(!tripPacking.getTripPackingSummary(trip, gearMap.value).isEmpty
         ? [
               {
-                  icon: 'pi pi-check-square',
+                  icon: 'i-material-symbols-light-checklist-rounded',
                   label: i18n.t('ACTION_PACKING_CHECKLIST'),
                   command: () => navigateTo(`/trip/${trip.id}/packing`),
               },
           ]
         : []),
     {
-        icon: 'pi pi-copy',
+        icon: 'i-material-symbols-light-content-copy-outline-rounded',
         label: i18n.t('ACTION_CLONE_TRIP'),
         command: () => onCloneTrip(trip),
     },
     {
-        icon: 'pi pi-pencil',
+        icon: 'i-material-symbols-light-edit-outline-rounded',
         label: i18n.t('ACTION_EDIT_TRIP'),
         command: () => onEditTrip(trip),
     },
     {
-        icon: 'pi pi-trash',
+        icon: 'i-material-symbols-light-delete-outline-rounded',
         label: i18n.t('ACTION_DELETE_TRIP'),
-        severity: 'danger',
+        color: 'error',
         command: () => confirmDeleteTrip(trip),
     },
 ];

@@ -4,7 +4,7 @@
             <tr
                 v-for="data in sortedGears"
                 :key="data.id"
-                class="border-b border-surface-200 dark:border-surface-600 last:border-b-0"
+                class="border-b border-surface-border last:border-b-0"
             >
                 <!-- photo -->
                 <td class="py-3 pl-0 pr-2 w-12">
@@ -16,7 +16,7 @@
 
                 <!-- name -->
                 <td
-                    class="py-3 px-2 cursor-pointer hover:bg-surface-50 dark:hover:bg-surface-800"
+                    class="py-3 px-2 cursor-pointer hover:bg-eg-brown-50 transition-colors"
                     @click="startEdit(data, 'name')"
                 >
                     <UInput
@@ -37,7 +37,6 @@
                             <ArchivedGearTag
                                 v-if="data.isArchived"
                                 :gear="data"
-                                size="xs"
                             />
                         </template>
                     </GearNameWithBrand>
@@ -45,7 +44,7 @@
 
                 <!-- weight -->
                 <td
-                    class="py-3 px-2 text-right whitespace-nowrap w-32 cursor-pointer hover:bg-surface-50 dark:hover:bg-surface-800"
+                    class="py-3 px-2 text-right whitespace-nowrap w-32 cursor-pointer hover:bg-eg-brown-50 transition-colors"
                     @click="startEdit(data, 'weight')"
                 >
                     <UFieldGroup

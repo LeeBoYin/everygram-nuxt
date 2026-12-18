@@ -11,19 +11,25 @@
                 <div
                     class="h-full flex flex-col justify-center items-start p-4 lg:p-0"
                 >
-                    <UBadge
-                        class="bg-eg-brown-200 text-eg-brown-600 flex items-center gap-2 p-2 mb-4"
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-eg-brown-200 text-eg-brown-700 mb-4"
                     >
                         <img
                             src="/image/key-feature-stars.svg"
                             alt="Key Feature"
                         />
-                        <span class="text-sm font-bold">KEY FEATURE</span>
-                    </UBadge>
-                    <h2 class="text-3xl lg:text-5xl mb-6">
+                        <span class="text-sm font-semibold tracking-wide">
+                            KEY FEATURE
+                        </span>
+                    </div>
+                    <h2
+                        class="text-3xl lg:text-5xl font-semibold text-color tracking-tight leading-tight mb-6"
+                    >
                         <slot name="title" />
                     </h2>
-                    <p class="text-color-light text-lg leading-normal w-full">
+                    <p
+                        class="text-color-light text-base lg:text-lg leading-relaxed w-full"
+                    >
                         <slot name="description" />
                     </p>
                 </div>
@@ -36,18 +42,20 @@
                 ]"
             >
                 <div class="key-feature__img p-4 lg:p-0">
-                    <picture>
-                        <source
-                            :media="`(min-width: ${constants.BREAK_POINTS.lg}px)`"
-                            :srcset="props.imageSrc"
-                        />
-                        <img
-                            :src="props.imageSrcMobile"
-                            class="rounded-xl"
-                            alt="Key Feature Image"
-                            loading="lazy"
-                        />
-                    </picture>
+                    <slot name="preview">
+                        <picture>
+                            <source
+                                :media="`(min-width: ${constants.BREAK_POINTS.lg}px)`"
+                                :srcset="props.imageSrc"
+                            />
+                            <img
+                                :src="props.imageSrcMobile"
+                                class="rounded-2xl border border-surface-border"
+                                alt="Key Feature Image"
+                                loading="lazy"
+                            />
+                        </picture>
+                    </slot>
                 </div>
             </div>
         </div>
@@ -57,14 +65,13 @@
 <script setup lang="ts">
 const props = defineProps<{
     reverse?: boolean;
-    imageSrc: string;
-    imageSrcMobile: string;
+    imageSrc?: string;
+    imageSrcMobile?: string;
 }>();
 </script>
 
 <style lang="scss" scoped>
 @import '~/assets/theme/_breakpoints.scss';
-@import '~/assets/theme/_eg-colors.scss';
 
 .key-feature {
     max-width: var(--max-page-width);
@@ -76,7 +83,9 @@ const props = defineProps<{
             object-fit: contain;
         }
         @media (min-width: $lg) {
-            height: 620px;
+            min-height: 460px;
+            display: flex;
+            align-items: center;
             img {
                 object-fit: cover;
                 object-position: left;

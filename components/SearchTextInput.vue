@@ -4,7 +4,7 @@
         v-model="value"
         :size="uiSize"
         :placeholder="placeholder || $t('ACTION_SEARCH')"
-        icon="i-lucide-search"
+        icon="i-material-symbols-light-search-rounded"
         class="w-full"
         v-bind="$attrs"
     >
@@ -13,7 +13,7 @@
                 color="neutral"
                 variant="ghost"
                 size="xs"
-                icon="i-lucide-x"
+                icon="i-material-symbols-light-close-rounded"
                 aria-label="clear"
                 @click="onClickClearButton"
             />

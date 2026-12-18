@@ -1,5 +1,5 @@
 <template>
-    <div class="section-panel flex flex-col bg-white lg:rounded-md">
+    <div class="section-panel flex flex-col bg-surface-card lg:rounded-xl">
         <slot name="header" />
         <div v-if="$slots.default" class="flex flex-col gap-12 p-4">
             <slot />

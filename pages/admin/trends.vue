@@ -1,8 +1,8 @@
 <template>
-    <h1 class="text-2xl mt-0">趨勢</h1>
+    <h1 class="text-2xl font-semibold text-color mt-0 mb-4">趨勢</h1>
     <div
         v-if="isLoading || hasError || !hasData"
-        class="bg-white border border-surface-200 dark:border-surface-600 rounded-md p-8 text-muted-color"
+        class="bg-surface-card rounded-xl p-8 text-color-light text-base"
     >
         <template v-if="isLoading">讀取中…</template>
         <template v-else-if="hasError">讀取失敗，請重新整理。</template>
