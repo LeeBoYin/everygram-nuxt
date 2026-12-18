@@ -22,10 +22,10 @@
             <UserMobileMenuV2 />
         </template>
     </AppHeader>
-    <div class="page-container">
+    <div class="page-container pb-24 lg:pb-0">
         <slot />
     </div>
-    <AppFooter class="pb-20 lg:pb-0" />
+    <AppFooter />
     <!-- mobile floating bottom tab bar -->
     <nav
         aria-label="Mobile Navigation"
