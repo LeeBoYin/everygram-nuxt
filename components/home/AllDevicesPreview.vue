@@ -32,7 +32,7 @@
                             <img
                                 :src="constants.DEFAULT_TRIP_BANNER_IMAGE_PATH"
                                 alt="Trip Banner"
-                                class="w-full h-full object-cover dark:brightness-[0.38] dark:contrast-[1.15] dark:sepia-[0.18]"
+                                class="w-full h-full object-cover dark:brightness-[0.62] dark:contrast-[1.45] dark:sepia-[0.32] dark:saturate-[1.1]"
                                 loading="lazy"
                             />
                             <span
@@ -208,7 +208,7 @@
                     <img
                         :src="constants.DEFAULT_TRIP_BANNER_IMAGE_PATH"
                         alt="Tablet Preview"
-                        class="w-full h-14 object-cover dark:brightness-[0.38] dark:contrast-[1.15] dark:sepia-[0.18]"
+                        class="w-full h-14 object-cover dark:brightness-[0.62] dark:contrast-[1.45] dark:sepia-[0.32] dark:saturate-[1.1]"
                         loading="lazy"
                     />
                     <div class="p-2">
@@ -258,7 +258,7 @@
                     <img
                         :src="constants.DEFAULT_TRIP_BANNER_IMAGE_PATH"
                         alt="Mobile Preview"
-                        class="w-full h-9 object-cover dark:brightness-[0.38] dark:contrast-[1.15] dark:sepia-[0.18]"
+                        class="w-full h-9 object-cover dark:brightness-[0.62] dark:contrast-[1.45] dark:sepia-[0.32] dark:saturate-[1.1]"
                         loading="lazy"
                     />
                     <div class="p-1.5">
