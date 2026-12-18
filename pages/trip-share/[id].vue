@@ -1,5 +1,6 @@
 <template>
-    <TripPageLayout v-if="tripShare" class="pb-20 lg:pb-0">
+    <div v-if="tripShare" class="pb-24 lg:pb-0">
+        <TripPageLayout>
         <template #header>
             <TripHeader :trip="tripShare">
                 <template #actions>
@@ -102,7 +103,8 @@
                 </template>
             </TripGearSection>
         </template>
-    </TripPageLayout>
+        </TripPageLayout>
+    </div>
     <EmptyState
         v-else
         :title="$t('INFO_TRIP_NOT_FOUND')"

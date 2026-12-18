@@ -2,7 +2,7 @@
     <div
         :class="[
             'section-title-bar flex justify-between items-center',
-            { 'surface-glass sticky z-10': sticky },
+            { 'bg-surface-ground sticky z-10': sticky },
         ]"
     >
         <slot />

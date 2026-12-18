@@ -36,7 +36,7 @@
         <template v-else>
             <!-- sticky progress & filter bar -->
             <div
-                class="trip-packing-page__toolbar surface-glass sticky z-20 p-4 lg:rounded-xl flex flex-col gap-4"
+                class="trip-packing-page__toolbar bg-surface-ground sticky z-20 p-4 lg:rounded-xl flex flex-col gap-4"
             >
                 <!-- progress row -->
                 <div class="flex flex-col gap-2">
