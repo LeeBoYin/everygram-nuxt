@@ -49,6 +49,11 @@ export default defineAppConfig({
                         leadingIcon: 'size-5',
                         trailingIcon: 'size-5',
                     },
+                    xl: {
+                        base: 'h-12 px-6 text-lg leading-7 gap-2.5',
+                        leadingIcon: 'size-6',
+                        trailingIcon: 'size-6',
+                    },
                 },
             },
             compoundVariants: [
@@ -96,6 +101,11 @@ export default defineAppConfig({
                     size: 'lg',
                     square: true,
                     class: 'w-11 justify-center p-0',
+                },
+                {
+                    size: 'xl',
+                    square: true,
+                    class: 'w-12 justify-center p-0',
                 },
                 {
                     color: 'error',

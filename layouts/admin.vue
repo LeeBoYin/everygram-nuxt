@@ -1,8 +1,8 @@
 <template>
     <!-- admin dashboard: desktop only, zh-TW only -->
-    <div class="admin-layout">
+    <div class="admin-layout bg-surface-ground">
         <aside
-            class="admin-layout__sidebar flex flex-col gap-1 p-4 bg-white border-r border-surface-200 dark:border-surface-600"
+            class="admin-layout__sidebar flex flex-col gap-1 p-4 bg-surface-card border-r border-surface-border"
         >
             <div class="px-2 pt-2 pb-6">
                 <NuxtLink to="/admin">
@@ -12,7 +12,7 @@
                         height="24px"
                     />
                 </NuxtLink>
-                <div class="text-sm text-muted-color mt-2">管理後台</div>
+                <div class="text-sm text-color-light mt-2">管理後台</div>
             </div>
             <NuxtLink
                 v-for="item in navItems"
@@ -21,29 +21,32 @@
                 class="admin-layout__nav-item"
                 exact-active-class="admin-layout__nav-item--active"
             >
-                <i :class="item.icon"></i>{{ item.label }}
+                <UIcon :name="item.icon" class="size-5 text-color-light shrink-0" />
+                <span>{{ item.label }}</span>
             </NuxtLink>
             <NuxtLink to="/trips" class="admin-layout__nav-item mt-auto">
-                <i class="pi pi-arrow-left"></i>回到 Everygram
+                <UIcon
+                    name="i-material-symbols-light-arrow-back-rounded"
+                    class="size-5 text-color-light shrink-0"
+                />
+                <span>回到 Everygram</span>
             </NuxtLink>
         </aside>
         <div class="admin-layout__main">
             <div class="admin-layout__content">
                 <div class="flex justify-end items-center gap-4 mb-4">
-                    <span class="text-sm text-muted-color">
+                    <span class="text-sm text-color-light tabular-nums">
                         最後更新：{{ lastUpdated }}
                     </span>
                     <UButton
                         label="重新計算"
-                        size="sm"
+                        color="neutral"
                         variant="outline"
+                        size="md"
+                        icon="i-material-symbols-light-refresh-rounded"
                         :loading="isRefreshing"
                         @click="refreshStats"
-                    >
-                        <template #leading>
-                            <i class="pi pi-refresh" />
-                        </template>
-                    </UButton>
+                    />
                 </div>
                 <slot />
             </div>
@@ -66,14 +69,44 @@ const lastUpdated = computed(() =>
 onMounted(fetchStats);
 
 const navItems = computed(() => [
-    { label: '總覽', icon: 'pi pi-home', to: '/admin' },
-    { label: '使用者', icon: 'pi pi-users', to: '/admin/users' },
-    { label: '裝備', icon: 'pi pi-box', to: '/admin/gears' },
-    { label: '行程', icon: 'pi pi-map', to: '/admin/trips' },
-    { label: '趨勢', icon: 'pi pi-chart-line', to: '/admin/trends' },
-    { label: '歷史', icon: 'pi pi-history', to: '/admin/snapshots' },
+    {
+        label: '總覽',
+        icon: 'i-material-symbols-light-home-outline-rounded',
+        to: '/admin',
+    },
+    {
+        label: '使用者',
+        icon: 'i-material-symbols-light-group-outline-rounded',
+        to: '/admin/users',
+    },
+    {
+        label: '裝備',
+        icon: 'i-material-symbols-light-backpack-outline',
+        to: '/admin/gears',
+    },
+    {
+        label: '行程',
+        icon: 'i-material-symbols-light-map-outline-rounded',
+        to: '/admin/trips',
+    },
+    {
+        label: '趨勢',
+        icon: 'i-material-symbols-light-trending-up-rounded',
+        to: '/admin/trends',
+    },
+    {
+        label: '歷史',
+        icon: 'i-material-symbols-light-history-rounded',
+        to: '/admin/snapshots',
+    },
     ...(isOwner.value
-        ? [{ label: '管理者', icon: 'pi pi-shield', to: '/admin/admins' }]
+        ? [
+              {
+                  label: '管理者',
+                  icon: 'i-material-symbols-light-admin-panel-settings-outline-rounded',
+                  to: '/admin/admins',
+              },
+          ]
         : []),
 ]);
 </script>
@@ -100,16 +133,22 @@ $sidebar-width: 220px;
         align-items: center;
         gap: 0.75rem;
         padding: 0.625rem 0.75rem;
-        border-radius: 6px;
+        border-radius: 8px;
         color: var(--text-color);
+        transition: background-color 0.15s ease;
 
         &:hover {
-            background-color: var(--surface-100);
+            background-color: var(--color-eg-brown-100);
         }
 
         &--active,
         &--active:hover {
-            background-color: $eg-c-primary-lighter;
+            background-color: color-mix(
+                in srgb,
+                var(--color-eg-brown-200) 70%,
+                transparent
+            );
+            font-weight: 500;
         }
     }
 

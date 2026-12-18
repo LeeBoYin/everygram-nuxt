@@ -1,5 +1,5 @@
 <template>
-    <h1 class="text-2xl mt-0">使用者</h1>
+    <h1 class="text-2xl font-semibold text-color mt-0 mb-4">使用者</h1>
     <AdminStatsState v-slot="{ stats }">
         <div class="grid grid-cols-12 gap-4">
             <div class="col-span-3">
@@ -67,6 +67,7 @@
             <UInput
                 v-model="searchQuery"
                 type="search"
+                size="lg"
                 placeholder="搜尋 email、名字"
                 aria-label="搜尋使用者"
                 class="w-80"
@@ -78,9 +79,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left border-collapse">
                 <thead>
-                    <tr
-                        class="border-b border-surface-200 dark:border-surface-600 text-color-light"
-                    >
+                    <tr class="border-b border-surface-border text-color-light">
                         <th
                             v-for="col in userColumns"
                             :key="col.field"
@@ -89,13 +88,14 @@
                         >
                             <span class="inline-flex items-center gap-1">
                                 {{ col.header }}
-                                <i
+                                <UIcon
                                     v-if="sortField === col.field"
-                                    :class="
+                                    :name="
                                         sortOrder === 1
-                                            ? 'pi pi-sort-amount-up-alt text-xs'
-                                            : 'pi pi-sort-amount-down text-xs'
+                                            ? 'i-material-symbols-light-arrow-upward-rounded'
+                                            : 'i-material-symbols-light-arrow-downward-rounded'
                                     "
+                                    class="size-4"
                                 />
                             </span>
                         </th>
@@ -122,7 +122,7 @@
                         v-else
                         v-for="row in paginatedRows"
                         :key="row.uid"
-                        class="border-b border-surface-200 dark:border-surface-600 hover:bg-surface-50 dark:hover:bg-surface-800"
+                        class="border-b border-surface-border hover:bg-eg-brown-50 transition-colors"
                     >
                         <td class="py-2 px-3">{{ row.email }}</td>
                         <td class="py-2 px-3">{{ row.displayName }}</td>

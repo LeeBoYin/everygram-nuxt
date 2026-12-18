@@ -12,16 +12,19 @@
                     :class="[
                         'doc-page-banner',
                         'flex items-center justify-start',
-                        'rounded-lg',
+                        'rounded-xl',
                     ]"
                 >
-                    <h1 class="px-4 lg:px-12">
+                    <h1
+                        class="px-4 lg:px-12 text-2xl lg:text-3xl font-semibold text-color"
+                    >
                         {{ title }}
                     </h1>
                 </div>
-                <div :class="['px-3 lg:px-6']">
+                <div v-if="card" class="bg-surface-card rounded-xl p-6 lg:p-10">
                     <slot />
                 </div>
+                <slot v-else />
             </div>
         </div>
     </div>
@@ -29,15 +32,21 @@
 </template>
 
 <script lang="ts" setup>
-defineProps<{
-    title?: string;
-}>();
+withDefaults(
+    defineProps<{
+        title?: string;
+        card?: boolean;
+    }>(),
+    {
+        title: undefined,
+        card: true,
+    },
+);
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/_eg-colors.scss';
 .doc-page-banner {
-    background-color: $eg-c-brown-200;
+    background-color: var(--color-eg-brown-200);
     background-image:
         url('/image/doc-page-banner-pattern.png'),
         url('/image/doc-page-banner-bg.png');

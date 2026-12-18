@@ -1,5 +1,5 @@
 <template>
-    <h1 class="text-2xl mt-0">行程</h1>
+    <h1 class="text-2xl font-semibold text-color mt-0 mb-4">行程</h1>
     <AdminStatsState v-slot="{ stats: { trips, publicTrips } }">
         <div class="grid grid-cols-12 gap-4">
             <div class="col-span-3">

@@ -750,7 +750,7 @@
                                     color="primary"
                                     variant="soft"
                                     size="lg"
-                                    icon="i-material-symbols-light-auto-awesome-outline-rounded"
+                                    icon="i-material-symbols-light-star-outline-rounded"
                                     label="品牌柔和態 (Brown Soft)"
                                 />
                                 <UButton
@@ -759,6 +759,42 @@
                                     size="lg"
                                     icon="i-material-symbols-light-delete-outline-rounded"
                                     label="危險操作"
+                                />
+                                <UButton
+                                    color="secondary"
+                                    size="xl"
+                                    trailing-icon="i-material-symbols-light-arrow-forward-rounded"
+                                    label="大尺寸 CTA (XL)"
+                                />
+                            </div>
+                            <div
+                                class="mt-2 p-4 rounded-xl bg-eg-brown-400 flex flex-wrap items-center gap-3"
+                            >
+                                <span class="text-xs font-medium text-white/85 mr-1">
+                                    深色／品牌底背景（Hero）：
+                                </span>
+                                <UButton
+                                    color="neutral"
+                                    size="lg"
+                                    trailing-icon="i-material-symbols-light-arrow-forward-rounded"
+                                    class="bg-white text-color hover:bg-eg-brown-50"
+                                    label="反白主要 CTA"
+                                />
+                                <UButton
+                                    color="neutral"
+                                    variant="outline"
+                                    size="lg"
+                                    icon="i-material-symbols-light-arrow-downward-rounded"
+                                    class="bg-transparent text-white ring-white/60 hover:bg-white/15 hover:ring-white"
+                                    label="反白次要操作 (LG)"
+                                />
+                                <UButton
+                                    color="neutral"
+                                    variant="outline"
+                                    size="sm"
+                                    icon="i-material-symbols-light-translate-rounded"
+                                    class="bg-transparent text-white ring-white/60 hover:bg-white/15 hover:ring-white"
+                                    label="反白次要操作 (SM)"
                                 />
                             </div>
                         </div>

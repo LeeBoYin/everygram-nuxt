@@ -1,11 +1,13 @@
 <template>
-    <div
-        class="bg-white border border-surface-200 dark:border-surface-600 rounded-md p-4"
-    >
-        <div class="text-sm text-muted-color">{{ label }}</div>
-        <div class="text-3xl font-bold mt-2">{{ value }}</div>
-        <div v-if="detail" class="text-sm mt-2">{{ detail }}</div>
-        <div v-if="change" class="text-sm text-muted-color mt-2">
+    <div class="bg-surface-card rounded-xl p-5">
+        <div class="text-sm text-color-light">{{ label }}</div>
+        <div class="text-2xl font-semibold text-color tabular-nums mt-2">
+            {{ value }}
+        </div>
+        <div v-if="detail" class="text-sm text-color mt-2 tabular-nums">
+            {{ detail }}
+        </div>
+        <div v-if="change" class="text-sm text-color-light mt-2 tabular-nums">
             比上月 {{ change }}
         </div>
     </div>
