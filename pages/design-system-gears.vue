@@ -104,7 +104,7 @@
         <EmptyState
             v-if="isFiltered && !displayGears.length"
             :title="$t('INFO_NO_GEARS_FOUND')"
-            image-src="/image/empty-gear.jpg"
+            image-src="/image/empty-gear.png"
         />
         <div v-else class="grid grid-cols-12 gap-4 lg:gap-6">
             <!-- left category index sidebar -->

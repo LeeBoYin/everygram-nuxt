@@ -43,20 +43,15 @@ useSeoMeta({
 });
 </script>
 
-<style scoped lang="scss">
-@import '~/assets/theme/_breakpoints.scss';
-
+<style scoped>
 .error-container {
     aspect-ratio: 1;
     background-size: cover;
     background-repeat: no-repeat;
-    background-image: url(/image/error-bg-1x.jpg);
-    @media (min-width: $lg) {
-        background-image: url(/image/error-bg-2x.jpg);
-    }
+    background-image: url(/image/error-bg.png);
+}
 
-    &__title {
-        letter-spacing: 1.25rem;
-    }
+.error-container__title {
+    letter-spacing: 1.25rem;
 }
 </style>
