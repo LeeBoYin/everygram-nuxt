@@ -278,7 +278,8 @@ useHead({
     margin: 0 auto;
 
     &__toolbar {
-        top: var(--app-header-height);
+        top: var(--sticky-header-offset, var(--app-header-height));
+        transition: top 0.2s cubic-bezier(0, 0, 0.2, 1);
         margin: 0 calc(-1 * var(--page-container-padding));
         @media (min-width: $lg) {
             margin: 0;

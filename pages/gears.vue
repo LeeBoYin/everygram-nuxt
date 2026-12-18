@@ -160,8 +160,8 @@
                             ]"
                         >
                             <div
-                                class="flex items-center justify-between gap-3 py-2 sticky z-10 bg-surface-ground/95 backdrop-blur-sm"
-                                style="top: var(--app-header-height)"
+                                class="flex items-center justify-between gap-3 py-2 sticky z-10 bg-surface-ground/95 backdrop-blur-sm transition-[top] duration-200 ease-out"
+                                style="top: var(--sticky-header-offset, var(--app-header-height))"
                             >
                                 <div class="flex items-center gap-3 min-w-0">
                                     <GearCategoryAvatar
