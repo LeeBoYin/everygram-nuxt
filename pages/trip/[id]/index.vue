@@ -3,7 +3,13 @@
     <SubPageAppHeader v-if="trip">
         <template #mobile-actions>
             <div class="flex gap-2">
-                <TripShareButton text rounded size="small" :trip="trip" />
+                <TripShareButton
+                    text
+                    rounded
+                    size="small"
+                    severity="contrast"
+                    :trip="trip"
+                />
                 <MoreActionsMenuButton
                     text
                     size="small"

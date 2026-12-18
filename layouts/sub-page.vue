@@ -1,5 +1,6 @@
 <template>
-    <AppHeader class="sticky">
+    <div :class="{ 'sub-page--header-hidden': !isNavVisible }">
+        <AppHeader class="sticky sub-page__header">
         <template #left>
             <NuxtLink
                 :to="shouldUseHistoryBack ? undefined : backButton.parent"
@@ -27,13 +28,15 @@
         <slot />
     </div>
     <AppFooter />
-    <!-- dialogs available in all sub pages -->
-    <UserSettingsDialog />
+        <!-- dialogs available in all sub pages -->
+        <UserSettingsDialog />
+    </div>
 </template>
 
 <script setup lang="ts">
 const route = useRoute();
 const { hasLastVisited, previousRoutePath } = useNavigation();
+const { isNavVisible } = useScrollDirection();
 
 const i18n = useI18n();
 const backButton = computed<{ label: string; parent: string }>(() => {
@@ -80,3 +83,18 @@ const shouldUseHistoryBack = computed(
         previousRoutePath.value === backButton.value.parent,
 );
 </script>
+
+<style scoped>
+.sub-page__header {
+    top: calc(
+        var(--sticky-header-offset, var(--app-header-height)) -
+            var(--app-header-height)
+    );
+    transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
+}
+@media (max-width: 1023px) {
+    .sub-page--header-hidden {
+        --sticky-header-offset: 0px;
+    }
+}
+</style>
