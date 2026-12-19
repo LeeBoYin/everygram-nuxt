@@ -10,13 +10,6 @@
             :label="type === 'text' ? $t('ACTION_IMPORT_GEARS') : undefined"
             aria-haspopup="true"
         />
-        <template #item-leading="{ item }">
-            <i
-                v-if="item.piIcon"
-                :class="item.piIcon"
-                class="shrink-0 size-4 flex items-center justify-center"
-            />
-        </template>
     </UDropdownMenu>
     <template v-else>
         <UButton
@@ -72,7 +65,7 @@ const menuItems = computed<AppMenuItem[]>(() => {
 const dropdownItems = computed(() =>
     menuItems.value.map((item) => ({
         label: item.label,
-        piIcon: item.icon,
+        icon: item.icon,
         onSelect: () => item.command?.(),
     })),
 );

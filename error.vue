@@ -10,14 +10,11 @@
                     </h1>
                     <UButton
                         :label="$t('ACTION_BACK_TO_HOME')"
+                        icon="i-material-symbols-light-arrow-back-rounded"
                         color="secondary"
                         class="rounded-full"
                         @click="clearError({ redirect: '/' })"
-                    >
-                        <template #leading>
-                            <i class="pi pi-arrow-left" />
-                        </template>
-                    </UButton>
+                    />
                 </div>
             </div>
         </div>

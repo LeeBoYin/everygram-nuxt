@@ -57,11 +57,6 @@ export default defineNuxtConfig({
                 },
             ],
             link: [
-                // material icons
-                {
-                    rel: 'stylesheet',
-                    href: 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@300',
-                },
                 {
                     rel: 'preconnect',
                     href: 'https://fonts.googleapis.com',
@@ -106,7 +101,6 @@ export default defineNuxtConfig({
     },
     css: [
         '~/assets/css/tailwind.css', // tailwind css 4
-        'primeicons/primeicons.css', // prime icons
         '~/assets/theme/eg-custom.scss', // everygram custom styles
     ],
     // loader for client-only pages until the app mounts (see the file)
@@ -136,6 +130,16 @@ export default defineNuxtConfig({
     modules: ['@nuxt/ui', '@pinia/nuxt', '@nuxtjs/i18n', '@nuxt/fonts'],
     icon: {
         mode: 'svg',
+        clientBundle: {
+            scan: {
+                globInclude: [
+                    '**/*.{vue,jsx,tsx,md,mdc,mdx}',
+                    'app.config.ts',
+                    'composables/**/*.ts',
+                    'utils/**/*.ts',
+                ],
+            },
+        },
     },
     colorMode: {
         preference: 'system',

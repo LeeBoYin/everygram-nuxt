@@ -22,7 +22,7 @@
                         @click="onItemClick(item)"
                     >
                         <UIcon
-                            v-if="item.icon && item.icon.startsWith('i-')"
+                            v-if="item.icon"
                             :name="item.icon"
                             :class="[
                                 'size-5 shrink-0',
@@ -30,11 +30,6 @@
                                     ? 'opacity-80'
                                     : 'text-color-lighter',
                             ]"
-                        />
-                        <i
-                            v-else-if="item.icon"
-                            :class="item.icon"
-                            class="shrink-0 text-color-lighter"
                         />
                         <span>{{ item.label }}</span>
                     </button>

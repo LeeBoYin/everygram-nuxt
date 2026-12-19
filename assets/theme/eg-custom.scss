@@ -64,10 +64,6 @@
 
 /* components & layout customization */
 @layer components {
-    .material-symbols-outlined {
-        font-size: 1.25em;
-    }
-
     .container {
         max-width: var(--max-page-width);
         margin: auto;
