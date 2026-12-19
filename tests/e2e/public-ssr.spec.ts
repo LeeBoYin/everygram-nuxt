@@ -17,15 +17,20 @@ test.describe('Public SSR routes & locale switching', () => {
             page.getByRole('button', { name: /Sign in with Google/i }).first(),
         ).toBeVisible();
 
-        // Switch locale to 繁體中文 via header language button
+        // Switch locale to 繁體中文 via header menu -> language dialog
         await page
             .locator('header')
-            .getByRole('button', { name: /English/i })
+            .getByRole('button', { name: 'Menu' })
             .click();
+        await page.getByRole('menuitem', { name: /English/i }).click();
         await page.getByText('繁體中文', { exact: true }).click();
 
+        await page
+            .locator('header')
+            .getByRole('button', { name: 'Menu' })
+            .click();
         await expect(
-            page.locator('header').getByRole('button', { name: /繁體中文/ }),
+            page.getByRole('menuitem', { name: /繁體中文/ }),
         ).toBeVisible();
         expect(pageErrors).toEqual([]);
     });
