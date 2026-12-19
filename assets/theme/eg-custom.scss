@@ -155,3 +155,23 @@
         display: none !important;
     }
 }
+
+/* Mobile sub-page slide-in transition (transform + opacity only) */
+.eg-slide-in-enter-active {
+    transition:
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 200ms ease-out;
+}
+.eg-slide-in-leave-active {
+    transition:
+        transform 120ms ease-in,
+        opacity 120ms ease-in;
+}
+.eg-slide-in-enter-from {
+    transform: translateX(64px);
+    opacity: 0;
+}
+.eg-slide-in-leave-to {
+    transform: translateX(-20px);
+    opacity: 0;
+}

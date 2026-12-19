@@ -7,6 +7,7 @@
             v-for="tab in mobileTabs"
             :key="tab.to"
             :to="tab.to"
+            replace
             :aria-label="tab.label"
             :aria-current="tab.active ? 'page' : undefined"
             :class="[
@@ -15,6 +16,7 @@
                     ? 'bg-primary text-[var(--primary-color-text)]'
                     : 'text-color-light hover:text-color hover:bg-eg-brown-200/50 dark:hover:bg-surface-hover',
             ]"
+            @click="onMobileTabClick($event, tab)"
         >
             <UIcon :name="tab.icon" class="size-[26px] shrink-0" />
         </NuxtLink>
@@ -50,6 +52,25 @@ withDefaults(
 
 const route = useRoute();
 const { t } = useI18n();
+const { saveCurrentTabScroll } = useTabScrollMemory();
+
+const onMobileTabClick = (
+    event: MouseEvent,
+    tab: { to: string; active: boolean },
+) => {
+    if (tab.active) {
+        event.preventDefault();
+        const prefersReduced =
+            import.meta.client &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({
+            top: 0,
+            behavior: prefersReduced ? 'auto' : 'smooth',
+        });
+        return;
+    }
+    saveCurrentTabScroll(route.path);
+};
 
 const tabs = computed(() => [
     {

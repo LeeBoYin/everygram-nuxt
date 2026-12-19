@@ -57,10 +57,10 @@
         <!-- mobile floating bottom tab bar -->
         <nav
             aria-label="Mobile Navigation"
-            :inert="!isNavVisible || undefined"
+            :inert="!isDockVisible || undefined"
             :class="[
                 'lg:hidden fixed left-1/2 -translate-x-1/2 z-40 will-change-transform transition-all duration-300 ease-out',
-                isNavVisible
+                isDockVisible
                     ? 'translate-y-0 opacity-100'
                     : 'translate-y-14 opacity-0 pointer-events-none',
             ]"
@@ -81,10 +81,17 @@
 const route = useRoute();
 const { t } = useI18n();
 const { isNavVisible } = useScrollDirection();
+const { isKeyboardOpen } = useKeyboardViewport();
+const { restoreTabScroll } = useTabScrollMemory();
+
+const isDockVisible = computed(
+    () => isNavVisible.value && !isKeyboardOpen.value,
+);
 
 const largeTitleRef = ref<HTMLElement | null>(null);
-const showCompactTitle = ref(false);
-let observer: IntersectionObserver | null = null;
+const { isPast: showCompactTitle } = useScrollPastElement(largeTitleRef, {
+    topOffsetPx: 56,
+});
 
 const mobilePageTitle = computed(() => {
     switch (route.name) {
@@ -99,34 +106,18 @@ const mobilePageTitle = computed(() => {
     }
 });
 
+const nuxtApp = useNuxtApp();
+let removePageFinishHook: (() => void) | null = null;
+
 onMounted(() => {
-    if (!largeTitleRef.value) return;
-    observer = new IntersectionObserver(
-        (entries) => {
-            const entry = entries[0];
-            if (entry) {
-                showCompactTitle.value = !entry.isIntersecting;
-            }
-        },
-        {
-            // Trigger as soon as the large title scrolls behind the 56px sticky header
-            rootMargin: '-56px 0px 0px 0px',
-            threshold: 0.1,
-        },
-    );
-    observer.observe(largeTitleRef.value);
+    removePageFinishHook = nuxtApp.hook('page:finish', () => {
+        restoreTabScroll(route.path);
+    });
 });
 
 onBeforeUnmount(() => {
-    observer?.disconnect();
+    removePageFinishHook?.();
 });
-
-watch(
-    () => route.fullPath,
-    () => {
-        showCompactTitle.value = false;
-    },
-);
 </script>
 
 <style scoped>

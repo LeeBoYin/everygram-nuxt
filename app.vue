@@ -3,8 +3,8 @@
         :toaster="{ position: 'top-center' }"
         :tooltip="{ delayDuration: 0 }"
     >
-        <NuxtLayout>
-            <NuxtPage />
+        <NuxtLayout :transition="layoutTransition">
+            <NuxtPage :transition="pageTransition" />
         </NuxtLayout>
         <AppConfirmDialog />
         <GearCardDialog />
@@ -12,8 +12,18 @@
 </template>
 
 <script setup lang="ts">
+import type { TransitionProps } from 'vue';
+
 const i18n = useI18n();
 const colorMode = useColorMode();
+const layoutTransition = useState<TransitionProps | false>(
+    'eg-layout-transition',
+    () => false,
+);
+const pageTransition = useState<TransitionProps | false>(
+    'eg-page-transition',
+    () => false,
+);
 useHead({
     titleTemplate: (pageTitle) => {
         return pageTitle
