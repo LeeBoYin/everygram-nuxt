@@ -13,7 +13,7 @@
         <div class="app-header__left">
             <slot name="left">
                 <!-- default show logo -->
-                <NuxtLink :to="user ? '/trips' : '/'" class="flex items-center">
+                <NuxtLink :to="user ? '/gears' : '/'" class="flex items-center">
                     <img
                         class="app-header__logo h-5 lg:h-6 w-auto"
                         :src="

@@ -200,7 +200,7 @@ const redirectStandaloneUser = async () => {
     }
     const authUser = await waitForAuthReady();
     if (authUser) {
-        navigateTo('/trips', { replace: true });
+        navigateTo('/gears', { replace: true });
     }
 };
 

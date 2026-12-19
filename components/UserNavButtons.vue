@@ -74,16 +74,16 @@ const onMobileTabClick = (
 
 const tabs = computed(() => [
     {
-        to: '/trips',
-        icon: 'i-material-symbols-light-landscape-outline-rounded',
-        label: t('PAGE_TRIPS'),
-        active: route.name === 'trips' || route.name === 'trip-id',
-    },
-    {
         to: '/gears',
         icon: 'i-material-symbols-light-category-outline-rounded',
         label: t('PAGE_GEARS'),
         active: route.name === 'gears',
+    },
+    {
+        to: '/trips',
+        icon: 'i-material-symbols-light-landscape-outline-rounded',
+        label: t('PAGE_TRIPS'),
+        active: route.name === 'trips' || route.name === 'trip-id',
     },
 ]);
 

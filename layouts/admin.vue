@@ -24,7 +24,7 @@
                 <UIcon :name="item.icon" class="size-5 text-color-light shrink-0" />
                 <span>{{ item.label }}</span>
             </NuxtLink>
-            <NuxtLink to="/trips" class="admin-layout__nav-item mt-auto">
+            <NuxtLink to="/gears" class="admin-layout__nav-item mt-auto">
                 <UIcon
                     name="i-material-symbols-light-arrow-back-rounded"
                     class="size-5 text-color-light shrink-0"

@@ -3,7 +3,7 @@
         <AppHeader class="sticky user-page__header" seamless-mobile>
             <template #left>
                 <NuxtLink
-                    :to="'/trips'"
+                    :to="'/gears'"
                     class="hidden lg:flex leading-none items-center"
                 >
                     <img
