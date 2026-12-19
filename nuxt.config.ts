@@ -124,6 +124,7 @@ export default defineNuxtConfig({
         '/archived-gears': { ssr: false },
         '/trips': { ssr: false },
         '/trip/**': { ssr: false },
+        '/menu': { ssr: false },
         '/import-gears-from-lighterpack': { ssr: false },
         '/admin/**': { ssr: false },
     },

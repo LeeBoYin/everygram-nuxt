@@ -1,11 +1,32 @@
 <template>
     <div :class="{ 'doc-page--header-hidden': !isNavVisible }">
         <AppHeader class="sticky doc-page__header">
+            <template #left>
+                <NuxtLink
+                    :to="user ? '/trips' : '/'"
+                    class="hidden lg:flex items-center"
+                >
+                    <img
+                        class="app-header__logo h-5 lg:h-6 w-auto"
+                        src="/image/logo-horizontal.svg"
+                        alt="App Logo"
+                    />
+                </NuxtLink>
+                <NuxtLink
+                    :to="hasLastVisited ? undefined : fallbackBackPath"
+                    class="lg:hidden"
+                    @click="hasLastVisited && $router.back()"
+                >
+                    <UButton
+                        :label="$t('ACTION_BACK')"
+                        color="neutral"
+                        variant="ghost"
+                        icon="i-material-symbols-light-arrow-back-rounded"
+                    />
+                </NuxtLink>
+            </template>
             <template #actions>
                 <UserMenu />
-            </template>
-            <template #mobile-actions>
-                <UserMobileMenuV2 />
             </template>
         </AppHeader>
         <div class="page-container">
@@ -56,7 +77,12 @@ withDefaults(
     },
 );
 
+const userStore = useUserStore();
+const { user } = storeToRefs(userStore);
+const { hasLastVisited } = useNavigation();
 const { isNavVisible } = useScrollDirection();
+
+const fallbackBackPath = computed(() => (user.value ? '/trips' : '/'));
 </script>
 
 <style lang="scss">

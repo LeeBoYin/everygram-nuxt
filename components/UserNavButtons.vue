@@ -4,18 +4,19 @@
         class="flex items-center gap-1"
     >
         <NuxtLink
-            v-for="tab in tabs"
+            v-for="tab in mobileTabs"
             :key="tab.to"
             :to="tab.to"
+            :aria-label="tab.label"
+            :aria-current="tab.active ? 'page' : undefined"
             :class="[
-                'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap',
+                'flex items-center justify-center size-11 rounded-xl transition-colors',
                 tab.active
                     ? 'bg-eg-brown-200/75 text-eg-brown-800 dark:bg-[#c4b299]/18 dark:text-[#c4b299]'
                     : 'text-color-light hover:text-color hover:bg-eg-brown-200/40 dark:hover:bg-surface-hover',
             ]"
         >
-            <UIcon :name="tab.icon" class="size-5 shrink-0" />
-            <span>{{ tab.label }}</span>
+            <UIcon :name="tab.icon" class="size-6 shrink-0" />
         </NuxtLink>
     </div>
     <div v-else class="user-nav-buttons flex gap-1.5">
@@ -62,6 +63,16 @@ const tabs = computed(() => [
         icon: 'i-material-symbols-light-category-outline-rounded',
         label: t('PAGE_GEARS'),
         active: route.name === 'gears',
+    },
+]);
+
+const mobileTabs = computed(() => [
+    ...tabs.value,
+    {
+        to: '/menu',
+        icon: 'i-material-symbols-light-menu-rounded',
+        label: t('PAGE_MENU'),
+        active: route.name === 'menu',
     },
 ]);
 </script>

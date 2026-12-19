@@ -4,22 +4,27 @@
             class="sticky user-page__header"
         >
             <template #left>
-                <NuxtLink :to="'/trips'" class="leading-none flex items-center">
+                <NuxtLink
+                    :to="'/trips'"
+                    class="hidden lg:flex leading-none items-center"
+                >
                     <img
                         class="app-header__logo h-5 lg:h-6 w-auto"
                         src="/image/logo-horizontal.svg"
                         alt="App Logo"
                     />
                 </NuxtLink>
+                <h1
+                    class="lg:hidden text-lg font-semibold text-color truncate"
+                >
+                    {{ mobilePageTitle }}
+                </h1>
             </template>
         <template #navigation>
             <UserNavButtons class="hidden lg:flex" />
         </template>
         <template #actions>
             <UserMenu />
-        </template>
-        <template #mobile-actions>
-            <UserMobileMenuV2 />
         </template>
     </AppHeader>
     <div class="page-container pb-24 lg:pb-0">
@@ -49,7 +54,22 @@
 </template>
 
 <script setup lang="ts">
+const route = useRoute();
+const { t } = useI18n();
 const { isNavVisible } = useScrollDirection();
+
+const mobilePageTitle = computed(() => {
+    switch (route.name) {
+        case 'trips':
+            return t('PAGE_TRIPS');
+        case 'gears':
+            return t('PAGE_GEARS');
+        case 'menu':
+            return t('PAGE_MENU');
+        default:
+            return t('APP_NAME');
+    }
+});
 </script>
 
 <style scoped>
