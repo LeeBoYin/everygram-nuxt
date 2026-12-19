@@ -26,6 +26,10 @@ const pageTransition = useState<TransitionProps | false>(
     () => false,
 );
 useHead({
+    htmlAttrs: {
+        lang: () =>
+            i18n.locale.value === 'zh-tw' ? 'zh-Hant-TW' : i18n.locale.value,
+    },
     titleTemplate: (pageTitle) => {
         return pageTitle
             ? `${pageTitle} | ${i18n.t('APP_NAME')}`
