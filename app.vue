@@ -6,6 +6,7 @@
         <NuxtLayout :transition="layoutTransition">
             <NuxtPage :transition="pageTransition" />
         </NuxtLayout>
+        <OfflineBanner />
         <AppConfirmDialog />
         <GearCardDialog />
     </UApp>

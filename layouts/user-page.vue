@@ -38,20 +38,23 @@
             </template>
         </AppHeader>
         <div class="page-container pb-24 lg:pb-0">
-            <!-- Mobile iOS-style Large Title -->
-            <div
-                ref="largeTitleRef"
-                class="lg:hidden flex items-baseline justify-between gap-3 pt-1 pb-4"
-            >
-                <h1 class="text-2xl font-bold text-color tracking-tight">
-                    {{ mobilePageTitle }}
-                </h1>
+            <OfflineEmptyState v-if="navigatedWhileOffline" />
+            <template v-else>
+                <!-- Mobile iOS-style Large Title -->
                 <div
-                    id="user-page-mobile-subtitle-slot"
-                    class="shrink-0"
-                ></div>
-            </div>
-            <slot />
+                    ref="largeTitleRef"
+                    class="lg:hidden flex items-baseline justify-between gap-3 pt-1 pb-4"
+                >
+                    <h1 class="text-2xl font-bold text-color tracking-tight">
+                        {{ mobilePageTitle }}
+                    </h1>
+                    <div
+                        id="user-page-mobile-subtitle-slot"
+                        class="shrink-0"
+                    ></div>
+                </div>
+                <slot />
+            </template>
         </div>
         <AppFooter />
         <!-- mobile floating bottom tab bar -->
@@ -83,6 +86,7 @@ const { t } = useI18n();
 const { isNavVisible } = useScrollDirection();
 const { isKeyboardOpen } = useKeyboardViewport();
 const { restoreTabScroll } = useTabScrollMemory();
+const { navigatedWhileOffline } = useNetworkStatus();
 
 const isDockVisible = computed(
     () => isNavVisible.value && !isKeyboardOpen.value,

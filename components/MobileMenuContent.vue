@@ -95,6 +95,20 @@
             </span>
         </button>
 
+        <!-- Install PWA (hidden when already installed as standalone) -->
+        <button
+            v-if="canInstall"
+            type="button"
+            class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors cursor-pointer"
+            @click="onInstallPwa"
+        >
+            <UIcon
+                name="i-material-symbols-light-install-mobile-rounded"
+                class="size-5 text-color-lighter shrink-0"
+            />
+            <span>{{ $t('PWA_INSTALL_ACTION') }}</span>
+        </button>
+
         <!-- Sign out (logged-in only) -->
         <button
             v-if="user"
@@ -183,6 +197,7 @@ const emit = defineEmits<{
     close: [];
     'open-locale': [];
     'open-theme': [];
+    'open-install': [];
 }>();
 
 const { localeToLabel, getCurrentLocale } = useLangUtils();
@@ -200,6 +215,16 @@ const { currentThemeLabel, currentThemeIcon } = useThemeMenuItems();
 const { openUserSettingsDialog } = useUserSettingsDialog();
 const { isAdmin } = useAdminRole();
 const { onSignInWithGoogle, isSigningIn } = useSignIn();
+const { canInstall, hasNativePrompt, triggerNativeInstall } = usePwaInstall();
+
+const onInstallPwa = async () => {
+    if (hasNativePrompt.value) {
+        emit('close');
+        await triggerNativeInstall();
+        return;
+    }
+    emit('open-install');
+};
 
 const onSignIn = async () => {
     emit('close');

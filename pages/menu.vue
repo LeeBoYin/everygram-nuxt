@@ -3,6 +3,7 @@
         <MobileMenuContent
             @open-locale="isOpenLocaleMenu = true"
             @open-theme="isOpenThemeMenu = true"
+            @open-install="isOpenInstallSheet = true"
         />
     </div>
     <LocaleMenuBottomSheet
@@ -12,6 +13,10 @@
     <ThemeMenuBottomSheet
         :isOpen="isOpenThemeMenu"
         @close="isOpenThemeMenu = false"
+    />
+    <PwaInstallSheet
+        :isOpen="isOpenInstallSheet"
+        @close="isOpenInstallSheet = false"
     />
 </template>
 
@@ -24,6 +29,7 @@ definePageMeta({
 const i18n = useI18n();
 const isOpenLocaleMenu = ref(false);
 const isOpenThemeMenu = ref(false);
+const isOpenInstallSheet = ref(false);
 
 useHead({
     title: () => i18n.t('PAGE_MENU'),

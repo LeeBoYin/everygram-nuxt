@@ -41,7 +41,8 @@
         </template>
     </AppHeader>
     <div class="page-container">
-        <slot />
+        <OfflineEmptyState v-if="navigatedWhileOffline" />
+        <slot v-else />
     </div>
     <AppFooter />
         <!-- dialogs available in all sub pages -->
@@ -53,6 +54,7 @@
 const route = useRoute();
 const { hasLastVisited, previousRoutePath } = useNavigation();
 const { isNavVisible } = useScrollDirection();
+const { navigatedWhileOffline } = useNetworkStatus();
 
 const i18n = useI18n();
 const backButton = computed<{ label: string; parent: string }>(() => {
