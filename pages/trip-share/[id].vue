@@ -271,7 +271,7 @@ const metaDescription = tripShare
       )
     : i18n.t('META_TRIP_SHARE_NOT_FOUND_DESCRIPTION');
 const defaultBannerImageUrl =
-    constants.SITE_DOMAIN + constants.DEFAULT_TRIP_BANNER_IMAGE_PATH;
+    constants.SITE_DOMAIN + '/image/home-og-image.jpg';
 
 useHead({
     link: [
