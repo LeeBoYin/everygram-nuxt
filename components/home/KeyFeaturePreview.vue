@@ -280,17 +280,32 @@
                     class="rounded-xl overflow-hidden bg-surface-card border border-surface-border flex flex-col"
                 >
                     <div class="relative aspect-16/10 bg-surface-subtle overflow-hidden">
+                        <template
+                            v-if="
+                                trip.image ===
+                                constants.DEFAULT_TRIP_BANNER_IMAGE_PATH
+                            "
+                        >
+                            <img
+                                :src="constants.DEFAULT_TRIP_BANNER_IMAGE_PATH"
+                                :alt="trip.title"
+                                class="w-full h-full object-cover dark:hidden"
+                                loading="lazy"
+                            />
+                            <img
+                                :src="
+                                    constants.DEFAULT_TRIP_BANNER_IMAGE_DARK_PATH
+                                "
+                                :alt="trip.title"
+                                class="w-full h-full object-cover hidden dark:block"
+                                loading="lazy"
+                            />
+                        </template>
                         <img
+                            v-else
                             :src="trip.image"
                             :alt="trip.title"
-                            :class="[
-                                'w-full h-full object-cover',
-                                {
-                                    'dark:brightness-[0.62] dark:contrast-[1.45] dark:sepia-[0.32] dark:saturate-[1.1]':
-                                        trip.image ===
-                                        constants.DEFAULT_TRIP_BANNER_IMAGE_PATH,
-                                },
-                            ]"
+                            class="w-full h-full object-cover"
                             loading="lazy"
                         />
                         <span

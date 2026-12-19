@@ -89,7 +89,10 @@ const GEAR_ARCHIVE_REASONS: Record<string, GearArchiveReason> = {
     OTHER: 'other',
 };
 
-const DEFAULT_TRIP_BANNER_IMAGE_PATH = '/image/illustration/illu-mountains.jpg';
+const DEFAULT_TRIP_BANNER_IMAGE_PATH =
+    '/image/illustration/illu-mountains-light.svg';
+const DEFAULT_TRIP_BANNER_IMAGE_DARK_PATH =
+    '/image/illustration/illu-mountains-dark.svg';
 const SITE_DOMAIN = 'https://everygram.app';
 
 const BREAK_POINTS = {
@@ -153,6 +156,7 @@ export default {
     TRIP_DATE_MODE,
     GEAR_ARCHIVE_REASONS,
     DEFAULT_TRIP_BANNER_IMAGE_PATH,
+    DEFAULT_TRIP_BANNER_IMAGE_DARK_PATH,
     SITE_DOMAIN,
     ANALYTICS_EVENTS,
     STORAGE_PATH,

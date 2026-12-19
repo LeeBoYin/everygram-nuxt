@@ -7,23 +7,29 @@
         ]"
     >
         <!-- card image -->
-        <picture class="trip-card__image relative bg-surface-subtle">
+        <picture
+            class="trip-card__image relative bg-surface-subtle"
+            :style="{
+                viewTransitionName: `trip-image-${trip.id}`,
+            }"
+        >
             <img
-                :src="
-                    trip.bannerImage
-                        ? trip.bannerImage.url
-                        : constants.SITE_DOMAIN +
-                          constants.DEFAULT_TRIP_BANNER_IMAGE_PATH
-                "
+                v-if="trip.bannerImage"
+                :src="trip.bannerImage.url"
                 alt="Trip Banner"
-                :class="{
-                    'dark:brightness-[0.62] dark:contrast-[1.45] dark:sepia-[0.32] dark:saturate-[1.1]':
-                        !trip.bannerImage,
-                }"
-                :style="{
-                    viewTransitionName: `trip-image-${trip.id}`,
-                }"
             />
+            <template v-else>
+                <img
+                    :src="constants.DEFAULT_TRIP_BANNER_IMAGE_PATH"
+                    alt="Trip Banner"
+                    class="dark:hidden"
+                />
+                <img
+                    :src="constants.DEFAULT_TRIP_BANNER_IMAGE_DARK_PATH"
+                    alt="Trip Banner"
+                    class="hidden dark:block"
+                />
+            </template>
             <!-- public label -->
             <span
                 v-if="props.isPublic"
