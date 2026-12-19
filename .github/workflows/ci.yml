@@ -94,6 +94,9 @@ jobs:
             - name: Run Playwright public SSR smoke tests
               run: npm run test:e2e:public
 
+            - name: Run Playwright a11y checks (light & dark)
+              run: npm run test:e2e:a11y
+
             - name: Upload Playwright report on failure
               if: failure()
               uses: actions/upload-artifact@v7
