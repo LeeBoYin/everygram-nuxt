@@ -13,7 +13,7 @@
             :class="[
                 'flex items-center justify-center w-16 h-12 rounded-full transition-colors',
                 tab.active
-                    ? 'bg-primary text-[var(--primary-color-text)]'
+                    ? 'bg-eg-brown-200/85 text-primary ring-1 ring-inset ring-primary/15 dark:bg-[#c4b299]/18 dark:text-primary dark:ring-[#c4b299]/20'
                     : 'text-color-light hover:text-color hover:bg-eg-brown-200/50 dark:hover:bg-surface-hover',
             ]"
             @click="onMobileTabClick($event, tab)"
