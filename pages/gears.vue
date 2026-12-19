@@ -2,8 +2,82 @@
 <template>
     <PageLoading v-if="isFetchingGears" />
     <div v-else-if="visibleGears.length" class="flex flex-col gap-4 lg:gap-6">
-        <!-- header toolbar -->
-        <div class="grid grid-cols-12 gap-4 lg:gap-6 items-center">
+        <!-- mobile header actions & subtitle -->
+        <UserPageMobileHeader>
+            <template #subtitle>
+                <GearNum
+                    :num="displayGears.length"
+                    :lang-key="
+                        isFiltered ? 'INFO_GEAR_NUM_FILTERED' : undefined
+                    "
+                    class="text-sm tabular-nums"
+                />
+            </template>
+            <template #actions>
+                <UButton
+                    :color="isMobileSearchActive ? 'primary' : 'neutral'"
+                    :variant="isMobileSearchActive ? 'soft' : 'ghost'"
+                    size="lg"
+                    square
+                    icon="i-material-symbols-light-search-rounded"
+                    :aria-label="$t('ACTION_SEARCH_GEARS')"
+                    :aria-expanded="isMobileSearchActive"
+                    @click="toggleMobileSearch"
+                />
+                <NuxtLink to="/archived-gears">
+                    <UButton
+                        color="neutral"
+                        variant="ghost"
+                        size="lg"
+                        square
+                        icon="i-material-symbols-light-archive-outline-rounded"
+                        :aria-label="$t('ACTION_VIEW_ARCHIVES')"
+                    />
+                </NuxtLink>
+                <ImportGearsButton type="icon" variant="ghost" size="lg" />
+                <UButton
+                    color="secondary"
+                    variant="soft"
+                    size="lg"
+                    square
+                    class="rounded-full"
+                    icon="i-material-symbols-light-add-rounded"
+                    :aria-label="$t('ACTION_CREATE_GEAR')"
+                    @click="() => onCreateGear()"
+                />
+            </template>
+        </UserPageMobileHeader>
+
+        <!-- mobile focused search bar (pinned at very top, covers AppHeader) -->
+        <div
+            v-if="isMobileSearchActive"
+            ref="mobileSearchWrapRef"
+            class="lg:hidden fixed top-0 left-0 right-0 z-[1200] bg-surface-ground px-4 flex items-center gap-2"
+            style="height: var(--app-header-height)"
+        >
+            <SearchTextInput
+                v-model="filterValue"
+                size="large"
+                :placeholder="$t('ACTION_SEARCH_GEARS')"
+                class="flex-1 min-w-0"
+            />
+            <UButton
+                color="neutral"
+                variant="outline"
+                size="lg"
+                square
+                icon="i-material-symbols-light-close-rounded"
+                :aria-label="$t('ACTION_CANCEL')"
+                class="shrink-0 bg-surface-card"
+                @click="closeMobileSearch"
+            />
+        </div>
+
+        <!-- header toolbar (desktop, sticky) -->
+        <div
+            class="hidden lg:grid grid-cols-12 gap-4 lg:gap-6 items-center lg:sticky lg:z-20 lg:bg-surface-ground/95 lg:backdrop-blur-sm lg:py-3 lg:-my-3"
+            style="top: var(--app-header-height)"
+        >
             <!-- left count (desktop) -->
             <div :class="sidebarClass">
                 <GearNum
@@ -89,7 +163,7 @@
             <aside :class="[sidebarClass, 'md:pr-4 lg:pr-6']">
                 <nav
                     class="flex flex-col gap-0.5 sticky z-10"
-                    style="top: calc(var(--app-header-height) + 1rem)"
+                    style="top: calc(var(--app-header-height) + 4.5rem)"
                 >
                     <button
                         v-for="category in displayGearCategories"
@@ -161,27 +235,31 @@
                         >
                             <div
                                 v-sticky-near-top
-                                class="flex items-center justify-between gap-3 py-2 sticky z-10 bg-surface-ground/95 backdrop-blur-sm transition-[top] duration-300 ease-out"
-                                style="
-                                    top: var(
-                                        --sticky-header-offset,
-                                        var(--app-header-height)
-                                    );
-                                "
+                                :class="[
+                                    'gears-category-sticky flex items-center justify-between gap-2.5 lg:gap-3 py-1.5 lg:py-2 sticky z-10 bg-surface-ground/95 backdrop-blur-sm transition-[top] duration-300 ease-out',
+                                    {
+                                        'gears-category-sticky--with-search':
+                                            isMobileSearchActive,
+                                    },
+                                ]"
                             >
-                                <div class="flex items-center gap-3 min-w-0">
+                                <div
+                                    class="flex items-center gap-2 lg:gap-3 min-w-0"
+                                >
                                     <GearCategoryAvatar
                                         :category="category"
-                                        size="medium"
+                                        :size="
+                                            isLargeScreen ? 'medium' : 'small'
+                                        "
                                         class="shrink-0"
                                     />
                                     <h2
-                                        class="text-lg font-semibold text-color truncate"
+                                        class="text-base lg:text-lg font-semibold text-color truncate"
                                     >
                                         {{ gearCategoryToLabel(category) }}
                                     </h2>
                                     <span
-                                        class="text-sm text-color-lighter tabular-nums shrink-0"
+                                        class="text-xs lg:text-sm text-color-lighter tabular-nums shrink-0"
                                     >
                                         ({{
                                             gearsGroupByCategory[category]
@@ -189,7 +267,7 @@
                                         }})
                                     </span>
                                 </div>
-                                <div class="flex items-center shrink-0">
+                                <div class="hidden lg:flex items-center shrink-0">
                                     <UButton
                                         color="neutral"
                                         variant="ghost"
@@ -371,7 +449,45 @@ const scrollGearCardIntoView = (gear: Gear) => {
 const sidebarClass = 'hidden md:block md:col-span-3 lg:col-span-2';
 const mainClass = 'col-span-12 md:col-span-9 lg:col-span-10';
 
+const isMobileSearchOpen = ref(false);
+const mobileSearchWrapRef = ref<HTMLElement | null>(null);
+const isMobileSearchActive = computed(
+    () => isMobileSearchOpen.value || !!filterValue.value,
+);
+
+const toggleMobileSearch = async () => {
+    if (isMobileSearchActive.value) {
+        closeMobileSearch();
+        return;
+    }
+    isMobileSearchOpen.value = true;
+    await nextTick();
+    mobileSearchWrapRef.value?.querySelector('input')?.focus();
+};
+
+const closeMobileSearch = () => {
+    filterValue.value = '';
+    isMobileSearchOpen.value = false;
+};
+
 useHead({
     title: i18n.t('PAGE_GEARS'),
 });
 </script>
+
+<style scoped>
+.gears-category-sticky {
+    top: var(--sticky-header-offset, var(--app-header-height));
+}
+
+.gears-category-sticky--with-search {
+    top: var(--app-header-height);
+}
+
+@media (min-width: 1024px) {
+    .gears-category-sticky,
+    .gears-category-sticky--with-search {
+        top: calc(var(--app-header-height) + 4rem);
+    }
+}
+</style>

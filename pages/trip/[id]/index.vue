@@ -1,18 +1,30 @@
 <!-- A page to show data of a trip -->
 <template>
     <SubPageAppHeader v-if="trip">
+        <template #navigation>
+            <div
+                :class="[
+                    'text-base font-semibold text-color truncate px-1 transition-all duration-200',
+                    isPastTripTitle
+                        ? 'opacity-100 translate-y-0'
+                        : 'opacity-0 translate-y-1 pointer-events-none',
+                ]"
+                :aria-hidden="!isPastTripTitle"
+            >
+                {{ trip.title }}
+            </div>
+        </template>
         <template #mobile-actions>
-            <div class="flex gap-2">
+            <div class="flex gap-1">
                 <TripShareButton
                     text
-                    rounded
-                    size="small"
+                    size="large"
                     severity="contrast"
                     :trip="trip"
                 />
                 <MoreActionsMenuButton
                     text
-                    size="small"
+                    size="large"
                     :items="moreActionsMenuItems"
                 />
             </div>
@@ -20,7 +32,8 @@
     </SubPageAppHeader>
     <TripPageLayout v-if="trip">
         <template #header>
-            <TripHeader :trip="trip">
+            <div ref="tripHeaderWrapRef">
+                <TripHeader :trip="trip">
                 <template #banner-actions>
                     <ImageUploadButton
                         :path="`${constants.STORAGE_PATH.TRIP}/${trip.id}`"
@@ -69,6 +82,7 @@
                     </div>
                 </template>
             </TripHeader>
+            </div>
         </template>
         <template #side>
             <TripWeightInfo
@@ -662,4 +676,8 @@ useHead({
 });
 
 const { isLargeScreen } = useDeviceMeta();
+const tripHeaderWrapRef = ref<HTMLElement | null>(null);
+const { isPast: isPastTripTitle } = useScrollPastElement(tripHeaderWrapRef, {
+    selector: 'h1',
+});
 </script>

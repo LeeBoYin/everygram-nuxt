@@ -3,7 +3,10 @@
         :open="isOpen"
         direction="bottom"
         :handle="false"
-        :ui="{ content: 'px-3 py-3 rounded-t-2xl' }"
+        :ui="{
+            content:
+                'px-3 py-3 rounded-t-2xl max-h-[calc(var(--visual-viewport-height,100dvh)-2rem)]',
+        }"
         @update:open="(value: boolean) => !value && $emit('close')"
     >
         <template #content>
@@ -13,11 +16,30 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
     isOpen: boolean;
 }>();
 
 defineEmits<{
     close: [];
 }>();
+
+const setOverscrollLock = (locked: boolean) => {
+    if (!import.meta.client) return;
+    const value = locked ? 'none' : '';
+    document.documentElement.style.overscrollBehaviorY = value;
+    document.body.style.overscrollBehaviorY = value;
+};
+
+watch(
+    () => props.isOpen,
+    (open) => {
+        setOverscrollLock(open);
+    },
+    { immediate: true },
+);
+
+onBeforeUnmount(() => {
+    setOverscrollLock(false);
+});
 </script>

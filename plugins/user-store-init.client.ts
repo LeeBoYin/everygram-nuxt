@@ -14,7 +14,7 @@ export default defineNuxtPlugin((nuxtApp) => {
             .handleGoogleRedirectResult()
             .then((signedInFromRedirect) => {
                 if (signedInFromRedirect && route.path === '/') {
-                    navigateTo('/trips', { replace: true });
+                    navigateTo('/gears', { replace: true });
                 }
             })
             .catch((error) => {

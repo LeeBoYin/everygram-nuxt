@@ -1,7 +1,35 @@
 <template>
     <div class="flex flex-col gap-8">
         <template v-if="isFetchingTrips || trips.length > 0">
-            <SectionTitleBar>
+            <UserPageMobileHeader>
+                <template #subtitle>
+                    <div class="text-sm text-color-light tabular-nums">
+                        {{
+                            $t(
+                                'INFO_TRIP_NUM',
+                                { num: trips.length },
+                                trips.length,
+                            )
+                        }}
+                    </div>
+                </template>
+                <template #actions>
+                    <UButton
+                        color="secondary"
+                        variant="soft"
+                        size="lg"
+                        square
+                        class="rounded-full"
+                        icon="i-material-symbols-light-add-rounded"
+                        :aria-label="$t('ACTION_CREATE_TRIP')"
+                        @click="onCreateTrip"
+                    />
+                </template>
+            </UserPageMobileHeader>
+            <SectionTitleBar
+                class="hidden lg:flex lg:sticky lg:z-20 lg:bg-surface-ground/95 lg:backdrop-blur-sm lg:py-3 lg:-my-3"
+                style="top: var(--app-header-height)"
+            >
                 <div class="text-base text-color-light tabular-nums">
                     {{
                         $t('INFO_TRIP_NUM', { num: trips.length }, trips.length)
@@ -11,11 +39,7 @@
                     color="secondary"
                     size="lg"
                     icon="i-material-symbols-light-add-rounded"
-                    :label="
-                        isLargeScreen
-                            ? $t('ACTION_CREATE_TRIP')
-                            : $t('ACTION_CREATE')
-                    "
+                    :label="$t('ACTION_CREATE_TRIP')"
                     @click="onCreateTrip"
                 />
             </SectionTitleBar>

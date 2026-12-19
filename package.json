@@ -16,6 +16,7 @@
         "test:rules": "firebase emulators:exec --only firestore --project demo-everygram \"node --test tests/*.test.mjs\"",
         "test:functions": "node scripts/emulators.mjs \"node --test --test-concurrency=1 tests/functions/*.mjs\"",
         "test:e2e:public": "playwright test tests/e2e/public-ssr.spec.ts",
+        "test:e2e:a11y": "playwright test tests/e2e/a11y.spec.ts",
         "test:e2e": "REQUIRE_EMULATOR=true node scripts/emulators.mjs \"npx playwright test\"",
         "emulator": "node scripts/emulators.mjs",
         "dev:emulator": "NUXT_PUBLIC_USE_EMULATOR=true nuxt dev",
@@ -23,6 +24,7 @@
         "deploy-rules": "firebase deploy --only firestore:rules,storage"
     },
     "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
         "@firebase/rules-unit-testing": "^6.0.0",
         "@nuxt/fonts": "^1.2.2",
         "@nuxtjs/i18n": "^10.8.0",

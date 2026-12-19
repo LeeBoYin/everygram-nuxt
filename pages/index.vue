@@ -200,7 +200,7 @@ const redirectStandaloneUser = async () => {
     }
     const authUser = await waitForAuthReady();
     if (authUser) {
-        navigateTo('/trips', { replace: true });
+        navigateTo('/gears', { replace: true });
     }
 };
 
@@ -246,7 +246,7 @@ useSeoMeta({
     --sticky-header-offset: 0px;
 }
 
-// deco images
+/* deco images */
 @media (min-width: $lg) {
     .intro-description,
     .key-feature-1,
@@ -270,21 +270,24 @@ useSeoMeta({
     }
     .intro-description::before {
         background:
-            url(/image/deco-poles.png) no-repeat 40px center / 100px,
-            url(/image/deco-silverware.png) no-repeat right 40px center / 100px;
+            url('/image/deco-poles.png') no-repeat 40px center / 100px,
+            url('/image/deco-silverware.png') no-repeat right 40px center /
+                100px;
     }
     .key-feature-1::before {
-        background: url(/image/deco-merinohat.png) no-repeat left bottom 120px /
-            120px;
+        background: url('/image/deco-merinohat.png') no-repeat left bottom
+            120px / 120px;
     }
     .key-feature-2::before {
-        background: url(/image/deco-sacks.png) no-repeat right top 120px / 120px;
+        background: url('/image/deco-sacks.png') no-repeat right top 120px /
+            120px;
     }
     .key-feature-3::before {
-        background: url(/image/deco-hat.png) no-repeat left bottom 80px / 120px;
+        background: url('/image/deco-hat.png') no-repeat left bottom 80px /
+            120px;
     }
     .are-you-ready::before {
-        background: url(/image/deco-socks.png) no-repeat right 120px bottom /
+        background: url('/image/deco-socks.png') no-repeat right 120px bottom /
             120px;
     }
 }

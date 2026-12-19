@@ -66,8 +66,9 @@
 :root {
     color-scheme: light;
     --font-family:
-        'Lato', 'SF Pro', 'SF Pro Display', 'Helvetica Neue', 'Helvetica',
-        'PingFang TC', 'Noto Sans TC', 'Arial', 'Microsoft YaHei', sans-serif;
+        -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display',
+        'PingFang TC', 'Hiragino Sans', 'Noto Sans TC', 'Helvetica Neue',
+        'Segoe UI', Roboto, Arial, 'Microsoft YaHei', sans-serif;
     /* Warm-tinted text hierarchy */
     --text-color: #2b2622;
     --text-color-light: #665f58;
@@ -221,4 +222,7 @@ svg.iconify[class*='material-symbols-light'] path {
 
 @utility animate-eg-skeleton {
     animation: eg-skeleton-pulse 1.6s ease-in-out infinite;
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
 }

@@ -54,7 +54,7 @@ const emit = defineEmits<{
 @import '~/assets/theme/_breakpoints.scss';
 
 .hero {
-    background-color: var(--color-eg-brown-400);
+    background-color: var(--color-eg-brown-500);
     height: 600px;
     &__img {
         background-image: url(/image/home-hero-1x.jpg);

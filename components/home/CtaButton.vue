@@ -30,7 +30,7 @@
         />
     </template>
     <template v-else>
-        <NuxtLink to="/trips">
+        <NuxtLink to="/gears">
             <UButton
                 :color="buttonColor"
                 :size="size"

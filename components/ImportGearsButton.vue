@@ -15,11 +15,12 @@
         <UButton
             type="button"
             color="neutral"
-            variant="outline"
-            size="lg"
+            :variant="variant"
+            :size="size"
             icon="i-material-symbols-light-upload-rounded"
             :square="type !== 'text'"
             :label="type === 'text' ? $t('ACTION_IMPORT_GEARS') : undefined"
+            :aria-label="$t('ACTION_IMPORT_GEARS')"
             aria-haspopup="true"
             @click="isOpenBottomMenu = true"
         />
@@ -36,9 +37,17 @@
 </template>
 
 <script lang="ts" setup>
-defineProps<{
-    type: 'text' | 'icon';
-}>();
+withDefaults(
+    defineProps<{
+        type: 'text' | 'icon';
+        variant?: 'outline' | 'ghost' | 'soft';
+        size?: 'sm' | 'md' | 'lg';
+    }>(),
+    {
+        variant: 'outline',
+        size: 'lg',
+    },
+);
 
 const isOpenImportGearsDialog = ref<boolean>(false);
 const { isLargeScreen } = useDeviceMeta();

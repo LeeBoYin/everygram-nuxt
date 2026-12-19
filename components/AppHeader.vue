@@ -3,14 +3,17 @@
         :class="[
             'app-header top-0 w-full',
             {
-                'bg-surface-card border-b border-surface-border': !colorReverse,
+                'bg-surface-card border-b border-surface-border':
+                    !colorReverse && !seamlessMobile,
+                'bg-surface-ground lg:bg-surface-card lg:border-b lg:border-surface-border':
+                    !colorReverse && seamlessMobile,
             },
         ]"
     >
         <div class="app-header__left">
             <slot name="left">
                 <!-- default show logo -->
-                <NuxtLink :to="user ? '/trips' : '/'" class="flex items-center">
+                <NuxtLink :to="user ? '/gears' : '/'" class="flex items-center">
                     <img
                         class="app-header__logo h-5 lg:h-6 w-auto"
                         :src="
@@ -38,6 +41,7 @@
 <script setup lang="ts">
 const props = defineProps<{
     colorReverse?: boolean;
+    seamlessMobile?: boolean;
 }>();
 const userStore = useUserStore();
 const { user } = storeToRefs(userStore);
@@ -69,6 +73,7 @@ const { user } = storeToRefs(userStore);
     &__navigation {
         display: flex;
         justify-content: center;
+        min-width: 0;
     }
     &__actions {
         justify-content: flex-end;
