@@ -18,7 +18,7 @@ export default function () {
             confirm.require({
                 message,
                 header,
-                icon: 'pi pi-exclamation-triangle',
+                icon: 'i-material-symbols-light-warning-outline-rounded',
                 acceptColor: 'error',
                 acceptVariant: 'outline',
                 rejectLabel: i18n.t('ACTION_CANCEL'),

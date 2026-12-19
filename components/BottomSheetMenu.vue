@@ -10,14 +10,9 @@
                 @click="onItemClick(item)"
             >
                 <UIcon
-                    v-if="item.icon && item.icon.startsWith('i-')"
+                    v-if="item.icon"
                     :name="item.icon"
                     class="size-5 text-color-lighter shrink-0"
-                />
-                <i
-                    v-else-if="item.icon"
-                    :class="item.icon"
-                    class="shrink-0 text-color-lighter"
                 />
                 <span>{{ item.label }}</span>
             </button>
@@ -33,14 +28,9 @@
                 @click="onItemClick(item)"
             >
                 <UIcon
-                    v-if="item.icon && item.icon.startsWith('i-')"
+                    v-if="item.icon"
                     :name="item.icon"
                     class="size-5 text-color-lighter shrink-0"
-                />
-                <i
-                    v-else-if="item.icon"
-                    :class="item.icon"
-                    class="shrink-0 text-color-lighter"
                 />
                 <span>{{ item.label }}</span>
             </button>
@@ -59,11 +49,10 @@
                 @click="onItemClick(item)"
             >
                 <UIcon
-                    v-if="item.icon && item.icon.startsWith('i-')"
+                    v-if="item.icon"
                     :name="item.icon"
                     class="size-5 opacity-80 shrink-0"
                 />
-                <i v-else-if="item.icon" :class="item.icon" class="shrink-0" />
                 <span>{{ item.label }}</span>
             </button>
         </div>

@@ -7,10 +7,9 @@
         variant="ghost"
         size="sm"
         square
+        icon="i-material-symbols-light-menu-rounded"
         class="rounded-full"
-    >
-        <i class="pi pi-bars" />
-    </UButton>
+    />
     <USlideover v-model:open="isOpen" side="right">
         <template #header>
             <div class="user-menu flex gap-2 items-center">
@@ -49,14 +48,9 @@
                                 },
                             ]"
                             :label="$t('PAGE_TRIPS')"
+                            icon="i-material-symbols-light-landscape-outline-rounded"
                             variant="ghost"
-                        >
-                            <template #leading>
-                                <span class="material-symbols-outlined mr-1"
-                                    >landscape</span
-                                >
-                            </template>
-                        </UButton>
+                        />
                     </NuxtLink>
                     <NuxtLink
                         to="/gears"
@@ -77,14 +71,9 @@
                                 },
                             ]"
                             :label="$t('PAGE_GEARS')"
+                            icon="i-material-symbols-light-category-outline-rounded"
                             variant="ghost"
-                        >
-                            <template #leading>
-                                <span class="material-symbols-outlined mr-1"
-                                    >category</span
-                                >
-                            </template>
-                        </UButton>
+                        />
                     </NuxtLink>
                 </div>
                 <div class="flex flex-col gap-2">
@@ -96,27 +85,21 @@
                             })
                         "
                         variant="ghost"
+                        icon="i-material-symbols-light-translate-rounded"
                         @click="
                             () => {
                                 isOpenLocaleMenu = true;
                                 isOpen = false;
                             }
                         "
-                    >
-                        <template #leading>
-                            <i class="pi pi-language" />
-                        </template>
-                    </UButton>
+                    />
                     <UButton
                         :class="['justify-start', 'user-mobile-menu__button']"
                         :label="$t('ACTION_SIGN_OUT')"
                         variant="ghost"
+                        icon="i-material-symbols-light-logout-rounded"
                         @click="onSignOut"
-                    >
-                        <template #leading>
-                            <i class="pi pi-sign-out" />
-                        </template>
-                    </UButton>
+                    />
                 </div>
             </div>
         </template>

@@ -26,11 +26,6 @@
                                 : 'text-color-lighter group-data-highlighted:text-color-light',
                         ]"
                     />
-                    <i
-                        v-else-if="item.piIcon"
-                        :class="item.piIcon"
-                        class="shrink-0 size-4 flex items-center justify-center text-color-lighter"
-                    />
                 </template>
             </UDropdownMenu>
         </div>
@@ -81,17 +76,14 @@ const buttonSize = computed(() =>
     props.size === 'large' ? 'lg' : props.size === 'small' ? 'sm' : 'md',
 );
 
-const triggerIconName = computed(() => {
-    if (props.icon && props.icon.startsWith('i-')) return props.icon;
-    return 'i-material-symbols-light-more-vert';
-});
+const triggerIconName = computed(
+    () => props.icon || 'i-material-symbols-light-more-vert',
+);
 
 const dropdownItems = computed(() => {
     const mapItem = (item: AppMenuItem) => ({
         label: item.label,
-        icon: item.icon?.startsWith('i-') ? item.icon : undefined,
-        piIcon:
-            item.icon && !item.icon.startsWith('i-') ? item.icon : undefined,
+        icon: item.icon,
         color: item.color,
         onSelect: () => item.command?.(),
     });

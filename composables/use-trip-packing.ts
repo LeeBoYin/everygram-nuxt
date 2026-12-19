@@ -160,7 +160,7 @@ export function useTripPacking(
         confirm.require({
             message: i18n.t('MESSAGE_CONFIRM_RESET_PACKING'),
             header: i18n.t('ACTION_RESET_PACKING'),
-            icon: 'pi pi-exclamation-triangle',
+            icon: 'i-material-symbols-light-warning-outline-rounded',
             acceptColor: 'error',
             acceptVariant: 'outline',
             rejectLabel: i18n.t('ACTION_CANCEL'),
