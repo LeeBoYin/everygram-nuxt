@@ -1,5 +1,20 @@
 <!-- A dedicated packing checklist page for a trip -->
 <template>
+    <SubPageAppHeader v-if="trip">
+        <template #navigation>
+            <div
+                :class="[
+                    'text-base font-semibold text-color truncate px-1 transition-all duration-200',
+                    isPastTitle
+                        ? 'opacity-100 translate-y-0'
+                        : 'opacity-0 translate-y-1 pointer-events-none',
+                ]"
+                :aria-hidden="!isPastTitle"
+            >
+                {{ trip.title }}
+            </div>
+        </template>
+    </SubPageAppHeader>
     <div v-if="trip" class="trip-packing-page flex flex-col gap-6">
         <!-- header -->
         <div class="flex flex-col gap-1.5 pt-2">
@@ -10,7 +25,7 @@
                 />
                 <span>{{ $t('LABEL_PACKING_CHECKLIST') }}</span>
             </div>
-            <h1 class="text-2xl font-semibold text-color">
+            <h1 ref="titleRef" class="text-2xl font-semibold text-color">
                 {{ trip.title }}
             </h1>
             <TripDate :trip="trip" class="mt-1" />
@@ -203,6 +218,8 @@ const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 const i18n = useI18n();
 const route = useRoute();
+const titleRef = ref<HTMLElement | null>(null);
+const { isPast: isPastTitle } = useScrollPastElement(titleRef);
 
 const tripId = computed(() => route.params.id as string);
 const trip = computed(() =>

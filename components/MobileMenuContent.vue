@@ -13,7 +13,7 @@
                 class="font-semibold text-base"
             />
             <UIcon
-                name="i-material-symbols-light-settings-outline-rounded"
+                name="i-material-symbols-light-edit-outline-rounded"
                 class="size-5 text-color-lighter shrink-0"
             />
         </button>
@@ -134,10 +134,14 @@
             to="https://docs.google.com/forms/d/e/1FAIpQLSdYyYfy1i7yfBjf-KrqlpD97UVxxtMrAqEyBlRoqWb3INEgeg/viewform"
             target="_blank"
             rel="noopener"
-            class="flex items-center w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors"
+            class="flex items-center gap-1.5 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors"
             @click="onClickFeedback"
         >
-            {{ $t('ACTION_FEEDBACK') }}
+            <span>{{ $t('ACTION_FEEDBACK') }}</span>
+            <UIcon
+                name="i-material-symbols-light-open-in-new-rounded"
+                class="size-4 text-color-lighter shrink-0"
+            />
         </NuxtLink>
         <div class="flex items-center gap-1 px-1 pt-1">
             <NuxtLink

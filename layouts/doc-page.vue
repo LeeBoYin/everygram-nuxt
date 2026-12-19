@@ -1,6 +1,6 @@
 <template>
     <div :class="{ 'doc-page--header-hidden': !isNavVisible }">
-        <AppHeader class="sticky doc-page__header">
+        <AppHeader class="sticky doc-page__header" seamless-mobile>
             <template #left>
                 <NuxtLink
                     :to="user ? '/trips' : '/'"
@@ -18,9 +18,11 @@
                     @click="hasLastVisited && $router.back()"
                 >
                     <UButton
-                        :label="$t('ACTION_BACK')"
                         color="neutral"
                         variant="ghost"
+                        size="lg"
+                        square
+                        :aria-label="$t('ACTION_BACK')"
                         icon="i-material-symbols-light-arrow-back-rounded"
                     />
                 </NuxtLink>

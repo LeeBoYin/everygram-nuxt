@@ -1,12 +1,22 @@
 <template>
     <div :class="{ 'sub-page--header-hidden': !isNavVisible }">
-        <AppHeader class="sticky sub-page__header">
+        <AppHeader class="sticky sub-page__header" seamless-mobile>
         <template #left>
             <NuxtLink
                 :to="shouldUseHistoryBack ? undefined : backButton.parent"
                 @click="shouldUseHistoryBack && $router.back()"
             >
                 <UButton
+                    class="lg:hidden"
+                    color="neutral"
+                    variant="ghost"
+                    size="lg"
+                    square
+                    :aria-label="backButton.label"
+                    icon="i-material-symbols-light-arrow-back-rounded"
+                />
+                <UButton
+                    class="hidden lg:inline-flex"
                     :label="backButton.label"
                     color="neutral"
                     variant="ghost"
@@ -15,13 +25,19 @@
             </NuxtLink>
         </template>
         <template #navigation>
-            <div id="app-header-navigation-slot"></div>
+            <div
+                id="app-header-navigation-slot"
+                class="min-w-0 max-w-full flex items-center justify-center"
+            ></div>
         </template>
         <template #actions>
             <UserMenu />
         </template>
         <template #mobile-actions>
-            <div id="app-header-mobile-actions-slot"></div>
+            <div
+                id="app-header-mobile-actions-slot"
+                class="min-w-9 flex items-center justify-end"
+            ></div>
         </template>
     </AppHeader>
     <div class="page-container">
