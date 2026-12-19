@@ -10,13 +10,13 @@
             :aria-label="tab.label"
             :aria-current="tab.active ? 'page' : undefined"
             :class="[
-                'flex items-center justify-center size-11 rounded-xl transition-colors',
+                'flex items-center justify-center w-16 h-12 rounded-full transition-colors',
                 tab.active
-                    ? 'bg-eg-brown-200/75 text-eg-brown-800 dark:bg-[#c4b299]/18 dark:text-[#c4b299]'
-                    : 'text-color-light hover:text-color hover:bg-eg-brown-200/40 dark:hover:bg-surface-hover',
+                    ? 'bg-primary text-[var(--primary-color-text)]'
+                    : 'text-color-light hover:text-color hover:bg-eg-brown-200/50 dark:hover:bg-surface-hover',
             ]"
         >
-            <UIcon :name="tab.icon" class="size-6 shrink-0" />
+            <UIcon :name="tab.icon" class="size-[26px] shrink-0" />
         </NuxtLink>
     </div>
     <div v-else class="user-nav-buttons flex gap-1.5">

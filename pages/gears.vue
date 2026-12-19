@@ -17,9 +17,8 @@
                 <UButton
                     :color="isMobileSearchActive ? 'primary' : 'neutral'"
                     :variant="isMobileSearchActive ? 'soft' : 'ghost'"
-                    size="md"
+                    size="lg"
                     square
-                    class="rounded-full"
                     icon="i-material-symbols-light-search-rounded"
                     :aria-label="$t('ACTION_SEARCH_GEARS')"
                     :aria-expanded="isMobileSearchActive"
@@ -29,17 +28,17 @@
                     <UButton
                         color="neutral"
                         variant="ghost"
-                        size="md"
+                        size="lg"
                         square
                         icon="i-material-symbols-light-archive-outline-rounded"
                         :aria-label="$t('ACTION_VIEW_ARCHIVES')"
                     />
                 </NuxtLink>
-                <ImportGearsButton type="icon" variant="ghost" size="md" />
+                <ImportGearsButton type="icon" variant="ghost" size="lg" />
                 <UButton
                     color="secondary"
                     variant="soft"
-                    size="md"
+                    size="lg"
                     square
                     class="rounded-full"
                     icon="i-material-symbols-light-add-rounded"

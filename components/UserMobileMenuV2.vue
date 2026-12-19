@@ -5,7 +5,7 @@
         @click="isOpenUserMenu = !isOpenUserMenu"
         aria-haspopup="true"
         aria-label="Menu"
-        class="appearance-none border-0 bg-transparent cursor-pointer p-0 flex items-center"
+        class="appearance-none border-0 bg-transparent cursor-pointer p-0 size-11 flex items-center justify-center rounded-full"
     >
         <UserAvatar :user="userInfo" avatarSize="sm" />
     </button>

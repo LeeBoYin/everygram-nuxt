@@ -57,16 +57,17 @@
         <!-- mobile floating bottom tab bar -->
         <nav
             aria-label="Mobile Navigation"
+            :inert="!isNavVisible || undefined"
             :class="[
-                'lg:hidden fixed bottom-2 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ease-out',
+                'lg:hidden fixed left-1/2 -translate-x-1/2 z-40 will-change-transform transition-all duration-300 ease-out',
                 isNavVisible
                     ? 'translate-y-0 opacity-100'
                     : 'translate-y-14 opacity-0 pointer-events-none',
             ]"
-            style="margin-bottom: env(safe-area-inset-bottom, 0px)"
+            style="bottom: max(env(safe-area-inset-bottom, 0px), 0.75rem)"
         >
             <div
-                class="surface-glass border border-surface-border rounded-2xl shadow-[0_2px_6px_rgba(61,53,45,0.08)] p-1.5"
+                class="surface-glass border border-surface-border rounded-full shadow-[0_4px_16px_rgba(61,53,45,0.12)] p-1.5"
             >
                 <UserNavButtons variant="mobile-dock" />
             </div>

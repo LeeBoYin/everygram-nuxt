@@ -17,7 +17,7 @@
                     <UButton
                         color="secondary"
                         variant="soft"
-                        size="md"
+                        size="lg"
                         square
                         class="rounded-full"
                         icon="i-material-symbols-light-add-rounded"

@@ -27,7 +27,7 @@ useHead({
         },
         {
             name: 'theme-color',
-            content: () => (colorMode.value === 'dark' ? '#221f1c' : '#ffffff'),
+            content: () => (colorMode.value === 'dark' ? '#141210' : '#f7f6f3'),
         },
     ],
 });

@@ -23,6 +23,8 @@
     html {
         background-color: var(--app-background-color);
         min-height: 100%;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -33,6 +35,48 @@
         min-height: 100%;
         background-color: var(--app-background-color);
         color: var(--text-color);
+        touch-action: manipulation;
+    }
+
+    /* Prevent accidental text selection & iOS callout on interactive UI chrome */
+    button,
+    [role='button'],
+    header,
+    nav {
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+    }
+
+    a[href]:not([target='_blank']) {
+        -webkit-touch-callout: none;
+    }
+
+    button img,
+    a[href]:not([target='_blank']) img {
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+    }
+
+    /* Prevent iOS Safari auto-zoom on form fields (< 16px triggers zoom) */
+    @media (max-width: 1023px) {
+        input:not([type='checkbox']):not([type='radio']),
+        textarea,
+        select {
+            font-size: max(16px, 1rem);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+        }
     }
 
     h1,

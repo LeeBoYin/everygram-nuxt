@@ -36,7 +36,7 @@
         <template #mobile-actions>
             <div
                 id="app-header-mobile-actions-slot"
-                class="min-w-9 flex items-center justify-end"
+                class="min-w-11 flex items-center justify-end"
             ></div>
         </template>
     </AppHeader>

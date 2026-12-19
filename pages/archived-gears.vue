@@ -19,7 +19,9 @@
         <div class="col-span-12 lg:col-span-10 lg:col-start-2">
             <div class="flex flex-col gap-2 lg:gap-4">
                 <!-- header -->
-                <div class="pt-1 pb-3 flex flex-col gap-1">
+                <div
+                    class="pt-1 pb-3 flex items-baseline justify-between gap-3"
+                >
                     <h1
                         ref="titleRef"
                         class="text-2xl font-bold text-color tracking-tight"
@@ -28,8 +30,7 @@
                     </h1>
                     <GearNum
                         :num="archivedGears.length"
-                        :lang-key="'INFO_ARCHIVED_GEAR_NUM'"
-                        class="text-sm lg:text-base tabular-nums"
+                        class="text-sm lg:text-base tabular-nums shrink-0"
                     />
                 </div>
                 <!-- archived gears list -->

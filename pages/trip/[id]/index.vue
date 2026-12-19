@@ -15,17 +15,16 @@
             </div>
         </template>
         <template #mobile-actions>
-            <div class="flex gap-2">
+            <div class="flex gap-1">
                 <TripShareButton
                     text
-                    rounded
-                    size="small"
+                    size="large"
                     severity="contrast"
                     :trip="trip"
                 />
                 <MoreActionsMenuButton
                     text
-                    size="small"
+                    size="large"
                     :items="moreActionsMenuItems"
                 />
             </div>
