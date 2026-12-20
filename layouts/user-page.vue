@@ -37,7 +37,7 @@
                 ></div>
             </template>
         </AppHeader>
-        <div class="page-container pb-24 lg:pb-0">
+        <div class="page-container pb-[94px] lg:pb-0">
             <OfflineEmptyState v-if="navigatedWhileOffline" />
             <template v-else>
                 <!-- Mobile iOS-style Large Title -->
@@ -62,12 +62,9 @@
             aria-label="Mobile Navigation"
             :inert="!isDockVisible || undefined"
             :class="[
-                'lg:hidden fixed left-1/2 -translate-x-1/2 z-40 will-change-transform transition-all duration-300 ease-out',
-                isDockVisible
-                    ? 'translate-y-0 opacity-100'
-                    : 'translate-y-14 opacity-0 pointer-events-none',
+                'user-page__mobile-dock lg:hidden z-40',
+                { 'user-page__mobile-dock--hidden': !isDockVisible },
             ]"
-            style="bottom: max(env(safe-area-inset-bottom, 0px), 0.75rem)"
         >
             <div
                 class="surface-glass border border-surface-border rounded-full shadow-[0_4px_16px_rgba(61,53,45,0.12)] p-1.5"
@@ -136,5 +133,27 @@ onBeforeUnmount(() => {
     .user-page--header-hidden {
         --sticky-header-offset: 0px;
     }
+}
+
+.user-page__mobile-dock {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    margin-inline: auto;
+    width: fit-content;
+    max-width: calc(100vw - 32px);
+    border-radius: 9999px;
+    translate: 0 0;
+    will-change: translate;
+    transition:
+        translate 300ms ease-out,
+        opacity 300ms ease-out;
+}
+
+.user-page__mobile-dock--hidden {
+    translate: 0 calc(100% + 16px + env(safe-area-inset-bottom, 0px));
+    opacity: 0;
+    pointer-events: none;
 }
 </style>
