@@ -9,6 +9,7 @@ const getRouteDepth = (name: string | symbol | null | undefined): number => {
         case 'menu':
             return 1;
         case 'trip-id':
+        case 'trip-share-id':
         case 'archived-gears':
         case 'gears-editor':
         case 'import-gears-from-lighterpack':
@@ -57,9 +58,13 @@ export default defineNuxtPlugin(() => {
                 (to.meta.layout || 'default');
             layoutTransition.value = layoutChanged ? slide : false;
             pageTransition.value = layoutChanged ? false : slide;
+            to.meta.layoutTransition = layoutChanged ? slide : false;
+            to.meta.pageTransition = layoutChanged ? false : slide;
         } else {
             layoutTransition.value = false;
             pageTransition.value = false;
+            to.meta.layoutTransition = false;
+            to.meta.pageTransition = false;
         }
     });
 });

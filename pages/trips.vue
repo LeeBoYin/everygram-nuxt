@@ -108,6 +108,13 @@ definePageMeta({
     layout: 'user-page',
 });
 
+const route = useRoute();
+// Existing iOS home screen installs created when start_url was `/trips?source=pwa`
+// never update their cached start_url; forward cold PWA launches to `/gears`.
+if (import.meta.client && route.query.source === 'pwa') {
+    navigateTo('/gears', { replace: true });
+}
+
 const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 const userTripsStore = useUserTripsStore();

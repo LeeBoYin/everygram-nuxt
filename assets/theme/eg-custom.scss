@@ -23,8 +23,15 @@
     html {
         background-color: var(--app-background-color);
         min-height: 100%;
+        overflow-x: clip;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
+    }
+
+    @supports (font: -apple-system-body) {
+        html {
+            font: -apple-system-body;
+        }
     }
 
     body {
@@ -33,9 +40,17 @@
         -moz-osx-font-smoothing: grayscale;
         margin: 0;
         min-height: 100%;
+        overflow-x: clip;
         background-color: var(--app-background-color);
         color: var(--text-color);
         touch-action: manipulation;
+    }
+
+    @media (display-mode: standalone) {
+        html,
+        body {
+            touch-action: pan-x pan-y;
+        }
     }
 
     /* Prevent accidental text selection & iOS callout on interactive UI chrome */
@@ -156,22 +171,20 @@
     }
 }
 
-/* Mobile sub-page slide-in transition (transform + opacity only) */
+/* Mobile sub-page right-to-left push transition (transform + opacity only) */
 .eg-slide-in-enter-active {
-    transition:
-        transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 200ms ease-out;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
 }
 .eg-slide-in-leave-active {
     transition:
-        transform 120ms ease-in,
-        opacity 120ms ease-in;
+        transform 90ms ease-in,
+        opacity 90ms ease-in;
 }
 .eg-slide-in-enter-from {
-    transform: translateX(64px);
-    opacity: 0;
+    transform: translateX(100%);
 }
 .eg-slide-in-leave-to {
-    transform: translateX(-20px);
+    transform: translateX(-16px);
     opacity: 0;
 }
