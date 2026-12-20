@@ -1,108 +1,115 @@
 <template>
     <div v-if="tripShare" class="pb-24 lg:pb-0">
         <TripPageLayout>
-        <template #header>
-            <TripHeader :trip="tripShare">
-                <template #actions>
-                    <div class="flex items-center gap-2">
-                        <TripShareOwnerLabel
-                            :tripShare="tripShare"
-                            :displayName="isOwnerViewing ? $t('LABEL_YOU') : ''"
-                        />
-                        <template v-if="isOwnerViewing">
-                            <VerticalSeparatorLine class="text-color-lighter" />
-                            <NuxtLink
-                                :to="`/trip/${tripId}`"
-                                class="inline-flex items-center gap-1 text-eg-blue-700 dark:text-[#9eb2c9] hover:underline"
-                                target="_blank"
-                            >
-                                <span>{{ $t('ACTION_EDIT') }}</span>
-                                <UIcon
-                                    name="i-material-symbols-light-open-in-new-rounded"
-                                    class="size-4"
+            <template #header>
+                <TripHeader :trip="tripShare">
+                    <template #actions>
+                        <div class="flex items-center gap-2">
+                            <TripShareOwnerLabel
+                                :tripShare="tripShare"
+                                :displayName="
+                                    isOwnerViewing ? $t('LABEL_YOU') : ''
+                                "
+                            />
+                            <template v-if="isOwnerViewing">
+                                <VerticalSeparatorLine
+                                    class="text-color-lighter"
                                 />
-                            </NuxtLink>
-                        </template>
-                    </div>
-                </template>
-            </TripHeader>
-        </template>
-        <template #side>
-            <TripWeightInfo
-                :gears="gearsInTrip"
-                :wornGears="wornGearsInTrip"
-                :consumables="consumablesInTrip"
-            />
-            <NuxtLink
-                to="/"
-                class="hidden lg:block w-full mt-4"
-                @click="
-                    () =>
-                        analyticsUtils.log(
-                            constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
-                            { trip_id: tripShare?.id, page_name: 'trip-share' },
-                        )
-                "
-            >
-                <UButton
-                    color="secondary"
-                    trailing
-                    icon="i-material-symbols-light-arrow-forward-rounded"
-                    :label="$t('ACTION_CREATE_YOUR_GEAR_LIST')"
-                    class="w-full justify-center"
+                                <NuxtLink
+                                    :to="`/trip/${tripId}`"
+                                    class="inline-flex items-center gap-1 text-eg-blue-700 dark:text-[#9eb2c9] hover:underline"
+                                    target="_blank"
+                                >
+                                    <span>{{ $t('ACTION_EDIT') }}</span>
+                                    <UIcon
+                                        name="i-material-symbols-light-open-in-new-rounded"
+                                        class="size-4"
+                                    />
+                                </NuxtLink>
+                            </template>
+                        </div>
+                    </template>
+                </TripHeader>
+            </template>
+            <template #side>
+                <TripWeightInfo
+                    :gears="gearsInTrip"
+                    :wornGears="wornGearsInTrip"
+                    :consumables="consumablesInTrip"
                 />
-            </NuxtLink>
-        </template>
-        <template #main>
-            <!-- base gears -->
-            <TripGearSection :title="$t('LABEL_BASE')" :gears="gearsInTrip">
-                <template #header-actions>
-                    <div class="text-lg font-bold">
-                        {{ formatWeight(gearsWeight) }}
-                    </div>
-                </template>
-                <template #category-body="{ gears }">
-                    <div class="lg:pl-12">
-                        <GearDataTable :gears="gears" :hasQuantity="true" />
-                    </div>
-                </template>
-            </TripGearSection>
+                <NuxtLink
+                    to="/"
+                    class="hidden lg:block w-full mt-4"
+                    @click="
+                        () =>
+                            analyticsUtils.log(
+                                constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
+                                {
+                                    trip_id: tripShare?.id,
+                                    page_name: 'trip-share',
+                                },
+                            )
+                    "
+                >
+                    <UButton
+                        color="secondary"
+                        trailing
+                        icon="i-material-symbols-light-arrow-forward-rounded"
+                        :label="$t('ACTION_CREATE_YOUR_GEAR_LIST')"
+                        class="w-full justify-center"
+                    />
+                </NuxtLink>
+            </template>
+            <template #main>
+                <!-- base gears -->
+                <TripGearSection :title="$t('LABEL_BASE')" :gears="gearsInTrip">
+                    <template #header-actions>
+                        <div class="text-lg font-bold">
+                            {{ formatWeight(gearsWeight) }}
+                        </div>
+                    </template>
+                    <template #category-body="{ gears }">
+                        <div class="lg:pl-12">
+                            <GearDataTable :gears="gears" :hasQuantity="true" />
+                        </div>
+                    </template>
+                </TripGearSection>
 
-            <!-- comsumables -->
-            <TripConsumableSection
-                :title="$t('LABEL_CONSUMABLES')"
-                :consumables="consumablesInTrip"
-            >
-                <template #header-actions>
-                    <div class="text-lg font-bold">
-                        {{ formatWeight(consumablesWeight) }}
-                    </div>
-                </template>
-                <template #category-body="{ consumables }">
-                    <div class="lg:pl-12">
-                        <ConsumableDataTable :consumables="consumables" />
-                    </div>
-                </template>
-            </TripConsumableSection>
+                <!-- comsumables -->
+                <TripConsumableSection
+                    :title="$t('LABEL_CONSUMABLES')"
+                    :consumables="consumablesInTrip"
+                >
+                    <template #header-actions>
+                        <div class="text-lg font-bold">
+                            {{ formatWeight(consumablesWeight) }}
+                        </div>
+                    </template>
+                    <template #category-body="{ consumables }">
+                        <div class="lg:pl-12">
+                            <ConsumableDataTable :consumables="consumables" />
+                        </div>
+                    </template>
+                </TripConsumableSection>
 
-            <!-- worn gears -->
-            <TripGearSection
-                v-if="wornGearsInTrip.length > 0"
-                :title="$t('LABEL_WORN_GEARS')"
-                :gears="wornGearsInTrip"
-            >
-                <template #header-actions>
-                    <div class="text-lg font-bold">
-                        {{ formatWeight(wornGearsWeight) }}
-                    </div>
-                </template>
-                <template #category-body="{ gears }">
-                    <div class="lg:pl-12">
-                        <GearDataTable :gears="gears" :hasQuantity="true" />
-                    </div>
-                </template>
-            </TripGearSection>
-        </template>
+                <!-- worn gears -->
+                <TripGearSection
+                    v-if="wornGearsInTrip.length > 0"
+                    :title="$t('LABEL_WORN_GEARS')"
+                    :gears="wornGearsInTrip"
+                >
+                    <template #header-actions>
+                        <div class="text-lg font-bold">
+                            {{ formatWeight(wornGearsWeight) }}
+                        </div>
+                    </template>
+                    <template #category-body="{ gears }">
+                        <div class="lg:pl-12">
+                            <GearDataTable :gears="gears" :hasQuantity="true" />
+                        </div>
+                    </template>
+                </TripGearSection>
+            </template>
         </TripPageLayout>
     </div>
     <EmptyState
@@ -114,17 +121,19 @@
         <template #actions>
             <!-- back to home -->
             <NuxtLink to="/">
-                <UButton
-                    color="secondary"
-                    :label="$t('ACTION_BACK_TO_HOME')"
-                />
+                <UButton color="secondary" :label="$t('ACTION_BACK_TO_HOME')" />
             </NuxtLink>
         </template>
     </EmptyState>
+    <!--
+        Must stay narrower than 90% of the viewport: iOS Safari treats wider
+        fixed elements touching the bottom edge as a bottom bar and fills the
+        area behind its address bar with their color.
+    -->
     <div
         v-if="tripShare"
         :class="[
-            'lg:hidden fixed left-4 right-4 z-40 will-change-[translate] transition-[translate,opacity] duration-300 ease-out',
+            'lg:hidden fixed inset-x-[7%] z-40 will-change-[translate] transition-[translate,opacity] duration-300 ease-out',
             isNavVisible
                 ? 'translate-y-0 opacity-100'
                 : 'translate-y-[calc(100%+16px+env(safe-area-inset-bottom,0px))] opacity-0 pointer-events-none',

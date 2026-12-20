@@ -50,7 +50,10 @@ export default defineNuxtPlugin((nuxtApp) => {
                 else stop(el);
             },
             beforeUnmount: stop,
-            getSSRProps: () => ({}),
+            // start idle in SSR HTML too: Safari would otherwise record a header
+            // scrolled past the edge before hydration, and keep the block after
+            getSSRProps: ({ value }) =>
+                value === false ? {} : { [IDLE_ATTRIBUTE]: '' },
         },
     );
 });
