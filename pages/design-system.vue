@@ -669,7 +669,7 @@
                             >
                                 <UIcon
                                     :name="item.icon"
-                                    class="size-5 text-color-light shrink-0"
+                                    class="size-6 text-color-light shrink-0"
                                 />
                                 <div class="min-w-0">
                                     <div
@@ -1237,7 +1237,7 @@
                                 >
                                     <UIcon
                                         name="i-material-symbols-light-info-outline-rounded"
-                                        class="size-5 shrink-0"
+                                        class="size-6 shrink-0"
                                     />
                                     <span>Hover Tooltip（立即出現）</span>
                                 </span>
@@ -1311,7 +1311,7 @@
                                 >
                                     <UIcon
                                         name="i-material-symbols-light-edit-outline-rounded"
-                                        class="size-5 text-color-lighter shrink-0"
+                                        class="size-6 text-color-lighter shrink-0"
                                     />
                                     <span>編輯裝備</span>
                                 </button>
@@ -1322,7 +1322,7 @@
                                 >
                                     <UIcon
                                         name="i-material-symbols-light-archive-outline-rounded"
-                                        class="size-5 text-color-lighter shrink-0"
+                                        class="size-6 text-color-lighter shrink-0"
                                     />
                                     <span>封存裝備</span>
                                 </button>
@@ -1334,7 +1334,7 @@
                                 >
                                     <UIcon
                                         name="i-material-symbols-light-delete-outline-rounded"
-                                        class="size-5 opacity-75 shrink-0"
+                                        class="size-6 opacity-75 shrink-0"
                                     />
                                     <span>刪除裝備</span>
                                 </button>

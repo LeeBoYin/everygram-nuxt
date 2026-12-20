@@ -17,7 +17,7 @@
                     :size="
                         size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'lg'
                     "
-                    icon="i-material-symbols-light-share-outline"
+                    icon="i-material-symbols-light-ios-share-rounded"
                     :label="$t('ACTION_SHARE')"
                 />
                 <template #content>
@@ -39,7 +39,7 @@
                             : 'secondary'
                 "
                 :size="size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'lg'"
-                icon="i-material-symbols-light-share-outline"
+                icon="i-material-symbols-light-ios-share-rounded"
                 square
                 aria-haspopup="true"
                 @click="isOpenBottomMenu = true"

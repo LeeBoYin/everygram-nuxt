@@ -14,7 +14,7 @@
             />
             <UIcon
                 name="i-material-symbols-light-edit-outline-rounded"
-                class="size-5 text-color-lighter shrink-0"
+                class="size-6 text-color-lighter shrink-0"
             />
         </button>
         <button
@@ -30,7 +30,7 @@
                 >
                     <UIcon
                         name="i-material-symbols-light-person-outline-rounded"
-                        class="size-5"
+                        class="size-6"
                     />
                 </div>
                 <span class="font-semibold text-base text-color truncate">
@@ -39,7 +39,7 @@
             </div>
             <UIcon
                 name="i-material-symbols-light-chevron-right-rounded"
-                class="size-5 text-color-lighter shrink-0"
+                class="size-6 text-color-lighter shrink-0"
             />
         </button>
 
@@ -52,7 +52,7 @@
         >
             <UIcon
                 name="i-material-symbols-light-admin-panel-settings-outline-rounded"
-                class="size-5 text-color-lighter shrink-0"
+                class="size-6 text-color-lighter shrink-0"
             />
             <span>管理後台</span>
         </button>
@@ -65,7 +65,7 @@
         >
             <UIcon
                 name="i-material-symbols-light-translate-rounded"
-                class="size-5 text-color-lighter shrink-0"
+                class="size-6 text-color-lighter shrink-0"
             />
             <span>
                 {{
@@ -84,7 +84,7 @@
         >
             <UIcon
                 :name="currentThemeIcon"
-                class="size-5 text-color-lighter shrink-0"
+                class="size-6 text-color-lighter shrink-0"
             />
             <span>
                 {{
@@ -104,7 +104,7 @@
         >
             <UIcon
                 name="i-material-symbols-light-install-mobile-rounded"
-                class="size-5 text-color-lighter shrink-0"
+                class="size-6 text-color-lighter shrink-0"
             />
             <span>{{ $t('PWA_INSTALL_ACTION') }}</span>
         </button>
@@ -118,7 +118,7 @@
         >
             <UIcon
                 name="i-material-symbols-light-logout-rounded"
-                class="size-5 opacity-80 shrink-0"
+                class="size-6 opacity-80 shrink-0"
             />
             <span>{{ $t('ACTION_SIGN_OUT') }}</span>
         </button>

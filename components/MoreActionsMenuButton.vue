@@ -20,7 +20,7 @@
                         v-if="item.icon"
                         :name="item.icon"
                         :class="[
-                            'shrink-0 size-5 transition-colors',
+                            'shrink-0 size-6 transition-colors',
                             item.color === 'error'
                                 ? 'text-danger opacity-80'
                                 : 'text-color-lighter group-data-highlighted:text-color-light',

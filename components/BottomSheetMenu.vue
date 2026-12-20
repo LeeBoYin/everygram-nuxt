@@ -12,7 +12,7 @@
                 <UIcon
                     v-if="item.icon"
                     :name="item.icon"
-                    class="size-5 text-color-lighter shrink-0"
+                    class="size-6 text-color-lighter shrink-0"
                 />
                 <span>{{ item.label }}</span>
             </button>
@@ -30,7 +30,7 @@
                 <UIcon
                     v-if="item.icon"
                     :name="item.icon"
-                    class="size-5 text-color-lighter shrink-0"
+                    class="size-6 text-color-lighter shrink-0"
                 />
                 <span>{{ item.label }}</span>
             </button>
@@ -51,7 +51,7 @@
                 <UIcon
                     v-if="item.icon"
                     :name="item.icon"
-                    class="size-5 opacity-80 shrink-0"
+                    class="size-6 opacity-80 shrink-0"
                 />
                 <span>{{ item.label }}</span>
             </button>

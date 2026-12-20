@@ -62,7 +62,7 @@
                     >
                         <UIcon
                             name="i-material-symbols-light-ios-share-rounded"
-                            class="size-5 text-primary"
+                            class="size-6 text-primary"
                         />
                     </div>
                     <span>1. {{ $t('PWA_INSTALL_IOS_STEP_1') }}</span>
@@ -75,7 +75,7 @@
                     >
                         <UIcon
                             name="i-material-symbols-light-add-box-outline-rounded"
-                            class="size-5 text-primary"
+                            class="size-6 text-primary"
                         />
                     </div>
                     <span>2. {{ $t('PWA_INSTALL_IOS_STEP_2') }}</span>
@@ -88,7 +88,7 @@
                     >
                         <UIcon
                             name="i-material-symbols-light-check-rounded"
-                            class="size-5 text-primary"
+                            class="size-6 text-primary"
                         />
                     </div>
                     <span>3. {{ $t('PWA_INSTALL_IOS_STEP_3') }}</span>
@@ -105,7 +105,7 @@
                     >
                         <UIcon
                             name="i-material-symbols-light-more-vert"
-                            class="size-5 text-primary"
+                            class="size-6 text-primary"
                         />
                     </div>
                     <span>1. {{ $t('PWA_INSTALL_ANDROID_STEP_1') }}</span>
@@ -118,7 +118,7 @@
                     >
                         <UIcon
                             name="i-material-symbols-light-install-mobile-rounded"
-                            class="size-5 text-primary"
+                            class="size-6 text-primary"
                         />
                     </div>
                     <span>2. {{ $t('PWA_INSTALL_ANDROID_STEP_2') }}</span>

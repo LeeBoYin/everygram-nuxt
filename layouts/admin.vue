@@ -21,13 +21,13 @@
                 class="admin-layout__nav-item"
                 exact-active-class="admin-layout__nav-item--active"
             >
-                <UIcon :name="item.icon" class="size-5 text-color-light shrink-0" />
+                <UIcon :name="item.icon" class="size-6 text-color-light shrink-0" />
                 <span>{{ item.label }}</span>
             </NuxtLink>
             <NuxtLink to="/gears" class="admin-layout__nav-item mt-auto">
                 <UIcon
                     name="i-material-symbols-light-arrow-back-rounded"
-                    class="size-5 text-color-light shrink-0"
+                    class="size-6 text-color-light shrink-0"
                 />
                 <span>回到 Everygram</span>
             </NuxtLink>

@@ -30,14 +30,13 @@
                         variant="ghost"
                         size="lg"
                         square
-                        icon="i-material-symbols-light-archive-outline-rounded"
+                        icon="i-material-symbols-light-inventory-2-outline-rounded"
                         :aria-label="$t('ACTION_VIEW_ARCHIVES')"
                     />
                 </NuxtLink>
                 <ImportGearsButton type="icon" variant="ghost" size="lg" />
                 <UButton
                     color="secondary"
-                    variant="soft"
                     size="lg"
                     square
                     class="rounded-full"
@@ -52,7 +51,7 @@
         <div
             v-if="isMobileSearchActive"
             ref="mobileSearchWrapRef"
-            class="lg:hidden fixed top-0 left-0 right-0 z-[1200] bg-surface-ground px-4 flex items-center gap-2"
+            class="lg:hidden fixed top-0 left-0 right-0 z-[1200] bg-surface-ground/85 backdrop-blur-md px-4 flex items-center gap-2"
             style="height: var(--app-header-height)"
         >
             <SearchTextInput
@@ -115,7 +114,7 @@
                                         isLargeScreen ? 'ghost' : 'outline'
                                     "
                                     size="lg"
-                                    icon="i-material-symbols-light-archive-outline-rounded"
+                                    icon="i-material-symbols-light-inventory-2-outline-rounded"
                                     :square="!isLargeScreen"
                                     :label="
                                         isLargeScreen
@@ -236,7 +235,7 @@
                             <div
                                 v-sticky-near-top
                                 :class="[
-                                    'gears-category-sticky flex items-center justify-between gap-2.5 lg:gap-3 py-1.5 lg:py-2 sticky z-10 bg-surface-ground/95 backdrop-blur-sm transition-[top] duration-300 ease-out',
+                                    'gears-category-sticky flex items-center justify-between gap-2.5 lg:gap-3 py-1.5 lg:py-2 sticky z-10 bg-surface-ground/85 backdrop-blur-md transition-[top] duration-300 ease-out',
                                     {
                                         'gears-category-sticky--with-search':
                                             isMobileSearchActive,

@@ -5,7 +5,7 @@
         :handle="false"
         :ui="{
             content:
-                'px-3 py-3 rounded-t-2xl max-h-[calc(var(--visual-viewport-height,100dvh)-2rem)]',
+                'px-5 pt-4 pb-[max(calc(env(safe-area-inset-bottom,0px)+1rem),1.5rem)] rounded-t-3xl max-h-[calc(var(--visual-viewport-height,100dvh)-2rem)]',
         }"
         @update:open="(value: boolean) => !value && $emit('close')"
     >

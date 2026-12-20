@@ -36,18 +36,18 @@ export default defineAppConfig({
                 size: {
                     sm: {
                         base: 'h-9 px-3 text-sm leading-5 gap-1.5',
-                        leadingIcon: 'size-5',
-                        trailingIcon: 'size-5',
+                        leadingIcon: 'size-6',
+                        trailingIcon: 'size-6',
                     },
                     md: {
                         base: 'h-10 px-3.5 text-base leading-6 gap-2',
-                        leadingIcon: 'size-5',
-                        trailingIcon: 'size-5',
+                        leadingIcon: 'size-6',
+                        trailingIcon: 'size-6',
                     },
                     lg: {
                         base: 'h-11 px-4 text-base leading-6 gap-2',
-                        leadingIcon: 'size-5',
-                        trailingIcon: 'size-5',
+                        leadingIcon: 'size-6',
+                        trailingIcon: 'size-6',
                     },
                     xl: {
                         base: 'h-12 px-6 text-lg leading-7 gap-2.5',
@@ -152,15 +152,15 @@ export default defineAppConfig({
                         base: 'h-10 px-3.5 text-base leading-6 gap-2',
                         leading: 'ps-3.5',
                         trailing: 'pe-3.5',
-                        leadingIcon: 'size-5',
-                        trailingIcon: 'size-5',
+                        leadingIcon: 'size-6',
+                        trailingIcon: 'size-6',
                     },
                     lg: {
                         base: 'h-11 px-3.5 text-base leading-6 gap-2',
                         leading: 'ps-3.5',
                         trailing: 'pe-3.5',
-                        leadingIcon: 'size-5',
-                        trailingIcon: 'size-5',
+                        leadingIcon: 'size-6',
+                        trailingIcon: 'size-6',
                     },
                 },
             },
@@ -200,12 +200,12 @@ export default defineAppConfig({
                     md: {
                         base: 'h-10 px-3.5 text-base leading-6 gap-2',
                         item: 'px-3 py-2.5 text-base gap-2.5',
-                        itemLeadingIcon: 'size-5',
+                        itemLeadingIcon: 'size-6',
                     },
                     lg: {
                         base: 'h-11 px-3.5 text-base leading-6 gap-2',
                         item: 'px-3 py-2.5 text-base gap-2.5',
-                        itemLeadingIcon: 'size-5',
+                        itemLeadingIcon: 'size-6',
                     },
                 },
             },
@@ -246,13 +246,13 @@ export default defineAppConfig({
                 size: {
                     md: {
                         item: 'px-3 py-2.5 text-base gap-3',
-                        itemLeadingIcon: 'size-5',
-                        itemTrailingIcon: 'size-5',
+                        itemLeadingIcon: 'size-6',
+                        itemTrailingIcon: 'size-6',
                     },
                     lg: {
                         item: 'px-3.5 py-2.5 text-base gap-3',
-                        itemLeadingIcon: 'size-5',
-                        itemTrailingIcon: 'size-5',
+                        itemLeadingIcon: 'size-6',
+                        itemTrailingIcon: 'size-6',
                     },
                 },
             },
@@ -344,12 +344,12 @@ export default defineAppConfig({
                     md: {
                         base: 'h-10 px-3.5 text-base leading-6 gap-2',
                         item: 'px-3 py-2.5 text-base gap-3',
-                        itemLeadingIcon: 'size-5',
+                        itemLeadingIcon: 'size-6',
                     },
                     lg: {
                         base: 'h-11 px-3.5 text-base leading-6 gap-2',
                         item: 'px-3 py-2.5 text-base gap-3',
-                        itemLeadingIcon: 'size-5',
+                        itemLeadingIcon: 'size-6',
                     },
                 },
             },

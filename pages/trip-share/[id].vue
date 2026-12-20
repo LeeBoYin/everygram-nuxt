@@ -124,12 +124,12 @@
     <div
         v-if="tripShare"
         :class="[
-            'lg:hidden fixed bottom-4 left-4 right-4 z-40 transition-all duration-300 ease-out',
+            'lg:hidden fixed left-4 right-4 z-40 will-change-[translate] transition-[translate,opacity] duration-300 ease-out',
             isNavVisible
                 ? 'translate-y-0 opacity-100'
-                : 'translate-y-14 opacity-0 pointer-events-none',
+                : 'translate-y-[calc(100%+16px+env(safe-area-inset-bottom,0px))] opacity-0 pointer-events-none',
         ]"
-        style="margin-bottom: env(safe-area-inset-bottom, 0px)"
+        style="bottom: max(env(safe-area-inset-bottom, 0px), 1rem)"
     >
         <NuxtLink
             to="/"

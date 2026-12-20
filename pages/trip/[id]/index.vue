@@ -58,7 +58,7 @@
                         >
                             <UIcon
                                 name="i-material-symbols-light-language"
-                                class="size-5"
+                                class="size-6"
                             />
                             <div>
                                 {{ $t('INFO_TRIP_HAS_BEEN_PUBLISHED') }}

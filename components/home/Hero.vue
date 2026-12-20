@@ -32,7 +32,7 @@
                                 variant="outline"
                                 size="lg"
                                 icon="i-material-symbols-light-arrow-downward-rounded"
-                                class="bg-transparent text-white ring-white/60 hover:bg-white/15 hover:ring-white"
+                                class="bg-[#332720]/25 text-white ring-white/60 hover:bg-[#332720]/38 hover:ring-white"
                                 :label="$t('ACTION_SEE_KEY_FEATURES')"
                                 @click="() => emit('see-key-features')"
                             />
@@ -54,7 +54,7 @@ const emit = defineEmits<{
 @import '~/assets/theme/_breakpoints.scss';
 
 .hero {
-    background-color: var(--color-eg-brown-500);
+    background-color: var(--color-eg-brown-400);
     height: 600px;
     &__img {
         background-image: url(/image/home-hero-1x.jpg);

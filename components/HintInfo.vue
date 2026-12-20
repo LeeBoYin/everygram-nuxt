@@ -11,7 +11,7 @@
     >
         <UIcon
             name="i-material-symbols-light-info-outline-rounded"
-            class="size-5 shrink-0 mt-0.5 text-color-lighter"
+            class="size-6 shrink-0 mt-0.5 text-color-lighter"
         />
         <p class="leading-relaxed">
             {{ props.description }}

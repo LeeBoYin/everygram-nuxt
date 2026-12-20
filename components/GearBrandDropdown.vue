@@ -76,7 +76,7 @@
                         <UIcon
                             v-if="value === option.value"
                             name="i-material-symbols-light-check-rounded"
-                            class="size-5 text-eg-brown-600 dark:text-[#c4b299]"
+                            class="size-6 text-eg-brown-600 dark:text-[#c4b299]"
                         />
                     </span>
                 </button>
