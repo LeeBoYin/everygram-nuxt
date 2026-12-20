@@ -6,7 +6,7 @@
         <div class="gear-used-count-info inline-flex items-center gap-1">
             <UIcon
                 name="i-material-symbols-light-landscape-outline-rounded"
-                class="size-5 text-color-lighter"
+                class="size-6 text-color-lighter"
             />
             <span>{{ count }}</span>
         </div>

@@ -75,7 +75,7 @@
                         </div>
                         <UIcon
                             name="i-material-symbols-light-more-vert"
-                            class="size-5 text-color-lighter shrink-0"
+                            class="size-6 text-color-lighter shrink-0"
                         />
                     </div>
                     <div
@@ -241,7 +241,7 @@
                     <div class="flex items-center gap-2 text-sm font-semibold text-color">
                         <UIcon
                             name="i-material-symbols-light-language"
-                            class="size-5 text-eg-blue-600 dark:text-[#9eb2c9]"
+                            class="size-6 text-eg-blue-600 dark:text-[#9eb2c9]"
                         />
                         <span>{{ $t('INFO_TRIP_HAS_BEEN_PUBLISHED') }}</span>
                     </div>

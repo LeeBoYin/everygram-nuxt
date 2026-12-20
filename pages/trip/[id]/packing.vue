@@ -63,7 +63,7 @@
                             >
                                 <UIcon
                                     name="i-material-symbols-light-check-circle-outline-rounded"
-                                    class="size-5 shrink-0"
+                                    class="size-6 shrink-0"
                                 />
                                 {{ $t('INFO_PACKING_ALL_PACKED') }}
                             </span>

@@ -12,7 +12,7 @@
             >
                 <UIcon
                     name="i-material-symbols-light-arrow-back-rounded"
-                    class="size-5 text-color-lighter shrink-0"
+                    class="size-6 text-color-lighter shrink-0"
                 />
                 <span>{{ $t('ACTION_BACK') }}</span>
             </button>

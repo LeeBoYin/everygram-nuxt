@@ -14,7 +14,7 @@
                     <UIcon
                         v-if="isSectionComplete"
                         name="i-material-symbols-light-check-circle-outline-rounded"
-                        class="size-5 shrink-0"
+                        class="size-6 shrink-0"
                     />
                     <span>
                         {{ sectionStats.packed }} / {{ sectionStats.total }}

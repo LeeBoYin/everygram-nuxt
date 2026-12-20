@@ -16,7 +16,6 @@
                 <template #actions>
                     <UButton
                         color="secondary"
-                        variant="soft"
                         size="lg"
                         square
                         class="rounded-full"

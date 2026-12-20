@@ -25,7 +25,7 @@
                             v-if="item.icon"
                             :name="item.icon"
                             :class="[
-                                'size-5 shrink-0',
+                                'size-6 shrink-0',
                                 item.color === 'error'
                                     ? 'opacity-80'
                                     : 'text-color-lighter',

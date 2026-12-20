@@ -22,7 +22,7 @@
                 <UIcon
                     name="i-material-symbols-light-keyboard-arrow-down-rounded"
                     :class="[
-                        'size-5 shrink-0',
+                        'size-6 shrink-0',
                         colorReverse ? 'text-white/80' : 'text-color-lighter',
                     ]"
                 />
@@ -46,7 +46,7 @@
         />
 
         <template #content>
-            <div role="menu" class="flex flex-col gap-0.5 text-sm">
+            <div role="menu" class="flex flex-col gap-0.5 text-base">
                 <!-- Logged-in top items -->
                 <template v-if="userInfo">
                     <button
@@ -57,7 +57,7 @@
                     >
                         <UIcon
                             name="i-material-symbols-light-admin-panel-settings-outline-rounded"
-                            class="size-5 text-color-lighter shrink-0"
+                            class="size-6 text-color-lighter shrink-0"
                         />
                         <span>管理後台</span>
                     </button>
@@ -68,7 +68,7 @@
                     >
                         <UIcon
                             name="i-material-symbols-light-manage-accounts-outline-rounded"
-                            class="size-5 text-color-lighter shrink-0"
+                            class="size-6 text-color-lighter shrink-0"
                         />
                         <span>{{ $t('ACTION_USER_SETTINGS') }}</span>
                     </button>
@@ -83,7 +83,7 @@
                 >
                     <UIcon
                         name="i-material-symbols-light-login-rounded"
-                        class="size-5 text-color-lighter shrink-0"
+                        class="size-6 text-color-lighter shrink-0"
                     />
                     <span>{{ $t('ACTION_SIGN_IN') }}</span>
                 </button>
@@ -99,7 +99,7 @@
                     <span class="flex items-center gap-2.5 min-w-0">
                         <UIcon
                             name="i-material-symbols-light-translate-rounded"
-                            class="size-5 text-color-lighter shrink-0"
+                            class="size-6 text-color-lighter shrink-0"
                         />
                         <span class="truncate">
                             {{
@@ -153,7 +153,7 @@
                     <span class="flex items-center gap-2.5 min-w-0">
                         <UIcon
                             :name="currentThemeIcon"
-                            class="size-5 text-color-lighter shrink-0"
+                            class="size-6 text-color-lighter shrink-0"
                         />
                         <span class="truncate">
                             {{
@@ -211,7 +211,7 @@
                 >
                     <UIcon
                         name="i-material-symbols-light-logout-rounded"
-                        class="size-5 text-color-lighter shrink-0"
+                        class="size-6 text-color-lighter shrink-0"
                     />
                     <span>{{ $t('ACTION_SIGN_OUT') }}</span>
                 </button>

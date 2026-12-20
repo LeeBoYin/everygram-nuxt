@@ -27,7 +27,7 @@
                 >
                     <UIcon
                         name="i-material-symbols-light-checklist-rounded"
-                        class="size-5 text-color-light shrink-0"
+                        class="size-6 text-color-light shrink-0"
                     />
                     <span class="font-semibold text-base">
                         {{ $t('LABEL_PACKING_PROGRESS') }}

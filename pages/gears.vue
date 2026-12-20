@@ -30,14 +30,13 @@
                         variant="ghost"
                         size="lg"
                         square
-                        icon="i-material-symbols-light-archive-outline-rounded"
+                        icon="i-material-symbols-light-inventory-2-outline-rounded"
                         :aria-label="$t('ACTION_VIEW_ARCHIVES')"
                     />
                 </NuxtLink>
                 <ImportGearsButton type="icon" variant="ghost" size="lg" />
                 <UButton
                     color="secondary"
-                    variant="soft"
                     size="lg"
                     square
                     class="rounded-full"
@@ -115,7 +114,7 @@
                                         isLargeScreen ? 'ghost' : 'outline'
                                     "
                                     size="lg"
-                                    icon="i-material-symbols-light-archive-outline-rounded"
+                                    icon="i-material-symbols-light-inventory-2-outline-rounded"
                                     :square="!isLargeScreen"
                                     :label="
                                         isLargeScreen
