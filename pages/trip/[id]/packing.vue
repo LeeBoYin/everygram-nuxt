@@ -51,7 +51,7 @@
         <template v-else>
             <!-- sticky progress & filter bar -->
             <div
-                class="trip-packing-page__toolbar surface-glass sticky z-20 p-4 lg:rounded-xl flex flex-col gap-4"
+                class="trip-packing-page__toolbar surface-glass sticky z-20 p-4 rounded-xl flex flex-col gap-4"
             >
                 <!-- progress row -->
                 <div class="flex flex-col gap-2">
@@ -126,7 +126,7 @@
             <!-- completion banner when all items are packed -->
             <div
                 v-if="showUnpackedOnly && summary.isComplete"
-                class="trip-packing-page__complete-card bg-surface-card lg:rounded-xl p-6 flex flex-col items-center text-center gap-4"
+                class="trip-packing-page__complete-card bg-surface-card rounded-xl p-6 flex flex-col items-center text-center gap-4"
             >
                 <UIcon
                     name="i-material-symbols-light-check-circle-outline-rounded"
@@ -297,17 +297,6 @@ useHead({
     &__toolbar {
         top: var(--sticky-header-offset, var(--app-header-height));
         transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
-        margin: 0 calc(-1 * var(--page-container-padding));
-        @media (min-width: $lg) {
-            margin: 0;
-        }
-    }
-
-    &__complete-card {
-        margin: 0 calc(-1 * var(--page-container-padding));
-        @media (min-width: $lg) {
-            margin: 0;
-        }
     }
 
     &__bar-track {

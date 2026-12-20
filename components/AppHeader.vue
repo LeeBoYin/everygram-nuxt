@@ -3,9 +3,9 @@
         :class="[
             'app-header top-0 w-full',
             {
-                'bg-surface-card border-b border-surface-border':
+                'bg-surface-card/85 backdrop-blur-md lg:bg-surface-card lg:backdrop-blur-none border-b border-surface-border':
                     !colorReverse && !seamlessMobile,
-                'bg-surface-ground lg:bg-surface-card lg:border-b lg:border-surface-border':
+                'bg-surface-ground/85 backdrop-blur-md lg:bg-surface-card lg:backdrop-blur-none lg:border-b lg:border-surface-border':
                     !colorReverse && seamlessMobile,
             },
         ]"
