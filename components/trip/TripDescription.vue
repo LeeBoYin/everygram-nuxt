@@ -1,48 +1,46 @@
 <template>
-    <div class="trip-description relative">
-        <div
-            ref="contentRef"
-            class="overflow-hidden"
-            :style="{ maxHeight: isExpanded ? '' : `${maxHeight}px` }"
-        >
-            <MarkdownRenderer
-                :content="trip.description"
-                :class="['text-color line-height-3']"
-            />
-        </div>
-        <template v-if="isShowReadMore">
+    <div class="trip-description">
+        <div class="relative">
+            <div
+                ref="contentRef"
+                class="overflow-hidden"
+                :style="{ maxHeight: isExpanded ? '' : `${maxHeight}px` }"
+            >
+                <MarkdownRenderer
+                    :content="trip.description"
+                    :class="['text-color line-height-3']"
+                />
+            </div>
             <!-- gradient background at the bottom -->
             <div
+                v-if="isShowReadMore && !isExpanded"
+                class="pointer-events-none absolute bottom-0 left-0 right-0 h-10 trip-description__bottom-gradient"
+            />
+        </div>
+        <div v-if="isShowReadMore" class="flex justify-start mt-1">
+            <UButton
                 v-if="!isExpanded"
-                :class="[
-                    'absolute bottom-0 left-0 right-0 h-16 cursor-pointer',
-                    'trip-description__bottom-gradient',
-                    'flex items-end justify-end',
-                ]"
-                role="button"
+                :label="$t('ACTION_READ_MORE')"
+                color="neutral"
+                variant="ghost"
+                size="md"
+                trailing
+                class="px-0 hover:bg-transparent active:bg-transparent text-color-light hover:text-color"
+                icon="i-material-symbols-light-keyboard-arrow-down-rounded"
                 @click="isExpanded = true"
-            >
-                <UButton
-                    :label="$t('ACTION_READ_MORE')"
-                    color="neutral"
-                    variant="outline"
-                    size="md"
-                    icon="i-material-symbols-light-keyboard-arrow-down-rounded"
-                    @click.stop="isExpanded = true"
-                />
-            </div>
-            <!-- collapse button when expanded -->
-            <div v-else class="flex justify-end mt-2">
-                <UButton
-                    :label="$t('ACTION_COLLAPSE')"
-                    color="neutral"
-                    variant="outline"
-                    size="md"
-                    icon="i-material-symbols-light-keyboard-arrow-up-rounded"
-                    @click="isExpanded = false"
-                />
-            </div>
-        </template>
+            />
+            <UButton
+                v-else
+                :label="$t('ACTION_COLLAPSE')"
+                color="neutral"
+                variant="ghost"
+                size="md"
+                trailing
+                class="px-0 hover:bg-transparent active:bg-transparent text-color-light hover:text-color"
+                icon="i-material-symbols-light-keyboard-arrow-up-rounded"
+                @click="isExpanded = false"
+            />
+        </div>
     </div>
 </template>
 

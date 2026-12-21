@@ -2,6 +2,7 @@
     <UButton
         :label="label || $t('ACTION_UPLOAD_PHOTO')"
         icon="i-material-symbols-light-image-outline-rounded"
+        :class="buttonClass"
         :loading="isUploading || isCompressing"
         :disabled="isUploading || isCompressing"
         :color="
@@ -34,6 +35,7 @@ const props = defineProps<{
     label?: string;
     severity?: string;
     outlined?: boolean;
+    buttonClass?: string;
 }>();
 
 const emit = defineEmits<{
@@ -79,4 +81,8 @@ const {
 });
 
 const { isUploading, uploadFile } = useStorage();
+
+defineExpose({
+    openFilePicker,
+});
 </script>

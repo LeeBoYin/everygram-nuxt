@@ -1,5 +1,5 @@
 <template>
-    <div v-if="tripShare" class="pb-24 lg:pb-0">
+    <div v-if="tripShare">
         <TripPageLayout>
             <template #header>
                 <TripHeader :trip="tripShare">
@@ -98,42 +98,56 @@
             </NuxtLink>
         </template>
     </EmptyState>
-    <!--
-        Must stay narrower than 90% of the viewport: iOS Safari treats wider
-        fixed elements touching the bottom edge as a bottom bar and fills the
-        area behind its address bar with their color.
-    -->
-    <div
-        v-if="tripShare"
-        :class="[
-            'lg:hidden fixed inset-x-[7%] z-40 will-change-[translate] transition-[translate,opacity] duration-300 ease-out',
-            isNavVisible
-                ? 'translate-y-0 opacity-100'
-                : 'translate-y-[calc(100%+16px+env(safe-area-inset-bottom,0px))] opacity-0 pointer-events-none',
-        ]"
-        style="bottom: max(env(safe-area-inset-bottom, 0px), 1rem)"
-    >
-        <NuxtLink
-            to="/"
-            class="block w-full"
-            @click="
-                () =>
-                    analyticsUtils.log(
-                        constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
-                        { trip_id: tripShare?.id, page_name: 'trip-share' },
-                    )
-            "
+    <ClientOnly>
+        <Teleport
+            v-if="tripShare && isAuthReady && !user"
+            to="#public-page-mobile-actions-slot"
         >
-            <UButton
-                color="secondary"
-                size="lg"
-                trailing
-                icon="i-material-symbols-light-arrow-forward-rounded"
-                :label="$t('ACTION_CREATE_YOUR_GEAR_LIST')"
-                class="w-full justify-center shadow-lg"
-            />
-        </NuxtLink>
-    </div>
+            <NuxtLink
+                to="/"
+                @click="
+                    () =>
+                        analyticsUtils.log(
+                            constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
+                            {
+                                trip_id: tripShare?.id,
+                                page_name: 'trip-share',
+                            },
+                        )
+                "
+            >
+                <UButton
+                    color="secondary"
+                    size="sm"
+                    :label="$t('ACTION_JOIN_EVERYGRAM')"
+                />
+            </NuxtLink>
+        </Teleport>
+        <Teleport
+            v-if="tripShare && isAuthReady && !user"
+            to="#public-page-desktop-actions-slot"
+        >
+            <NuxtLink
+                to="/"
+                @click="
+                    () =>
+                        analyticsUtils.log(
+                            constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
+                            {
+                                trip_id: tripShare?.id,
+                                page_name: 'trip-share',
+                            },
+                        )
+                "
+            >
+                <UButton
+                    color="secondary"
+                    size="md"
+                    :label="$t('ACTION_JOIN_EVERYGRAM')"
+                />
+            </NuxtLink>
+        </Teleport>
+    </ClientOnly>
 </template>
 
 <script setup lang="ts">
@@ -317,7 +331,7 @@ function incrementTripShareViewIfFirstVisit(tripId: string) {
 
 // for showing trip owner actions
 const userStore = useUserStore();
-const { user } = storeToRefs(userStore);
+const { user, isAuthReady } = storeToRefs(userStore);
 const userTripsStore = useUserTripsStore();
 const { tripMap } = storeToRefs(userTripsStore);
 const isOwnerViewing = computed(() => {
