@@ -7,7 +7,7 @@
                     @click="shouldUseHistoryBack && $router.back()"
                 >
                     <UButton
-                        class="lg:hidden"
+                        class="lg:hidden -ml-2.5"
                         color="neutral"
                         variant="ghost"
                         size="lg"
@@ -16,7 +16,7 @@
                         icon="i-material-symbols-light-arrow-back-rounded"
                     />
                     <UButton
-                        class="hidden lg:inline-flex"
+                        class="hidden lg:inline-flex -ml-4"
                         :label="backButton.label"
                         color="neutral"
                         variant="ghost"

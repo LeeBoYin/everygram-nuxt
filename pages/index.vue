@@ -8,7 +8,9 @@
                 <UserMenu :color-reverse="isAtTop" />
             </template>
             <template #mobile-actions>
-                <UserMobileMenuV2 :color-reverse="isAtTop" />
+                <div class="-mr-2.5">
+                    <UserMobileMenuV2 :color-reverse="isAtTop" />
+                </div>
             </template>
         </AppHeader>
     <HomeHero ref="heroRef" @see-key-features="onSeeFeatures" />

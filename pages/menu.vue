@@ -1,5 +1,5 @@
 <template>
-    <div class="max-w-lg mx-auto">
+    <div>
         <MobileMenuContent
             @open-locale="isOpenLocaleMenu = true"
             @open-theme="isOpenThemeMenu = true"

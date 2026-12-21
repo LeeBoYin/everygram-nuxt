@@ -96,10 +96,10 @@ const DEFAULT_TRIP_BANNER_IMAGE_DARK_PATH =
 const SITE_DOMAIN = 'https://everygram.app';
 
 const BREAK_POINTS = {
-    sm: 576,
+    sm: 640,
     md: 768,
-    lg: 992,
-    xl: 1200,
+    lg: 1024,
+    xl: 1280,
 };
 
 const PUBLIC_TRIPS_PAGE_SIZE = 24;

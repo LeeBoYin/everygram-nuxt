@@ -11,11 +11,12 @@
             variant="ghost"
             aria-haspopup="true"
             aria-controls="user-menu"
-            :class="
+            :class="[
+                '-mr-4',
                 colorReverse
                     ? 'text-white hover:bg-white/15 active:bg-white/20'
-                    : 'text-color'
-            "
+                    : 'text-color',
+            ]"
         >
             <div class="user-menu flex gap-2 items-center w-full">
                 <UserLabel :user="userInfo" avatarSize="sm" />
@@ -36,11 +37,12 @@
             size="lg"
             square
             icon="i-material-symbols-light-menu-rounded"
-            :class="
+            :class="[
+                '-mr-2.5',
                 colorReverse
                     ? 'text-white hover:bg-white/15 active:bg-white/20'
-                    : 'text-color'
-            "
+                    : 'text-color',
+            ]"
             aria-haspopup="true"
             aria-label="Menu"
         />

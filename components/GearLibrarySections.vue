@@ -6,9 +6,7 @@
     />
     <div v-else class="grid grid-cols-12 gap-4 lg:gap-6">
         <!-- left category index sidebar -->
-        <aside
-            class="hidden md:block md:col-span-3 md:pr-4 lg:col-span-2 lg:pr-6"
-        >
+        <aside class="hidden lg:block lg:col-span-2 lg:pr-6">
             <nav
                 class="flex flex-col gap-0.5 sticky z-10"
                 :style="{
@@ -48,7 +46,7 @@
         </aside>
 
         <!-- main grouped gear lists -->
-        <div class="col-span-12 md:col-span-9 lg:col-span-10">
+        <div class="col-span-12 lg:col-span-10">
             <div class="flex flex-col gap-4">
                 <slot name="before-categories" />
                 <section
@@ -75,7 +73,7 @@
                         <div
                             v-sticky-near-top
                             :class="[
-                                'gears-category-sticky flex items-center justify-between gap-2.5 lg:gap-3 py-1.5 lg:py-2 sticky z-10 bg-surface-ground/85 backdrop-blur-md transition-[top] duration-300 ease-out',
+                                'gears-category-sticky flex items-center justify-between gap-2.5 lg:gap-3 py-1.5 lg:py-2 sticky z-10 bg-surface-ground transition-[top] duration-300 ease-out',
                                 {
                                     'gears-category-sticky--with-search':
                                         isMobileSearchActive || !stickyToolbar,

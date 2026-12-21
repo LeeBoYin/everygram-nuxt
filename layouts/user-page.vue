@@ -37,7 +37,7 @@
                 ></div>
             </template>
         </AppHeader>
-        <div class="page-container pb-[94px] lg:pb-0">
+        <div class="page-container pb-[90px] lg:pb-0">
             <OfflineEmptyState v-if="navigatedWhileOffline" />
             <template v-else>
                 <!-- Mobile iOS-style Large Title -->
