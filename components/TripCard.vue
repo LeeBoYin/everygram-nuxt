@@ -7,12 +7,7 @@
         ]"
     >
         <!-- card image -->
-        <picture
-            class="trip-card__image relative bg-surface-subtle"
-            :style="{
-                viewTransitionName: `trip-image-${trip.id}`,
-            }"
-        >
+        <picture class="trip-card__image relative bg-surface-subtle">
             <img
                 v-if="trip.bannerImage"
                 :src="trip.bannerImage.url"
@@ -54,9 +49,6 @@
                 <!-- trip title -->
                 <h3
                     class="text-base font-semibold text-color group-hover:text-eg-blue-700 dark:group-hover:text-[#9eb2c9] transition-colors line-clamp-2 leading-snug"
-                    :style="{
-                        viewTransitionName: `trip-title-${trip.id}`,
-                    }"
                 >
                     {{ trip.title }}
                 </h3>

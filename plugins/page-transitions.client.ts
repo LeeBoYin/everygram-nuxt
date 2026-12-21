@@ -23,53 +23,165 @@ const getRouteDepth = (name: string | symbol | null | undefined): number => {
 
 export type NavTransitionDirection = 'push' | 'pop' | null;
 
+const VT_CLASSES = ['eg-vt-push', 'eg-vt-pop'] as const;
+
 export default defineNuxtPlugin((nuxtApp) => {
     const router = useRouter();
     const navTransition = useState<NavTransitionDirection>(
         'eg-nav-transition',
         () => null,
     );
-    let pendingDirection: NavTransitionDirection = null;
-    let clearTimer: ReturnType<typeof setTimeout> | null = null;
 
-    router.beforeEach((to, from) => {
+    const supportsViewTransition =
+        typeof document !== 'undefined' &&
+        typeof document.startViewTransition === 'function';
+
+    let activeTransition: ViewTransition | undefined;
+    let finishTransition: (() => void) | undefined;
+    let abortTransition: (() => void) | undefined;
+    let hasUAVisualTransition = false;
+    let pendingFallbackDirection: NavTransitionDirection = null;
+    let fallbackClearTimer: ReturnType<typeof setTimeout> | null = null;
+    let safetyTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const clearVtClasses = () => {
+        document.documentElement.classList.remove(...VT_CLASSES);
+    };
+
+    const resetVtState = () => {
+        if (safetyTimer) {
+            clearTimeout(safetyTimer);
+            safetyTimer = null;
+        }
+        activeTransition = undefined;
+        finishTransition = undefined;
+        abortTransition = undefined;
+    };
+
+    if (supportsViewTransition) {
+        window.addEventListener('popstate', (event) => {
+            hasUAVisualTransition = Boolean(
+                (event as PopStateEvent & { hasUAVisualTransition?: boolean })
+                    .hasUAVisualTransition,
+            );
+            if (hasUAVisualTransition) {
+                activeTransition?.skipTransition();
+            }
+        });
+    }
+
+    const resolveDirection = (
+        toName: string | symbol | null | undefined,
+        fromName: string | symbol | null | undefined,
+    ): NavTransitionDirection => {
         if (
-            !from.name ||
+            !fromName ||
             window.innerWidth >= 1024 ||
             window.matchMedia('(prefers-reduced-motion: reduce)').matches
         ) {
-            pendingDirection = null;
+            return null;
+        }
+        const fromDepth = getRouteDepth(fromName);
+        const toDepth = getRouteDepth(toName);
+        if (toDepth > fromDepth) return 'push';
+        if (toDepth < fromDepth) return 'pop';
+        return null;
+    };
+
+    router.beforeResolve(async (to, from) => {
+        const uaHandled = hasUAVisualTransition;
+        hasUAVisualTransition = false;
+
+        if (to.matched.length === 0 || to.path === from.path || uaHandled) {
+            pendingFallbackDirection = null;
             return;
         }
 
-        const fromDepth = getRouteDepth(from.name);
-        const toDepth = getRouteDepth(to.name);
-        if (toDepth > fromDepth) {
-            pendingDirection = 'push';
-        } else if (toDepth < fromDepth) {
-            pendingDirection = 'pop';
-        } else {
-            pendingDirection = null;
+        const direction = resolveDirection(to.name, from.name);
+        if (!direction) {
+            pendingFallbackDirection = null;
+            return;
         }
+
+        if (!supportsViewTransition) {
+            pendingFallbackDirection = direction;
+            return;
+        }
+
+        finishTransition?.();
+        clearVtClasses();
+        document.documentElement.classList.add(
+            direction === 'push' ? 'eg-vt-push' : 'eg-vt-pop',
+        );
+
+        const finishPromise = new Promise<void>((resolve, reject) => {
+            finishTransition = resolve;
+            abortTransition = reject;
+        });
+
+        let changeRoute!: () => void;
+        const ready = new Promise<void>((resolve) => {
+            changeRoute = resolve;
+        });
+
+        // Safety valve in case a navigation aborts before page:finish
+        safetyTimer = setTimeout(() => {
+            finishTransition?.();
+        }, 1500);
+
+        const currentTransition = document.startViewTransition(() => {
+            changeRoute();
+            return finishPromise;
+        });
+
+        activeTransition = currentTransition;
+        currentTransition.ready.catch(() => {});
+        currentTransition.updateCallbackDone.catch(() => {});
+        currentTransition.finished
+            .catch(() => {})
+            .finally(() => {
+                if (activeTransition === currentTransition) {
+                    clearVtClasses();
+                    resetVtState();
+                }
+            });
+
+        return ready;
     });
 
+    const abortActiveTransition = () => {
+        abortTransition?.();
+        clearVtClasses();
+        resetVtState();
+    };
+
+    router.onError(abortActiveTransition);
+    nuxtApp.hook('app:error', abortActiveTransition);
+    nuxtApp.hook('vue:error', abortActiveTransition);
+
     nuxtApp.hook('page:finish', () => {
-        if (!pendingDirection) {
+        if (finishTransition) {
+            finishTransition();
+            finishTransition = undefined;
+            abortTransition = undefined;
             return;
         }
-        const direction = pendingDirection;
-        pendingDirection = null;
-        if (clearTimer) {
-            clearTimeout(clearTimer);
+
+        if (!pendingFallbackDirection) {
+            return;
         }
-        // Retrigger animation cleanly even on consecutive navigations
+        const direction = pendingFallbackDirection;
+        pendingFallbackDirection = null;
+        if (fallbackClearTimer) {
+            clearTimeout(fallbackClearTimer);
+        }
         navTransition.value = null;
         requestAnimationFrame(() => {
             navTransition.value = direction;
-            clearTimer = setTimeout(() => {
+            fallbackClearTimer = setTimeout(() => {
                 navTransition.value = null;
-                clearTimer = null;
-            }, 300);
+                fallbackClearTimer = null;
+            }, 400);
         });
     });
 });
