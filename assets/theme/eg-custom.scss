@@ -190,31 +190,113 @@
     }
 }
 
-/* Mobile sub-page push/pop slide animations (removed on end so fixed descendants stay unaffected) */
+/* Mobile sub-page iOS stacked push/pop transitions (View Transitions API + CSS fallback) */
 @keyframes eg-push-in {
     from {
-        transform: translateX(100%);
+        transform: translate3d(100%, 0, 0);
     }
     to {
-        transform: translateX(0);
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes eg-push-under {
+    from {
+        transform: translate3d(0, 0, 0);
+        filter: brightness(1);
+    }
+    to {
+        transform: translate3d(-28%, 0, 0);
+        filter: brightness(0.86);
+    }
+}
+
+@keyframes eg-pop-out {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(100%, 0, 0);
+    }
+}
+
+@keyframes eg-pop-under {
+    from {
+        transform: translate3d(-28%, 0, 0);
+        filter: brightness(0.86);
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+        filter: brightness(1);
     }
 }
 
 @keyframes eg-pop-in {
     from {
-        transform: translateX(-100%);
+        transform: translate3d(-100%, 0, 0);
     }
     to {
-        transform: translateX(0);
+        transform: translate3d(0, 0, 0);
     }
 }
 
+html.eg-vt-push::view-transition-group(root),
+html.eg-vt-pop::view-transition-group(root) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    overflow: clip;
+}
+
+html.eg-vt-push::view-transition-old(root),
+html.eg-vt-push::view-transition-new(root),
+html.eg-vt-pop::view-transition-old(root),
+html.eg-vt-pop::view-transition-new(root) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    animation-fill-mode: both;
+    mix-blend-mode: normal;
+}
+
+html.eg-vt-push::view-transition-old(root) {
+    z-index: 1;
+    animation-name: eg-push-under;
+}
+
+html.eg-vt-push::view-transition-new(root) {
+    z-index: 2;
+    animation-name: eg-push-in;
+    box-shadow:
+        -14px 0 36px rgba(0, 0, 0, 0.18),
+        -2px 0 8px rgba(0, 0, 0, 0.08);
+}
+
+html.dark.eg-vt-push::view-transition-new(root),
+html.dark.eg-vt-pop::view-transition-old(root) {
+    box-shadow:
+        -14px 0 36px rgba(0, 0, 0, 0.55),
+        -1px 0 0 rgba(255, 255, 255, 0.07);
+}
+
+html.eg-vt-pop::view-transition-old(root) {
+    z-index: 2;
+    animation-name: eg-pop-out;
+    box-shadow:
+        -14px 0 36px rgba(0, 0, 0, 0.18),
+        -2px 0 8px rgba(0, 0, 0, 0.08);
+}
+
+html.eg-vt-pop::view-transition-new(root) {
+    z-index: 1;
+    animation-name: eg-pop-under;
+}
+
+/* Fallback for browsers without View Transitions API */
 .eg-push-enter {
-    animation: eg-push-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: eg-push-in 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
     will-change: transform;
 }
 
 .eg-pop-enter {
-    animation: eg-pop-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: eg-pop-in 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
     will-change: transform;
 }
