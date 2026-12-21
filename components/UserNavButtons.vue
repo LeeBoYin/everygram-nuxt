@@ -52,7 +52,6 @@ withDefaults(
 
 const route = useRoute();
 const { t } = useI18n();
-const { saveCurrentTabScroll } = useTabScrollMemory();
 
 const onMobileTabClick = (
     event: MouseEvent,
@@ -67,9 +66,7 @@ const onMobileTabClick = (
             top: 0,
             behavior: prefersReduced ? 'auto' : 'smooth',
         });
-        return;
     }
-    saveCurrentTabScroll(route.path);
 };
 
 const tabs = computed(() => [

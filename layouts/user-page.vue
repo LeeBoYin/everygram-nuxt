@@ -79,10 +79,11 @@
 
 <script setup lang="ts">
 const route = useRoute();
+const router = useRouter();
 const { t } = useI18n();
 const { isNavVisible } = useScrollDirection();
 const { isKeyboardOpen } = useKeyboardViewport();
-const { restoreTabScroll } = useTabScrollMemory();
+const { saveCurrentTabScroll, restoreTabScroll } = useTabScrollMemory();
 const { navigatedWhileOffline } = useNetworkStatus();
 
 const isDockVisible = computed(
@@ -108,15 +109,22 @@ const mobilePageTitle = computed(() => {
 });
 
 const nuxtApp = useNuxtApp();
+let removeBeforeEachGuard: (() => void) | null = null;
 let removePageFinishHook: (() => void) | null = null;
 
 onMounted(() => {
+    removeBeforeEachGuard = router.beforeEach((to, from) => {
+        if (to.path !== from.path) {
+            saveCurrentTabScroll(from.path);
+        }
+    });
     removePageFinishHook = nuxtApp.hook('page:finish', () => {
         restoreTabScroll(route.path);
     });
 });
 
 onBeforeUnmount(() => {
+    removeBeforeEachGuard?.();
     removePageFinishHook?.();
 });
 </script>
