@@ -146,6 +146,23 @@
     }
 }
 
+/* Keep this outside the layers to override AppHeader's top-0 utility. */
+.page-sticky-header {
+    position: sticky;
+    top: calc(
+        var(--sticky-header-offset, var(--app-header-height)) - var(
+                --app-header-height
+            )
+    );
+    transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (max-width: 1023px) {
+    .page--header-hidden {
+        --sticky-header-offset: 0px;
+    }
+}
+
 /* custom utility classes */
 @layer utilities {
     .text-danger {

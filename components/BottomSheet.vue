@@ -1,5 +1,6 @@
 <template>
     <UDrawer
+        class="eg-bottom-sheet"
         :open="isOpen"
         direction="bottom"
         :handle="false"
@@ -16,30 +17,19 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
     isOpen: boolean;
 }>();
 
 defineEmits<{
     close: [];
 }>();
-
-const setOverscrollLock = (locked: boolean) => {
-    if (!import.meta.client) return;
-    const value = locked ? 'none' : '';
-    document.documentElement.style.overscrollBehaviorY = value;
-    document.body.style.overscrollBehaviorY = value;
-};
-
-watch(
-    () => props.isOpen,
-    (open) => {
-        setOverscrollLock(open);
-    },
-    { immediate: true },
-);
-
-onBeforeUnmount(() => {
-    setOverscrollLock(false);
-});
 </script>
+
+<style>
+/* A closed or unmounted sheet must not unlock another open drawer. */
+html:has(.eg-bottom-sheet[data-state='open']),
+body:has(.eg-bottom-sheet[data-state='open']) {
+    overscroll-behavior-y: none;
+}
+</style>

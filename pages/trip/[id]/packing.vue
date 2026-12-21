@@ -109,7 +109,6 @@
                     <SegmentedSelect
                         v-model="filterMode"
                         :options="filterOptions"
-                        class="trip-packing-page__filter"
                     />
                     <UButton
                         v-if="summary.packedCount > 0"
@@ -158,27 +157,28 @@
             </div>
 
             <!-- checklist sections -->
-            <TripPackingGearSection
+            <TripPackingSection
                 :title="$t('LABEL_BASE')"
                 section="gears"
-                :gears="gearsInTrip"
+                :items="gearsInTrip"
                 :is-packed="isPacked"
                 :show-unpacked-only="showUnpackedOnly"
                 @toggle="toggleItem"
             />
 
-            <TripPackingConsumableSection
+            <TripPackingSection
                 :title="$t('LABEL_CONSUMABLES')"
-                :consumables="consumablesInTrip"
+                section="consumables"
+                :items="consumablesInTrip"
                 :is-packed="isPacked"
                 :show-unpacked-only="showUnpackedOnly"
                 @toggle="toggleItem"
             />
 
-            <TripPackingGearSection
+            <TripPackingSection
                 :title="$t('LABEL_WORN_GEARS')"
                 section="wornGears"
-                :gears="wornGearsInTrip"
+                :items="wornGearsInTrip"
                 :is-packed="isPacked"
                 :show-unpacked-only="showUnpackedOnly"
                 @toggle="toggleItem"
@@ -205,8 +205,6 @@
 </template>
 
 <script setup lang="ts">
-import { map as _map, values as _values } from 'lodash-es';
-
 definePageMeta({
     middleware: ['auth-guard'],
     layout: 'sub-page',
@@ -226,29 +224,9 @@ const trip = computed(() =>
     trips.value.find((item: Trip) => item.id === tripId.value),
 );
 
-const gearsInTrip = computed<GearWithQuantity[]>(() =>
-    trip.value
-        ? _map(dataUtils.getGearsInTrip(trip.value, gearMap.value), (gear) => ({
-              ...gear,
-              quantity: trip.value?.gears[gear.id]?.quantity || 0,
-          }))
-        : [],
-);
-
-const wornGearsInTrip = computed<GearWithQuantity[]>(() =>
-    trip.value
-        ? _map(
-              dataUtils.getWornGearsInTrip(trip.value, gearMap.value),
-              (gear) => ({
-                  ...gear,
-                  quantity: trip.value?.wornGears[gear.id]?.quantity || 0,
-              }),
-          )
-        : [],
-);
-
-const consumablesInTrip = computed<Consumable[]>(() =>
-    trip.value ? _values(trip.value.consumables) : [],
+const { gearsInTrip, wornGearsInTrip, consumablesInTrip } = useTripItems(
+    trip,
+    gearMap,
 );
 
 const { summary, isPacked, toggleItem, confirmResetAll } = useTripPacking(
@@ -318,11 +296,6 @@ useHead({
         &--complete {
             background-color: var(--ui-success);
         }
-    }
-
-    &__filter .p-button {
-        padding: 0.4rem 0.85rem;
-        font-size: 0.875rem;
     }
 }
 

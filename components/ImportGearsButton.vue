@@ -30,10 +30,6 @@
             @close="isOpenBottomMenu = false"
         />
     </template>
-    <ImportGearsDialog
-        :is-open="isOpenImportGearsDialog"
-        @close="isOpenImportGearsDialog = false"
-    />
 </template>
 
 <script lang="ts" setup>
@@ -49,7 +45,7 @@ withDefaults(
     },
 );
 
-const isOpenImportGearsDialog = ref<boolean>(false);
+const emit = defineEmits<{ 'import-csv': [] }>();
 const { isLargeScreen } = useDeviceMeta();
 const i18n = useI18n();
 const router = useRouter();
@@ -64,9 +60,7 @@ const menuItems = computed<AppMenuItem[]>(() => {
         },
         {
             label: i18n.t('ACTION_IMPORT_FROM_CSV_FILE'),
-            command: () => {
-                isOpenImportGearsDialog.value = true;
-            },
+            command: () => emit('import-csv'),
         },
     ];
 });

@@ -1,3 +1,19 @@
+import type { InjectionKey } from 'vue';
+
+const layoutScrollDirection: InjectionKey<
+    ReturnType<typeof useScrollDirection>
+> = Symbol('layoutScrollDirection');
+
+export function provideLayoutScrollDirection() {
+    const direction = useScrollDirection();
+    provide(layoutScrollDirection, direction);
+    return direction;
+}
+
+export function useLayoutScrollDirection() {
+    return inject(layoutScrollDirection, useScrollDirection, true);
+}
+
 let ignoreScrollUntil = 0;
 
 export function pauseScrollDirectionTracking(durationMs = 350) {

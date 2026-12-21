@@ -46,7 +46,10 @@
 </template>
 
 <script lang="ts" setup>
-const { anniversaryGearList, upcomingAnniversaryGears } = useDisplayGears();
+defineProps<{
+    anniversaryGearList: GearWithAnniversary[];
+    upcomingAnniversaryGears: GearWithAnniversary[];
+}>();
 const emit = defineEmits<{
     'gear-clicked': [gear: Gear];
 }>();

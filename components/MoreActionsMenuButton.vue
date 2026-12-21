@@ -39,9 +39,10 @@
                 :class="buttonClass"
                 square
                 aria-haspopup="true"
-                @click="isOpenBottomMenu = true"
+                @click="openBottomMenu"
             />
             <BottomSheetMenu
+                v-if="hasOpenedBottomMenu"
                 :menuItems="items"
                 :isOpen="isOpenBottomMenu"
                 @close="isOpenBottomMenu = false"
@@ -51,6 +52,8 @@
 </template>
 
 <script setup lang="ts">
+import { groupMenuItems } from '~/utils/group-menu-items';
+
 const props = defineProps<{
     items: AppMenuItem[];
     icon?: string;
@@ -81,23 +84,26 @@ const triggerIconName = computed(
 );
 
 const dropdownItems = computed(() => {
-    const mapItem = (item: AppMenuItem) => ({
-        label: item.label,
-        icon: item.icon,
-        color: item.color,
-        onSelect: () => item.command?.(),
-    });
-    const normal = props.items
-        .filter((i) => i.color !== 'error' && !i.separated)
-        .map(mapItem);
-    const separated = props.items
-        .filter((i) => i.color !== 'error' && i.separated)
-        .map(mapItem);
-    const danger = props.items.filter((i) => i.color === 'error').map(mapItem);
-    const groups = [normal, separated, danger].filter((g) => g.length > 0);
+    const groups = groupMenuItems(props.items).map(({ items }) =>
+        items.map((item) => ({
+            label: item.label,
+            icon: item.icon,
+            color: item.color,
+            onSelect: () => item.command?.(),
+        })),
+    );
     return groups.length > 1 ? groups : groups[0] || [];
 });
 
-// mobile menu
+const hasOpenedBottomMenu = ref(false);
 const isOpenBottomMenu = ref(false);
+
+const openBottomMenu = async () => {
+    if (!hasOpenedBottomMenu.value) {
+        hasOpenedBottomMenu.value = true;
+        // Mount the drawer closed so its first open follows the usual transition.
+        await nextTick();
+    }
+    isOpenBottomMenu.value = true;
+};
 </script>

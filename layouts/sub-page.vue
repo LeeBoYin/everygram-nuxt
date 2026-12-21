@@ -1,50 +1,50 @@
 <template>
-    <div :class="{ 'sub-page--header-hidden': !isNavVisible }">
-        <AppHeader class="sticky sub-page__header" seamless-mobile>
-        <template #left>
-            <NuxtLink
-                :to="shouldUseHistoryBack ? undefined : backButton.parent"
-                @click="shouldUseHistoryBack && $router.back()"
-            >
-                <UButton
-                    class="lg:hidden"
-                    color="neutral"
-                    variant="ghost"
-                    size="lg"
-                    square
-                    :aria-label="backButton.label"
-                    icon="i-material-symbols-light-arrow-back-rounded"
-                />
-                <UButton
-                    class="hidden lg:inline-flex"
-                    :label="backButton.label"
-                    color="neutral"
-                    variant="ghost"
-                    icon="i-material-symbols-light-arrow-back-rounded"
-                />
-            </NuxtLink>
-        </template>
-        <template #navigation>
-            <div
-                id="app-header-navigation-slot"
-                class="min-w-0 max-w-full flex items-center justify-center"
-            ></div>
-        </template>
-        <template #actions>
-            <UserMenu />
-        </template>
-        <template #mobile-actions>
-            <div
-                id="app-header-mobile-actions-slot"
-                class="min-w-11 flex items-center justify-end"
-            ></div>
-        </template>
-    </AppHeader>
-    <div class="page-container">
-        <OfflineEmptyState v-if="navigatedWhileOffline" />
-        <slot v-else />
-    </div>
-    <AppFooter />
+    <div :class="{ 'page--header-hidden': !isNavVisible }">
+        <AppHeader class="page-sticky-header" seamless-mobile>
+            <template #left>
+                <NuxtLink
+                    :to="shouldUseHistoryBack ? undefined : backButton.parent"
+                    @click="shouldUseHistoryBack && $router.back()"
+                >
+                    <UButton
+                        class="lg:hidden"
+                        color="neutral"
+                        variant="ghost"
+                        size="lg"
+                        square
+                        :aria-label="backButton.label"
+                        icon="i-material-symbols-light-arrow-back-rounded"
+                    />
+                    <UButton
+                        class="hidden lg:inline-flex"
+                        :label="backButton.label"
+                        color="neutral"
+                        variant="ghost"
+                        icon="i-material-symbols-light-arrow-back-rounded"
+                    />
+                </NuxtLink>
+            </template>
+            <template #navigation>
+                <div
+                    id="app-header-navigation-slot"
+                    class="min-w-0 max-w-full flex items-center justify-center"
+                ></div>
+            </template>
+            <template #actions>
+                <UserMenu />
+            </template>
+            <template #mobile-actions>
+                <div
+                    id="app-header-mobile-actions-slot"
+                    class="min-w-11 flex items-center justify-end"
+                ></div>
+            </template>
+        </AppHeader>
+        <div class="page-container">
+            <OfflineEmptyState v-if="navigatedWhileOffline" />
+            <slot v-else />
+        </div>
+        <AppFooter />
         <!-- dialogs available in all sub pages -->
         <UserSettingsDialog />
     </div>
@@ -101,18 +101,3 @@ const shouldUseHistoryBack = computed(
         previousRoutePath.value === backButton.value.parent,
 );
 </script>
-
-<style scoped>
-.sub-page__header {
-    top: calc(
-        var(--sticky-header-offset, var(--app-header-height)) -
-            var(--app-header-height)
-    );
-    transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
-}
-@media (max-width: 1023px) {
-    .sub-page--header-hidden {
-        --sticky-header-offset: 0px;
-    }
-}
-</style>
