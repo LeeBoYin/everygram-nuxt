@@ -81,7 +81,11 @@
                 <section
                     id="principles"
                     class="flex flex-col gap-4"
-                    style="scroll-margin-top: calc(var(--app-header-height) + 1rem)"
+                    style="
+                        scroll-margin-top: calc(
+                            var(--app-header-height) + 1rem
+                        );
+                    "
                 >
                     <div class="flex flex-col gap-1">
                         <h2 class="text-lg font-semibold text-color">
@@ -112,9 +116,7 @@
                             <h3 class="text-base font-semibold text-color">
                                 {{ principle.title }}
                             </h3>
-                            <p
-                                class="text-sm text-color-light leading-relaxed"
-                            >
+                            <p class="text-sm text-color-light leading-relaxed">
                                 {{ principle.description }}
                             </p>
                         </div>
@@ -150,7 +152,8 @@
                                 方向 C：輕戶外誌（Editorial）
                             </div>
                             <p class="text-xs text-color-light leading-relaxed">
-                                共用同一套色彩與字體 Token，但放大標題對比、留白呼吸感與山野影像比例，營造戶外雜誌般的敘事氛圍。
+                                共用同一套色彩與字體
+                                Token，但放大標題對比、留白呼吸感與山野影像比例，營造戶外雜誌般的敘事氛圍。
                             </p>
                         </div>
                     </div>
@@ -160,7 +163,11 @@
                 <section
                     id="color-roles"
                     class="flex flex-col gap-4"
-                    style="scroll-margin-top: calc(var(--app-header-height) + 1rem)"
+                    style="
+                        scroll-margin-top: calc(
+                            var(--app-header-height) + 1rem
+                        );
+                    "
                 >
                     <div class="flex flex-col gap-1">
                         <h2 class="text-lg font-semibold text-color">
@@ -205,7 +212,8 @@
                                             class="size-4 text-eg-brown-600 shrink-0 mt-0.5"
                                         />
                                         <span>
-                                            <strong>重量數字與裝備數據</strong>（如重量標籤、統計總重）
+                                            <strong>重量數字與裝備數據</strong
+                                            >（如重量標籤、統計總重）
                                         </span>
                                     </li>
                                     <li class="flex items-start gap-2">
@@ -214,7 +222,8 @@
                                             class="size-4 text-eg-brown-600 shrink-0 mt-0.5"
                                         />
                                         <span>
-                                            <strong>導覽選中態與分類索引</strong>（側邊欄 active / hover）
+                                            <strong>導覽選中態與分類索引</strong
+                                            >（側邊欄 active / hover）
                                         </span>
                                     </li>
                                     <li class="flex items-start gap-2">
@@ -223,7 +232,8 @@
                                             class="size-4 text-eg-brown-600 shrink-0 mt-0.5"
                                         />
                                         <span>
-                                            <strong>空間暖中性基底</strong>（暖灰頁底、細框線、柔和卡片分隔）
+                                            <strong>空間暖中性基底</strong
+                                            >（暖灰頁底、細框線、柔和卡片分隔）
                                         </span>
                                     </li>
                                 </ul>
@@ -277,7 +287,8 @@
                                             class="size-4 text-eg-blue-600 shrink-0 mt-0.5"
                                         />
                                         <span>
-                                            <strong>頁面主要 CTA 按鈕</strong>（新增裝備、建立行程、儲存）
+                                            <strong>頁面主要 CTA 按鈕</strong
+                                            >（新增裝備、建立行程、儲存）
                                         </span>
                                     </li>
                                     <li class="flex items-start gap-2">
@@ -286,7 +297,9 @@
                                             class="size-4 text-eg-blue-600 shrink-0 mt-0.5"
                                         />
                                         <span>
-                                            <strong>互動連結與 Focus 狀態</strong>（文字連結、輸入框聚焦外框）
+                                            <strong
+                                                >互動連結與 Focus 狀態</strong
+                                            >（文字連結、輸入框聚焦外框）
                                         </span>
                                     </li>
                                     <li class="flex items-start gap-2">
@@ -295,7 +308,8 @@
                                             class="size-4 text-eg-blue-600 shrink-0 mt-0.5"
                                         />
                                         <span>
-                                            <strong>啟用／公開／篩選狀態</strong>（已公開行程標籤、篩選中徽章）
+                                            <strong>啟用／公開／篩選狀態</strong
+                                            >（已公開行程標籤、篩選中徽章）
                                         </span>
                                     </li>
                                 </ul>
@@ -328,7 +342,11 @@
                 <section
                     id="tokens"
                     class="flex flex-col gap-4"
-                    style="scroll-margin-top: calc(var(--app-header-height) + 1rem)"
+                    style="
+                        scroll-margin-top: calc(
+                            var(--app-header-height) + 1rem
+                        );
+                    "
                 >
                     <div class="flex flex-col gap-1">
                         <h2 class="text-lg font-semibold text-color">
@@ -350,9 +368,7 @@
                         <h3 class="text-sm font-semibold text-color">
                             表面與文字層級（Warm Neutral Surface & Text）
                         </h3>
-                        <div
-                            class="grid grid-cols-2 sm:grid-cols-4 gap-3"
-                        >
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div
                                 v-for="token in surfaceTokens"
                                 :key="token.name"
@@ -360,7 +376,9 @@
                             >
                                 <div
                                     class="h-12 w-full border-b border-surface-border/70"
-                                    :style="{ backgroundColor: token.hex }"
+                                    :style="{
+                                        backgroundColor: `var(${token.name})`,
+                                    }"
                                 />
                                 <div class="p-2.5 bg-surface-card">
                                     <div
@@ -376,26 +394,31 @@
                                     <div
                                         class="text-[11px] font-mono text-color-light tabular-nums"
                                     >
-                                        {{ token.hex }}
+                                        {{ tokenValues[token.name] }}
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Brand Scales -->
-                        <div class="flex flex-col gap-3 pt-2">
+                        <div
+                            v-for="scale in brandScales"
+                            :key="scale.title"
+                            class="flex flex-col gap-3 pt-2"
+                        >
                             <h3 class="text-sm font-semibold text-color">
-                                大地棕色階（eg-brown）
+                                {{ scale.title }}
                             </h3>
-                            <div class="grid grid-cols-5 sm:grid-cols-11 gap-1.5">
+                            <div
+                                class="grid grid-cols-5 sm:grid-cols-11 gap-1.5"
+                            >
                                 <div
-                                    v-for="swatch in brownScale"
-                                    :key="swatch.step"
+                                    v-for="swatch in scale.swatches"
+                                    :key="swatch.token"
                                     class="flex flex-col gap-1"
                                 >
                                     <div
                                         class="h-10 rounded-md border border-black/5"
-                                        :style="{ backgroundColor: swatch.hex }"
+                                        :class="swatch.backgroundClass"
                                     />
                                     <div
                                         class="text-[11px] font-medium text-color tabular-nums"
@@ -405,35 +428,7 @@
                                     <div
                                         class="text-[10px] font-mono text-color-lighter"
                                     >
-                                        {{ swatch.hex }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col gap-3 pt-2">
-                            <h3 class="text-sm font-semibold text-color">
-                                天空藍色階（eg-blue）
-                            </h3>
-                            <div class="grid grid-cols-5 sm:grid-cols-11 gap-1.5">
-                                <div
-                                    v-for="swatch in blueScale"
-                                    :key="swatch.step"
-                                    class="flex flex-col gap-1"
-                                >
-                                    <div
-                                        class="h-10 rounded-md border border-black/5"
-                                        :style="{ backgroundColor: swatch.hex }"
-                                    />
-                                    <div
-                                        class="text-[11px] font-medium text-color tabular-nums"
-                                    >
-                                        {{ swatch.step }}
-                                    </div>
-                                    <div
-                                        class="text-[10px] font-mono text-color-lighter"
-                                    >
-                                        {{ swatch.hex }}
+                                        {{ tokenValues[swatch.token] }}
                                     </div>
                                 </div>
                             </div>
@@ -447,7 +442,9 @@
                         <h3 class="text-base font-semibold text-color">
                             高度層級與框線原則（Surface & Border Rules）
                         </h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <div
+                            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"
+                        >
                             <div
                                 class="rounded-xl p-4 bg-surface-ground flex flex-col gap-1.5"
                             >
@@ -459,7 +456,9 @@
                                 <div class="text-base font-medium text-color">
                                     暖米頁底
                                 </div>
-                                <div class="text-xs text-color-lighter font-mono">
+                                <div
+                                    class="text-xs text-color-lighter font-mono"
+                                >
                                     bg-surface-ground
                                 </div>
                             </div>
@@ -474,7 +473,9 @@
                                 <div class="text-base font-medium text-color">
                                     不可點擊區塊（無框線）
                                 </div>
-                                <div class="text-xs text-color-lighter font-mono">
+                                <div
+                                    class="text-xs text-color-lighter font-mono"
+                                >
                                     bg-surface-card rounded-xl
                                 </div>
                             </div>
@@ -489,7 +490,9 @@
                                 <div class="text-base font-medium text-color">
                                     可點擊卡片（1px 細框線）
                                 </div>
-                                <div class="text-xs text-color-lighter font-mono">
+                                <div
+                                    class="text-xs text-color-lighter font-mono"
+                                >
                                     border border-surface-border
                                 </div>
                             </div>
@@ -504,7 +507,9 @@
                                 <div class="text-base font-medium text-color">
                                     浮層專用（Modal / Menu）
                                 </div>
-                                <div class="text-xs text-color-lighter font-mono">
+                                <div
+                                    class="text-xs text-color-lighter font-mono"
+                                >
                                     shadow-lg border-surface-border
                                 </div>
                             </div>
@@ -516,7 +521,11 @@
                 <section
                     id="typography"
                     class="flex flex-col gap-4"
-                    style="scroll-margin-top: calc(var(--app-header-height) + 1rem)"
+                    style="
+                        scroll-margin-top: calc(
+                            var(--app-header-height) + 1rem
+                        );
+                    "
                 >
                     <div class="flex flex-col gap-1">
                         <h2 class="text-lg font-semibold text-color">
@@ -620,7 +629,11 @@
                 <section
                     id="icons"
                     class="flex flex-col gap-4"
-                    style="scroll-margin-top: calc(var(--app-header-height) + 1rem)"
+                    style="
+                        scroll-margin-top: calc(
+                            var(--app-header-height) + 1rem
+                        );
+                    "
                 >
                     <div class="flex flex-col gap-1">
                         <h2 class="text-lg font-semibold text-color">
@@ -628,7 +641,9 @@
                         </h2>
                         <p class="text-sm text-color-light">
                             全站統一使用
-                            <strong>Material Symbols Light（微調至約 300 中間線條粗細）</strong
+                            <strong
+                                >Material Symbols Light（微調至約 300
+                                中間線條粗細）</strong
                             >（透過
                             <code
                                 class="text-xs bg-surface-subtle px-1.5 py-0.5 rounded"
@@ -659,9 +674,7 @@
                     <div
                         class="bg-surface-card rounded-xl p-5 lg:p-6 flex flex-col gap-4"
                     >
-                        <div
-                            class="grid grid-cols-2 sm:grid-cols-4 gap-3"
-                        >
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div
                                 v-for="item in materialSymbolShowcase"
                                 :key="item.icon"
@@ -672,9 +685,7 @@
                                     class="size-6 text-color-light shrink-0"
                                 />
                                 <div class="min-w-0">
-                                    <div
-                                        class="text-sm text-color truncate"
-                                    >
+                                    <div class="text-sm text-color truncate">
                                         {{ item.label }}
                                     </div>
                                     <div
@@ -692,7 +703,11 @@
                 <section
                     id="components"
                     class="flex flex-col gap-6"
-                    style="scroll-margin-top: calc(var(--app-header-height) + 1rem)"
+                    style="
+                        scroll-margin-top: calc(
+                            var(--app-header-height) + 1rem
+                        );
+                    "
                 >
                     <div class="flex flex-col gap-1">
                         <h2 class="text-lg font-semibold text-color">
@@ -770,7 +785,9 @@
                             <div
                                 class="mt-2 p-4 rounded-xl bg-eg-brown-400 flex flex-wrap items-center gap-3"
                             >
-                                <span class="text-xs font-medium text-white/85 mr-1">
+                                <span
+                                    class="text-xs font-medium text-white/85 mr-1"
+                                >
                                     深色／品牌底背景（Hero）：
                                 </span>
                                 <UButton
@@ -809,30 +826,120 @@
                                 Button States 按鈕狀態（Disabled / Loading）
                             </div>
                             <p class="text-sm text-color-light">
-                                所有按鈕在 <code class="text-xs bg-surface-subtle px-1.5 py-0.5 rounded">disabled</code> 或 <code class="text-xs bg-surface-subtle px-1.5 py-0.5 rounded">loading</code> 狀態下，均維持原本的底色與框線層級並以 <code class="text-xs bg-surface-subtle px-1.5 py-0.5 rounded">opacity-55</code> 降階，不變成透明無底。
+                                所有按鈕在
+                                <code
+                                    class="text-xs bg-surface-subtle px-1.5 py-0.5 rounded"
+                                    >disabled</code
+                                >
+                                或
+                                <code
+                                    class="text-xs bg-surface-subtle px-1.5 py-0.5 rounded"
+                                    >loading</code
+                                >
+                                狀態下，均維持原本的底色與框線層級並以
+                                <code
+                                    class="text-xs bg-surface-subtle px-1.5 py-0.5 rounded"
+                                    >opacity-55</code
+                                >
+                                降階，不變成透明無底。
                             </p>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                <div class="flex flex-wrap items-center gap-2.5">
-                                    <span class="text-xs font-mono text-color-lighter w-16">Disabled</span>
-                                    <UButton color="secondary" size="lg" icon="i-material-symbols-light-add-rounded" label="主要操作" disabled />
-                                    <UButton color="neutral" variant="outline" size="lg" icon="i-material-symbols-light-upload-rounded" label="次要操作" disabled />
-                                    <UButton color="neutral" variant="ghost" size="lg" icon="i-material-symbols-light-archive-outline-rounded" label="輔助操作" disabled />
-                                    <UButton color="primary" variant="soft" size="lg" icon="i-material-symbols-light-star-outline-rounded" label="品牌柔和" disabled />
-                                    <UButton color="error" variant="soft" size="lg" icon="i-material-symbols-light-delete-outline-rounded" label="危險操作" disabled />
+                                <div
+                                    class="flex flex-wrap items-center gap-2.5"
+                                >
+                                    <span
+                                        class="text-xs font-mono text-color-lighter w-16"
+                                        >Disabled</span
+                                    >
+                                    <UButton
+                                        color="secondary"
+                                        size="lg"
+                                        icon="i-material-symbols-light-add-rounded"
+                                        label="主要操作"
+                                        disabled
+                                    />
+                                    <UButton
+                                        color="neutral"
+                                        variant="outline"
+                                        size="lg"
+                                        icon="i-material-symbols-light-upload-rounded"
+                                        label="次要操作"
+                                        disabled
+                                    />
+                                    <UButton
+                                        color="neutral"
+                                        variant="ghost"
+                                        size="lg"
+                                        icon="i-material-symbols-light-archive-outline-rounded"
+                                        label="輔助操作"
+                                        disabled
+                                    />
+                                    <UButton
+                                        color="primary"
+                                        variant="soft"
+                                        size="lg"
+                                        icon="i-material-symbols-light-star-outline-rounded"
+                                        label="品牌柔和"
+                                        disabled
+                                    />
+                                    <UButton
+                                        color="error"
+                                        variant="soft"
+                                        size="lg"
+                                        icon="i-material-symbols-light-delete-outline-rounded"
+                                        label="危險操作"
+                                        disabled
+                                    />
                                 </div>
-                                <div class="flex flex-wrap items-center gap-2.5">
-                                    <span class="text-xs font-mono text-color-lighter w-16">Loading</span>
-                                    <UButton color="secondary" size="lg" label="主要操作" loading />
-                                    <UButton color="neutral" variant="outline" size="lg" label="次要操作" loading />
-                                    <UButton color="neutral" variant="ghost" size="lg" label="輔助操作" loading />
-                                    <UButton color="primary" variant="soft" size="lg" label="品牌柔和" loading />
-                                    <UButton color="error" variant="soft" size="lg" label="危險操作" loading />
+                                <div
+                                    class="flex flex-wrap items-center gap-2.5"
+                                >
+                                    <span
+                                        class="text-xs font-mono text-color-lighter w-16"
+                                        >Loading</span
+                                    >
+                                    <UButton
+                                        color="secondary"
+                                        size="lg"
+                                        label="主要操作"
+                                        loading
+                                    />
+                                    <UButton
+                                        color="neutral"
+                                        variant="outline"
+                                        size="lg"
+                                        label="次要操作"
+                                        loading
+                                    />
+                                    <UButton
+                                        color="neutral"
+                                        variant="ghost"
+                                        size="lg"
+                                        label="輔助操作"
+                                        loading
+                                    />
+                                    <UButton
+                                        color="primary"
+                                        variant="soft"
+                                        size="lg"
+                                        label="品牌柔和"
+                                        loading
+                                    />
+                                    <UButton
+                                        color="error"
+                                        variant="soft"
+                                        size="lg"
+                                        label="危險操作"
+                                        loading
+                                    />
                                 </div>
                             </div>
                             <div
                                 class="p-4 rounded-xl bg-eg-brown-400 flex flex-wrap items-center gap-3"
                             >
-                                <span class="text-xs font-medium text-white/85 mr-1">
+                                <span
+                                    class="text-xs font-medium text-white/85 mr-1"
+                                >
                                     Hero 反白狀態：
                                 </span>
                                 <UButton
@@ -926,8 +1033,10 @@
                                 </h3>
                                 <p class="text-xs text-color-light mt-0.5">
                                     保留裝備卡片的瀏覽溫度與呼吸感，移除陰影改採
-                                    1px 暖灰細框線與卡片內細分隔底欄；與行程卡片統一採用「框線加深
-                                    + 極淡暖底（eg-brown-50）+ 標題轉天空藍」的柔和 Hover 邏輯。
+                                    1px
+                                    暖灰細框線與卡片內細分隔底欄；與行程卡片統一採用「框線加深
+                                    + 極淡暖底（eg-brown-50）+
+                                    標題轉天空藍」的柔和 Hover 邏輯。
                                 </p>
                             </div>
                         </div>
@@ -964,7 +1073,9 @@
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-2 gap-3.5"
+                            >
                                 <GearCardHorizontal
                                     v-for="gear in sampleGears"
                                     :key="gear.id"
@@ -1027,7 +1138,11 @@
                 <section
                     id="forms"
                     class="flex flex-col gap-4"
-                    style="scroll-margin-top: calc(var(--app-header-height) + 1rem)"
+                    style="
+                        scroll-margin-top: calc(
+                            var(--app-header-height) + 1rem
+                        );
+                    "
                 >
                     <div class="flex flex-col gap-1">
                         <h2 class="text-lg font-semibold text-color">
@@ -1036,7 +1151,8 @@
                         <p class="text-sm text-color-light">
                             所有主要表單欄位預設
                             16px（md:text-base）、與卡片同色 1px 暖細框線，Focus
-                            時呈現大地棕 1px 內框 + 柔和外擴光暈，並與按鈕精準等高（40px / 44px）。
+                            時呈現大地棕 1px 內框 +
+                            柔和外擴光暈，並與按鈕精準等高（40px / 44px）。
                         </p>
                     </div>
 
@@ -1047,7 +1163,8 @@
                             <!-- Input + Button merged (UFieldGroup) -->
                             <div class="flex flex-col gap-2">
                                 <label class="text-sm font-medium text-color">
-                                    合併排版（UFieldGroup：Input + Button 等高對齊）
+                                    合併排版（UFieldGroup：Input + Button
+                                    等高對齊）
                                 </label>
                                 <UFieldGroup size="lg" class="w-full">
                                     <UInput
@@ -1127,7 +1244,11 @@
                 <section
                     id="overlays"
                     class="flex flex-col gap-4"
-                    style="scroll-margin-top: calc(var(--app-header-height) + 1rem)"
+                    style="
+                        scroll-margin-top: calc(
+                            var(--app-header-height) + 1rem
+                        );
+                    "
                 >
                     <div class="flex flex-col gap-1">
                         <h2 class="text-lg font-semibold text-color">
@@ -1384,7 +1505,11 @@
                 <section
                     id="feedback"
                     class="flex flex-col gap-4"
-                    style="scroll-margin-top: calc(var(--app-header-height) + 1rem)"
+                    style="
+                        scroll-margin-top: calc(
+                            var(--app-header-height) + 1rem
+                        );
+                    "
                 >
                     <div class="flex flex-col gap-1">
                         <h2 class="text-lg font-semibold text-color">
@@ -1435,7 +1560,9 @@
                                 Skeleton 載入骨架（無陰影 1px 細框線 · opacity
                                 0.5~0.95 呼吸閃爍）
                             </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-2 gap-3.5"
+                            >
                                 <div
                                     v-for="i in 2"
                                     :key="i"
@@ -1701,7 +1828,7 @@ const principles = [
     },
     {
         number: '04',
-        icon: 'i-material-symbols-light-auto-awesome-outline-rounded',
+        icon: 'i-material-symbols-light-wand-stars-outline-rounded',
         title: '克制且一致的元件語言',
         description:
             '統一圓角比例（容器 12px、按鈕與輸入框 8px）、全站統一 Material Symbols 圖示系統，讓操作體驗俐落、耐久看。',
@@ -1709,43 +1836,82 @@ const principles = [
 ];
 
 const surfaceTokens = [
-    { label: '頁底畫布', name: '--surface-ground', hex: '#f7f6f3' },
-    { label: '主要區塊', name: '--surface-card', hex: '#ffffff' },
-    { label: '柔和底色', name: '--surface-subtle', hex: '#f2f0ec' },
-    { label: '細框線', name: '--surface-border', hex: '#efede8' },
-    { label: '強化框線', name: '--surface-border-strong', hex: '#b8aea0' },
-    { label: '主文字', name: '--text-color', hex: '#2b2622' },
-    { label: '次要文字', name: '--text-color-light', hex: '#665f58' },
-    { label: '輔助文字', name: '--text-color-lighter', hex: '#8f877e' },
+    { label: '頁底畫布', name: '--surface-ground' },
+    { label: '主要區塊', name: '--surface-card' },
+    { label: '柔和底色', name: '--surface-subtle' },
+    { label: '細框線', name: '--surface-border' },
+    { label: '強化框線', name: '--surface-border-strong' },
+    { label: '主文字', name: '--text-color' },
+    { label: '次要文字', name: '--text-color-light' },
+    { label: '輔助文字', name: '--text-color-lighter' },
 ];
 
-const brownScale = [
-    { step: '50', hex: '#fdfcfb' },
-    { step: '100', hex: '#fbfaf9' },
-    { step: '200', hex: '#eeebe7' },
-    { step: '300', hex: '#d5cdc3' },
-    { step: '400', hex: '#9d8b73' },
-    { step: '500', hex: '#7e6e58' },
-    { step: '600', hex: '#6c5647' },
-    { step: '700', hex: '#544236' },
-    { step: '800', hex: '#41332a' },
-    { step: '900', hex: '#332720' },
-    { step: '950', hex: '#1f1712' },
+const brandScales = [
+    {
+        title: '大地棕色階（eg-brown）',
+        backgrounds: [
+            'bg-eg-brown-50',
+            'bg-eg-brown-100',
+            'bg-eg-brown-200',
+            'bg-eg-brown-300',
+            'bg-eg-brown-400',
+            'bg-eg-brown-500',
+            'bg-eg-brown-600',
+            'bg-eg-brown-700',
+            'bg-eg-brown-800',
+            'bg-eg-brown-900',
+            'bg-eg-brown-950',
+        ],
+    },
+    {
+        title: '天空藍色階（eg-blue）',
+        backgrounds: [
+            'bg-eg-blue-50',
+            'bg-eg-blue-100',
+            'bg-eg-blue-200',
+            'bg-eg-blue-300',
+            'bg-eg-blue-400',
+            'bg-eg-blue-500',
+            'bg-eg-blue-600',
+            'bg-eg-blue-700',
+            'bg-eg-blue-800',
+            'bg-eg-blue-900',
+            'bg-eg-blue-950',
+        ],
+    },
+].map(({ title, backgrounds }) => ({
+    title,
+    swatches: backgrounds.map((backgroundClass) => ({
+        backgroundClass,
+        step: backgroundClass.split('-').at(-1),
+        token: backgroundClass.replace(/^bg-/, '--color-'),
+    })),
+}));
+
+const colorMode = useColorMode();
+const tokenValues = ref<Record<string, string>>({});
+const tokenNames = [
+    ...surfaceTokens.map(({ name }) => name),
+    ...brandScales.flatMap(({ swatches }) =>
+        swatches.map(({ token }) => token),
+    ),
 ];
 
-const blueScale = [
-    { step: '50', hex: '#fcfcfd' },
-    { step: '100', hex: '#f9fafb' },
-    { step: '200', hex: '#e7eaee' },
-    { step: '300', hex: '#b7c1cc' },
-    { step: '400', hex: '#8192a7' },
-    { step: '500', hex: '#5e7087' },
-    { step: '600', hex: '#47586c' },
-    { step: '700', hex: '#364454' },
-    { step: '800', hex: '#2a3441' },
-    { step: '900', hex: '#1f2731' },
-    { step: '950', hex: '#131820' },
-];
+onMounted(() => {
+    watch(
+        () => colorMode.value,
+        () => {
+            const styles = getComputedStyle(document.documentElement);
+            tokenValues.value = Object.fromEntries(
+                tokenNames.map((name) => [
+                    name,
+                    styles.getPropertyValue(name).trim(),
+                ]),
+            );
+        },
+        { immediate: true, flush: 'post' },
+    );
+});
 
 const sampleGears: Gear[] = [
     {

@@ -30,9 +30,7 @@
         </div>
         <div>
             <TripWeightInfo
-                :gears="gearsInTrip"
-                :wornGears="wornGearsInTrip"
-                :consumables="consumablesInTrip"
+                :sections="sections"
                 class="trip-og-image__weight-info"
             />
         </div>
@@ -40,7 +38,6 @@
 </template>
 
 <script setup lang="ts">
-import { values as _values } from 'lodash-es';
 import { getApp } from 'firebase/app';
 import { getFirestore, doc, getDoc } from 'firebase/firestore';
 
@@ -64,9 +61,7 @@ if (!tripShare) {
     // the OG image generator relies on this status to skip the screenshot
     throw createError({ statusCode: 404, fatal: true });
 }
-const gearsInTrip: GearWithQuantity[] = _values(tripShare?.gears || []);
-const wornGearsInTrip: GearWithQuantity[] = _values(tripShare?.wornGears || []);
-const consumablesInTrip: Consumable[] = _values(tripShare?.consumables || []);
+const sections = useTripShareSections(tripShare);
 
 // set locale
 const i18n = useI18n();

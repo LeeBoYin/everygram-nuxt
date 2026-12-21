@@ -16,60 +16,16 @@
             <div class="grid grid-cols-12 gap-4">
                 <!-- primary data: left column -->
                 <div class="col-span-12 lg:col-span-5">
-                    <FormField
-                        :label="$t('LABEL_NAME')"
-                        :errors="vuelidate.title.$errors"
-                        required
-                    >
-                        <UInput
-                            v-model="formState.title"
-                            class="w-full"
-                            :minlength="constants.LIMIT.minNameLength"
-                            :maxlength="constants.LIMIT.maxNameLength"
-                            :autofocus="!editingTrip"
-                            :highlight="vuelidate.title.$error"
-                            :color="
-                                vuelidate.title.$error ? 'error' : 'primary'
-                            "
-                            @keypress.enter="onSubmit"
-                        />
-                    </FormField>
-                    <FormField
-                        :label="
-                            formState.dateMode === 'multi'
-                                ? $t('LABEL_TRIP_DATES')
-                                : $t('LABEL_TRIP_DATE')
-                        "
-                    >
-                        <SegmentedSelect
-                            v-model="formState.dateMode"
-                            :options="dateModeOptions"
-                            stretch
-                            class="mb-2 w-full"
-                        />
-                        <div
-                            v-if="formState.dateMode === 'multi'"
-                            class="flex items-center gap-2"
-                        >
-                            <DatePickerInput
-                                v-model="formState.startDate"
-                                :placeholder="constants.DATE_PLACEHOLDER"
-                                class="flex-1 min-w-0"
-                            />
-                            <span class="text-color-light shrink-0">~</span>
-                            <DatePickerInput
-                                v-model="formState.endDate"
-                                :placeholder="constants.DATE_PLACEHOLDER"
-                                class="flex-1 min-w-0"
-                            />
-                        </div>
-                        <DatePickerInput
-                            v-else-if="formState.dateMode === 'single'"
-                            v-model="formState.startDate"
-                            :placeholder="constants.DATE_PLACEHOLDER"
-                            class="w-full"
-                        />
-                    </FormField>
+                    <TripTitleAndDateFields
+                        v-model:title="formState.title"
+                        v-model:date-mode="formState.dateMode"
+                        v-model:start-date="formState.startDate"
+                        v-model:end-date="formState.endDate"
+                        :title-errors="vuelidate.title.$errors"
+                        :title-invalid="vuelidate.title.$error"
+                        :autofocus="!editingTrip"
+                        @submit="onSubmit"
+                    />
                 </div>
                 <!-- secondary data: right column -->
                 <div class="col-span-12 lg:col-span-7">
@@ -149,19 +105,6 @@ const emit = defineEmits<{
 
 const userTripsStore = useUserTripsStore();
 const { trips } = storeToRefs(userTripsStore);
-const i18n = useI18n();
-const dateModeOptions = computed<{ label: string; value: TripDateMode }[]>(
-    () => [
-        {
-            label: i18n.t('LABEL_ONE_DAY'),
-            value: constants.TRIP_DATE_MODE.single,
-        },
-        {
-            label: i18n.t('LABEL_MULTI_DAY'),
-            value: constants.TRIP_DATE_MODE.multi,
-        },
-    ],
-);
 
 // form state and validation rules
 const initialFormState = {

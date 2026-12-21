@@ -87,7 +87,6 @@ import GearSelectDataTable from './GearSelectDataTable.vue';
 
 const props = defineProps<{
     isOpen: boolean;
-    existingGearIds: string[];
     categories?: GearCategory[];
     dialogTitle?: string;
     actionLabel?: string;

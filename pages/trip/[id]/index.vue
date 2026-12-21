@@ -34,158 +34,69 @@
         <template #header>
             <div ref="tripHeaderWrapRef">
                 <TripHeader :trip="trip">
-                <template #banner-actions>
-                    <ImageUploadButton
-                        :path="`${constants.STORAGE_PATH.TRIP}/${trip.id}`"
-                        :label="
-                            trip.bannerImage
-                                ? $t('ACTION_CHANGE_PHOTO')
-                                : $t('ACTION_UPLOAD_PHOTO')
-                        "
-                        severity="contrast"
-                        outlined
-                        @upload-complete="onUploadBannerImage"
-                    />
-                </template>
-                <template #actions>
-                    <div
-                        v-if="trip.isPublished || isLargeScreen"
-                        class="flex gap-4"
-                    >
+                    <template #banner-actions>
+                        <ImageUploadButton
+                            :path="`${constants.STORAGE_PATH.TRIP}/${trip.id}`"
+                            :label="
+                                trip.bannerImage
+                                    ? $t('ACTION_CHANGE_PHOTO')
+                                    : $t('ACTION_UPLOAD_PHOTO')
+                            "
+                            severity="contrast"
+                            outlined
+                            @upload-complete="onUploadBannerImage"
+                        />
+                    </template>
+                    <template #actions>
                         <div
-                            v-if="trip.isPublished"
-                            class="flex items-center gap-1 text-color-light"
+                            v-if="trip.isPublished || isLargeScreen"
+                            class="flex gap-4"
                         >
-                            <UIcon
-                                name="i-material-symbols-light-language"
-                                class="size-6"
-                            />
-                            <div>
-                                {{ $t('INFO_TRIP_HAS_BEEN_PUBLISHED') }}
+                            <div
+                                v-if="trip.isPublished"
+                                class="flex items-center gap-1 text-color-light"
+                            >
+                                <UIcon
+                                    name="i-material-symbols-light-language"
+                                    class="size-6"
+                                />
+                                <div>
+                                    {{ $t('INFO_TRIP_HAS_BEEN_PUBLISHED') }}
+                                </div>
+                            </div>
+                            <div v-if="isLargeScreen" class="flex gap-2">
+                                <TripShareButton
+                                    :trip="trip"
+                                    severity="contrast"
+                                    outlined
+                                    raised
+                                />
+                                <MoreActionsMenuButton
+                                    severity="contrast"
+                                    outlined
+                                    raised
+                                    size="large"
+                                    :items="moreActionsMenuItems"
+                                />
                             </div>
                         </div>
-                        <div v-if="isLargeScreen" class="flex gap-2">
-                            <TripShareButton
-                                :trip="trip"
-                                severity="contrast"
-                                outlined
-                                raised
-                            />
-                            <MoreActionsMenuButton
-                                severity="contrast"
-                                outlined
-                                raised
-                                size="large"
-                                :items="moreActionsMenuItems"
-                            />
-                        </div>
-                    </div>
-                </template>
-            </TripHeader>
+                    </template>
+                </TripHeader>
             </div>
         </template>
         <template #side>
-            <TripWeightInfo
-                :gears="gearsInTrip"
-                :wornGears="wornGearsInTrip"
-                :consumables="consumablesInTrip"
-            />
+            <TripWeightInfo :sections="sections" />
             <TripPackingCard :trip="trip" :gear-map="gearMap" />
         </template>
         <template #main>
-            <!-- base gears -->
-            <TripGearSection :title="$t('LABEL_BASE')" :gears="gearsInTrip">
-                <template #header-actions>
-                    <ActionButtonsGroup
-                        v-if="isLargeScreen"
-                        text
-                        type="text"
-                        :actions="[
-                            {
-                                icon: 'i-material-symbols-light-add-rounded',
-                                label: $t('ACTION_ADD_FROM_GEARS'),
-                                onClick: () => {
-                                    selectingGearType = 'gears';
-                                    isSelectingGears = true;
-                                },
-                            },
-                            {
-                                icon: 'i-material-symbols-light-add-rounded',
-                                label: $t('ACTION_CREATE'),
-                                onClick: () => {
-                                    creatingGearType = 'gears';
-                                    onCreateGear();
-                                },
-                            },
-                        ]"
-                    />
-                    <MoreActionsMenuButton
-                        v-else
-                        text
-                        icon="i-material-symbols-light-add-rounded"
-                        :items="[
-                            {
-                                icon: 'i-material-symbols-light-add-rounded',
-                                label: $t('ACTION_ADD_FROM_GEARS'),
-                                command: () => {
-                                    selectingGearType = 'gears';
-                                    isSelectingGears = true;
-                                },
-                            },
-                            {
-                                icon: 'i-material-symbols-light-add-rounded',
-                                label: $t('ACTION_CREATE_GEAR'),
-                                command: () => {
-                                    creatingGearType = 'gears';
-                                    onCreateGear();
-                                },
-                            },
-                        ]"
-                        size="small"
-                    />
-                </template>
-                <template #category-body="{ gears }">
-                    <div class="lg:pl-12">
-                        <GearDataTable
-                            :gears="gears"
-                            :hasQuantity="true"
-                            :actions="[
-                                'edit',
-                                'edit-qty',
-                                'move-to-worn',
-                                'add-to-gears',
-                                'remove',
-                            ]"
-                            @gear-edit="onEditGear"
-                            @gear-edit-quantity="
-                                (gear: GearWithQuantity) => {
-                                    editingQuantityGearType = 'gears';
-                                    onEditQuantity(gear);
-                                }
-                            "
-                            @gear-add-to-gears="
-                                (gear: Gear) => onAddGearToGears(gear)
-                            "
-                            @gear-remove="
-                                (gear: Gear) => onRemoveGear(gear, 'gears')
-                            "
-                            @gear-move-to-worn="
-                                (gear: Gear) =>
-                                    onMoveGear(gear, 'gears', 'wornGears')
-                            "
-                            editable
-                        />
-                    </div>
-                </template>
-                <template #empty-state>
-                    <HintInfo :description="$t('INFO_NO_BASE_GEAR_HINT')" />
-                </template>
-            </TripGearSection>
-
-            <!-- comsumables -->
-            <TripConsumableSection
+            <TripGearSection
+                section="gears"
+                :summary="sections.gears"
+                :actions="gearActions"
+            />
+            <TripItemSection
                 :title="$t('LABEL_CONSUMABLES')"
-                :consumables="consumablesInTrip"
+                :summary="sections.consumables"
             >
                 <template #header-actions>
                     <ActionButtonsGroup
@@ -201,118 +112,23 @@
                         :size="isLargeScreen ? 'medium' : 'small'"
                     />
                 </template>
-                <template #category-body="{ consumables }">
-                    <div class="lg:pl-12">
-                        <ConsumableDataTable
-                            :consumables="consumables"
-                            @consumable-edit="onEditConsumable"
-                            @consumable-delete="onDeleteConsumable"
-                            editable
-                        />
-                    </div>
+                <template #category-body="{ items }">
+                    <ConsumableDataTable
+                        :consumables="items"
+                        @consumable-edit="onEditConsumable"
+                        @consumable-delete="onDeleteConsumable"
+                        editable
+                    />
                 </template>
                 <template #empty-state>
                     <HintInfo :description="$t('INFO_NO_CONSUMABLES_HINT')" />
                 </template>
-            </TripConsumableSection>
-
-            <!-- worn gears -->
+            </TripItemSection>
             <TripGearSection
-                :title="$t('LABEL_WORN_GEARS')"
-                :gears="wornGearsInTrip"
-            >
-                <template #header-actions>
-                    <ActionButtonsGroup
-                        v-if="isLargeScreen"
-                        text
-                        type="text"
-                        :actions="[
-                            {
-                                icon: 'i-material-symbols-light-add-rounded',
-                                label: $t('ACTION_ADD_FROM_GEARS'),
-                                onClick: () => {
-                                    selectingGearType = 'wornGears';
-                                    isSelectingGears = true;
-                                },
-                            },
-                            {
-                                icon: 'i-material-symbols-light-add-rounded',
-                                label: $t('ACTION_CREATE'),
-                                onClick: () => {
-                                    creatingGearType = 'wornGears';
-                                    onCreateGear({
-                                        categories:
-                                            constants.WEARABLE_GEAR_CATEGORY_KEYS,
-                                    });
-                                },
-                            },
-                        ]"
-                    />
-                    <MoreActionsMenuButton
-                        v-else
-                        text
-                        icon="i-material-symbols-light-add-rounded"
-                        :items="[
-                            {
-                                icon: 'i-material-symbols-light-add-rounded',
-                                label: $t('ACTION_ADD_FROM_GEARS'),
-                                command: () => {
-                                    selectingGearType = 'wornGears';
-                                    isSelectingGears = true;
-                                },
-                            },
-                            {
-                                icon: 'i-material-symbols-light-add-rounded',
-                                label: $t('ACTION_CREATE_GEAR'),
-                                command: () => {
-                                    creatingGearType = 'wornGears';
-                                    onCreateGear({
-                                        categories:
-                                            constants.WEARABLE_GEAR_CATEGORY_KEYS,
-                                    });
-                                },
-                            },
-                        ]"
-                        size="small"
-                    />
-                </template>
-                <template #category-body="{ gears }">
-                    <div class="lg:pl-12">
-                        <GearDataTable
-                            :gears="gears"
-                            :hasQuantity="true"
-                            :actions="[
-                                'edit',
-                                'edit-qty',
-                                'move-to-gears',
-                                'add-to-gears',
-                                'remove',
-                            ]"
-                            @gear-edit="onEditGear"
-                            @gear-edit-quantity="
-                                (gear: GearWithQuantity) => {
-                                    editingQuantityGearType = 'wornGears';
-                                    onEditQuantity(gear);
-                                }
-                            "
-                            @gear-add-to-gears="
-                                (gear: Gear) => onAddGearToGears(gear)
-                            "
-                            @gear-remove="
-                                (gear: Gear) => onRemoveGear(gear, 'wornGears')
-                            "
-                            @gear-move-to-gears="
-                                (gear: Gear) =>
-                                    onMoveGear(gear, 'wornGears', 'gears')
-                            "
-                            editable
-                        />
-                    </div>
-                </template>
-                <template #empty-state>
-                    <HintInfo :description="$t('INFO_NO_WORN_GEAR_HINT')" />
-                </template>
-            </TripGearSection>
+                section="wornGears"
+                :summary="sections.wornGears"
+                :actions="gearActions"
+            />
         </template>
     </TripPageLayout>
     <PageLoading v-else-if="isFetchingTrips" />
@@ -332,54 +148,8 @@
     </EmptyState>
     <GearsSelectorDialog
         :is-open="isSelectingGears"
-        :existing-gear-ids="
-            selectingGearType === 'wornGears'
-                ? selectedWornGearIds
-                : selectedGearIds
-        "
-        :categories="
-            selectingGearType === 'wornGears'
-                ? constants.WEARABLE_GEAR_CATEGORY_KEYS
-                : undefined
-        "
-        :dialog-title="
-            selectingGearType === 'wornGears'
-                ? $t('ACTION_SELECT_WORN_GEARS')
-                : $t('ACTION_SELECT_BASE_GEARS')
-        "
-        :action-label="$t('ACTION_ADD_TO_TRIP')"
-        :no-gear-hint="
-            selectingGearType === 'wornGears'
-                ? $t('INFO_NO_USER_WEARABLE_GEARS')
-                : $t('INFO_NO_USER_GEARS')
-        "
-        :getIsDisabled="
-            (gear: Gear) =>
-                Boolean(
-                    selectingGearType === 'wornGears'
-                        ? isWornGearInTripMap[gear.id]
-                        : isGearInTripMap[gear.id],
-                )
-        "
-        :getGearHint="
-            (gear: Gear) => {
-                if (selectingGearType === 'wornGears') {
-                    if (isWornGearInTripMap[gear.id]) {
-                        return $t('INFO_ADDED');
-                    } else if (isGearInTripMap[gear.id]) {
-                        return $t('INFO_IN_BASE');
-                    }
-                } else {
-                    if (isGearInTripMap[gear.id]) {
-                        return $t('INFO_ADDED');
-                    } else if (isWornGearInTripMap[gear.id]) {
-                        return $t('INFO_IN_WORN');
-                    }
-                }
-                return '';
-            }
-        "
-        @complete="onCompletSelectGears"
+        v-bind="selectorProps"
+        @complete="onCompleteSelectGears"
         @cancel="isSelectingGears = false"
     />
     <GearEditorDialog
@@ -393,7 +163,6 @@
 </template>
 
 <script setup lang="ts">
-import { map as _map, reduce as _reduce, values as _values } from 'lodash-es';
 definePageMeta({
     middleware: ['auth-guard'],
     layout: 'sub-page',
@@ -403,8 +172,6 @@ const { trips, isFetchingTrips } = storeToRefs(userTripsStore);
 const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 const i18n = useI18n();
-const toast = useToast();
-const { errorToast } = useErrorToast();
 
 const route = useRoute();
 const tripId = computed(() => route.params.id as string);
@@ -412,170 +179,23 @@ const trip = computed(() =>
     trips.value.find((trip: Trip) => trip.id === tripId.value),
 );
 
-//  gears
-const gearsInTrip = computed<GearWithQuantity[]>(() =>
-    trip.value
-        ? _map(dataUtils.getGearsInTrip(trip.value, gearMap.value), (gear) => ({
-              ...gear,
-              quantity: trip.value?.gears[gear.id]?.quantity || 0,
-          }))
-        : [],
+const { gearsInTrip, wornGearsInTrip, consumablesInTrip } = useTripItems(
+    trip,
+    gearMap,
 );
-const isGearInTripMap = computed<Record<string, boolean>>(() => {
-    if (!trip.value) return {};
-    return _reduce(
-        trip.value.gears,
-        (acc, gear) => {
-            acc[gear.id] = true;
-            return acc;
-        },
-        {} as Record<string, boolean>,
-    );
-});
-
-// worn gears
-const wornGearsInTrip = computed<GearWithQuantity[]>(() =>
-    trip.value
-        ? _map(
-              dataUtils.getWornGearsInTrip(trip.value, gearMap.value),
-              (gear) => ({
-                  ...gear,
-                  quantity: trip.value?.wornGears[gear.id]?.quantity || 0,
-              }),
-          )
-        : [],
+const sections = useTripSections(
+    gearsInTrip,
+    wornGearsInTrip,
+    consumablesInTrip,
 );
-const isWornGearInTripMap = computed<Record<string, boolean>>(() => {
-    if (!trip.value) return {};
-    return _reduce(
-        trip.value.wornGears,
-        (acc, gear) => {
-            acc[gear.id] = true;
-            return acc;
-        },
-        {} as Record<string, boolean>,
-    );
-});
-
-// consumables
-const consumablesInTrip = computed<Consumable[]>(() =>
-    trip.value ? _values(trip.value.consumables) : [],
-);
-
-// for gear selector
-const isSelectingGears = ref<boolean>(false);
-const selectingGearType = ref<TripGearType>('gears');
-const selectedGearIds = computed(() =>
-    trip.value ? Object.keys(trip.value.gears) : [],
-);
-const selectedWornGearIds = computed(() =>
-    trip.value ? Object.keys(trip.value.wornGears) : [],
-);
-const onCompletSelectGears = (selectedGears: TripGear[]) => {
-    userTripsStore.setGearsToTrip(
-        tripId.value,
-        selectedGears,
-        selectingGearType.value,
-    );
-    isSelectingGears.value = false;
-};
-
-watch(tripId, () => {
-    isSelectingGears.value = false;
-});
-
-// for GearEditor
-const { onCreateGear, onEditGear, isEditingGear } = useEditGear();
-const creatingGearType = ref<TripGearType>('gears');
-const onCompleteCreateGearInTrip = (gear: Gear) => {
-    userTripsStore.setGearsToTrip(
-        tripId.value,
-        [{ id: gear.id, quantity: 1 }],
-        creatingGearType.value,
-    );
-};
-
-// for GearQuantityEditor
-const { onEditQuantity, editingGearWithQuantity } = useEditQuantity();
-const editingQuantityGearType = ref<TripGearType>('gears');
-const onCompleteEditQuantity = (quantity: number) => {
-    if (!editingGearWithQuantity.value) {
-        return;
-    }
-    userTripsStore.setGearsToTrip(
-        tripId.value,
-        [
-            {
-                id: editingGearWithQuantity.value.id,
-                quantity,
-            },
-        ],
-        editingQuantityGearType.value,
-    );
-};
-
-const onAddGearToGears = async (gear: Gear) => {
-    if (!gear.isForOneTrip) {
-        return;
-    }
-    await userGearsStore.updateGear({
-        id: gear.id,
-        gearData: {
-            isForOneTrip: false,
-        },
-    });
-    toast.add({
-        color: 'neutral',
-        title: i18n.t('INFO_GEAR_ADDED_TO_GEARS', {
-            gearName: gear.name,
-        }),
-        duration: constants.TOAST_TTL,
-    });
-};
-
-const onRemoveGear = async (gear: Gear, type: TripGearType) => {
-    if (gear.isForOneTrip) {
-        confirmDeleteDialog({
-            message: i18n.t('MESSAGE_CONFIRM_DELETE_GEAR_FROM_TRIP', {
-                gearName: gear.name,
-            }),
-            header: i18n.t('ACTION_REMOVE_FROM_TRIP'),
-            toastSummary: i18n.t('FEEDBACK_GEAR_DELETED_FROM_TRIP'),
-            onAccept: async () => {
-                try {
-                    await userTripsStore.removeGearsFromTrip(
-                        tripId.value,
-                        [gear.id],
-                        type,
-                    );
-                    await userGearsStore.deleteGear(gear.id);
-                } catch (error) {
-                    errorToast('Failed to remove gear from trip', error);
-                }
-            },
-        });
-    } else {
-        await userTripsStore.removeGearsFromTrip(tripId.value, [gear.id], type);
-    }
-};
-
-const onMoveGear = async (gear: Gear, from: TripGearType, to: TripGearType) => {
-    try {
-        await userTripsStore.moveGearsInTrip(tripId.value, [gear.id], from, to);
-        toast.add({
-            color: 'neutral',
-            title: i18n.t(
-                to === 'gears'
-                    ? 'FEEDBACK_GEAR_MOVED_TO_GEARS'
-                    : 'FEEDBACK_GEAR_MOVED_TO_WORN',
-                { gearName: gear.name },
-            ),
-            duration: constants.TOAST_TTL,
-        });
-    } catch (error) {
-        errorToast('Failed to move gear in trip', error);
-    }
-};
+const {
+    gearActions,
+    isSelectingGears,
+    selectorProps,
+    onCompleteSelectGears,
+    onCompleteCreateGearInTrip,
+    onCompleteEditQuantity,
+} = useTripGearActions(trip, tripId);
 
 // for TripInfoEditor & TripCloneDialog
 const { onEditTrip } = useEditTrip();

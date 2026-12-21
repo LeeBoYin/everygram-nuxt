@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { devices, test, expect, type Page } from '@playwright/test';
 
 const AUTH_EMULATOR_URL = 'http://127.0.0.1:9099';
 
@@ -148,8 +148,33 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
             )
             .toBe(200);
 
-        const shareResponse = await page.goto(`/trip-share/${tripId}`);
+        // Alternate desktop, mobile, desktop requests in the same SSR process.
+        const sharePath = `/trip-share/${tripId}`;
+        const mobile = await page.request.get(sharePath, {
+            headers: { 'User-Agent': devices['iPhone 13'].userAgent },
+        });
+        expect(await mobile.text()).toMatch(/class="gear-photo [^"]*\bw-12\b/);
+
+        // A desktop UA in a narrow window must hydrate before resizing the gear.
+        const hydrationWarnings: string[] = [];
+        page.on('console', (message) => {
+            const text = message.text();
+            if (/hydration/i.test(text) && text.includes('gear-photo')) {
+                hydrationWarnings.push(text);
+            }
+        });
+        const desktop = page.viewportSize()!;
+        await page.setViewportSize({ width: 390, height: 844 });
+        const shareResponse = await page.goto(sharePath);
         expect(shareResponse?.status()).toBe(200);
+        expect(await shareResponse!.text()).toMatch(
+            /class="gear-photo [^"]*\bw-16\b/,
+        );
+        const photo = page.locator('.gear-photo').first();
+        await expect(photo).toHaveClass(/\bw-12\b/);
+        expect(hydrationWarnings).toEqual([]);
+        await page.setViewportSize(desktop);
+        await expect(photo).toHaveClass(/\bw-16\b/);
         await expect(page.getByText('E2E Jade Mountain')).toBeVisible();
         await expect(page.getByText('E2E Ultralight Tent')).toBeVisible();
         await expect(page.getByText('850 g').first()).toBeVisible();
@@ -169,6 +194,15 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
         await packingItem.click();
 
         await expect(packingItem).toHaveAttribute('aria-checked', 'true');
+        await expect(progressBar).toHaveAttribute('aria-valuenow', '100');
+
+        await page.getByRole('button', { name: 'Unpacked (0)' }).click();
+        await expect(packingItem).toHaveCount(0);
+        await page.getByRole('button', { name: 'Show All Items' }).click();
+        await expect(packingItem).toHaveAttribute('aria-checked', 'true');
+        await packingItem.press('Space');
+        await expect(progressBar).toHaveAttribute('aria-valuenow', '0');
+        await packingItem.press('Enter');
         await expect(progressBar).toHaveAttribute('aria-valuenow', '100');
 
         expect(pageErrors).toEqual([]);

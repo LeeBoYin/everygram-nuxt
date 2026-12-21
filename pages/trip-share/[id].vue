@@ -32,11 +32,7 @@
                 </TripHeader>
             </template>
             <template #side>
-                <TripWeightInfo
-                    :gears="gearsInTrip"
-                    :wornGears="wornGearsInTrip"
-                    :consumables="consumablesInTrip"
-                />
+                <TripWeightInfo :sections="sections" />
                 <NuxtLink
                     to="/"
                     class="hidden lg:block w-full mt-4"
@@ -61,54 +57,31 @@
                 </NuxtLink>
             </template>
             <template #main>
-                <!-- base gears -->
-                <TripGearSection :title="$t('LABEL_BASE')" :gears="gearsInTrip">
-                    <template #header-actions>
-                        <div class="text-lg font-bold">
-                            {{ formatWeight(gearsWeight) }}
-                        </div>
+                <TripItemSection
+                    :title="$t('LABEL_BASE')"
+                    :summary="sections.gears"
+                >
+                    <template #category-body="{ items }">
+                        <GearDataTable :gears="items" has-quantity />
                     </template>
-                    <template #category-body="{ gears }">
-                        <div class="lg:pl-12">
-                            <GearDataTable :gears="gears" :hasQuantity="true" />
-                        </div>
-                    </template>
-                </TripGearSection>
-
-                <!-- comsumables -->
-                <TripConsumableSection
+                </TripItemSection>
+                <TripItemSection
                     :title="$t('LABEL_CONSUMABLES')"
-                    :consumables="consumablesInTrip"
+                    :summary="sections.consumables"
                 >
-                    <template #header-actions>
-                        <div class="text-lg font-bold">
-                            {{ formatWeight(consumablesWeight) }}
-                        </div>
+                    <template #category-body="{ items }">
+                        <ConsumableDataTable :consumables="items" />
                     </template>
-                    <template #category-body="{ consumables }">
-                        <div class="lg:pl-12">
-                            <ConsumableDataTable :consumables="consumables" />
-                        </div>
-                    </template>
-                </TripConsumableSection>
-
-                <!-- worn gears -->
-                <TripGearSection
-                    v-if="wornGearsInTrip.length > 0"
+                </TripItemSection>
+                <TripItemSection
+                    v-if="sections.wornGears.categories.length"
                     :title="$t('LABEL_WORN_GEARS')"
-                    :gears="wornGearsInTrip"
+                    :summary="sections.wornGears"
                 >
-                    <template #header-actions>
-                        <div class="text-lg font-bold">
-                            {{ formatWeight(wornGearsWeight) }}
-                        </div>
+                    <template #category-body="{ items }">
+                        <GearDataTable :gears="items" has-quantity />
                     </template>
-                    <template #category-body="{ gears }">
-                        <div class="lg:pl-12">
-                            <GearDataTable :gears="gears" :hasQuantity="true" />
-                        </div>
-                    </template>
-                </TripGearSection>
+                </TripItemSection>
             </template>
         </TripPageLayout>
     </div>
@@ -164,7 +137,6 @@
 </template>
 
 <script setup lang="ts">
-import { sumBy as _sumBy, values as _values } from 'lodash-es';
 import { getApp } from 'firebase/app';
 import { getFirestore, doc, getDoc } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
@@ -173,7 +145,7 @@ definePageMeta({
     layout: 'public-page',
 });
 
-const { isNavVisible } = useScrollDirection();
+const { isNavVisible } = useLayoutScrollDirection();
 
 // ! the values below are non-reactive //
 const app = getApp();
@@ -201,21 +173,7 @@ const { data: shareData } = await useAsyncData(
 );
 const tripShare: TripShare | null = shareData.value?.tripShare ?? null;
 const tripMeta: TripMeta | null = shareData.value?.tripMeta ?? null;
-const gearsInTrip: GearWithQuantity[] = _values(tripShare?.gears || []);
-const wornGearsInTrip: GearWithQuantity[] = _values(tripShare?.wornGears || []);
-const consumablesInTrip: Consumable[] = _values(tripShare?.consumables || []);
-const gearsWeight = _sumBy(
-    gearsInTrip,
-    (gear) => (+gear.weight || 0) * gear.quantity,
-);
-const consumablesWeight = _sumBy(
-    consumablesInTrip,
-    dataUtils.getConsumableWeight,
-);
-const wornGearsWeight = _sumBy(
-    wornGearsInTrip,
-    (gear) => (+gear.weight || 0) * gear.quantity,
-);
+const sections = useTripShareSections(tripShare);
 
 if (import.meta.server) {
     const event = useRequestEvent()!;
@@ -269,9 +227,11 @@ const metaDescription = tripShare
           {
               title: tripShare.title,
               owner: tripShare.owner.displayName,
-              packWeight: formatWeight(gearsWeight + consumablesWeight),
-              baseWeight: formatWeight(gearsWeight),
-              consumablesWeight: formatWeight(consumablesWeight),
+              packWeight: formatWeight(sections.value.packWeight),
+              baseWeight: formatWeight(sections.value.gears.weight),
+              consumablesWeight: formatWeight(
+                  sections.value.consumables.weight,
+              ),
               date: dataUtils.formatTripDate(tripShare),
           },
           {

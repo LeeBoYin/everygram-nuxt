@@ -1,57 +1,87 @@
 <template>
-    <SectionPanel>
-        <template #header>
-            <SectionTitleBar class="px-4 py-2 lg:py-4 rounded-t-xl" sticky>
-                <h2 class="text-xl font-semibold text-color">{{ title }}</h2>
-                <slot name="header-actions" />
-            </SectionTitleBar>
-        </template>
-        <div
-            v-if="displayGearCategories.length"
-            v-for="category in displayGearCategories"
-            :key="category"
-            class="flex flex-col gap-4"
-        >
-            <CategoryHeader
-                :category="category"
-                :weight="gearWeightByCategory[category]"
-            >
-                <template #actions>
-                    <slot name="category-actions" :category="category" />
-                </template>
-            </CategoryHeader>
-            <slot
-                name="category-body"
-                :category="category"
-                :gears="gearsByCategory[category]"
+    <TripItemSection
+        :title="$t(isWorn ? 'LABEL_WORN_GEARS' : 'LABEL_BASE')"
+        :summary="summary"
+    >
+        <template #header-actions>
+            <ActionButtonsGroup
+                v-if="isLargeScreen"
+                text
+                type="text"
+                :actions="addActions"
             />
-        </div>
-        <div v-else>
-            <slot name="empty-state" />
-        </div>
-    </SectionPanel>
+            <MoreActionsMenuButton
+                v-else
+                text
+                icon="i-material-symbols-light-add-rounded"
+                :items="menuItems"
+                size="small"
+            />
+        </template>
+        <template #category-body="{ items }">
+            <GearDataTable
+                :gears="items"
+                has-quantity
+                editable
+                :actions="[
+                    'edit',
+                    'edit-qty',
+                    isWorn ? 'move-to-gears' : 'move-to-worn',
+                    'add-to-gears',
+                    'remove',
+                ]"
+                @gear-edit="actions.edit"
+                @gear-edit-quantity="actions.editQuantity($event, section)"
+                @gear-add-to-gears="actions.addToGears"
+                @gear-remove="actions.remove($event, section)"
+                @gear-move-to-worn="actions.move($event, section)"
+                @gear-move-to-gears="actions.move($event, section)"
+            />
+        </template>
+        <template #empty-state>
+            <HintInfo
+                :description="
+                    $t(
+                        isWorn
+                            ? 'INFO_NO_WORN_GEAR_HINT'
+                            : 'INFO_NO_BASE_GEAR_HINT',
+                    )
+                "
+            />
+        </template>
+    </TripItemSection>
 </template>
 
 <script setup lang="ts">
-import { mapValues as _mapValues, sumBy as _sumBy } from 'lodash-es';
+import type { TripGearActions } from '~/composables/use-trip-gear-actions';
+import type { TripSection } from '~/composables/use-trip-sections';
+
 const props = defineProps<{
-    title: string;
-    gears: GearWithQuantity[];
+    section: TripGearType;
+    summary: TripSection<GearWithQuantity>;
+    actions: TripGearActions;
 }>();
 
-const gearsByCategory = computed(() =>
-    dataUtils.groupGearsByCategory(props.gears),
-);
-
-const displayGearCategories = computed(() =>
-    constants.GEAR_CATEGORY_KEYS.filter(
-        (category) => gearsByCategory.value[category]?.length,
-    ),
-);
-
-const gearWeightByCategory = computed(() =>
-    _mapValues(gearsByCategory.value, (gears) =>
-        _sumBy(gears, (gear) => (+gear.weight || 0) * gear.quantity),
-    ),
+const { isLargeScreen } = useDeviceMeta();
+const { t } = useI18n();
+const isWorn = computed(() => props.section === 'wornGears');
+const addActions = computed(() => [
+    {
+        icon: 'i-material-symbols-light-add-rounded',
+        label: t('ACTION_ADD_FROM_GEARS'),
+        onClick: () => props.actions.select(props.section),
+    },
+    {
+        icon: 'i-material-symbols-light-add-rounded',
+        label: t(isLargeScreen.value ? 'ACTION_CREATE' : 'ACTION_CREATE_GEAR'),
+        onClick: () => props.actions.create(props.section),
+    },
+]);
+const menuItems = computed(() =>
+    addActions.value.map(({ icon, label, onClick }) => ({
+        icon,
+        label,
+        command: onClick,
+    })),
 );
 </script>

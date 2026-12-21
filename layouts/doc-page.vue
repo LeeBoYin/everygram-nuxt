@@ -1,6 +1,6 @@
 <template>
-    <div :class="{ 'doc-page--header-hidden': !isNavVisible }">
-        <AppHeader class="sticky doc-page__header" seamless-mobile>
+    <div :class="{ 'page--header-hidden': !isNavVisible }">
+        <AppHeader class="page-sticky-header" seamless-mobile>
             <template #left>
                 <NuxtLink
                     :to="user ? '/gears' : '/'"
@@ -109,18 +109,6 @@ const fallbackBackPath = computed(() => (user.value ? '/gears' : '/'));
 </script>
 
 <style lang="scss">
-.doc-page__header {
-    top: calc(
-        var(--sticky-header-offset, var(--app-header-height)) -
-            var(--app-header-height)
-    );
-    transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
-}
-@media (max-width: 1023px) {
-    .doc-page--header-hidden {
-        --sticky-header-offset: 0px;
-    }
-}
 .doc-page-banner {
     position: relative;
 }

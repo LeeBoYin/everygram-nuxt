@@ -1,6 +1,6 @@
 <template>
-    <div :class="{ 'user-page--header-hidden': !isNavVisible }">
-        <AppHeader class="sticky user-page__header" seamless-mobile>
+    <div :class="{ 'page--header-hidden': !isNavVisible }">
+        <AppHeader class="page-sticky-header" seamless-mobile>
             <template #left>
                 <NuxtLink
                     :to="'/gears'"
@@ -122,19 +122,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.user-page__header {
-    top: calc(
-        var(--sticky-header-offset, var(--app-header-height)) -
-            var(--app-header-height)
-    );
-    transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
-}
-@media (max-width: 1023px) {
-    .user-page--header-hidden {
-        --sticky-header-offset: 0px;
-    }
-}
-
 .user-page__mobile-dock {
     position: fixed;
     left: 16px;

@@ -76,6 +76,9 @@
                                     <template #info-right>
                                         <GearInfos
                                             :gear="gear"
+                                            :used-count="
+                                                usageCounts.get(gear.id)
+                                            "
                                             :infos="[
                                                 'usedCount',
                                                 'price',
@@ -109,6 +112,7 @@ definePageMeta({
 });
 
 const userGearsStore = useUserGearsStore();
+const usageCounts = useGearUsageCounts();
 const { isFetchingGears, archivedGears } = storeToRefs(userGearsStore);
 const titleRef = ref<HTMLElement | null>(null);
 const { isPast: isPastTitle } = useScrollPastElement(titleRef);

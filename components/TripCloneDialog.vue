@@ -30,63 +30,18 @@
                     </span>
                 </div>
 
-                <!-- New trip title -->
-                <FormField
-                    :label="$t('LABEL_NAME')"
-                    :errors="vuelidate.title.$errors"
-                    required
-                >
-                    <UInput
-                        ref="titleInputRef"
-                        v-model="formState.title"
-                        class="w-full"
-                        :minlength="constants.LIMIT.minNameLength"
-                        :maxlength="constants.LIMIT.maxNameLength"
-                        autofocus
-                        :highlight="vuelidate.title.$error"
-                        :color="vuelidate.title.$error ? 'error' : 'primary'"
-                        @keypress.enter="onSubmit"
-                    />
-                </FormField>
-
-                <!-- New trip dates (optional, blank by default) -->
-                <FormField
-                    :label="
-                        formState.dateMode === 'multi'
-                            ? $t('LABEL_TRIP_DATES')
-                            : $t('LABEL_TRIP_DATE')
-                    "
-                >
-                    <SegmentedSelect
-                        v-model="formState.dateMode"
-                        :options="dateModeOptions"
-                        stretch
-                        class="mb-2 w-full"
-                    />
-                    <div
-                        v-if="formState.dateMode === 'multi'"
-                        class="flex items-center gap-2"
-                    >
-                        <DatePickerInput
-                            v-model="formState.startDate"
-                            :placeholder="constants.DATE_PLACEHOLDER"
-                            class="flex-1 min-w-0"
-                        />
-                        <span class="text-color-light shrink-0">~</span>
-                        <DatePickerInput
-                            v-model="formState.endDate"
-                            :minDate="minEndDate"
-                            :placeholder="constants.DATE_PLACEHOLDER"
-                            class="flex-1 min-w-0"
-                        />
-                    </div>
-                    <DatePickerInput
-                        v-else-if="formState.dateMode === 'single'"
-                        v-model="formState.startDate"
-                        :placeholder="constants.DATE_PLACEHOLDER"
-                        class="w-full"
-                    />
-                </FormField>
+                <TripTitleAndDateFields
+                    v-model:title="formState.title"
+                    v-model:date-mode="formState.dateMode"
+                    v-model:start-date="formState.startDate"
+                    v-model:end-date="formState.endDate"
+                    :title-errors="vuelidate.title.$errors"
+                    :title-invalid="vuelidate.title.$error"
+                    :min-end-date="minEndDate"
+                    autofocus
+                    select-title-on-focus
+                    @submit="onSubmit"
+                />
 
                 <!-- Content selection -->
                 <FormField :label="$t('LABEL_CLONE_CONTENT')">
@@ -295,21 +250,6 @@ const emit = defineEmits<{
 
 const isOpen = computed(() => isCloningTrip.value && !!cloningTrip.value);
 
-const titleInputRef = ref<{ $el?: HTMLInputElement } | null>(null);
-
-const dateModeOptions = computed<{ label: string; value: TripDateMode }[]>(
-    () => [
-        {
-            label: i18n.t('LABEL_ONE_DAY'),
-            value: constants.TRIP_DATE_MODE.single,
-        },
-        {
-            label: i18n.t('LABEL_MULTI_DAY'),
-            value: constants.TRIP_DATE_MODE.multi,
-        },
-    ],
-);
-
 const summary = computed(() =>
     cloningTrip.value
         ? tripClone.analyzeTripCloneSource(cloningTrip.value, gearMap.value)
@@ -413,7 +353,7 @@ watch(
     },
 );
 
-watch(isOpen, async (open) => {
+watch(isOpen, (open) => {
     if (open && cloningTrip.value) {
         const sourceSummary = summary.value;
         formState.title = tripClone.buildClonedTripTitle(
@@ -436,9 +376,6 @@ watch(isOpen, async (open) => {
         formState.includeDescription = false;
         formState.includeArchivedGears = false;
         vuelidate.value.$reset();
-
-        await nextTick();
-        titleInputRef.value?.$el?.select?.();
     }
 });
 

@@ -70,8 +70,6 @@
 const props = defineProps<{
     trip: Trip | TripShare;
 }>();
-const formattedDate = computed(() => dataUtils.formatTripDate(props.trip));
-const days = computed(() => dataUtils.getTripDays(props.trip));
 const mobileBannerImage = computed(() =>
     dataUtils.getTripBannerImageUrl(props.trip, 'sm'),
 );
