@@ -1278,6 +1278,7 @@
                             <UDropdownMenu
                                 :items="demoDropdownItems"
                                 :content="{ align: 'start' }"
+                                :modal="false"
                             >
                                 <UButton
                                     color="neutral"
@@ -1293,6 +1294,7 @@
                             <UDropdownMenu
                                 :items="demoDropdownItems"
                                 :content="{ align: 'end' }"
+                                :modal="false"
                             >
                                 <UButton
                                     color="neutral"

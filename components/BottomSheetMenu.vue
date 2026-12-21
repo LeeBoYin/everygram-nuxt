@@ -15,11 +15,7 @@
             </button>
         </slot>
         <div class="flex flex-col gap-0.5">
-            <template v-for="(group, groupIndex) in groups" :key="group.key">
-                <div
-                    v-if="groupIndex > 0"
-                    class="my-1 h-px bg-surface-border"
-                />
+            <template v-for="group in groups" :key="group.key">
                 <button
                     v-for="(item, itemIndex) in group.items"
                     :key="itemIndex"

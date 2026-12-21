@@ -1,5 +1,5 @@
 <template>
-    <UDropdownMenu v-if="isLargeScreen" :items="dropdownItems">
+    <UDropdownMenu v-if="isLargeScreen" :items="dropdownItems" :modal="false">
         <UButton
             type="button"
             color="neutral"

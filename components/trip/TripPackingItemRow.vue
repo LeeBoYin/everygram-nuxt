@@ -40,7 +40,7 @@
 
         <div
             v-if="quantity && quantity > 1"
-            class="trip-packing-item-row__qty shrink-0 text-sm font-medium bg-surface-subtle text-color-light rounded-md px-2 py-0.5 whitespace-nowrap"
+            class="trip-packing-item-row__qty shrink-0 text-sm font-medium bg-surface-subtle text-color-light rounded-md px-1.5 py-0.5 whitespace-nowrap"
         >
             x {{ quantity }}
         </div>

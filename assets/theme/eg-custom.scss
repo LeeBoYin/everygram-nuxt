@@ -23,7 +23,6 @@
     html {
         background-color: var(--app-background-color);
         min-height: 100%;
-        overflow-x: clip;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
     }
@@ -48,7 +47,10 @@
 
     @media (display-mode: standalone) {
         html,
-        body {
+        body,
+        *,
+        *::before,
+        *::after {
             touch-action: pan-x pan-y;
         }
     }
@@ -188,20 +190,31 @@
     }
 }
 
-/* Mobile sub-page right-to-left push transition (transform + opacity only) */
-.eg-slide-in-enter-active {
-    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+/* Mobile sub-page push/pop slide animations (removed on end so fixed descendants stay unaffected) */
+@keyframes eg-push-in {
+    from {
+        transform: translateX(100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes eg-pop-in {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+.eg-push-enter {
+    animation: eg-push-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
     will-change: transform;
 }
-.eg-slide-in-leave-active {
-    transition:
-        transform 90ms ease-in,
-        opacity 90ms ease-in;
-}
-.eg-slide-in-enter-from {
-    transform: translateX(100%);
-}
-.eg-slide-in-leave-to {
-    transform: translateX(-16px);
-    opacity: 0;
+
+.eg-pop-enter {
+    animation: eg-pop-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform;
 }

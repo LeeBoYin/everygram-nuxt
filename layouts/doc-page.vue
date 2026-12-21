@@ -18,6 +18,7 @@
                     @click="hasLastVisited && $router.back()"
                 >
                     <UButton
+                        class="-ml-2.5"
                         color="neutral"
                         variant="ghost"
                         size="lg"

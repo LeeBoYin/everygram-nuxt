@@ -322,7 +322,7 @@ export default defineAppConfig({
             slots: {
                 root: 'relative flex items-center',
                 container: 'flex items-center justify-center',
-                base: 'cursor-pointer',
+                base: 'cursor-pointer ring-surface-border-strong',
                 label: 'cursor-pointer text-base leading-none text-color',
             },
         },

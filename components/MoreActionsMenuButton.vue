@@ -4,6 +4,7 @@
             <UDropdownMenu
                 :items="dropdownItems"
                 :content="{ align: props.align || 'end' }"
+                :modal="false"
             >
                 <UButton
                     type="button"

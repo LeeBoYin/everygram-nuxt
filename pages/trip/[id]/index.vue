@@ -15,7 +15,7 @@
             </div>
         </template>
         <template #mobile-actions>
-            <div class="flex gap-1">
+            <div class="flex gap-1 -mr-2.5">
                 <TripShareButton
                     text
                     size="large"
@@ -36,6 +36,7 @@
                 <TripHeader :trip="trip">
                     <template #banner-actions>
                         <ImageUploadButton
+                            ref="bannerUploadRef"
                             :path="`${constants.STORAGE_PATH.TRIP}/${trip.id}`"
                             :label="
                                 trip.bannerImage
@@ -44,6 +45,7 @@
                             "
                             severity="contrast"
                             outlined
+                            button-class="hidden lg:inline-flex"
                             @upload-complete="onUploadBannerImage"
                         />
                     </template>
@@ -230,6 +232,8 @@ const hasPackableItems = computed(
         consumablesInTrip.value.length > 0,
 );
 
+const bannerUploadRef = ref<{ openFilePicker: () => void } | null>(null);
+
 const moreActionsMenuItems = computed<AppMenuItem[]>(() => [
     ...(hasPackableItems.value
         ? [
@@ -239,6 +243,15 @@ const moreActionsMenuItems = computed<AppMenuItem[]>(() => [
                   command: () =>
                       trip.value &&
                       navigateTo(`/trip/${trip.value.id}/packing`),
+              },
+          ]
+        : []),
+    ...(!isLargeScreen.value
+        ? [
+              {
+                  icon: 'i-material-symbols-light-image-outline-rounded',
+                  label: i18n.t('ACTION_CHANGE_COVER_PHOTO'),
+                  command: () => bannerUploadRef.value?.openFilePicker(),
               },
           ]
         : []),

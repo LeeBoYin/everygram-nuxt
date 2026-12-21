@@ -51,7 +51,7 @@
         <template v-else>
             <!-- sticky progress & filter bar -->
             <div
-                class="trip-packing-page__toolbar surface-glass sticky z-20 p-4 rounded-xl flex flex-col gap-4"
+                class="trip-packing-page__toolbar surface-glass sticky z-20 p-3 lg:p-4 rounded-xl flex flex-col gap-4"
             >
                 <!-- progress row -->
                 <div class="flex flex-col gap-2">
@@ -125,7 +125,7 @@
             <!-- completion banner when all items are packed -->
             <div
                 v-if="showUnpackedOnly && summary.isComplete"
-                class="trip-packing-page__complete-card bg-surface-card rounded-xl p-6 flex flex-col items-center text-center gap-4"
+                class="trip-packing-page__complete-card bg-surface-card rounded-xl p-4 lg:p-6 flex flex-col items-center text-center gap-4"
             >
                 <UIcon
                     name="i-material-symbols-light-check-circle-outline-rounded"

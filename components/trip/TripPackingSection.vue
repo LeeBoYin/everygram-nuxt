@@ -1,7 +1,7 @@
 <template>
     <SectionPanel v-if="visibleCategories.length > 0">
         <template #header>
-            <SectionTitleBar class="px-4 py-2 lg:py-4 rounded-t-xl">
+            <SectionTitleBar class="px-3 lg:px-4 py-2 lg:py-4 rounded-t-xl">
                 <h2 class="text-xl font-semibold text-color">{{ title }}</h2>
                 <div
                     :class="[

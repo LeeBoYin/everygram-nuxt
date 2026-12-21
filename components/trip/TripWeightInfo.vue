@@ -2,7 +2,7 @@
     <div class="trip-weight-info">
         <div
             :class="[
-                'flex flex-col gap-4 p-4 lg:p-5 bg-surface-card rounded-t-xl',
+                'flex flex-col gap-4 p-3 lg:p-5 bg-surface-card rounded-t-xl',
                 { 'rounded-b-xl': !sections.wornGears.categories.length },
             ]"
         >
@@ -40,7 +40,7 @@
         </div>
         <div
             v-if="sections.wornGears.categories.length"
-            class="flex flex-col gap-4 p-4 lg:p-5 bg-surface-card rounded-b-xl border-t border-surface-border"
+            class="flex flex-col gap-4 p-3 lg:p-5 bg-surface-card rounded-b-xl border-t border-surface-border"
         >
             <div class="bg-surface-subtle/70 px-4 py-2.5 rounded-lg">
                 <div class="flex justify-between items-center text-base">

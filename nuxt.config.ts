@@ -48,10 +48,6 @@ export default defineNuxtConfig({
                     content: '#f7f6f3',
                 },
                 {
-                    name: 'theme-color',
-                    content: '#f7f6f3',
-                },
-                {
                     name: 'apple-mobile-web-app-title',
                     content: 'Everygram',
                 },

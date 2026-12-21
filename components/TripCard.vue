@@ -33,7 +33,7 @@
             <!-- public label -->
             <span
                 v-if="props.isPublic"
-                class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-sm font-normal bg-eg-blue-100 text-eg-blue-700 dark:bg-[#221f1c]/90 dark:text-[#9eb2c9] dark:backdrop-blur-xs"
+                class="absolute top-3 left-3 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-sm font-normal bg-surface-card/90 text-color-light border border-surface-border/70 backdrop-blur-xs dark:bg-[#221f1c]/90 dark:text-color-light"
             >
                 <UIcon
                     name="i-material-symbols-light-language"
@@ -49,7 +49,7 @@
                 <slot name="actions" />
             </div>
         </picture>
-        <div class="p-4 lg:p-5 flex-1 flex flex-col justify-between gap-3">
+        <div class="p-3 lg:p-5 flex-1 flex flex-col justify-between gap-3">
             <div class="flex flex-col gap-1.5">
                 <!-- trip title -->
                 <h3

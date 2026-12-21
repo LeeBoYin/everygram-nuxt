@@ -2,7 +2,9 @@
     <div class="flex flex-col gap-6">
         <!-- anniversary -->
         <div v-if="anniversaryGearList.length > 0" class="flex flex-col gap-4">
-            <h2 class="text-lg">{{ $t('LABEL_TODAY_ANNIVERSARY_GEARS') }}</h2>
+            <h2 class="text-base font-bold">
+                {{ $t('LABEL_TODAY_ANNIVERSARY_GEARS') }}
+            </h2>
             <GearCardList
                 :gears="anniversaryGearList"
                 :min-card-width="minCardWidth"
@@ -24,7 +26,7 @@
             v-if="upcomingAnniversaryGears.length > 0"
             class="flex flex-col gap-4"
         >
-            <h2 class="text-lg">
+            <h2 class="text-base font-bold">
                 {{ $t('LABEL_UPCOMING_ANNIVERSARY_GEARS') }}
             </h2>
             <GearCardList

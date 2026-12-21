@@ -18,7 +18,7 @@
         <!-- In-progress card (1%-99%, upcoming/ongoing/dateless) -->
         <div
             v-else-if="displayMode === 'progress'"
-            class="trip-packing-card__panel p-4 lg:p-5 bg-surface-card rounded-xl flex flex-col gap-4"
+            class="trip-packing-card__panel p-3 lg:p-5 bg-surface-card rounded-xl flex flex-col gap-4"
         >
             <div class="flex items-center justify-between gap-2">
                 <NuxtLink
@@ -102,7 +102,7 @@
         <!-- Completed card (100%, upcoming/ongoing/dateless) -->
         <div
             v-else-if="displayMode === 'complete'"
-            class="trip-packing-card__panel p-4 lg:p-5 bg-surface-card rounded-xl flex items-center justify-between gap-2"
+            class="trip-packing-card__panel p-3 lg:p-5 bg-surface-card rounded-xl flex items-center justify-between gap-2"
         >
             <div class="flex items-center gap-2.5 min-w-0">
                 <UIcon

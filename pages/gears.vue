@@ -1,6 +1,6 @@
 <!-- a page to list all gear the user has -->
 <template>
-    <PageLoading v-if="isFetchingGears" />
+    <GearListSkeleton v-if="isFetchingGears" />
     <div v-else-if="visibleGears.length" class="flex flex-col gap-4 lg:gap-6">
         <!-- mobile header actions & subtitle -->
         <UserPageMobileHeader>
@@ -56,7 +56,7 @@
         <div
             v-if="isMobileSearchActive"
             ref="mobileSearchWrapRef"
-            class="lg:hidden fixed top-0 left-0 right-0 z-[1200] bg-surface-ground/85 backdrop-blur-md px-4 flex items-center gap-2"
+            class="lg:hidden fixed top-0 left-0 right-0 z-[1200] bg-surface-ground px-4 flex items-center gap-2"
             style="height: var(--app-header-height)"
         >
             <SearchTextInput

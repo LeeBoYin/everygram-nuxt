@@ -1,20 +1,34 @@
-const tabScrollPositions = new Map<string, number>();
+const TAB_PATHS = new Set(['/gears', '/trips', '/menu']);
+const tabScrollPositions = new Map<string, { y: number; width: number }>();
 
 export function useTabScrollMemory() {
     const route = useRoute();
     const userStore = useUserStore();
     const { user } = storeToRefs(userStore);
+    const { isLargeScreen } = useDeviceMeta();
 
     const saveCurrentTabScroll = (path = route.path) => {
-        if (!import.meta.client) return;
-        tabScrollPositions.set(path, window.scrollY);
+        if (!import.meta.client || isLargeScreen.value || !TAB_PATHS.has(path))
+            return;
+        tabScrollPositions.set(path, {
+            y: window.scrollY,
+            width: window.innerWidth,
+        });
     };
 
     const restoreTabScroll = (path = route.path) => {
         if (!import.meta.client) return;
-        const savedY = tabScrollPositions.get(path);
         pauseScrollDirectionTracking(500);
-        if (savedY === undefined || savedY <= 0) return;
+        if (isLargeScreen.value || !TAB_PATHS.has(path)) return;
+
+        const saved = tabScrollPositions.get(path);
+        if (
+            !saved ||
+            saved.y <= 0 ||
+            Math.abs(saved.width - window.innerWidth) > 32
+        ) {
+            return;
+        }
 
         let cancelledByUser = false;
         const onUserInteract = () => {
@@ -33,7 +47,7 @@ export function useTabScrollMemory() {
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
                 if (!cancelledByUser) {
-                    window.scrollTo({ top: savedY, behavior: 'auto' });
+                    window.scrollTo({ top: saved.y, behavior: 'instant' });
                 }
                 window.removeEventListener('touchstart', onUserInteract);
                 window.removeEventListener('wheel', onUserInteract);
@@ -51,6 +65,10 @@ export function useTabScrollMemory() {
             clearTabScrollMemory();
         },
     );
+
+    watch(isLargeScreen, () => {
+        clearTabScrollMemory();
+    });
 
     return {
         saveCurrentTabScroll,
