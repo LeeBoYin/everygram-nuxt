@@ -3,7 +3,11 @@
         <template v-if="isFetchingTrips || trips.length > 0">
             <UserPageMobileHeader>
                 <template #subtitle>
-                    <div class="text-sm text-color-light tabular-nums">
+                    <USkeleton
+                        v-if="isFetchingTrips"
+                        class="h-4 w-16 rounded-md animate-eg-skeleton bg-surface-subtle"
+                    />
+                    <div v-else class="text-sm text-color-light tabular-nums">
                         {{
                             $t(
                                 'INFO_TRIP_NUM',
@@ -29,7 +33,11 @@
                 class="hidden lg:flex lg:sticky lg:z-20 lg:bg-surface-ground/95 lg:backdrop-blur-sm lg:py-3 lg:-my-3"
                 style="top: var(--app-header-height)"
             >
-                <div class="text-base text-color-light tabular-nums">
+                <USkeleton
+                    v-if="isFetchingTrips"
+                    class="h-5 w-20 rounded-md animate-eg-skeleton bg-surface-subtle"
+                />
+                <div v-else class="text-base text-color-light tabular-nums">
                     {{
                         $t('INFO_TRIP_NUM', { num: trips.length }, trips.length)
                     }}
