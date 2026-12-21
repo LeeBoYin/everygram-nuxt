@@ -109,13 +109,15 @@
                     <SegmentedSelect
                         v-model="filterMode"
                         :options="filterOptions"
+                        compact-mobile
                     />
                     <UButton
                         v-if="summary.packedCount > 0"
                         :label="$t('ACTION_RESET_PACKING')"
                         color="neutral"
                         variant="ghost"
-                        size="md"
+                        size="sm"
+                        class="lg:h-10 lg:px-3.5 lg:text-base"
                         icon="i-material-symbols-light-refresh-rounded"
                         @click="confirmResetAll"
                     />
@@ -241,9 +243,7 @@ const showUnpackedOnly = computed(() => filterMode.value === 'unpacked');
 const filterOptions = computed(() => [
     { label: i18n.t('LABEL_FILTER_ALL'), value: 'all' },
     {
-        label: i18n.t('LABEL_FILTER_UNPACKED', {
-            count: summary.value.remainingCount,
-        }),
+        label: i18n.t('LABEL_FILTER_UNPACKED'),
         value: 'unpacked',
     },
 ]);
