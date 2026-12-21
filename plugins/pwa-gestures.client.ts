@@ -1,7 +1,7 @@
 /**
- * Prevent accidental two-finger pinch-to-zoom when running as an installed
- * standalone PWA (iOS WebKit ignores viewport user-scalable=no, and keeping
- * the viewport meta scalable preserves WCAG AA compliance in normal browsers).
+ * Prevent accidental pinch-to-zoom and double-tap-to-zoom when running as an
+ * installed standalone PWA (iOS WebKit ignores viewport user-scalable=no, and
+ * keeping the viewport meta scalable preserves WCAG AA compliance in browsers).
  */
 export default defineNuxtPlugin(() => {
     const isStandalone =
@@ -22,9 +22,28 @@ export default defineNuxtPlugin(() => {
         }
     };
 
+    let lastTouchEnd = 0;
+    const interactiveSelector =
+        'a, button, input, textarea, select, label, [role="button"]';
+
+    const preventDoubleTapZoom = (event: TouchEvent) => {
+        const now = Date.now();
+        const target = event.target as HTMLElement | null;
+        if (
+            now - lastTouchEnd <= 300 &&
+            (!target || !target.closest(interactiveSelector))
+        ) {
+            event.preventDefault();
+        }
+        lastTouchEnd = now;
+    };
+
     document.addEventListener('gesturestart', prevent, { passive: false });
     document.addEventListener('gesturechange', prevent, { passive: false });
     document.addEventListener('touchmove', preventMultiTouch, {
+        passive: false,
+    });
+    document.addEventListener('touchend', preventDoubleTapZoom, {
         passive: false,
     });
 });

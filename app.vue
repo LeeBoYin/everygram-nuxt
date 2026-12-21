@@ -3,9 +3,16 @@
         :toaster="{ position: 'top-center' }"
         :tooltip="{ delayDuration: 0 }"
     >
-        <NuxtLayout :transition="layoutTransition">
-            <NuxtPage :transition="pageTransition" />
-        </NuxtLayout>
+        <div
+            :class="{
+                'eg-push-enter': navTransition === 'push',
+                'eg-pop-enter': navTransition === 'pop',
+            }"
+        >
+            <NuxtLayout>
+                <NuxtPage />
+            </NuxtLayout>
+        </div>
         <OfflineBanner />
         <AppConfirmDialog />
         <GearCardDialog />
@@ -13,18 +20,39 @@
 </template>
 
 <script setup lang="ts">
-import type { TransitionProps } from 'vue';
-
 const i18n = useI18n();
 const colorMode = useColorMode();
-const layoutTransition = useState<TransitionProps | false>(
-    'eg-layout-transition',
-    () => false,
+const navTransition = useState<'push' | 'pop' | null>(
+    'eg-nav-transition',
+    () => null,
 );
-const pageTransition = useState<TransitionProps | false>(
-    'eg-page-transition',
-    () => false,
+
+const themeColorHex = computed(() =>
+    colorMode.value === 'dark' ? '#141210' : '#f7f6f3',
 );
+
+// iOS standalone PWA ignores in-place attribute mutations on `<meta name="theme-color">`
+// in some WebKit versions; replacing the tag forces a status bar repaint on theme switch.
+const syncStatusBarThemeColor = (hex: string) => {
+    if (!import.meta.client) return;
+    document.documentElement.style.backgroundColor = hex;
+    const existing = document.querySelectorAll('meta[name="theme-color"]');
+    existing.forEach((el) => el.remove());
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    meta.content = hex;
+    document.head.appendChild(meta);
+};
+
+onMounted(() => {
+    watch(
+        themeColorHex,
+        (hex) => {
+            syncStatusBarThemeColor(hex);
+        },
+        { immediate: true },
+    );
+});
 useHead({
     htmlAttrs: {
         lang: () =>
@@ -41,8 +69,9 @@ useHead({
             content: () => i18n.t('META_KEYWORDS'),
         },
         {
+            key: 'theme-color',
             name: 'theme-color',
-            content: () => (colorMode.value === 'dark' ? '#141210' : '#f7f6f3'),
+            content: () => themeColorHex.value,
         },
     ],
 });
