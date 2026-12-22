@@ -236,7 +236,7 @@ import useVuelidate from '@vuelidate/core';
 const { isCloningTrip, cloningTrip, onCompleteCloneTrip, onCancelCloneTrip } =
     useCloneTrip();
 const { errorToast } = useErrorToast();
-const toast = useToast();
+const { successToast } = useAppToast();
 const i18n = useI18n();
 const userTripsStore = useUserTripsStore();
 const { trips } = storeToRefs(userTripsStore);
@@ -438,13 +438,11 @@ const onSubmit = async () => {
             date_mode: clonedTripData.dateMode,
             user_trip_num: trips.value.length,
         });
-        toast.add({
-            color: 'neutral',
-            title: i18n.t('FEEDBACK_TRIP_CLONED', {
+        successToast(
+            i18n.t('FEEDBACK_TRIP_CLONED', {
                 tripName: clonedTripData.title,
             }),
-            duration: constants.TOAST_TTL,
-        });
+        );
         onCompleteCloneTrip();
         emit('complete-clone', newTripId);
         await navigateTo(`/trip/${newTripId}`);

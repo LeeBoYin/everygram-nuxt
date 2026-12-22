@@ -32,7 +32,7 @@ test('gear selection, creation, quantity edits and moves target the active secti
         }),
         useUiUtils: () => ({}),
         useI18n: () => ({ t: (key) => key }),
-        useToast: () => ({ add: () => {} }),
+        useAppToast: () => ({ successToast: () => {} }),
         useErrorToast: () => ({ errorToast: assert.fail }),
     };
     Object.assign(globalThis, imports);

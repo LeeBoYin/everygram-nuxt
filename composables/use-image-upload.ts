@@ -41,7 +41,6 @@ export default function (
     });
     const compressedFile = ref<Blob | null>(null);
     const isCompressing = ref(false);
-    const toast = useToast();
     const i18n = useI18n();
     const { errorToast } = useErrorToast();
 
@@ -59,12 +58,7 @@ export default function (
             selectedFilePath.value,
         );
         if (!isImageSupported) {
-            errorToast('image format is not supported');
-            toast.add({
-                color: 'error',
-                title: i18n.t('ERROR_IMAGE_FORMAT_NOT_SUPPORTED'),
-                duration: constants.TOAST_TTL,
-            });
+            errorToast(i18n.t('ERROR_IMAGE_FORMAT_NOT_SUPPORTED'));
             return;
         }
         try {

@@ -14,7 +14,7 @@
                     v-if="!categorySortedGears.length"
                     :title="$t('INFO_NO_GEARS_TO_SELECT')"
                     :description="noGearHint"
-                    image-src="/image/empty-gear-select.jpg"
+                    image-src="/image/empty-gear.png"
                 >
                     <template v-if="!visibleGears.length" #actions>
                         <NuxtLink to="/gears">

@@ -21,14 +21,27 @@
             </UFieldGroup>
             <div class="flex flex-col lg:flex-row-reverse gap-2.5">
                 <UButton
+                    :to="
+                        isPublishing || isUnpublishing
+                            ? undefined
+                            : isStandalone
+                              ? tripShareLink
+                              : `/trip-share/${trip.id}`
+                    "
+                    :external="isStandalone"
+                    :target="isStandalone ? '_blank' : undefined"
+                    :rel="isStandalone ? 'noopener noreferrer' : undefined"
                     color="secondary"
+                    :loading="isPublishing"
+                    :disabled="isPublishing || isUnpublishing"
                     :label="$t('ACTION_VIEW_SHARED_TRIP_PAGE')"
                     class="w-full justify-center"
-                    @click="() => onViewSharedTrip()"
                 />
                 <UButton
                     color="neutral"
                     variant="outline"
+                    :loading="isUnpublishing"
+                    :disabled="isPublishing || isUnpublishing"
                     :label="$t('ACTION_UNPUBLISH')"
                     class="w-full justify-center"
                     @click="() => unpublishTrip(trip)"
@@ -41,6 +54,8 @@
             </p>
             <UButton
                 color="secondary"
+                :loading="isPublishing"
+                :disabled="isPublishing"
                 :label="$t('ACTION_PUBLISH')"
                 class="w-full justify-center"
                 @click="() => publishTrip(trip)"
@@ -57,10 +72,16 @@ const props = defineProps<{
 const copyIcon = ref('i-material-symbols-light-content-copy-outline-rounded');
 
 const tripShareLink = computed(() => {
-    return `${window.location.origin}/trip-share/${props.trip.id}`;
+    const origin = import.meta.client ? window.location.origin : '';
+    return `${origin}/trip-share/${props.trip.id}`;
 });
 
-const { publishTrip, unpublishTrip } = useShareTrip();
+const { publishTrip, unpublishTrip, isPublishingTrip, isUnpublishingTrip } =
+    useShareTrip();
+const { isStandalone } = usePwaInstall();
+
+const isPublishing = computed(() => isPublishingTrip(props.trip.id));
+const isUnpublishing = computed(() => isUnpublishingTrip(props.trip.id));
 
 const onCopyLink = () => {
     utils.copyToClipboard(tripShareLink.value);
@@ -72,8 +93,5 @@ const onCopyLink = () => {
     analyticsUtils.log(constants.ANALYTICS_EVENTS.COPY_SHARE_TRIP_LINK, {
         trip_id: props.trip.id,
     });
-};
-const onViewSharedTrip = () => {
-    window.open(tripShareLink.value, '_blank');
 };
 </script>

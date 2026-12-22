@@ -1,21 +1,11 @@
 export default function useErrorToast() {
-    const toast = useToast();
+    const { errorToast: showErrorToast, offlineToast } = useAppToast();
     const errorToast = (message: string, error?: any) => {
         if (import.meta.client && !navigator.onLine) {
-            const { $i18n } = useNuxtApp();
-            toast.add({
-                color: 'error',
-                icon: 'i-material-symbols-light-wifi-off-rounded',
-                title: $i18n.t('INFO_OFFLINE_BANNER'),
-                duration: constants.TOAST_TTL_ERROR,
-            });
+            offlineToast();
             return;
         }
-        toast.add({
-            color: 'error',
-            title: message,
-            duration: constants.TOAST_TTL_ERROR,
-        });
+        showErrorToast(message);
         console.error('Error:', message, error);
     };
     return {

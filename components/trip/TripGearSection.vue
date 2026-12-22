@@ -1,6 +1,6 @@
 <template>
     <TripItemSection
-        :title="$t(isWorn ? 'LABEL_WORN_GEARS' : 'LABEL_BASE')"
+        :title="$t(isWorn ? 'LABEL_WORN_GEARS' : 'LABEL_GEARS')"
         :summary="summary"
     >
         <template #header-actions>

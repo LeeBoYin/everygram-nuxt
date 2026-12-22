@@ -17,11 +17,18 @@
             <WeightBarChart :items="backpackWeightItems" :showLabel="true" />
             <div class="flex flex-col gap-1">
                 <div class="bg-surface-subtle/70 px-4 py-2.5 rounded-t-lg">
-                    <div class="flex justify-between items-center text-base">
-                        <span class="text-color-light">
-                            {{ $t('LABEL_BASE_WEIGHT') }}
-                        </span>
-                        <span class="tabular-nums font-medium text-color">
+                    <div class="flex justify-between items-center gap-2 text-base">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-color-light shrink-0">
+                                {{ $t('LABEL_BASE_WEIGHT') }}
+                            </span>
+                            <WeightTierTag
+                                :base-weight="sections.gears.weight"
+                                :trip-days="tripDays"
+                                size="xs"
+                            />
+                        </div>
+                        <span class="tabular-nums font-medium text-color shrink-0">
                             {{ formatWeight(sections.gears.weight) }}
                         </span>
                     </div>
@@ -59,7 +66,15 @@
 <script setup lang="ts">
 import type { TripSections } from '~/composables/use-trip-sections';
 
-const props = defineProps<{ sections: TripSections }>();
+const props = withDefaults(
+    defineProps<{
+        sections: TripSections;
+        tripDays?: number;
+    }>(),
+    {
+        tripDays: 0,
+    },
+);
 const i18n = useI18n();
 const { formatWeight, gearCategoryToLabel, consumableCategoryToLabel } =
     useLangUtils();

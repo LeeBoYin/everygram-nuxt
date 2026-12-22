@@ -50,44 +50,30 @@
                         />
                     </template>
                     <template #actions>
-                        <div
-                            v-if="trip.isPublished || isLargeScreen"
-                            class="flex gap-4"
-                        >
-                            <div
-                                v-if="trip.isPublished"
-                                class="flex items-center gap-1 text-color-light"
-                            >
-                                <UIcon
-                                    name="i-material-symbols-light-language"
-                                    class="size-6"
-                                />
-                                <div>
-                                    {{ $t('INFO_TRIP_HAS_BEEN_PUBLISHED') }}
-                                </div>
-                            </div>
-                            <div v-if="isLargeScreen" class="flex gap-2">
-                                <TripShareButton
-                                    :trip="trip"
-                                    severity="contrast"
-                                    outlined
-                                    raised
-                                />
-                                <MoreActionsMenuButton
-                                    severity="contrast"
-                                    outlined
-                                    raised
-                                    size="large"
-                                    :items="moreActionsMenuItems"
-                                />
-                            </div>
+                        <div v-if="isLargeScreen" class="flex gap-2">
+                            <TripShareButton
+                                :trip="trip"
+                                severity="contrast"
+                                outlined
+                                raised
+                            />
+                            <MoreActionsMenuButton
+                                severity="contrast"
+                                outlined
+                                raised
+                                size="large"
+                                :items="moreActionsMenuItems"
+                            />
                         </div>
                     </template>
                 </TripHeader>
             </div>
         </template>
         <template #side>
-            <TripWeightInfo :sections="sections" />
+            <TripWeightInfo
+                :sections="sections"
+                :trip-days="dataUtils.getTripDays(trip)"
+            />
             <TripPackingCard :trip="trip" :gear-map="gearMap" />
         </template>
         <template #main>
@@ -133,11 +119,11 @@
             />
         </template>
     </TripPageLayout>
-    <PageLoading v-else-if="isFetchingTrips" />
+    <TripPageSkeleton v-else-if="isFetchingTrips" />
     <EmptyState
         :title="$t('INFO_TRIP_NOT_FOUND')"
         :description="$t('INFO_TRIP_NOT_FOUND_DESC')"
-        image-src="/image/illustration/illu-camping.svg"
+        image-src="/image/empty-camping.png"
         v-else
     >
         <template #actions>

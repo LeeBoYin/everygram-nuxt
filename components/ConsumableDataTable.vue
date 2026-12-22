@@ -11,13 +11,16 @@
 
                 <!-- weight -->
                 <td class="py-3 px-2 text-right whitespace-nowrap tabular-nums">
-                    <div class="flex flex-col gap-1 lg:gap-1.5">
-                        <div class="text-sm font-medium text-color">
-                            {{ data.weight ? formatWeight(data.weight) : '-' }}
-                        </div>
+                    <div class="inline-flex flex-col items-end gap-1 lg:gap-1.5">
+                        <GearWeightTag
+                            v-if="data.weight"
+                            :weight="data.weight"
+                            size="sm"
+                        />
+                        <span v-else class="text-color-lighter">-</span>
                         <div
                             v-if="data.quantity && data.quantity > 1"
-                            class="text-sm text-color-light"
+                            class="text-xs text-color-light"
                         >
                             × {{ data.quantity }}
                         </div>

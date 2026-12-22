@@ -51,5 +51,19 @@ const renderedHtml = computed(() => renderMarkdown(props.content));
         border: 0;
         border-top: 1px solid var(--surface-border);
     }
+    ul,
+    ol {
+        padding-left: 1.5rem;
+        margin: 0.5rem 0;
+    }
+    ul {
+        list-style-type: disc;
+    }
+    ol {
+        list-style-type: decimal;
+    }
+    li + li {
+        margin-top: 0.25rem;
+    }
 }
 </style>

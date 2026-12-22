@@ -36,7 +36,7 @@
             v-if="summary.isEmpty"
             :title="$t('INFO_PACKING_EMPTY_TITLE')"
             :description="$t('INFO_PACKING_EMPTY_DESC')"
-            image-src="/image/illustration/illu-camping.svg"
+            image-src="/image/empty-camping.png"
         >
             <template #actions>
                 <NuxtLink :to="`/trip/${trip.id}`">
@@ -160,7 +160,7 @@
 
             <!-- checklist sections -->
             <TripPackingSection
-                :title="$t('LABEL_BASE')"
+                :title="$t('LABEL_GEARS')"
                 section="gears"
                 :items="gearsInTrip"
                 :is-packed="isPacked"
@@ -194,7 +194,7 @@
         v-else
         :title="$t('INFO_TRIP_NOT_FOUND')"
         :description="$t('INFO_TRIP_NOT_FOUND_DESC')"
-        image-src="/image/illustration/illu-camping.svg"
+        image-src="/image/empty-camping.png"
     >
         <template #actions>
             <UButton

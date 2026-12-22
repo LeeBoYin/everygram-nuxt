@@ -1,6 +1,19 @@
 <template>
+    <div
+        v-if="!isAuthReady"
+        class="size-11 inline-flex items-center justify-center"
+        aria-busy="true"
+    >
+        <UIcon
+            name="i-material-symbols-light-progress-activity"
+            :class="[
+                'size-5 animate-spin',
+                colorReverse ? 'text-white/75' : 'text-color-lighter',
+            ]"
+        />
+    </div>
     <button
-        v-if="userInfo"
+        v-else-if="userInfo"
         type="button"
         @click="isOpenUserMenu = !isOpenUserMenu"
         aria-haspopup="true"
@@ -58,7 +71,7 @@ defineProps<{
 }>();
 
 const userStore = useUserStore();
-const { user } = storeToRefs(userStore);
+const { user, isAuthReady } = storeToRefs(userStore);
 const userInfo = computed<UserInfo | null>(() =>
     user.value
         ? {

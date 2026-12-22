@@ -189,7 +189,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 const { user } = storeToRefs(useUserStore());
 const confirm = useConfirmDialog();
-const toast = useToast();
+const { successToast } = useAppToast();
 const { errorToast } = useErrorToast();
 
 const { backfillHistory } = useAdminStats();
@@ -251,11 +251,8 @@ const saveRole = async (
             await import('firebase/functions');
         const functions = getFunctions(undefined, 'asia-northeast1');
         await httpsCallable(functions, 'setAdminRole')({ email, role });
-        toast.add({
-            color: 'success',
-            title: successMessage,
+        successToast(successMessage, {
             description: '對方要重新登入才會生效',
-            duration: constants.TOAST_TTL,
         });
         await fetchAdminUsers();
         return true;
@@ -330,11 +327,8 @@ const onBackfill = async () => {
     isBackfilling.value = true;
     try {
         const { monthCount } = await backfillHistory();
-        toast.add({
-            color: 'success',
-            title: '已回補歷史資料',
+        successToast('已回補歷史資料', {
             description: `共 ${monthCount} 個月`,
-            duration: constants.TOAST_TTL,
         });
     } catch (error: any) {
         errorToast(ERROR_MESSAGES[error?.code] ?? '回補失敗', error);

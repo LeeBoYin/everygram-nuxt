@@ -140,7 +140,14 @@
         min-height: calc(100dvh - var(--app-header-height));
         margin: auto;
         padding: var(--page-container-padding);
+        padding-bottom: max(
+            1.5rem,
+            calc(
+                var(--page-container-padding) + env(safe-area-inset-bottom, 0px)
+            )
+        );
         @media (min-width: $lg) {
+            padding-bottom: var(--page-container-padding);
             min-height: calc(
                 100dvh - var(--app-header-height) - var(--app-footer-height)
             );

@@ -27,6 +27,7 @@
             <GearNameWithBrand
                 :gear="gear"
                 size="md"
+                hide-description
                 class="flex-1 min-w-0 trip-packing-item-row__content"
             />
         </template>
