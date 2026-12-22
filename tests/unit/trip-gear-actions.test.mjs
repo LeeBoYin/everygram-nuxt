@@ -21,8 +21,9 @@ test('gear selection, creation, quantity edits and moves target the active secti
             moveGearsInTrip: (...args) => moves.push(args),
         }),
         useUserGearsStore: () => ({}),
-        useEditGear: () => ({
-            onCreateGear: (options) => createOptions.push(options),
+        useEditGear: () => ({}),
+        useGearPanel: () => ({
+            openCreate: (options) => createOptions.push(options),
         }),
         useEditQuantity: () => ({
             editingGearWithQuantity,
@@ -40,14 +41,14 @@ test('gear selection, creation, quantity edits and moves target the active secti
         for (const key of Object.keys(imports)) delete globalThis[key];
     });
 
+    let closePanelThen = (next) => next();
     const {
         gearActions,
         selectorProps,
         isSelectingGears,
         onCompleteSelectGears,
-        onCompleteCreateGearInTrip,
         onCompleteEditQuantity,
-    } = useTripGearActions(trip, tripId);
+    } = useTripGearActions(trip, tripId, (next) => closePanelThen(next));
     const both = { id: 'both', quantity: 1 };
     for (const [section, other] of [
         ['gears', 'wornGears'],
@@ -75,13 +76,7 @@ test('gear selection, creation, quantity edits and moves target the active secti
         assert.deepEqual(writes.pop(), ['trip-1', [candidate], section]);
         assert.equal(isSelectingGears.value, false);
         gearActions.create(section);
-        assert.deepEqual(createOptions.pop()?.categories, categories);
-        onCompleteCreateGearInTrip({ id: 'new' });
-        assert.deepEqual(writes.pop(), [
-            'trip-1',
-            [{ id: 'new', quantity: 1 }],
-            section,
-        ]);
+        assert.deepEqual(createOptions.pop(), { section });
         gearActions.editQuantity(both, section);
         onCompleteEditQuantity(4);
         assert.deepEqual(writes.pop(), [
@@ -97,4 +92,12 @@ test('gear selection, creation, quantity edits and moves target the active secti
     tripId.value = 'trip-2';
     await nextTick();
     assert.equal(isSelectingGears.value, false);
+
+    // the gear panel stays open: unsaved content was kept
+    closePanelThen = () => {};
+    gearActions.select('gears');
+    assert.equal(isSelectingGears.value, false);
+    editingGearWithQuantity.value = null;
+    gearActions.editQuantity(both, 'gears');
+    assert.equal(editingGearWithQuantity.value, null);
 });

@@ -16,6 +16,11 @@ export function useKeyboardViewport() {
             '--visual-viewport-height',
             `${Math.round(vv.height)}px`,
         );
+        // iOS pans the page instead of resizing it when the keyboard opens
+        document.documentElement.style.setProperty(
+            '--visual-viewport-offset-top',
+            `${Math.round(vv.offsetTop)}px`,
+        );
     };
 
     const scheduleUpdate = () => {

@@ -1,0 +1,73 @@
+/**
+ * Asks before leaving a form with unsaved content: in-app navigation, browser
+ * back, and closing or reloading the tab (the browser's own prompt).
+ */
+export default function useUnsavedGuard({
+    isDirty,
+    onDiscard,
+}: {
+    isDirty: () => boolean;
+    onDiscard?: () => unknown;
+}) {
+    const router = useRouter();
+    const { t } = useI18n();
+    const confirm = useConfirmDialog();
+    let isLeaving = false;
+
+    /** Runs `leave` now, or after the user agrees to discard the content. */
+    const confirmLeave = (leave: () => unknown) => {
+        // number fields only commit what was typed on blur
+        (document.activeElement as HTMLElement | null)?.blur?.();
+        if (!isDirty()) {
+            leave();
+            return;
+        }
+        confirm.require({
+            header: t('TITLE_UNSAVED_CHANGES'),
+            message: t('MESSAGE_UNSAVED_CHANGES'),
+            icon: 'i-material-symbols-light-warning-outline-rounded',
+            acceptColor: 'error',
+            acceptVariant: 'outline',
+            acceptLabel: t('ACTION_DISCARD'),
+            rejectLabel: t('ACTION_KEEP_EDITING'),
+            accept: async () => {
+                isLeaving = true;
+                try {
+                    onDiscard?.();
+                    await leave();
+                } finally {
+                    isLeaving = false;
+                }
+            },
+        });
+    };
+
+    const removeGuard = router.beforeEach((to, from) => {
+        if (isLeaving) return;
+        (document.activeElement as HTMLElement | null)?.blur?.();
+        if (!isDirty()) return;
+        confirmLeave(() =>
+            // the same page: only the panel in the query changes
+            to.path === from.path
+                ? leaveToSamePage(to.fullPath)
+                : router.push(to.fullPath),
+        );
+        return false;
+    });
+
+    const leaveToSamePage = (fullPath: string) =>
+        router.options.history.state.back === fullPath
+            ? goBack(router)
+            : router.replace(fullPath);
+
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+        if (isDirty()) event.preventDefault();
+    };
+    onMounted(() => window.addEventListener('beforeunload', onBeforeUnload));
+    onBeforeUnmount(() => {
+        removeGuard();
+        window.removeEventListener('beforeunload', onBeforeUnload);
+    });
+
+    return { confirmLeave };
+}

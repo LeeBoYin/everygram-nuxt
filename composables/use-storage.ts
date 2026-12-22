@@ -13,10 +13,12 @@ export default function () {
         file,
         path,
         fileName,
+        silent,
     }: {
         file: File | Blob;
         path: string;
         fileName?: string;
+        silent?: boolean; // the caller shows the error
     }) => {
         try {
             const _fileName = fileName || crypto.randomUUID();
@@ -29,7 +31,11 @@ export default function () {
                 downloadUrl,
             };
         } catch (error) {
-            errorToast('Failed to upload file', error);
+            if (silent) {
+                console.error('Failed to upload file', error);
+            } else {
+                errorToast('Failed to upload file', error);
+            }
         } finally {
             isUploading.value = false;
         }

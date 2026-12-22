@@ -47,7 +47,7 @@
                     class="rounded-full"
                     icon="i-material-symbols-light-add-rounded"
                     :aria-label="$t('ACTION_CREATE_GEAR')"
-                    @click="() => onCreateGear()"
+                    @click="openCreate()"
                 />
             </template>
         </UserPageMobileHeader>
@@ -110,7 +110,7 @@
                         ? $t('ACTION_CREATE_GEAR')
                         : $t('ACTION_CREATE')
                 "
-                @click="() => onCreateGear()"
+                @click="openCreate()"
             />
         </GearLibraryToolbar>
         <GearLibrarySections
@@ -123,7 +123,7 @@
             @gear-edit="onEditGear"
             @gear-archive="onArchiveGear"
             @gear-delete="confirmDeleteGear"
-            @create="onCreateGear({ category: $event })"
+            @create="openCreate({ category: $event })"
         >
             <template #before-categories>
                 <TapePanel
@@ -154,7 +154,7 @@
                 icon="i-material-symbols-light-add-rounded"
                 class="rounded-lg"
                 :label="$t('ACTION_CREATE_GEAR')"
-                @click="() => onCreateGear()"
+                @click="openCreate()"
             />
             <ImportGearsButton
                 @import-csv="isImportDialogOpen = true"
@@ -166,6 +166,7 @@
         :is-open="isImportDialogOpen"
         @close="isImportDialogOpen = false"
     />
+    <GearPanel />
     <GearEditorDialog />
     <GearArchiveDialog />
 </template>
@@ -181,8 +182,10 @@ const usageCounts = useGearUsageCounts();
 const { isLargeScreen } = useDeviceMeta();
 const i18n = useI18n();
 
+// for GearPanel
+const { openCreate } = useGearPanel();
 // for GearEditor
-const { onCreateGear, onEditGear } = useEditGear();
+const { onEditGear } = useEditGear();
 // for GearArchive
 const { onArchiveGear } = useArchiveGear();
 // for delete gear
