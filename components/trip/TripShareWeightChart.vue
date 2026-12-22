@@ -304,8 +304,9 @@ const activeTile = computed(() =>
  * Determine readable text color (#2b2622 or #ffffff) from a hex/CSS color string.
  */
 function getContrastTextColor(color: string, addBorder?: boolean): string {
+    // bordered tiles use a theme-dependent surface colour, so follow the theme
     if (addBorder || !color.startsWith('#')) {
-        return '#2b2622';
+        return 'var(--text-color)';
     }
     const hex = color.replace('#', '');
     if (hex.length !== 6) return '#ffffff';
