@@ -11,13 +11,16 @@
             },
         ]"
     >
+        <!-- the title lines up with the content indented below (pl-12) -->
         <div class="flex-1 flex items-center gap-2 lg:gap-4">
             <template v-if="isGearCategory">
                 <GearCategoryAvatar
                     :category="gearCategory"
                     :size="isLargeScreen ? 'medium' : 'small'"
                 />
-                <h3 class="text-base lg:text-lg font-semibold text-color">
+                <h3
+                    class="lg:-ml-[0.2rem] text-base lg:text-lg font-semibold text-color"
+                >
                     {{ gearCategoryToLabel(category as GearCategory) }}
                 </h3>
             </template>
@@ -26,7 +29,9 @@
                     :category="consumableCategory"
                     :size="isLargeScreen ? 'medium' : 'small'"
                 />
-                <h3 class="text-base lg:text-lg font-semibold text-color">
+                <h3
+                    class="lg:-ml-[0.2rem] text-base lg:text-lg font-semibold text-color"
+                >
                     {{
                         consumableCategoryToLabel(
                             category as ConsumableCategory,

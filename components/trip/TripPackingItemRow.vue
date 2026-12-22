@@ -4,7 +4,7 @@
         :aria-checked="packed"
         tabindex="0"
         :class="[
-            'trip-packing-item-row flex items-center gap-4 py-2 px-2 lg:px-4 rounded-md cursor-pointer select-none',
+            'trip-packing-item-row flex items-center gap-4 py-2 cursor-pointer select-none',
             { 'trip-packing-item-row--packed': packed },
         ]"
         @click="emit('toggle')"
