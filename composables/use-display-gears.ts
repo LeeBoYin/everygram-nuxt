@@ -111,6 +111,14 @@ export default function () {
 
             // find gears that acquired date is the same as today, but acquired date's year is in the past
             const acquiredDate = new Date(gear.acquiredDate);
+            const acquiredDateOnly = new Date(
+                acquiredDate.getFullYear(),
+                acquiredDate.getMonth(),
+                acquiredDate.getDate(),
+            );
+            if (acquiredDateOnly > todayDateOnly) {
+                return;
+            }
             const isAnniversary =
                 acquiredDate.getDate() === todayDateOnly.getDate() &&
                 acquiredDate.getMonth() === todayDateOnly.getMonth() &&
@@ -142,8 +150,21 @@ export default function () {
                 return; // Skip gears without an acquired date
             }
             const acquiredDate = new Date(gear.acquiredDate);
+            const acquiredDateOnly = new Date(
+                acquiredDate.getFullYear(),
+                acquiredDate.getMonth(),
+                acquiredDate.getDate(),
+            );
+            if (acquiredDateOnly > todayDateOnly) {
+                return; // Skip gears acquired in the future
+            }
             const anniversaryDateOnly =
                 getNextGearAnniversaryDate(acquiredDate);
+            const age =
+                anniversaryDateOnly.getFullYear() - acquiredDate.getFullYear();
+            if (age < 1) {
+                return; // Anniversaries start from 1 year
+            }
 
             // find gears that have an anniversary date in the coming days
             const maxUpcomingDay = new Date(todayDateOnly);
@@ -157,9 +178,6 @@ export default function () {
                 const daysUntilAnniversary = Math.round(
                     (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24),
                 );
-                const age =
-                    anniversaryDateOnly.getFullYear() -
-                    acquiredDate.getFullYear();
                 results.push({
                     ...gear,
                     age,

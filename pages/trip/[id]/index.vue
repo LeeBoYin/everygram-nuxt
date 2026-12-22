@@ -137,7 +137,7 @@
     <EmptyState
         :title="$t('INFO_TRIP_NOT_FOUND')"
         :description="$t('INFO_TRIP_NOT_FOUND_DESC')"
-        image-src="/image/illustration/illu-camping.svg"
+        image-src="/image/empty-camping.png"
         v-else
     >
         <template #actions>

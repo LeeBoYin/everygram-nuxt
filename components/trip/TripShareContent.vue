@@ -21,10 +21,13 @@
             </UFieldGroup>
             <div class="flex flex-col lg:flex-row-reverse gap-2.5">
                 <UButton
+                    :to="tripShareLink"
+                    external
+                    target="_blank"
+                    rel="noopener noreferrer"
                     color="secondary"
                     :label="$t('ACTION_VIEW_SHARED_TRIP_PAGE')"
                     class="w-full justify-center"
-                    @click="() => onViewSharedTrip()"
                 />
                 <UButton
                     color="neutral"
@@ -57,7 +60,8 @@ const props = defineProps<{
 const copyIcon = ref('i-material-symbols-light-content-copy-outline-rounded');
 
 const tripShareLink = computed(() => {
-    return `${window.location.origin}/trip-share/${props.trip.id}`;
+    const origin = import.meta.client ? window.location.origin : '';
+    return `${origin}/trip-share/${props.trip.id}`;
 });
 
 const { publishTrip, unpublishTrip } = useShareTrip();
@@ -72,8 +76,5 @@ const onCopyLink = () => {
     analyticsUtils.log(constants.ANALYTICS_EVENTS.COPY_SHARE_TRIP_LINK, {
         trip_id: props.trip.id,
     });
-};
-const onViewSharedTrip = () => {
-    window.open(tripShareLink.value, '_blank');
 };
 </script>

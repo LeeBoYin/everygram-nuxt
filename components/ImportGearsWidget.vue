@@ -85,7 +85,7 @@
             v-else
             :title="$t('INFO_NO_GEARS_FROM_LIGHTERPACK')"
             :description="$t('INFO_NO_GEARS_FROM_LIGHTERPACK_DESC')"
-            image-src="/image/empty-gear-fade.jpg"
+            image-src="/image/empty-gear-fade.png"
         />
     </div>
 </template>

@@ -1617,6 +1617,123 @@
                         </div>
                     </div>
                 </section>
+
+                <!-- 10. Empty States -->
+                <section
+                    id="empty-states"
+                    class="flex flex-col gap-4"
+                    style="
+                        scroll-margin-top: calc(
+                            var(--app-header-height) + 1rem
+                        );
+                    "
+                >
+                    <div class="flex flex-col gap-1">
+                        <h2 class="text-lg font-semibold text-color">
+                            空白狀態（Empty States）
+                        </h2>
+                        <p class="text-sm text-color-light">
+                            裝備庫、行程列表、已封存裝備與行程頁在無資料時的真實空白狀態預覽，可直接切換淺色／深色外觀確認插圖表現。
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div
+                            class="bg-surface-ground rounded-xl border border-surface-border p-4"
+                        >
+                            <div
+                                class="text-xs font-semibold uppercase tracking-wider text-color-lighter mb-2"
+                            >
+                                裝備庫（/gears）
+                            </div>
+                            <EmptyState
+                                :title="$t('INFO_NO_USER_GEARS')"
+                                :description="$t('INFO_NO_USER_GEARS_DESC')"
+                                image-src="/image/empty-gear.png"
+                            >
+                                <template #actions>
+                                    <UButton
+                                        color="secondary"
+                                        size="lg"
+                                        icon="i-material-symbols-light-add-rounded"
+                                        :label="$t('ACTION_CREATE_GEAR')"
+                                    />
+                                </template>
+                            </EmptyState>
+                        </div>
+
+                        <div
+                            class="bg-surface-ground rounded-xl border border-surface-border p-4"
+                        >
+                            <div
+                                class="text-xs font-semibold uppercase tracking-wider text-color-lighter mb-2"
+                            >
+                                行程列表（/trips）
+                            </div>
+                            <EmptyState
+                                :title="$t('INFO_NO_USER_TRIPS')"
+                                :description="$t('INFO_NO_USER_TRIPS_DESC')"
+                                image-src="/image/empty-camping.png"
+                            >
+                                <template #actions>
+                                    <UButton
+                                        color="neutral"
+                                        variant="outline"
+                                        size="lg"
+                                        trailing
+                                        icon="i-material-symbols-light-arrow-forward-rounded"
+                                        :label="
+                                            $t('ACTION_CREATE_GEAR_IN_GEARS')
+                                        "
+                                    />
+                                    <UButton
+                                        color="secondary"
+                                        size="lg"
+                                        icon="i-material-symbols-light-add-rounded"
+                                        :label="$t('ACTION_CREATE_TRIP')"
+                                    />
+                                </template>
+                            </EmptyState>
+                        </div>
+
+                        <div
+                            class="bg-surface-ground rounded-xl border border-surface-border p-4"
+                        >
+                            <div
+                                class="text-xs font-semibold uppercase tracking-wider text-color-lighter mb-2"
+                            >
+                                已封存裝備（/archived-gears）
+                            </div>
+                            <EmptyState
+                                :title="$t('INFO_NO_ARCHIVED_GEARS')"
+                                :description="$t('INFO_NO_ARCHIVED_GEARS_DESC')"
+                                image-src="/image/empty-gear-fade.png"
+                            />
+                        </div>
+
+                        <div
+                            class="bg-surface-ground rounded-xl border border-surface-border p-4"
+                        >
+                            <div
+                                class="text-xs font-semibold uppercase tracking-wider text-color-lighter mb-2"
+                            >
+                                行程／打包清單空白（/trip/:id）
+                            </div>
+                            <EmptyState
+                                :title="$t('INFO_PACKING_EMPTY_TITLE')"
+                                :description="$t('INFO_PACKING_EMPTY_DESC')"
+                                image-src="/image/empty-camping.png"
+                            >
+                                <template #actions>
+                                    <UButton
+                                        color="secondary"
+                                        :label="$t('ACTION_BACK_TO_TRIP')"
+                                    />
+                                </template>
+                            </EmptyState>
+                        </div>
+                    </div>
+                </section>
             </main>
         </div>
     </div>
@@ -1803,6 +1920,11 @@ const tocSections = [
         id: 'feedback',
         label: '狀態、載入與分頁',
         icon: 'i-material-symbols-light-notifications-outline-rounded',
+    },
+    {
+        id: 'empty-states',
+        label: '空白狀態',
+        icon: 'i-material-symbols-light-inbox-outline-rounded',
     },
 ];
 
