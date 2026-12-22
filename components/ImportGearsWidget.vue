@@ -1,24 +1,23 @@
 <template>
-    <div class="flex flex-column gap-4">
+    <div class="flex flex-col gap-6">
         <Panel>
-            <div class="flex flex-column gap-3">
+            <div class="flex flex-col gap-4">
                 <h3>
                     {{ title }}
                 </h3>
                 <slot name="message" />
                 <!-- actions -->
-                <div class="flex gap-2 justify-content-between mt-3">
-                    <PrimeButton
-                        size="small"
-                        rounded
+                <div class="flex gap-2 justify-between mt-4">
+                    <UButton
+                        color="neutral"
+                        variant="ghost"
+                        icon="i-material-symbols-light-arrow-back-rounded"
                         :label="$t('ACTION_BACK')"
-                        icon="pi pi-arrow-left"
-                        text
                         @click="$emit('back')"
                     />
-                    <PrimeButton
-                        size="small"
-                        rounded
+                    <UButton
+                        color="secondary"
+                        icon="i-material-symbols-light-download-rounded"
                         :label="
                             $t(
                                 'ACTION_IMPORT_NUM_GEARS',
@@ -26,7 +25,6 @@
                                 selectedCount,
                             )
                         "
-                        icon="pi pi-download"
                         :loading="isImporting"
                         :disabled="
                             isLoading || selectedCount === 0 || isImporting
@@ -36,21 +34,19 @@
                 </div>
             </div>
         </Panel>
-        <div class="flex justify-content-end gap-2">
-            <PrimeButton
-                size="small"
-                rounded
+        <div class="flex justify-end gap-2">
+            <UButton
+                color="neutral"
+                variant="outline"
+                icon="i-material-symbols-light-check-rounded"
                 :label="$t('ACTION_SELECT_ALL')"
-                icon="pi pi-check"
-                outlined
                 @click="selected.fill(true)"
             />
-            <PrimeButton
-                size="small"
-                rounded
+            <UButton
+                color="neutral"
+                variant="outline"
+                icon="i-material-symbols-light-close-rounded"
                 :label="$t('ACTION_DESELECT_ALL')"
-                icon="pi pi-times"
-                outlined
                 @click="selected.fill(false)"
             />
         </div>
@@ -89,13 +85,12 @@
             v-else
             :title="$t('INFO_NO_GEARS_FROM_LIGHTERPACK')"
             :description="$t('INFO_NO_GEARS_FROM_LIGHTERPACK_DESC')"
-            image-src="/image/empty-gear-fade.jpg"
+            image-src="/image/empty-gear-fade.png"
         />
     </div>
 </template>
 
 <script lang="ts" setup>
-import { useToast } from 'primevue/usetoast';
 const props = defineProps<{
     title: string;
     isLoading: boolean;
@@ -108,7 +103,7 @@ const emit = defineEmits<{
 }>();
 
 const i18n = useI18n();
-const toast = useToast();
+const { successToast } = useAppToast();
 const userGearsStore = useUserGearsStore();
 const { errorToast } = useErrorToast();
 
@@ -141,17 +136,15 @@ const onImport = async () => {
     try {
         isImporting.value = true;
         await userGearsStore.createGears(selectedGears);
-        toast.add({
-            severity: 'secondary',
-            summary: i18n.t(
+        successToast(
+            i18n.t(
                 'FEEDBACK_GEARS_IMPORTED',
                 {
                     num: selectedGears.length,
                 },
                 selectedGears.length,
             ),
-            life: constants.TOAST_TTL,
-        });
+        );
         emit('complete');
     } catch (error) {
         errorToast('Failed to import gears', error);

@@ -1,14 +1,13 @@
 <template>
-    <PrimeDialog
-        :visible="isOpen"
-        :header="
+    <UModal
+        :open="isOpen"
+        :title="
             editingConsumable
                 ? $t('ACTION_EDIT_CONSUMABLE')
                 : $t('ACTION_CREATE_CONSUMABLE')
         "
-        modal
-        class="w-full mx-2 max-w-20rem"
-        @update:visible="
+        :ui="{ content: 'sm:max-w-80' }"
+        @update:open="
             (value: boolean) => {
                 if (!value) {
                     $emit('cancel');
@@ -17,20 +16,21 @@
             }
         "
     >
-        <template v-if="isOpen" #default>
+        <template v-if="isOpen" #body>
             <!-- name -->
             <FormField
                 :label="$t('LABEL_NAME')"
                 :errors="vuelidate.name.$errors"
                 required
             >
-                <PrimeInputText
+                <UInput
                     v-model="formState.name"
                     class="w-full"
                     :minlength="constants.LIMIT.minNameLength"
                     :maxlength="constants.LIMIT.maxNameLength"
                     :autofocus="!editingConsumable"
-                    :invalid="vuelidate.name.$error"
+                    :highlight="vuelidate.name.$error"
+                    :color="vuelidate.name.$error ? 'error' : 'primary'"
                     @keypress.enter="onSubmit"
                 />
             </FormField>
@@ -39,88 +39,90 @@
                 :label="$t('LABEL_WEIGHT')"
                 :errors="vuelidate.weight.$errors"
             >
-                <PrimeInputGroup>
-                    <PrimeInputNumber
+                <UFieldGroup class="w-full">
+                    <UInputNumber
                         v-model="formState.weight"
-                        class="w-full text-right"
-                        :maxFractionDigits="constants.LIMIT.maxFractionDigits"
+                        class="w-full"
+                        :ui="{ base: 'text-right' }"
+                        :increment="false"
+                        :decrement="false"
+                        :format-options="{
+                            maximumFractionDigits:
+                                constants.LIMIT.maxFractionDigits,
+                        }"
                         :min="constants.LIMIT.minWeight"
                         :max="constants.LIMIT.maxWeight"
-                        :invalid="vuelidate.weight.$error"
+                        :highlight="vuelidate.weight.$error"
+                        :color="vuelidate.weight.$error ? 'error' : 'primary'"
                         @keypress.enter="onSubmit"
                     />
                     <WeightUnitAddon />
-                </PrimeInputGroup>
+                </UFieldGroup>
             </FormField>
             <!-- quantity -->
             <FormField :label="$t('LABEL_QUANTITY')">
-                <PrimeInputNumber
+                <UInputNumber
                     v-model="formState.quantity"
                     :min="constants.LIMIT.minQuantity"
                     :max="constants.LIMIT.maxQuantity"
-                    class="text-right flex w-full"
-                    @keypress.enter="onSubmit"
-                    showButtons
-                    buttonLayout="horizontal"
+                    class="w-full"
+                    :ui="{ base: 'text-right' }"
                     :step="1"
-                >
-                    <template #incrementbuttonicon>
-                        <span class="pi pi-plus" />
-                    </template>
-                    <template #decrementbuttonicon>
-                        <span class="pi pi-minus" />
-                    </template>
-                </PrimeInputNumber>
+                    @keypress.enter="onSubmit"
+                />
             </FormField>
             <!-- category -->
             <FormField :label="$t('LABEL_CATEGORY')">
-                <PrimeDropdown
+                <USelect
                     v-model="formState.category"
-                    :options="categoryOptions"
-                    optionLabel="label"
-                    optionValue="value"
+                    :items="categoryOptions"
+                    value-key="value"
+                    label-key="label"
                     :placeholder="$t('ACTION_SELECT_A_CATEGORY')"
                     class="w-full"
                 >
-                    <template #value="slotProps">
+                    <template #default="{ modelValue }">
                         <CategoryLabel
-                            v-if="slotProps.value"
-                            :category="slotProps.value"
+                            v-if="modelValue"
+                            :category="modelValue"
                         />
-                        <span v-else>
-                            {{ slotProps.placeholder }}
+                        <span v-else class="text-color-lighter">
+                            {{ $t('ACTION_SELECT_A_CATEGORY') }}
                         </span>
                     </template>
-                    <template #option="slotProps">
-                        <CategoryLabel :category="slotProps.option.value" />
+                    <template #item="{ item }">
+                        <CategoryLabel :category="item.value" />
                     </template>
-                </PrimeDropdown>
+                </USelect>
             </FormField>
         </template>
         <template #footer>
-            <PrimeButton
-                :label="$t('ACTION_CANCEL')"
-                text
-                rounded
-                severity="secondary"
-                :disabled="isSaving"
-                @click="
-                    () => {
-                        $emit('cancel');
-                        onCancelEditConsumable();
-                    }
-                "
-            />
-            <PrimeButton
-                rounded
-                :label="
-                    editingConsumable ? $t('ACTION_SAVE') : $t('ACTION_CREATE')
-                "
-                :loading="isSaving"
-                @click="onSubmit()"
-            />
+            <div class="flex justify-end gap-2.5 w-full">
+                <UButton
+                    :label="$t('ACTION_CANCEL')"
+                    variant="ghost"
+                    color="neutral"
+                    :disabled="isSaving"
+                    @click="
+                        () => {
+                            $emit('cancel');
+                            onCancelEditConsumable();
+                        }
+                    "
+                />
+                <UButton
+                    color="secondary"
+                    :label="
+                        editingConsumable
+                            ? $t('ACTION_SAVE')
+                            : $t('ACTION_CREATE')
+                    "
+                    :loading="isSaving"
+                    @click="onSubmit()"
+                />
+            </div>
         </template>
-    </PrimeDialog>
+    </UModal>
 </template>
 
 <script setup lang="ts">

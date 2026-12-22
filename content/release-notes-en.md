@@ -1,0 +1,54 @@
+## 2026
+
+### 12/22
+
+- **A better mobile and app experience**
+  Added a bottom navigation bar and page transitions. You can add Everygram to your phone's home screen, and you'll see your connection status when you're offline.
+- **Redesigned public trip page**
+  A new layout and weight charts. Overnight trips also show a lightweight tier (SUL / UL / LW).
+- **Redesigned packing checklist**
+  Your packing progress is now easier to follow.
+- **Improved Google sign-in**
+  Fixed an issue where you couldn't sign in when Safari blocked the pop-up window.
+
+### 12/19
+
+- **Dark mode**
+  Everygram now supports dark mode. It follows your system setting by default, and you can switch between light, dark and system from the menu in the top right corner.
+- **Visual refinements**
+  Polished page layouts, the navigation bar and cards for a better experience on desktop and mobile.
+
+### 12/12
+
+- **Pre-trip packing checklist**
+  Open a dedicated packing checklist from a trip page to tick off packed items, filter what's left and sync your progress across devices.
+
+### 12/10
+
+- **Duplicate a trip**
+  You can now duplicate a trip from the trip list or the trip page menu, and reuse its packed gear, worn gear and consumables to plan your next adventure. Choose the new name, dates and what to keep, then fine-tune it on the new trip page.
+
+### 11/25
+
+- **Fixed importing gear from LighterPack**
+  Importing from LighterPack failed because the service that read the data had stopped working. It works again now.
+
+## 2025
+
+### 7/1
+
+- **Private gear notes**
+  Write private notes for each piece of gear, such as how it performed or where you got it. Only you can see them when signed in; they never appear on public trip pages.
+- **Everygram on Instagram**
+  Follow us on [Instagram](https://www.instagram.com/everygram.app) for product news and to share your experience with us.
+
+### 6/30
+
+- **Release notes page**
+  You're reading it! Keep up with our latest features and improvements.
+- **Privacy policy page**
+  You'll find Everygram's privacy policy at the bottom of the site, explaining how we use and protect your data.
+- **Facebook page**
+  Join the [Everygram](https://www.facebook.com/everygram) community for product news and to share your experience with us.
+- **Gear anniversaries**
+  We now remind you of your gear's anniversaries, so you can celebrate together! 🎂

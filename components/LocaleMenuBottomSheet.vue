@@ -2,16 +2,20 @@
     <BottomSheetMenu
         :menuItems="localeMenuItems"
         :isOpen="isOpen"
-        @close="() => emit('close')"
+        :show-back="showBack"
+        @close="emit('close')"
+        @back="emit('back')"
     />
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
     isOpen: boolean;
+    showBack?: boolean;
 }>();
 const emit = defineEmits<{
     close: [];
+    back: [];
 }>();
 const { localeMenuItems } = useLocaleMenuItems({
     close: () => emit('close'),

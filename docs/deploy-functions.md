@@ -1,0 +1,96 @@
+# 自動部署 Cloud Functions 與 Rules
+
+`master` 更新後，GitHub Actions 會自動把 `functions/` 部署到正式環境（Firebase project `everygram`）。Workflow：[`.github/workflows/deploy-functions.yml`](../.github/workflows/deploy-functions.yml)。
+
+## 運作方式
+
+| 項目                                 | 說明                                                                                                                                                                                                                                                                               |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 觸發                                 | push 到 `master`，且變動到 `functions/**`、`types/types.d.ts`、`utils/constants/gear-brands.ts`、`utils/constants/gear-categories.ts`、`i18n/locales/**`、`public/image/logo-horizontal.svg`、`firebase.json` 或 workflow 本身；也可以在 Actions 頁手動執行（`workflow_dispatch`） |
+| 為什麼只有 master                    | 只有一個正式環境 project。`develop` 也部署的話，沒測完的 function 會直接上線                                                                                                                                                                                                       |
+| 兩把金鑰                             | `GCP_DEPLOY_SA_KEY`：部署用 SA，只負責部署。`FIREBASE_ADMINSDK_JSON`：runtime 用，CI 寫成 `functions/src/everygram-firebase-adminsdk.json`，`index.ts` 用 `cert()` 載入，`tsc` 會把它複製進 `functions/lib/`，一起被部署                                                           |
+| 金鑰沒設定                           | 「Check deploy secrets」step 會印 warning 並跳過部署，job 不會失敗                                                                                                                                                                                                                 |
+| 不會刪 function                      | 沒有 `--force`。刪除請手動：`firebase functions:delete <name> --region asia-northeast1 --project everygram`                                                                                                                                                                        |
+| 不要在 CI 跑 `scripts/emulators.mjs` | 它會用假金鑰蓋掉真的                                                                                                                                                                                                                                                               |
+| 不跑根目錄 `npm ci`                  | functions build 只複製根目錄的檔案再跑 `tsc`，不需要 root 套件；省掉 `nuxt prepare`                                                                                                                                                                                                |
+
+新增 secret（`defineSecret`）或新的 trigger 類型（例如第一次用 Eventarc 事件）時，部署可能需要額外權限或互動確認。遇到時先在本機 `firebase deploy --only functions` 部署一次，之後再交給 CI。
+
+## 自動部署 Firestore / Storage rules
+
+另一個 workflow：[`.github/workflows/deploy-rules.yml`](../.github/workflows/deploy-rules.yml)，和 functions 分開，只改 rules 時不用重部署 functions，兩邊失敗也互不影響。
+
+| 項目       | 說明                                                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 觸發       | push 到 `master`，且動到 `firestore.rules`、`storage.rules`、`firebase.json` 或 workflow 本身；也可手動 `workflow_dispatch` |
+| 使用的金鑰 | 只用 `GCP_DEPLOY_SA_KEY`（沿用同一個 `production` environment），不需要 adminsdk 金鑰                                       |
+| 部署前測試 | 先跑 `npm run test:rules`（需要 Java 和 firebase-tools），失敗就不會登入、不會部署                                          |
+| 部署內容   | `firebase deploy --only firestore:rules,storage`。Firestore indexes 不在範圍內                                              |
+| 額外權限   | 部署 SA 要加 `roles/firebaserules.admin`（見下）                                                                            |
+| 風險       | rules 部署後立刻對正式環境生效，回復只能再部署舊版                                                                          |
+
+```bash
+gcloud projects add-iam-policy-binding everygram --member serviceAccount:github-deployer@everygram.iam.gserviceaccount.com --role roles/firebaserules.admin --condition=None
+```
+
+> **未驗證**：`roles/firebaserules.admin` 是依印象列出，官方文件沒有確認。第一次部署若出現 `PERMISSION_DENIED`，依訊息補角色，並回頭更新這份文件。
+
+## 一次性設定：GCP
+
+以下都在本機執行（需 `gcloud` 且已登入有權限的帳號）。
+
+```bash
+PROJECT=everygram
+PROJECT_NUMBER=$(gcloud projects describe $PROJECT --format='value(projectNumber)')
+SA=github-deployer@$PROJECT.iam.gserviceaccount.com
+```
+
+| 步驟                               | 指令                                                                                                                                                                                                                                                                       | 為什麼                                                                         |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 1. 建立部署 SA                     | `gcloud iam service-accounts create github-deployer --project $PROJECT --display-name "GitHub Actions functions deployer"`                                                                                                                                                 | 和 runtime 的 adminsdk 分開，權限最小化                                        |
+| 2. 授予角色（每個角色跑一次）      | `for R in roles/cloudfunctions.admin roles/cloudscheduler.admin roles/secretmanager.viewer roles/firebase.viewer roles/serviceusage.serviceUsageConsumer; do gcloud projects add-iam-policy-binding $PROJECT --member serviceAccount:$SA --role $R --condition=None; done` | 見下方角色表                                                                   |
+| 3. 允許以 runtime SA 身分部署      | `for T in $PROJECT_NUMBER-compute@developer.gserviceaccount.com everygram@appspot.gserviceaccount.com; do gcloud iam service-accounts add-iam-policy-binding $T --project $PROJECT --member serviceAccount:$SA --role roles/iam.serviceAccountUser; done`                  | 部署時要 act as function 的 runtime SA                                         |
+| 4. 建立 key                        | `gcloud iam service-accounts keys create github-deployer-key.json --iam-account $SA`                                                                                                                                                                                       | 內容之後貼進 GitHub secret                                                     |
+| 5. 貼進 GitHub 後刪掉本機檔        | `rm github-deployer-key.json`                                                                                                                                                                                                                                              | 不要讓金鑰留在本機或 repo                                                      |
+| 6. 設定 Artifact Registry 清理策略 | `firebase functions:artifacts:setpolicy --location asia-northeast1 --project $PROJECT`                                                                                                                                                                                     | 首次部署前先做，不然 CLI 會在部署時詢問，CI（`--non-interactive`）會卡住或失敗 |
+
+### 角色對照
+
+| 角色                                               | 用途                                                                                            |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `roles/cloudfunctions.admin`                       | 建立、更新、刪除 function，以及設定 invoker IAM（`setIamPolicy` 只有 Admin 有，Developer 不夠） |
+| `roles/cloudscheduler.admin`                       | 部署 `onSchedule` 時建立或更新 Scheduler job                                                    |
+| `roles/secretmanager.viewer`                       | 部署時檢查 `defineSecret` 的 secret 是否存在                                                    |
+| `roles/firebase.viewer`                            | CLI 讀取 project 資訊                                                                           |
+| `roles/serviceusage.serviceUsageConsumer`          | CLI 檢查、使用已啟用的 API                                                                      |
+| `roles/iam.serviceAccountUser`（在 runtime SA 上） | act as runtime SA                                                                               |
+
+> **未驗證**：Firebase 與 Cloud Functions 官方文件沒有列出「CI 部署最小角色」，上面是指定的起始集合，我們沒有實際部署過。2nd gen function 底層是 Cloud Run、Cloud Build、Artifact Registry、Eventarc，部署失敗若出現 `PERMISSION_DENIED`，依錯誤訊息補角色。常見候選：`roles/run.admin`、`roles/artifactregistry.writer`、`roles/eventarc.admin`。補上後請回頭更新這份文件。
+
+## 一次性設定：GitHub
+
+Repo → Settings → Environments。
+
+| 欄位                                        | 值                                                                                                                   | 為什麼                                                              |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Environment name                            | `production`                                                                                                         | workflow 的 `environment: production`                               |
+| Deployment branches and tags                | Selected branches → 只加 `master`                                                                                    | 其他分支和 PR 讀不到 secrets                                        |
+| Environment secret `GCP_DEPLOY_SA_KEY`      | 部署 SA key 檔的完整 JSON 內容                                                                                       | `google-github-actions/auth` 登入用                                 |
+| Environment secret `FIREBASE_ADMINSDK_JSON` | adminsdk key 檔的完整 JSON 內容（Firebase Console → Project settings → Service accounts → Generate new private key） | 寫成 `functions/src/everygram-firebase-adminsdk.json` 給 runtime 用 |
+
+Secrets 一定放在 environment，**不要**放 repo 層級，否則限定 branch 就沒有意義。
+
+## 金鑰輪替
+
+1. 建立新 key：`gcloud iam service-accounts keys create new-key.json --iam-account $SA`（adminsdk 則在 Firebase Console 產生新的）。
+2. 把新內容更新到 GitHub environment secret，刪除本機檔案。
+3. 在 Actions 頁用 `workflow_dispatch` 對 `master` 手動跑一次，確認成功。
+4. 刪除舊 key：`gcloud iam service-accounts keys list --iam-account $SA`，再 `gcloud iam service-accounts keys delete <KEY_ID> --iam-account $SA`。
+5. 注意：adminsdk key 換新後，必須重新部署 functions，runtime 才會用到新 key，之後才能刪舊的。
+
+## 上線順序
+
+1. 完成上面的 GCP 設定。
+2. 建立 GitHub environment 並填兩個 secrets。
+3. 把這個 PR merge 進 `develop`（此時 master 不變，不會部署）。
+4. 之後 release（develop → master）碰到上述路徑時自動部署；或先在 Actions 對 `master` 手動執行 `Deploy Cloud Functions` 一次，驗證整條流程。

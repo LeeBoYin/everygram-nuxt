@@ -1,24 +1,49 @@
 <template>
+    <SubPageAppHeader>
+        <template #navigation>
+            <div
+                :class="[
+                    'text-base font-semibold text-color truncate px-1 transition-all duration-200',
+                    isPastTitle
+                        ? 'opacity-100 translate-y-0'
+                        : 'opacity-0 translate-y-1 pointer-events-none',
+                ]"
+                :aria-hidden="!isPastTitle"
+            >
+                {{ $t('PAGE_ARCHIVED_GEARS') }}
+            </div>
+        </template>
+    </SubPageAppHeader>
     <PageLoading v-if="isFetchingGears" />
-    <div v-else-if="archivedGears.length" class="grid">
-        <div class="col-12 lg:col-10 lg:col-offset-1">
-            <div class="flex flex-column gap-2 lg:gap-3">
+    <div v-else-if="archivedGears.length" class="grid grid-cols-12 gap-4">
+        <div class="col-span-12 lg:col-span-10 lg:col-start-2">
+            <div class="flex flex-col gap-2 lg:gap-4">
                 <!-- header -->
-                <div class="py-3">
+                <div
+                    class="pt-1 pb-3 flex items-baseline justify-between gap-3"
+                >
+                    <h1
+                        ref="titleRef"
+                        class="text-2xl font-bold text-color tracking-tight"
+                    >
+                        {{ $t('PAGE_ARCHIVED_GEARS') }}
+                    </h1>
                     <GearNum
                         :num="archivedGears.length"
-                        :lang-key="'INFO_ARCHIVED_GEAR_NUM'"
+                        class="text-sm lg:text-base tabular-nums shrink-0"
                     />
                 </div>
                 <!-- archived gears list -->
-                <div class="flex flex-column gap-4">
+                <div class="flex flex-col gap-8">
                     <div
                         v-for="(gears, year) in archivedGearsByYear"
                         :key="year"
-                        class="flex flex-column gap-2"
+                        class="flex flex-col gap-3"
                     >
                         <!-- year label -->
-                        <h2 class="text-color mb-2 text-xl lg:text-2xl">
+                        <h2
+                            class="text-color text-lg lg:text-xl font-semibold tabular-nums"
+                        >
                             {{ year === 'others' ? $t('LABEL_NO_DATE') : year }}
                         </h2>
                         <!-- gear cards -->
@@ -51,6 +76,9 @@
                                     <template #info-right>
                                         <GearInfos
                                             :gear="gear"
+                                            :used-count="
+                                                usageCounts.get(gear.id)
+                                            "
                                             :infos="[
                                                 'usedCount',
                                                 'price',
@@ -71,25 +99,27 @@
         v-else
         :title="$t('INFO_NO_ARCHIVED_GEARS')"
         :description="$t('INFO_NO_ARCHIVED_GEARS_DESC')"
-        image-src="/image/empty-gear-fade.jpg"
+        image-src="/image/empty-gear-fade.png"
     />
     <GearEditorDialog />
     <GearArchiveDialog />
 </template>
 
 <script lang="ts" setup>
-import { useToast } from 'primevue/usetoast';
 definePageMeta({
     middleware: ['auth-guard'],
     layout: 'sub-page',
 });
 
 const userGearsStore = useUserGearsStore();
+const usageCounts = useGearUsageCounts();
 const { isFetchingGears, archivedGears } = storeToRefs(userGearsStore);
+const titleRef = ref<HTMLElement | null>(null);
+const { isPast: isPastTitle } = useScrollPastElement(titleRef);
 const { unarchiveGear } = useArchiveGear();
 const { confirmDeleteGear } = useDeleteGear();
 const i18n = useI18n();
-const toast = useToast();
+const { successToast } = useAppToast();
 
 // for GearEditor
 const { onEditGear } = useEditGear();
@@ -124,11 +154,7 @@ const archivedGearsByYear = computed(() => {
 
 const onUnarchiveGear = async (gear: Gear) => {
     await unarchiveGear(gear);
-    toast.add({
-        severity: 'secondary',
-        summary: i18n.t('FEEDBACK_GEAR_UNARCHIVED', { gearName: gear.name }),
-        life: constants.TOAST_TTL,
-    });
+    successToast(i18n.t('FEEDBACK_GEAR_UNARCHIVED', { gearName: gear.name }));
 };
 
 useHead({

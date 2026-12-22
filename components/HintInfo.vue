@@ -1,23 +1,19 @@
 <template>
     <div
         :class="[
-            'flex gap-2 align-items-start text-color-light',
+            'flex gap-2 items-start text-color-light',
             {
                 'text-xs': props.size === 'xs',
                 'text-sm': props.size === 'sm',
-                'text-md': props.size === 'md' || !props.size,
+                'text-base': props.size === 'md' || !props.size,
             },
         ]"
     >
-        <span
-            :class="[
-                'pi pi-info-circle line-height-2',
-                {
-                    'line-height-3': props.size === 'md' || !props.size,
-                },
-            ]"
-        ></span>
-        <p class="line-height-3">
+        <UIcon
+            name="i-material-symbols-light-info-outline-rounded"
+            class="size-6 shrink-0 mt-0.5 text-color-lighter"
+        />
+        <p class="leading-relaxed">
             {{ props.description }}
         </p>
     </div>

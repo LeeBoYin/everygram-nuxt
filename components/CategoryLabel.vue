@@ -1,5 +1,5 @@
 <template>
-    <div class="category-label flex align-items-center gap-2">
+    <div class="category-label flex items-center gap-2">
         <template v-if="isGearCategory">
             <GearCategoryAvatar :category="gearCategory" size="small" />
             <div>{{ gearCategoryToLabel(gearCategory) }}</div>

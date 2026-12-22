@@ -1,8 +1,9 @@
 <template>
     <div
+        v-sticky-near-top="sticky"
         :class="[
-            'category-header flex align-items-center gap-3',
-            { 'sticky z-1': sticky },
+            'category-header flex items-center gap-4',
+            { 'sticky z-10': sticky },
             { 'surface-glass': sticky && stickyTheme === 'surface-glass' },
             {
                 'category-header--app-background':
@@ -10,19 +11,27 @@
             },
         ]"
     >
-        <div class="flex-1 flex align-items-center gap-3">
+        <!-- the title lines up with the content indented below (pl-12) -->
+        <div class="flex-1 flex items-center gap-2 lg:gap-4">
             <template v-if="isGearCategory">
-                <GearCategoryAvatar :category="gearCategory" size="medium" />
-                <h3 class="text-lg">
+                <GearCategoryAvatar
+                    :category="gearCategory"
+                    :size="isLargeScreen ? 'medium' : 'small'"
+                />
+                <h3
+                    class="lg:-ml-[0.2rem] text-base lg:text-lg font-semibold text-color"
+                >
                     {{ gearCategoryToLabel(category as GearCategory) }}
                 </h3>
             </template>
             <template v-else>
                 <ConsumableCategoryAvatar
                     :category="consumableCategory"
-                    size="medium"
+                    :size="isLargeScreen ? 'medium' : 'small'"
                 />
-                <h3>
+                <h3
+                    class="lg:-ml-[0.2rem] text-base lg:text-lg font-semibold text-color"
+                >
                     {{
                         consumableCategoryToLabel(
                             category as ConsumableCategory,
@@ -36,6 +45,7 @@
                     {{ formatWeight(weight) }}
                 </div>
             </template>
+            <DashedLine v-else-if="showDashedLine" />
         </div>
         <slot name="actions" />
     </div>
@@ -45,12 +55,14 @@
 const props = defineProps<{
     category: GearCategory | ConsumableCategory;
     weight?: number;
+    showDashedLine?: boolean;
     sticky?: boolean;
     stickyTheme?: 'surface-glass' | 'app-background';
 }>();
 
 const { gearCategoryToLabel, consumableCategoryToLabel, formatWeight } =
     useLangUtils();
+const { isLargeScreen } = useDeviceMeta();
 
 const isGearCategory = computed(() =>
     constants.GEAR_CATEGORY_KEYS.includes(props.category as GearCategory),
@@ -61,13 +73,10 @@ const consumableCategory = computed(() => props.category as ConsumableCategory);
 
 <style lang="scss">
 .category-header {
-    top: var(--app-header-height);
+    top: var(--sticky-header-offset, var(--app-header-height));
+    transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
     &--app-background {
         background-color: var(--app-background-color);
-        // to cover the shadow of cards below
-        box-shadow:
-            -0.5rem 0 var(--app-background-color),
-            0.5rem 0 var(--app-background-color);
     }
 }
 </style>

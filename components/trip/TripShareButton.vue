@@ -1,46 +1,50 @@
 <template>
     <div>
         <div v-if="isLargeScreen">
-            <PrimeButton
-                type="button"
-                rounded
-                :text="text"
-                :outlined="outlined"
-                :raised="raised"
-                :severity="severity"
-                :size="size"
-                :label="$t('ACTION_SHARE')"
-                @click="toggle"
-            >
-                <template #icon>
-                    <span class="material-symbols-outlined mr-2"
-                        >ios_share</span
-                    >
+            <UPopover :ui="{ content: 'p-4 w-[30rem]' }">
+                <UButton
+                    type="button"
+                    :variant="text ? 'ghost' : outlined ? 'outline' : 'solid'"
+                    :color="
+                        severity === 'secondary'
+                            ? 'secondary'
+                            : severity === 'danger'
+                              ? 'error'
+                              : severity === 'contrast'
+                                ? 'neutral'
+                                : 'secondary'
+                    "
+                    :size="
+                        size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'lg'
+                    "
+                    :icon="shareIcon"
+                    :label="$t('ACTION_SHARE')"
+                />
+                <template #content>
+                    <TripShareContent :trip="trip" />
                 </template>
-            </PrimeButton>
-            <PrimeOverlayPanel
-                ref="overlayPanel"
-                class="border-round-lg p-2 w-30rem"
-            >
-                <TripShareContent :trip="trip" />
-            </PrimeOverlayPanel>
+            </UPopover>
         </div>
         <div v-else>
-            <PrimeButton
+            <UButton
                 type="button"
-                rounded
-                :text="text"
-                :outlined="outlined"
-                :raised="raised"
-                :severity="severity"
-                :size="size"
+                :variant="text ? 'ghost' : outlined ? 'outline' : 'solid'"
+                :color="
+                    severity === 'secondary'
+                        ? 'secondary'
+                        : severity === 'danger'
+                          ? 'error'
+                          : severity === 'contrast'
+                            ? 'neutral'
+                            : 'secondary'
+                "
+                :size="size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'lg'"
+                :icon="shareIcon"
+                square
+                :aria-label="$t('ACTION_SHARE')"
                 aria-haspopup="true"
                 @click="isOpenBottomMenu = true"
-            >
-                <template #icon>
-                    <span class="material-symbols-outlined">ios_share</span>
-                </template></PrimeButton
-            >
+            />
             <BottomSheet
                 :isOpen="isOpenBottomMenu"
                 @close="isOpenBottomMenu = false"
@@ -61,13 +65,13 @@ const props = defineProps<{
     size?: 'small' | 'large';
 }>();
 
-const { isLargeScreen } = useDeviceMeta();
+const shareIcon = computed(() =>
+    props.trip.isPublished
+        ? 'i-material-symbols-light-link-2-rounded'
+        : 'i-material-symbols-light-ios-share-rounded',
+);
 
-// desktop overlay panel
-const overlayPanel = ref();
-const toggle = (event: MouseEvent) => {
-    overlayPanel.value.toggle(event);
-};
+const { isLargeScreen } = useDeviceMeta();
 
 // mobile menu
 const isOpenBottomMenu = ref(false);

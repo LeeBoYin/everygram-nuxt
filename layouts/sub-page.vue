@@ -1,40 +1,60 @@
 <template>
-    <AppHeader class="sticky">
-        <template #left>
-            <NuxtLink
-                :to="shouldUseHistoryBack ? undefined : backButton.parent"
-                @click="shouldUseHistoryBack && $router.back()"
-            >
-                <PrimeButton
-                    icon="pi pi-arrow-left"
-                    :label="backButton.label"
-                    text
-                    rounded
-                    size="small"
-                />
-            </NuxtLink>
-        </template>
-        <template #navigation>
-            <div id="app-header-navigation-slot"></div>
-        </template>
-        <template #actions>
-            <UserMenu />
-        </template>
-        <template #mobile-actions>
-            <div id="app-header-mobile-actions-slot"></div>
-        </template>
-    </AppHeader>
-    <div class="page-container">
-        <slot />
+    <div :class="{ 'page--header-hidden': !isNavVisible }">
+        <AppHeader class="page-sticky-header" seamless-mobile>
+            <template #left>
+                <NuxtLink
+                    :to="shouldUseHistoryBack ? undefined : backButton.parent"
+                    @click="shouldUseHistoryBack && $router.back()"
+                >
+                    <UButton
+                        class="lg:hidden -ml-2.5"
+                        color="neutral"
+                        variant="ghost"
+                        size="lg"
+                        square
+                        :aria-label="backButton.label"
+                        icon="i-material-symbols-light-arrow-back-rounded"
+                    />
+                    <UButton
+                        class="hidden lg:inline-flex -ml-4"
+                        :label="backButton.label"
+                        color="neutral"
+                        variant="ghost"
+                        icon="i-material-symbols-light-arrow-back-rounded"
+                    />
+                </NuxtLink>
+            </template>
+            <template #navigation>
+                <div
+                    id="app-header-navigation-slot"
+                    class="min-w-0 max-w-full flex items-center justify-center"
+                ></div>
+            </template>
+            <template #actions>
+                <UserMenu />
+            </template>
+            <template #mobile-actions>
+                <div
+                    id="app-header-mobile-actions-slot"
+                    class="min-w-11 flex items-center justify-end"
+                ></div>
+            </template>
+        </AppHeader>
+        <div class="page-container">
+            <OfflineEmptyState v-if="navigatedWhileOffline" />
+            <slot v-else />
+        </div>
+        <AppFooter />
+        <!-- dialogs available in all sub pages -->
+        <UserSettingsDialog />
     </div>
-    <AppFooter />
-    <!-- dialogs available in all sub pages -->
-    <UserSettingsDialog />
 </template>
 
 <script setup lang="ts">
 const route = useRoute();
 const { hasLastVisited, previousRoutePath } = useNavigation();
+const { isNavVisible } = useScrollDirection();
+const { navigatedWhileOffline } = useNetworkStatus();
 
 const i18n = useI18n();
 const backButton = computed<{ label: string; parent: string }>(() => {

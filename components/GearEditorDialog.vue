@@ -1,12 +1,9 @@
 <template>
-    <PrimeDialog
-        :visible="isOpen"
-        :header="
-            editingGear ? $t('ACTION_EDIT_GEAR') : $t('ACTION_CREATE_GEAR')
-        "
-        modal
-        class="w-full mx-2 max-w-30rem"
-        @update:visible="
+    <UModal
+        :open="isOpen"
+        :title="editingGear ? $t('ACTION_EDIT_GEAR') : $t('ACTION_CREATE_GEAR')"
+        :ui="{ content: 'sm:max-w-[30rem]' }"
+        @update:open="
             (value: boolean) => {
                 if (!value) {
                     $emit('cancel');
@@ -15,23 +12,24 @@
             }
         "
     >
-        <template v-if="isOpen" #default>
-            <div class="grid">
+        <template v-if="isOpen" #body>
+            <div class="grid grid-cols-12 gap-4">
                 <!-- primary data: left column -->
-                <div class="col-12 lg:col-6">
+                <div class="col-span-12 lg:col-span-6">
                     <!-- name -->
                     <FormField
                         :label="$t('LABEL_NAME')"
                         :errors="vuelidate.name.$errors"
                         required
                     >
-                        <PrimeInputText
+                        <UInput
                             v-model="formState.name"
                             class="w-full"
                             :minlength="constants.LIMIT.minNameLength"
                             :maxlength="constants.LIMIT.maxNameLength"
                             :autofocus="!editingGear"
-                            :invalid="vuelidate.name.$error"
+                            :highlight="vuelidate.name.$error"
+                            :color="vuelidate.name.$error ? 'error' : 'primary'"
                             @keypress.enter="onSubmit"
                         />
                     </FormField>
@@ -40,20 +38,29 @@
                         :label="$t('LABEL_WEIGHT')"
                         :errors="vuelidate.weight.$errors"
                     >
-                        <PrimeInputGroup>
-                            <PrimeInputNumber
+                        <UFieldGroup class="w-full">
+                            <UInputNumber
                                 v-model="formState.weight"
-                                class="w-full text-right"
-                                :maxFractionDigits="
-                                    constants.LIMIT.maxFractionDigits
-                                "
+                                class="w-full"
+                                :ui="{ base: 'text-right' }"
+                                :increment="false"
+                                :decrement="false"
+                                :format-options="{
+                                    maximumFractionDigits:
+                                        constants.LIMIT.maxFractionDigits,
+                                }"
                                 :min="constants.LIMIT.minWeight"
                                 :max="constants.LIMIT.maxWeight"
-                                :invalid="vuelidate.weight.$error"
+                                :highlight="vuelidate.weight.$error"
+                                :color="
+                                    vuelidate.weight.$error
+                                        ? 'error'
+                                        : 'primary'
+                                "
                                 @keypress.enter="onSubmit"
                             />
                             <WeightUnitAddon />
-                        </PrimeInputGroup>
+                        </UFieldGroup>
                     </FormField>
                     <!-- brand -->
                     <FormField :label="$t('LABEL_BRAND')">
@@ -64,36 +71,34 @@
                     </FormField>
                     <!-- category -->
                     <FormField :label="$t('LABEL_CATEGORY')">
-                        <PrimeDropdown
+                        <USelect
                             v-model="formState.category"
-                            :options="categoryOptions"
-                            optionLabel="label"
-                            optionValue="value"
+                            :items="categoryOptions"
+                            value-key="value"
+                            label-key="label"
                             :placeholder="$t('ACTION_SELECT_A_CATEGORY')"
                             class="w-full"
                         >
-                            <template #value="slotProps">
+                            <template #default="{ modelValue }">
                                 <CategoryLabel
-                                    v-if="slotProps.value"
-                                    :category="slotProps.value"
+                                    v-if="modelValue"
+                                    :category="modelValue"
                                 />
-                                <span v-else>
-                                    {{ slotProps.placeholder }}
+                                <span v-else class="text-color-lighter">
+                                    {{ $t('ACTION_SELECT_A_CATEGORY') }}
                                 </span>
                             </template>
-                            <template #option="slotProps">
-                                <CategoryLabel
-                                    :category="slotProps.option.value"
-                                />
+                            <template #item="{ item }">
+                                <CategoryLabel :category="item.value" />
                             </template>
-                        </PrimeDropdown>
+                        </USelect>
                     </FormField>
                     <!-- photo upload -->
                     <FormField :label="$t('LABEL_PHOTO')">
                         <ImageUploadBox
                             :width="120"
                             :aspectRatio="1"
-                            :imageUrl="gearPhotoUrl"
+                            :imageUrl="isPhotoRemoved ? '' : gearPhotoUrl"
                             :isLoading="isSaving"
                             :compressorOptions="{
                                 width: constants.LIMIT.gearPhotoWidth,
@@ -101,135 +106,151 @@
                                 resize: 'cover',
                             }"
                             @file-compressed="
-                                (file) => (compressedPhotoFile = file)
+                                (file) => {
+                                    compressedPhotoFile = file;
+                                    isPhotoRemoved = false;
+                                }
                             "
-                            @file-removed="() => (compressedPhotoFile = null)"
+                            @file-removed="
+                                () => {
+                                    compressedPhotoFile = null;
+                                    isPhotoRemoved = true;
+                                }
+                            "
                         />
                     </FormField>
                 </div>
-                <div class="col-12 lg:hidden">
+                <div class="col-span-12 lg:hidden">
                     <HorizontalLine />
                 </div>
                 <!-- secondary data: right column -->
-                <div class="col-12 lg:col-6">
+                <div class="col-span-12 lg:col-span-6">
                     <!-- price -->
                     <FormField :label="$t('LABEL_PRICE')">
-                        <PrimeInputGroup>
-                            <PrimeDropdown
+                        <UFieldGroup class="w-full">
+                            <USelect
                                 v-model="formState.currency"
-                                :options="currencyOptions"
-                                optionLabel="code"
-                                optionValue="code"
-                                class="w-auto"
-                                :pt="{
-                                    input: {
-                                        class: 'w-4rem',
-                                    },
-                                    trigger: {
-                                        class: 'hidden',
-                                    },
+                                :items="currencyOptions"
+                                label-key="code"
+                                value-key="code"
+                                class="w-24 shrink-0"
+                                :ui="{
+                                    base: 'px-3 pe-3 justify-center',
+                                    trailing: 'hidden',
+                                    content: 'min-w-28 w-auto',
                                 }"
                                 :tabindex="-1"
                             />
-                            <PrimeInputNumber
+                            <UInputNumber
                                 v-model="formState.price"
                                 :min="0"
-                                :maxFractionDigits="
-                                    constants.CURRENCIES[formState.currency]
-                                        .fraction
+                                :increment="false"
+                                :decrement="false"
+                                :format-options="{
+                                    maximumFractionDigits:
+                                        constants.CURRENCIES[formState.currency]
+                                            .fraction,
+                                }"
+                                :highlight="vuelidate.price?.$error"
+                                :color="
+                                    vuelidate.price?.$error
+                                        ? 'error'
+                                        : 'primary'
                                 "
-                                :invalid="vuelidate.price?.$error"
-                                class="w-full text-right"
+                                class="w-full"
+                                :ui="{ base: 'text-right' }"
                                 @keypress.enter="onSubmit"
                             />
-                        </PrimeInputGroup>
+                        </UFieldGroup>
                     </FormField>
                     <!-- date -->
                     <FormField :label="$t('LABEL_ACQUIRED_DATE')">
-                        <PrimeCalendar
+                        <DatePickerInput
                             v-model="formState.acquiredDate"
                             class="w-full"
-                            :dateFormat="constants.DATE_FORMAT"
                             :placeholder="constants.DATE_PLACEHOLDER"
-                            @keypress.enter="onSubmit"
                         />
                     </FormField>
                     <!-- description -->
                     <FormField :label="$t('LABEL_DESCRIPTION')">
-                        <PrimeTextarea
+                        <UTextarea
                             v-model="formState.description"
                             :maxlength="
                                 constants.LIMIT.maxGearDescriptionLength
                             "
-                            rows="1"
+                            :rows="1"
+                            autoresize
                             class="w-full"
-                            autoResize
                         />
                     </FormField>
                     <!-- private note -->
                     <FormField :label="$t('LABEL_PRIVATE_NOTE')">
-                        <PrimeTextarea
+                        <UTextarea
                             v-model="formState.privateNote"
                             :maxlength="
                                 constants.LIMIT.maxGearDescriptionLength
                             "
-                            rows="1"
+                            :rows="1"
+                            autoresize
                             class="w-full"
-                            autoResize
                         />
                     </FormField>
                 </div>
             </div>
         </template>
         <template #footer>
-            <!-- Checkbox for adding the new gear to the users gears when creating gear in trip page, checked by default -->
-            <div
-                class="flex align-self-center gap-2 w-full"
-                v-if="props.isInTripPage && !editingGear"
-            >
-                <PrimeCheckbox
-                    v-model="formState.addToGears"
-                    inputId="for-one-trip"
-                    binary
+            <div class="flex items-center justify-between gap-3 w-full">
+                <!-- Checkbox for adding the new gear to the users gears when creating gear in trip page, checked by default -->
+                <div
+                    v-if="props.isInTripPage && !editingGear"
+                    class="flex items-center gap-2"
+                >
+                    <UCheckbox
+                        v-model="formState.addToGears"
+                        id="for-one-trip"
+                        :label="$t('LABEL_ADD_TO_GEARS')"
+                    />
+                </div>
+                <!-- Hint for editing gear -->
+                <HintInfo
+                    v-else-if="isEditingGear && !editingGear?.isForOneTrip"
+                    :description="
+                        props.isInTripPage
+                            ? $t('INFO_EDIT_GEAR_SYNC_TO_GEARS')
+                            : $t('INFO_EDIT_GEAR_SYNC_TO_TRIPS')
+                    "
+                    class="flex-1"
+                    size="sm"
                 />
-                <label for="for-one-trip">
-                    {{ $t('LABEL_ADD_TO_GEARS') }}
-                </label>
+                <div class="flex items-center gap-2.5 ml-auto shrink-0">
+                    <UButton
+                        v-if="!props.isInTripPage || !isEditingGear"
+                        :label="$t('ACTION_CANCEL')"
+                        variant="ghost"
+                        color="neutral"
+                        :disabled="isSaving"
+                        @click="
+                            () => {
+                                $emit('cancel');
+                                onCancelEditGear();
+                            }
+                        "
+                    />
+                    <UButton
+                        color="secondary"
+                        :label="
+                            editingGear
+                                ? $t('ACTION_SAVE')
+                                : $t('ACTION_CREATE')
+                        "
+                        class="shrink-0"
+                        :loading="isSaving"
+                        @click="onSubmit"
+                    />
+                </div>
             </div>
-            <!-- Hint for editing gear -->
-            <HintInfo
-                v-else-if="isEditingGear && !editingGear?.isForOneTrip"
-                :description="
-                    props.isInTripPage
-                        ? $t('INFO_EDIT_GEAR_SYNC_TO_GEARS')
-                        : $t('INFO_EDIT_GEAR_SYNC_TO_TRIPS')
-                "
-                class="align-self-center w-full"
-                size="sm"
-            />
-            <PrimeButton
-                v-else
-                :label="$t('ACTION_CANCEL')"
-                text
-                rounded
-                severity="secondary"
-                :disabled="isSaving"
-                @click="
-                    () => {
-                        $emit('cancel');
-                        onCancelEditGear();
-                    }
-                "
-            />
-            <PrimeButton
-                :label="editingGear ? $t('ACTION_SAVE') : $t('ACTION_CREATE')"
-                rounded
-                :loading="isSaving"
-                class="flex-shrink-0"
-                @click="onSubmit"
-            />
         </template>
-    </PrimeDialog>
+    </UModal>
 </template>
 
 <script setup lang="ts">
@@ -344,6 +365,7 @@ watch(isOpen, (newValue) => {
             ? new Date(editingGear.value.acquiredDate)
             : initialFormState.acquiredDate;
         compressedPhotoFile.value = null;
+        isPhotoRemoved.value = false;
         vuelidate.value.$reset();
     }
 });
@@ -357,6 +379,7 @@ const gearPhotoUrl = computed(() =>
     editingGear.value ? dataUtils.getGearPhotoUrl(editingGear.value, 'sm') : '',
 );
 const compressedPhotoFile = ref<Blob | null>(null);
+const isPhotoRemoved = ref(false);
 const { uploadFile } = useStorage();
 const { errorToast } = useErrorToast();
 const onSubmit = async () => {
@@ -376,6 +399,11 @@ const onSubmit = async () => {
         isSaving.value = true;
 
         if (editingGear.value) {
+            // remove photo if user cleared existing photo
+            if (isPhotoRemoved.value && !compressedPhotoFile.value) {
+                gearData.photo = undefined;
+                gearData.imgUrl = undefined;
+            }
             // upload gear photo first
             if (compressedPhotoFile.value) {
                 try {

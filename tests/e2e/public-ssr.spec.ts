@@ -17,27 +17,35 @@ test.describe('Public SSR routes & locale switching', () => {
             page.getByRole('button', { name: /Sign in with Google/i }).first(),
         ).toBeVisible();
 
-        // Switch locale to 繁體中文 via header language button
+        // Switch locale to 繁體中文 via header menu -> inline language submenu
         await page
             .locator('header')
-            .getByRole('button', { name: /English/i })
+            .getByRole('button', { name: 'Menu' })
             .click();
+        await page.getByRole('menuitem', { name: /English/i }).click();
         await page.getByText('繁體中文', { exact: true }).click();
 
+        // Menu remains open after selecting a locale and reflects the new locale
         await expect(
-            page.locator('header').getByRole('button', { name: /繁體中文/ }),
+            page.getByRole('menuitem', { name: /繁體中文/ }),
         ).toBeVisible();
         expect(pageErrors).toEqual([]);
     });
 
-    test('release notes and privacy pages render via SSR', async ({ page }) => {
+    test('release notes, privacy and terms pages render via SSR', async ({
+        page,
+    }) => {
         const pageErrors: string[] = [];
         page.on('pageerror', (err) => pageErrors.push(err.message));
 
         for (const path of [
             '/release-notes',
+            '/privacy',
             '/privacy/en',
             '/privacy/zh-tw',
+            '/terms',
+            '/terms/en',
+            '/terms/zh-tw',
         ]) {
             const response = await page.goto(path);
             expect(response?.status(), `SSR status for ${path}`).toBe(200);
@@ -52,5 +60,14 @@ test.describe('Public SSR routes & locale switching', () => {
     }) => {
         await page.goto('/gears');
         await expect(page).toHaveURL(/\/$/);
+    });
+
+    test('nonexistent trip-share returns 404 with no-store cache headers', async ({
+        page,
+    }) => {
+        const response = await page.goto('/trip-share/__nonexistent_trip_id__');
+        expect(response?.status()).toBe(404);
+        const cacheControl = response?.headers()['cache-control'] || '';
+        expect(cacheControl).toContain('no-store');
     });
 });

@@ -1,6 +1,6 @@
 <template>
     <img
-        class="border-circle vertical-align-middle"
+        class="rounded-full align-middle"
         :width="avatarImgSize"
         :height="avatarImgSize"
         :src="user.photoURL"

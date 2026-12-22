@@ -1,32 +1,34 @@
 <template>
-    <div class="flex flex-column gap-5">
+    <div class="flex flex-col gap-8">
         <SectionTitleBar>
-            <div class="flex align-items-center justify-content-between w-full">
+            <div
+                class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full"
+            >
                 <!-- page title -->
-                <div class="font-bold text-xl">
+                <h1 class="text-2xl font-semibold text-color">
                     {{ $t('PAGE_PUBLIC_TRIPS') }}
-                </div>
+                </h1>
                 <!-- sort and order dropdowns -->
-                <div>
-                    <PrimeDropdown
+                <div class="flex items-center gap-2.5">
+                    <USelect
                         v-model="sortValue"
-                        :options="sortOptions"
-                        option-label="label"
-                        option-value="value"
+                        :items="sortOptions"
+                        label-key="label"
+                        value-key="value"
                         :placeholder="$t('ACTION_SORT_BY')"
-                        class="w-12rem"
+                        class="w-44 sm:w-48"
                     />
-                    <PrimeDropdown
+                    <USelect
                         v-model="orderValue"
-                        :options="
+                        :items="
                             sortValue === 'tripShareCreated'
                                 ? shareCreatedOrderOptions
                                 : packWeightOrderOptions
                         "
-                        option-label="label"
-                        option-value="value"
+                        label-key="label"
+                        value-key="value"
                         :placeholder="$t('ACTION_ORDER_BY')"
-                        class="w-12rem ml-2"
+                        class="w-44 sm:w-48"
                     />
                 </div>
             </div>

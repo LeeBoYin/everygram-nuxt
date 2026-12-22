@@ -1,14 +1,11 @@
 <template>
-    <PrimeDialog
-        :visible="isOpenUserSettingsDialog"
-        :header="$t('ACTION_USER_SETTINGS')"
-        modal
-        class="w-full mx-2 max-w-20rem"
-        @update:visible="
-            (value: boolean) => !value && closeUserSettingsDialog()
-        "
+    <UModal
+        :open="isOpenUserSettingsDialog"
+        :title="$t('ACTION_USER_SETTINGS')"
+        :ui="{ content: 'sm:max-w-80' }"
+        @update:open="(value: boolean) => !value && closeUserSettingsDialog()"
     >
-        <template v-if="isOpenUserSettingsDialog" #default>
+        <template v-if="isOpenUserSettingsDialog" #body>
             <!-- User Photo -->
             <FormField :label="$t('LABEL_PHOTO')">
                 <ImageUploadBox
@@ -32,33 +29,35 @@
                 :errors="vuelidate.displayName.$errors"
                 required
             >
-                <PrimeInputText
+                <UInput
                     v-model="formState.displayName"
                     class="w-full"
                     :minlength="constants.LIMIT.minNameLength"
                     :maxlength="constants.LIMIT.maxNameLength"
-                    :invalid="vuelidate.displayName.$error"
+                    :highlight="vuelidate.displayName.$error"
+                    :color="vuelidate.displayName.$error ? 'error' : 'primary'"
                     @keypress.enter="onSubmit"
                 />
             </FormField>
         </template>
         <template #footer>
-            <PrimeButton
-                :label="$t('ACTION_CANCEL')"
-                text
-                rounded
-                severity="secondary"
-                :disabled="isSaving"
-                @click="closeUserSettingsDialog"
-            />
-            <PrimeButton
-                :label="$t('ACTION_SAVE')"
-                rounded
-                :loading="isSaving"
-                @click="onSubmit"
-            />
+            <div class="flex justify-end gap-2.5 w-full">
+                <UButton
+                    :label="$t('ACTION_CANCEL')"
+                    variant="ghost"
+                    color="neutral"
+                    :disabled="isSaving"
+                    @click="closeUserSettingsDialog"
+                />
+                <UButton
+                    :label="$t('ACTION_SAVE')"
+                    color="secondary"
+                    :loading="isSaving"
+                    @click="onSubmit"
+                />
+            </div>
         </template>
-    </PrimeDialog>
+    </UModal>
 </template>
 
 <script setup lang="ts">

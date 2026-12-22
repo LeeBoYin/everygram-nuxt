@@ -1,103 +1,163 @@
 <template>
-    <h1 class="text-2xl mt-0 mb-2">管理者</h1>
-    <p class="mt-0 text-color-secondary">
+    <h1 class="text-2xl font-semibold text-color mt-0 mb-2">管理者</h1>
+    <p class="mt-0 text-color-light mb-4">
         新增、改角色或移除後，對方要重新登入才會生效。
     </p>
 
     <form
-        class="flex align-items-center gap-2 bg-white border-1 border-200 border-round-md p-3 mb-3"
+        class="flex items-center gap-2 bg-surface-card rounded-xl p-5 mb-4"
         @submit.prevent="onAdd"
     >
-        <PrimeInputText
+        <UInput
             v-model="newEmail"
             type="email"
+            size="lg"
             placeholder="對方註冊用的 email"
             aria-label="email"
-            class="w-20rem"
+            class="w-80"
         />
-        <PrimeDropdown
+        <USelect
             v-model="newRole"
-            :options="ROLE_OPTIONS"
-            optionLabel="label"
-            optionValue="value"
+            :items="ROLE_OPTIONS"
+            label-key="label"
+            value-key="value"
+            size="lg"
             aria-label="角色"
-            class="w-14rem"
+            class="w-56"
         />
-        <PrimeButton
+        <UButton
             type="submit"
             label="新增管理者"
-            icon="pi pi-plus"
+            size="lg"
+            icon="i-material-symbols-light-add-rounded"
             :loading="savingEmail !== null && savingEmail === newEmail.trim()"
             :disabled="!newEmail.trim() || savingEmail !== null"
         />
     </form>
 
-    <PrimeDataTable
-        :value="adminUsers"
-        :loading="isLoading"
-        dataKey="uid"
-        class="border-1 border-200"
-    >
-        <template #empty>沒有資料</template>
-        <PrimeColumn field="email" header="email" sortable />
-        <PrimeColumn field="displayName" header="名字" sortable />
-        <PrimeColumn header="角色">
-            <template #body="{ data }">
-                <PrimeDropdown
-                    :modelValue="data.role"
-                    :options="ROLE_OPTIONS"
-                    optionLabel="label"
-                    optionValue="value"
-                    :aria-label="`${data.email} 的角色`"
-                    :disabled="data.uid === user?.uid || savingEmail !== null"
-                    class="w-14rem"
-                    @update:modelValue="
-                        (role: AdminRole) => confirmChangeRole(data, role)
-                    "
-                />
-            </template>
-        </PrimeColumn>
-        <PrimeColumn header="加入時間">
-            <template #body="{ data }">
-                {{ formatDate(data.added) }}
-            </template>
-        </PrimeColumn>
-        <PrimeColumn header="由誰新增">
-            <template #body="{ data }">
-                {{ addedByLabel(data.addedBy) }}
-            </template>
-        </PrimeColumn>
-        <PrimeColumn>
-            <template #body="{ data }">
-                <span
-                    v-if="data.uid === user?.uid"
-                    class="text-sm text-color-secondary"
-                >
-                    你自己
-                </span>
-                <PrimeButton
+    <div class="overflow-x-auto bg-surface-card rounded-xl">
+        <table class="w-full text-sm text-left border-collapse">
+            <thead>
+                <tr class="border-b border-surface-border text-color-light">
+                    <th
+                        class="py-3 px-4 font-semibold cursor-pointer select-none"
+                        @click="toggleAdminSort('email')"
+                    >
+                        <span class="inline-flex items-center gap-1">
+                            email
+                            <UIcon
+                                v-if="adminSortField === 'email'"
+                                :name="
+                                    adminSortOrder === 1
+                                        ? 'i-material-symbols-light-arrow-upward-rounded'
+                                        : 'i-material-symbols-light-arrow-downward-rounded'
+                                "
+                                class="size-4"
+                            />
+                        </span>
+                    </th>
+                    <th
+                        class="py-3 px-4 font-semibold cursor-pointer select-none"
+                        @click="toggleAdminSort('displayName')"
+                    >
+                        <span class="inline-flex items-center gap-1">
+                            名字
+                            <UIcon
+                                v-if="adminSortField === 'displayName'"
+                                :name="
+                                    adminSortOrder === 1
+                                        ? 'i-material-symbols-light-arrow-upward-rounded'
+                                        : 'i-material-symbols-light-arrow-downward-rounded'
+                                "
+                                class="size-4"
+                            />
+                        </span>
+                    </th>
+                    <th class="py-3 px-4 font-semibold">角色</th>
+                    <th class="py-3 px-4 font-semibold">加入時間</th>
+                    <th class="py-3 px-4 font-semibold">由誰新增</th>
+                    <th class="py-3 px-4 font-semibold" />
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-if="isLoading">
+                    <td
+                        colspan="6"
+                        class="py-6 px-4 text-center text-muted-color"
+                    >
+                        載入中...
+                    </td>
+                </tr>
+                <tr v-else-if="!sortedAdminUsers.length">
+                    <td
+                        colspan="6"
+                        class="py-6 px-4 text-center text-muted-color"
+                    >
+                        沒有資料
+                    </td>
+                </tr>
+                <tr
                     v-else
-                    label="移除"
-                    icon="pi pi-trash"
-                    severity="danger"
-                    size="small"
-                    text
-                    :loading="savingEmail === data.email"
-                    :disabled="savingEmail !== null"
-                    @click="confirmRemove(data)"
-                />
-            </template>
-        </PrimeColumn>
-    </PrimeDataTable>
+                    v-for="data in sortedAdminUsers"
+                    :key="data.uid"
+                    class="border-b border-surface-border last:border-b-0"
+                >
+                    <td class="py-3 px-4">{{ data.email }}</td>
+                    <td class="py-3 px-4">{{ data.displayName }}</td>
+                    <td class="py-3 px-4">
+                        <USelect
+                            :model-value="data.role"
+                            :items="ROLE_OPTIONS"
+                            label-key="label"
+                            value-key="value"
+                            :aria-label="`${data.email} 的角色`"
+                            :disabled="
+                                data.uid === user?.uid || savingEmail !== null
+                            "
+                            class="w-56"
+                            @update:model-value="
+                                (role: AdminRole) =>
+                                    confirmChangeRole(data, role)
+                            "
+                        />
+                    </td>
+                    <td class="py-3 px-4">{{ formatDate(data.added) }}</td>
+                    <td class="py-3 px-4">
+                        {{ addedByLabel(data.addedBy) }}
+                    </td>
+                    <td class="py-3 px-4">
+                        <span
+                            v-if="data.uid === user?.uid"
+                            class="text-sm text-muted-color"
+                        >
+                            你自己
+                        </span>
+                        <UButton
+                            v-else
+                            label="移除"
+                            color="error"
+                            size="sm"
+                            variant="ghost"
+                            icon="i-material-symbols-light-delete-outline-rounded"
+                            :loading="savingEmail === data.email"
+                            :disabled="savingEmail !== null"
+                            @click="confirmRemove(data)"
+                        />
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
-    <AdminCard title="歷史資料" class="mt-3">
-        <p class="mt-0 text-color-secondary">
+    <AdminCard title="歷史資料" class="mt-4">
+        <p class="mt-0 text-muted-color">
             用現有資料的建立時間，回補每個月新增的使用者、裝備和行程數。可以重複執行，會覆寫上次的結果。已刪除的資料不會算到。
         </p>
-        <PrimeButton
+        <UButton
             label="回補歷史資料"
-            icon="pi pi-history"
-            outlined
+            color="neutral"
+            variant="outline"
+            icon="i-material-symbols-light-history-rounded"
             :loading="isBackfilling"
             @click="onBackfill"
         />
@@ -106,8 +166,6 @@
 
 <script setup lang="ts">
 import { collection, getDocs } from 'firebase/firestore';
-import { useConfirm } from 'primevue/useconfirm';
-import { useToast } from 'primevue/usetoast';
 
 definePageMeta({
     layout: 'admin',
@@ -130,14 +188,36 @@ const ERROR_MESSAGES: Record<string, string> = {
 };
 
 const { user } = storeToRefs(useUserStore());
-const confirm = useConfirm();
-const toast = useToast();
+const confirm = useConfirmDialog();
+const { successToast } = useAppToast();
 const { errorToast } = useErrorToast();
 
 const { backfillHistory } = useAdminStats();
 
 const isBackfilling = ref(false);
 const adminUsers = ref<AdminUser[]>([]);
+const adminSortField = ref<'email' | 'displayName' | null>(null);
+const adminSortOrder = ref<1 | -1>(1);
+const toggleAdminSort = (field: 'email' | 'displayName') => {
+    if (adminSortField.value === field) {
+        adminSortOrder.value = adminSortOrder.value === 1 ? -1 : 1;
+    } else {
+        adminSortField.value = field;
+        adminSortOrder.value = 1;
+    }
+};
+const sortedAdminUsers = computed(() => {
+    const field = adminSortField.value;
+    if (!field) return adminUsers.value;
+    const order = adminSortOrder.value;
+    return [...adminUsers.value].sort((a, b) => {
+        const av = (a[field] ?? '').toLowerCase();
+        const bv = (b[field] ?? '').toLowerCase();
+        if (av < bv) return -1 * order;
+        if (av > bv) return 1 * order;
+        return 0;
+    });
+});
 const isLoading = ref(true);
 const savingEmail = ref<string | null>(null);
 const newEmail = ref('');
@@ -171,11 +251,8 @@ const saveRole = async (
             await import('firebase/functions');
         const functions = getFunctions(undefined, 'asia-northeast1');
         await httpsCallable(functions, 'setAdminRole')({ email, role });
-        toast.add({
-            severity: 'success',
-            summary: successMessage,
-            detail: '對方要重新登入才會生效',
-            life: constants.TOAST_TTL,
+        successToast(successMessage, {
+            description: '對方要重新登入才會生效',
         });
         await fetchAdminUsers();
         return true;
@@ -224,7 +301,7 @@ const confirmRemove = (adminUser: AdminUser) => {
         message: `要移除 ${adminUser.email} 的後台權限嗎？`,
         acceptLabel: '移除',
         rejectLabel: '取消',
-        acceptClass: 'p-button-danger',
+        acceptColor: 'error',
         accept: () => saveRole(adminUser.email, null, '已移除管理者'),
     });
 };
@@ -250,11 +327,8 @@ const onBackfill = async () => {
     isBackfilling.value = true;
     try {
         const { monthCount } = await backfillHistory();
-        toast.add({
-            severity: 'success',
-            summary: '已回補歷史資料',
-            detail: `共 ${monthCount} 個月`,
-            life: constants.TOAST_TTL,
+        successToast('已回補歷史資料', {
+            description: `共 ${monthCount} 個月`,
         });
     } catch (error: any) {
         errorToast(ERROR_MESSAGES[error?.code] ?? '回補失敗', error);

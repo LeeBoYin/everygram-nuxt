@@ -1,37 +1,31 @@
 <template>
-    <PrimeTag
-        :class="['archived-gear-tag', size && `text-${size}`]"
-        v-tooltip.bottom="
-            gear.archiveNote
-                ? {
-                      value: gear.archiveNote,
-                      class: 'text-xs',
-                  }
-                : null
-        "
+    <UTooltip
+        :text="gear.archiveNote || ''"
+        :disabled="!gear.archiveNote"
+        :content="{ side: 'bottom' }"
     >
-        {{
-            !gear.archiveReason ||
-            gear.archiveReason === constants.GEAR_ARCHIVE_REASONS.OTHER
-                ? $t('INFO_GEAR_ARCHIVED')
-                : $t(
-                      `LABEL_ARCHIVE_REASON_${gear.archiveReason?.toUpperCase()}`,
-                  )
-        }}
-    </PrimeTag>
+        <span
+            :class="[
+                'archived-gear-tag inline-flex items-center rounded-md px-1.5 py-0.5 font-normal',
+                'bg-surface-subtle text-color-light',
+                size ? `text-${size}` : 'text-sm',
+            ]"
+        >
+            {{
+                !gear.archiveReason ||
+                gear.archiveReason === constants.GEAR_ARCHIVE_REASONS.OTHER
+                    ? $t('INFO_GEAR_ARCHIVED')
+                    : $t(
+                          `LABEL_ARCHIVE_REASON_${gear.archiveReason?.toUpperCase()}`,
+                      )
+            }}
+        </span>
+    </UTooltip>
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
     gear: Gear;
     size?: 'xs' | 'sm' | 'base';
 }>();
 </script>
-
-<style lang="scss">
-.archived-gear-tag {
-    font-weight: normal;
-    background-color: var(--surface-200);
-    color: var(--text-color-light);
-}
-</style>

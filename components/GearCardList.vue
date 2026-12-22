@@ -17,11 +17,14 @@ defineProps<{
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 
 .gear-card-list {
     display: grid;
     gap: 0.75rem;
+    @media (min-width: $md) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     @media (min-width: $lg) {
         grid-template-columns: repeat(
             auto-fill,

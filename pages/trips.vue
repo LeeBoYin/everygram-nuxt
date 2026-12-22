@@ -1,27 +1,59 @@
 <template>
-    <div class="flex flex-column gap-5">
+    <div class="flex flex-col gap-8">
         <template v-if="isFetchingTrips || trips.length > 0">
-            <SectionTitleBar>
-                <div class="text-color-light">
+            <UserPageMobileHeader>
+                <template #subtitle>
+                    <USkeleton
+                        v-if="isFetchingTrips"
+                        class="h-4 w-16 rounded-md animate-eg-skeleton bg-surface-subtle"
+                    />
+                    <div v-else class="text-sm text-color-light tabular-nums">
+                        {{
+                            $t(
+                                'INFO_TRIP_NUM',
+                                { num: trips.length },
+                                trips.length,
+                            )
+                        }}
+                    </div>
+                </template>
+                <template #actions>
+                    <UButton
+                        color="secondary"
+                        size="lg"
+                        square
+                        class="rounded-full"
+                        icon="i-material-symbols-light-add-rounded"
+                        :aria-label="$t('ACTION_CREATE_TRIP')"
+                        @click="onCreateTrip"
+                    />
+                </template>
+            </UserPageMobileHeader>
+            <SectionTitleBar
+                class="hidden lg:flex lg:sticky lg:z-20 lg:bg-surface-ground/95 lg:backdrop-blur-sm lg:py-3 lg:-my-3"
+                style="top: var(--app-header-height)"
+            >
+                <USkeleton
+                    v-if="isFetchingTrips"
+                    class="h-5 w-20 rounded-md animate-eg-skeleton bg-surface-subtle"
+                />
+                <div v-else class="text-base text-color-light tabular-nums">
                     {{
                         $t('INFO_TRIP_NUM', { num: trips.length }, trips.length)
                     }}
                 </div>
-                <PrimeButton
-                    severity="secondary"
-                    rounded
-                    :label="
-                        isLargeScreen
-                            ? $t('ACTION_CREATE_TRIP')
-                            : $t('ACTION_CREATE')
-                    "
-                    icon="pi pi-plus"
+                <UButton
+                    color="secondary"
+                    size="lg"
+                    icon="i-material-symbols-light-add-rounded"
+                    :label="$t('ACTION_CREATE_TRIP')"
                     @click="onCreateTrip"
                 />
             </SectionTitleBar>
             <TripList
                 :trips="sortedTrips"
                 :isFetching="isFetchingTrips"
+                compact
                 v-slot="{ trip }"
             >
                 <NuxtLink :to="`/trip/${trip.id}`">
@@ -29,6 +61,7 @@
                         :key="trip.id"
                         :trip="trip"
                         :is-public="trip.isPublished"
+                        compact
                         :pack-weight="
                             dataUtils.getTripPackWeight(trip, gearMap)
                         "
@@ -37,8 +70,8 @@
                             <div @click.prevent.stop>
                                 <MoreActionsMenuButton
                                     size="small"
-                                    severity="contrast"
-                                    raised
+                                    text
+                                    button-class="md:bg-surface-card/85 md:hover:bg-surface-card md:text-color md:backdrop-blur-sm"
                                     :items="getTripMenuItems(trip)"
                                 />
                             </div>
@@ -51,24 +84,24 @@
             v-else
             :title="$t('INFO_NO_USER_TRIPS')"
             :description="$t('INFO_NO_USER_TRIPS_DESC')"
-            image-src="/image/empty-trip.jpg"
+            image-src="/image/empty-camping.png"
         >
             <template #actions>
                 <NuxtLink to="/gears">
-                    <PrimeButton
-                        severity="secondary"
-                        rounded
-                        outlined
+                    <UButton
+                        color="neutral"
+                        variant="outline"
+                        size="lg"
+                        trailing
+                        icon="i-material-symbols-light-arrow-forward-rounded"
                         :label="$t('ACTION_CREATE_GEAR_IN_GEARS')"
-                        icon="pi pi-arrow-right"
-                        icon-pos="right"
                     />
                 </NuxtLink>
-                <PrimeButton
-                    severity="secondary"
-                    rounded
+                <UButton
+                    color="secondary"
+                    size="lg"
+                    icon="i-material-symbols-light-add-rounded"
                     :label="$t('ACTION_CREATE_TRIP')"
-                    icon="pi pi-plus"
                     @click="onCreateTrip"
                 />
             </template>
@@ -76,6 +109,13 @@
     </div>
     <TripInfoEditorDialog />
     <TripCloneDialog />
+    <input
+        ref="bannerFileInput"
+        type="file"
+        class="hidden"
+        accept="image/*"
+        @change="onBannerFileChange"
+    />
 </template>
 
 <script setup lang="ts">
@@ -84,6 +124,13 @@ definePageMeta({
     layout: 'user-page',
 });
 
+const route = useRoute();
+// Existing iOS home screen installs created when start_url was `/trips?source=pwa`
+// never update their cached start_url; forward cold PWA launches to `/gears`.
+if (import.meta.client && route.query.source === 'pwa') {
+    navigateTo('/gears', { replace: true });
+}
+
 const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 const userTripsStore = useUserTripsStore();
@@ -91,33 +138,90 @@ const { trips, isFetchingTrips } = storeToRefs(userTripsStore);
 const { onCreateTrip, onEditTrip } = useEditTrip();
 const { onCloneTrip } = useCloneTrip();
 const { confirmDeleteTrip } = useDeleteTrip();
-const { isLargeScreen } = useDeviceMeta();
+const { errorToast } = useErrorToast();
+const { isUploading, uploadFile } = useStorage();
 const i18n = useI18n();
 
-const getTripMenuItems = (trip: Trip) => [
+const targetBannerTripId = ref<string | null>(null);
+const {
+    fileInput: bannerFileInput,
+    isCompressing: isCompressingBanner,
+    openFilePicker: openBannerFilePicker,
+    onFileChange: onBannerFileChange,
+} = useImageUpload({
+    width: constants.LIMIT.tripBannerImageWidth,
+    height: constants.LIMIT.tripBannerImageHeight,
+    resize: 'cover',
+    onFileCompressed: async (file) => {
+        const tripId = targetBannerTripId.value;
+        if (!tripId) return;
+        try {
+            isUploading.value = true;
+            const result = await uploadFile({
+                path: `${constants.STORAGE_PATH.TRIP}/${tripId}`,
+                file,
+            });
+            if (result) {
+                await userTripsStore.updateTrip({
+                    id: tripId,
+                    tripData: {
+                        bannerImage: {
+                            url: result.downloadUrl,
+                            fileName: result.fileName,
+                        },
+                    },
+                });
+                analyticsUtils.log(
+                    constants.ANALYTICS_EVENTS.UPLOAD_TRIP_BANNER_IMAGE,
+                    {
+                        trip_id: tripId,
+                    },
+                );
+            }
+        } catch (error) {
+            errorToast('Failed to upload image', error);
+        } finally {
+            isUploading.value = false;
+            targetBannerTripId.value = null;
+        }
+    },
+});
+
+const onChangeTripCoverPhoto = (trip: Trip) => {
+    if (isUploading.value || isCompressingBanner.value) return;
+    targetBannerTripId.value = trip.id;
+    openBannerFilePicker();
+};
+
+const getTripMenuItems = (trip: Trip): AppMenuItem[] => [
     ...(!tripPacking.getTripPackingSummary(trip, gearMap.value).isEmpty
         ? [
               {
-                  icon: 'pi pi-check-square',
+                  icon: 'i-material-symbols-light-checklist-rounded',
                   label: i18n.t('ACTION_PACKING_CHECKLIST'),
                   command: () => navigateTo(`/trip/${trip.id}/packing`),
               },
           ]
         : []),
     {
-        icon: 'pi pi-copy',
-        label: i18n.t('ACTION_CLONE_TRIP'),
-        command: () => onCloneTrip(trip),
+        icon: 'i-material-symbols-light-image-outline-rounded',
+        label: i18n.t('ACTION_CHANGE_COVER_PHOTO'),
+        command: () => onChangeTripCoverPhoto(trip),
     },
     {
-        icon: 'pi pi-pencil',
+        icon: 'i-material-symbols-light-edit-outline-rounded',
         label: i18n.t('ACTION_EDIT_TRIP'),
         command: () => onEditTrip(trip),
     },
     {
-        icon: 'pi pi-trash',
+        icon: 'i-material-symbols-light-content-copy-outline-rounded',
+        label: i18n.t('ACTION_CLONE_TRIP'),
+        command: () => onCloneTrip(trip),
+    },
+    {
+        icon: 'i-material-symbols-light-delete-outline-rounded',
         label: i18n.t('ACTION_DELETE_TRIP'),
-        severity: 'danger',
+        color: 'error',
         command: () => confirmDeleteTrip(trip),
     },
 ];

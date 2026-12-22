@@ -6,7 +6,20 @@ export default defineNuxtPlugin((nuxtApp) => {
         const userTripsStore = useUserTripsStore();
         const { user } = storeToRefs(userStore);
 
+        const { errorToast } = useErrorToast();
+        const route = useRoute();
+
         userStore.initialize();
+        userStore
+            .handleGoogleRedirectResult()
+            .then((signedInFromRedirect) => {
+                if (signedInFromRedirect && route.path === '/') {
+                    navigateTo('/gears', { replace: true });
+                }
+            })
+            .catch((error) => {
+                errorToast('Failed to sign in with Google', error);
+            });
 
         watch(
             () => user.value,

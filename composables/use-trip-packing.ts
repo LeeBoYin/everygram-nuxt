@@ -1,6 +1,3 @@
-import { useConfirm } from 'primevue/useconfirm';
-import { useToast } from 'primevue/usetoast';
-
 type PendingChange = {
     section: TripPackingSection;
     itemId: string;
@@ -15,8 +12,8 @@ export function useTripPacking(
 ) {
     const userTripsStore = useUserTripsStore();
     const { errorToast } = useErrorToast();
-    const confirm = useConfirm();
-    const toast = useToast();
+    const confirm = useConfirmDialog();
+    const { successToast } = useAppToast();
     const i18n = useI18n();
 
     const pendingChanges = ref<Record<string, PendingChange>>({});
@@ -147,11 +144,7 @@ export function useTripPacking(
             analyticsUtils.log(constants.ANALYTICS_EVENTS.RESET_TRIP_PACKING, {
                 trip_id: tripId,
             });
-            toast.add({
-                severity: 'secondary',
-                summary: i18n.t('FEEDBACK_PACKING_RESET'),
-                life: constants.TOAST_TTL,
-            });
+            successToast(i18n.t('FEEDBACK_PACKING_RESET'));
         } catch (error) {
             errorToast('Failed to reset packing checklist', error);
         } finally {
@@ -163,9 +156,9 @@ export function useTripPacking(
         confirm.require({
             message: i18n.t('MESSAGE_CONFIRM_RESET_PACKING'),
             header: i18n.t('ACTION_RESET_PACKING'),
-            icon: 'pi pi-exclamation-triangle',
-            rejectClass: 'p-button-secondary p-button-outlined',
-            acceptClass: 'p-button-danger p-button-outlined',
+            icon: 'i-material-symbols-light-warning-outline-rounded',
+            acceptColor: 'error',
+            acceptVariant: 'outline',
             rejectLabel: i18n.t('ACTION_CANCEL'),
             acceptLabel: i18n.t('ACTION_RESET_PACKING'),
             accept: () => {

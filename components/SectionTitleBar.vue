@@ -1,8 +1,9 @@
 <template>
     <div
+        v-sticky-near-top="sticky"
         :class="[
-            'section-title-bar flex justify-content-between align-items-center',
-            { 'surface-glass sticky z-1': sticky },
+            'section-title-bar flex justify-between items-center',
+            { 'surface-glass sticky z-10': sticky },
         ]"
     >
         <slot />
@@ -17,6 +18,7 @@ const props = defineProps<{
 
 <style lang="scss">
 .section-title-bar {
-    top: var(--app-header-height);
+    top: var(--sticky-header-offset, var(--app-header-height));
+    transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
 }
 </style>

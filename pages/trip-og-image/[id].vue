@@ -6,8 +6,8 @@
         <div
             :class="[
                 'trip-og-image__trip-info',
-                'p-5 gap-6',
-                'flex flex-column h-full justify-content-center align-items-start',
+                'p-8 gap-12',
+                'flex flex-col h-full justify-center items-start',
             ]"
         >
             <!-- app logo -->
@@ -21,7 +21,7 @@
                 {{ tripShare.title }}
             </h1>
             <!-- owner -->
-            <div class="flex gap-4 align-items-center min-w-0 text-5xl">
+            <div class="flex gap-6 items-center min-w-0 text-5xl">
                 <UserAvatar :user="tripShare.owner" avatar-size="xl" />
                 <div class="text-ellipsis text-color">
                     {{ tripShare.owner.displayName }}
@@ -30,9 +30,7 @@
         </div>
         <div>
             <TripWeightInfo
-                :gears="gearsInTrip"
-                :wornGears="wornGearsInTrip"
-                :consumables="consumablesInTrip"
+                :sections="sections"
                 class="trip-og-image__weight-info"
             />
         </div>
@@ -40,7 +38,6 @@
 </template>
 
 <script setup lang="ts">
-import { values as _values } from 'lodash-es';
 import { getApp } from 'firebase/app';
 import { getFirestore, doc, getDoc } from 'firebase/firestore';
 
@@ -64,9 +61,7 @@ if (!tripShare) {
     // the OG image generator relies on this status to skip the screenshot
     throw createError({ statusCode: 404, fatal: true });
 }
-const gearsInTrip: GearWithQuantity[] = _values(tripShare?.gears || []);
-const wornGearsInTrip: GearWithQuantity[] = _values(tripShare?.wornGears || []);
-const consumablesInTrip: Consumable[] = _values(tripShare?.consumables || []);
+const sections = useTripShareSections(tripShare);
 
 // set locale
 const i18n = useI18n();

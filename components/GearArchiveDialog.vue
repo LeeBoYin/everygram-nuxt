@@ -1,31 +1,34 @@
 <template>
-    <PrimeDialog
-        :visible="isOpen"
-        :header="$t('ACTION_ARCHIVE_GEAR')"
-        modal
-        class="w-full mx-2 max-w-20rem"
-        @update:visible="onCancel"
+    <UModal
+        :open="isOpen"
+        :title="$t('ACTION_ARCHIVE_GEAR')"
+        :ui="{ content: 'sm:max-w-80' }"
+        @update:open="(value: boolean) => !value && onCancel()"
     >
-        <template v-if="isOpen && archivingGear" #default>
-            <GearLabel :gear="archivingGear" class="mt-1 mb-4" />
+        <template v-if="isOpen && archivingGear" #body>
+            <GearLabel :gear="archivingGear" class="mt-1 mb-6" />
             <!-- Archive reason selection -->
             <FormField
                 :label="$t('LABEL_ARCHIVE_REASON')"
                 :errors="vuelidate.archiveReason.$errors"
                 required
             >
-                <PrimeDropdown
-                    v-model="formState.archiveReason"
-                    :options="reasonOptions"
-                    optionValue="value"
-                    optionLabel="label"
+                <USelect
+                    :model-value="formState.archiveReason ?? undefined"
+                    :items="reasonOptions"
+                    value-key="value"
+                    label-key="label"
                     class="w-full"
-                    :invalid="vuelidate.archiveReason.$error"
+                    :highlight="vuelidate.archiveReason.$error"
+                    :color="
+                        vuelidate.archiveReason.$error ? 'error' : 'primary'
+                    "
+                    @update:model-value="(v) => (formState.archiveReason = v)"
                 />
             </FormField>
             <!-- Archive note input -->
             <FormField :label="$t('LABEL_ARCHIVE_NOTE')">
-                <PrimeInputText
+                <UInput
                     v-model="formState.archiveNote"
                     class="w-full"
                     :maxlength="constants.LIMIT.maxGearArchiveNoteLength"
@@ -39,30 +42,30 @@
             />
         </template>
         <template #footer>
-            <PrimeButton
-                :label="$t('ACTION_CANCEL')"
-                text
-                rounded
-                severity="secondary"
-                :disabled="isSaving"
-                @click="onCancel"
-            />
-            <PrimeButton
-                :label="
-                    isEditingArchivedGear
-                        ? $t('ACTION_SAVE')
-                        : $t('ACTION_ARCHIVE')
-                "
-                rounded
-                :loading="isSaving"
-                @click="onSubmit"
-            />
+            <div class="flex justify-end gap-2 w-full">
+                <UButton
+                    :label="$t('ACTION_CANCEL')"
+                    variant="ghost"
+                    color="neutral"
+                    :disabled="isSaving"
+                    @click="onCancel"
+                />
+                <UButton
+                    color="secondary"
+                    :label="
+                        isEditingArchivedGear
+                            ? $t('ACTION_SAVE')
+                            : $t('ACTION_ARCHIVE')
+                    "
+                    :loading="isSaving"
+                    @click="onSubmit"
+                />
+            </div>
         </template>
-    </PrimeDialog>
+    </UModal>
 </template>
 
 <script setup lang="ts">
-import { useToast } from 'primevue/usetoast';
 import { useI18n } from 'vue-i18n';
 import useArchiveGear from '~/composables/use-archive-gear';
 import useVuelidate from '@vuelidate/core';
@@ -84,7 +87,7 @@ const {
 const userGearsStore = useUserGearsStore();
 const isSaving = ref(false);
 const i18n = useI18n();
-const toast = useToast();
+const { successToast } = useAppToast();
 
 const initialFormState = {
     archiveReason: null,
@@ -162,13 +165,11 @@ const onSubmit = async () => {
             emit('complete-archive', archivedGear);
         }
 
-        toast.add({
-            severity: 'secondary',
-            summary: i18n.t('FEEDBACK_GEAR_ARCHIVED', {
+        successToast(
+            i18n.t('FEEDBACK_GEAR_ARCHIVED', {
                 gearName: archivingGear.value.name,
             }),
-            life: constants.TOAST_TTL,
-        });
+        );
 
         onCompleteArchiveGear();
     } catch (e) {

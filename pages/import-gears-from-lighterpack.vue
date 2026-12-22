@@ -1,28 +1,33 @@
 <template>
-    <div class="grid">
-        <div class="col-12 lg:col-10 lg:col-offset-1">
+    <div class="grid grid-cols-12 gap-4">
+        <div class="col-span-12 lg:col-span-10 lg:col-start-2">
             <Panel v-if="activeStep === 0">
-                <div class="flex flex-column gap-3">
-                    <h3>
+                <div class="flex flex-col gap-4">
+                    <h1 class="text-2xl font-semibold text-color">
                         {{ $t('ACTION_IMPORT_GEARS_FROM_LIGHTERPACK') }}
-                    </h3>
-                    <div class="grid lg:flex-row-reverse">
+                    </h1>
+                    <div class="grid grid-cols-12 gap-4 lg:flex-row-reverse">
                         <!-- form -->
-                        <div class="col-12 lg:col-6">
-                            <div class="flex flex-column gap-3">
+                        <div class="col-span-12 lg:col-span-6">
+                            <div class="flex flex-col gap-4">
                                 <FormField
                                     :label="$t('LABEL_LIGHTERPACK_URL')"
                                     required
                                     :errors="vuelidate.lighterpackUrl.$errors"
                                 >
-                                    <PrimeInputText
+                                    <UInput
                                         id="lighterpack-url"
                                         v-model="formState.lighterpackUrl"
                                         type="text"
                                         placeholder="https://lighterpack.com/r/xxxxxx"
                                         class="w-full"
-                                        :invalid="
+                                        :highlight="
                                             vuelidate.lighterpackUrl.$error
+                                        "
+                                        :color="
+                                            vuelidate.lighterpackUrl.$error
+                                                ? 'error'
+                                                : 'primary'
                                         "
                                         @keypress.enter="onStart"
                                     />
@@ -30,46 +35,44 @@
                                 <FormField
                                     :label="$t('LABEL_LIGHTERPACK_CURRENCY')"
                                 >
-                                    <PrimeDropdown
+                                    <USelect
                                         v-model="formState.currency"
-                                        :options="currencyOptions"
-                                        optionLabel="code"
-                                        optionValue="code"
+                                        :items="currencyOptions"
+                                        label-key="code"
+                                        value-key="code"
                                         class="w-full"
                                     />
                                 </FormField>
                                 <!-- form actions -->
-                                <div class="flex gap-2 justify-content-end">
-                                    <PrimeButton
-                                        size="small"
+                                <div class="flex gap-2.5 justify-end">
+                                    <UButton
+                                        color="neutral"
+                                        variant="ghost"
                                         :label="$t('ACTION_CANCEL')"
-                                        text
-                                        severity="secondary"
-                                        outlined
-                                        rounded
                                         @click="
                                             hasLastVisited
                                                 ? $router.back()
                                                 : $router.push('/gears')
                                         "
                                     />
-                                    <PrimeButton
-                                        size="small"
+                                    <UButton
+                                        color="secondary"
+                                        trailing
+                                        icon="i-material-symbols-light-arrow-forward-rounded"
                                         :label="$t('ACTION_START')"
-                                        icon="pi pi-arrow-right"
-                                        iconPos="right"
-                                        rounded
                                         @click="onStart"
                                     />
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12 lg:hidden">
+                        <div class="col-span-12 lg:hidden">
                             <HorizontalLine />
                         </div>
                         <!-- instructions -->
-                        <div class="col-12 lg:col-6">
-                            <ul class="pl-5 line-height-3">
+                        <div class="col-span-12 lg:col-span-6">
+                            <ol
+                                class="list-decimal list-outside pl-6 flex flex-col gap-2 text-base text-color-light leading-relaxed"
+                            >
                                 <li
                                     v-for="item in $t(
                                         'INFO_IMPORT_LIGHTERPACK_GEARS_DESC',
@@ -80,7 +83,7 @@
                                 >
                                     {{ item }}
                                 </li>
-                            </ul>
+                            </ol>
                         </div>
                     </div>
                 </div>

@@ -1,0 +1,2987 @@
+<!doctype html>
+<html lang="zh-Hant">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Everygram · UI 元件地圖</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        :root {
+            --ink: #262c29;
+            --text: #565f5a;
+            --line: #dedfd8;
+            --accent: #215e50;
+            --light: #e7f1ea;
+            --paper: #fcfbf7;
+        }
+        body {
+            margin: 0;
+            font:
+                15px/1.6 system-ui,
+                sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 4vw;
+            background: #183e35;
+            color: white;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        b {
+            font-size: 18px;
+            letter-spacing: 0.02em;
+        }
+        header small {
+            color: #d4e3db;
+        }
+        a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        main {
+            max-width: 1480px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: minmax(290px, 27%) 1fr;
+        }
+        aside {
+            position: sticky;
+            top: 0;
+            height: 100dvh;
+            border-right: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+        }
+        nav {
+            padding: 22px 18px 10px;
+        }
+        input,
+        select {
+            width: 100%;
+            font: inherit;
+            font-size: 16px;
+            color: inherit;
+            border: 1px solid #cbd1c9;
+            background: white;
+            border-radius: 8px;
+            padding: 9px 12px;
+            margin-bottom: 9px;
+        }
+        #list {
+            overflow: auto;
+            padding: 0 13px 26px;
+            scrollbar-width: thin;
+        }
+        #list a {
+            display: block;
+            padding: 6px 10px;
+            border-radius: 6px;
+            overflow-wrap: anywhere;
+            color: var(--ink);
+            font-size: 14px;
+        }
+        #list a[aria-current] {
+            background: #dcece3;
+            font-weight: 650;
+            color: #184536;
+        }
+        #list a:hover {
+            background: #eeeae0;
+        }
+        #list h3 {
+            font-size: 13px;
+            color: var(--text);
+            margin: 15px 10px 6px;
+        }
+        article {
+            padding: 32px 4vw 80px;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        h1 {
+            font-size: clamp(25px, 3vw, 38px);
+            margin: 8px 0;
+            line-height: 1.28;
+        }
+        h2 {
+            font-size: 18px;
+            margin: 24px 0 10px;
+        }
+        p {
+            margin: 10px 0;
+        }
+        small,
+        .dim {
+            color: var(--text);
+            font-size: 13px;
+        }
+        code {
+            font-size: 14px;
+        }
+        .pill,
+        .tag {
+            display: inline-block;
+            font-size: 13px;
+            border-radius: 6px;
+            padding: 3px 9px;
+            background: var(--light);
+            color: var(--accent);
+            margin: 0 6px 4px 0;
+        }
+        .tag {
+            background: #eeeae2;
+            color: #674628;
+        }
+        .note {
+            border-left: 3px solid #b37943;
+            background: #f4efe5;
+            padding: 12px 16px;
+            margin: 18px 0;
+        }
+        .links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+        .links a {
+            padding: 6px 10px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .tree {
+            border: 1px solid var(--line);
+            background: white;
+            border-radius: 12px;
+            padding: 10px 14px;
+        }
+        .branch {
+            margin-left: 10px;
+            border-left: 1px solid var(--line);
+            padding-left: 14px;
+        }
+        summary {
+            cursor: pointer;
+            color: #8b5c32;
+        }
+        .tree a {
+            display: inline-block;
+            padding: 4px 0;
+            font-weight: 550;
+        }
+        .leaf {
+            padding-left: 19px;
+        }
+        .tree small {
+            padding-left: 8px;
+        }
+        footer {
+            border-top: 1px solid var(--line);
+            margin-top: 28px;
+            padding-top: 14px;
+            font-size: 13px;
+            color: var(--text);
+        }
+        @media (max-width: 780px) {
+            main {
+                display: block;
+            }
+            aside {
+                height: auto;
+                position: static;
+                border: 0;
+                border-bottom: 1px solid var(--line);
+            }
+            #list {
+                max-height: 180px;
+                padding-bottom: 12px;
+            }
+            nav {
+                padding: 12px 16px 2px;
+            }
+            article {
+                padding: 20px 16px 40px;
+            }
+            .branch {
+                padding-left: 8px;
+                margin-left: 4px;
+            }
+            header {
+                padding: 12px 16px;
+            }
+            header small {
+                font-size: 12px;
+            }
+        }
+    </style>
+    <header>
+        <b>Everygram　/　UI 元件地圖</b
+        ><small
+            >2026-12-21 · UI 重構後　｜　24 頁面　5 版型　117 元件　2
+            入口</small
+        >
+    </header>
+    <main>
+        <aside>
+            <nav>
+                <input
+                    id="q"
+                    aria-label="搜尋路由、元件、檔案"
+                    placeholder="搜尋路由、元件、檔案…"
+                    type="search"
+                />
+                <select id="scope" aria-label="檔案類型">
+                    <option value="all">所有 Vue 檔案（148）</option>
+                    <option value="routes">頁面（24）</option>
+                    <option value="layouts">版型與入口（7）</option>
+                    <option value="components">自訂元件（117）</option>
+                </select>
+            </nav>
+            <div id="list"></div>
+        </aside>
+        <article id="view"></article>
+    </main>
+    <script>
+        const db = {
+            app: {
+                f: 'app.vue',
+                lines: 49,
+                deps: ['OfflineBanner', 'AppConfirmDialog', 'GearCardDialog'],
+                lib: ['UApp'],
+                parents: [],
+                pages: [
+                    'pages/admin/admins',
+                    'pages/admin/gears',
+                    'pages/admin/index',
+                    'pages/admin/snapshots',
+                    'pages/admin/trends',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/privacy/[[locale]]',
+                    'pages/public-trips',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                    'pages/trip-og-image/[id]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                ],
+                note: 'UApp 內包含 NuxtLayout、NuxtPage 和三個全站元件。版型由各頁決定。',
+            },
+            error: {
+                f: 'error.vue',
+                lines: 54,
+                deps: [],
+                lib: ['UButton'],
+                parents: [],
+                pages: ['error'],
+                note: '獨立錯誤入口，直接匯入 public-page，未經一般頁面流程。',
+            },
+            'layouts/user-page': {
+                f: 'layouts/user-page.vue',
+                lines: 146,
+                deps: [
+                    'AppHeader',
+                    'UserNavButtons',
+                    'UserMenu',
+                    'OfflineEmptyState',
+                    'AppFooter',
+                    'UserSettingsDialog',
+                ],
+                lib: [],
+                parents: [],
+                pages: ['pages/gears', 'pages/menu', 'pages/trips'],
+                note: '會員主頁。桌面導覽與手機底部導覽共用 UserNavButtons。手機標題與操作透過 Teleport 填入。',
+            },
+            'layouts/sub-page': {
+                f: 'layouts/sub-page.vue',
+                lines: 103,
+                deps: [
+                    'AppHeader',
+                    'UserMenu',
+                    'OfflineEmptyState',
+                    'AppFooter',
+                    'UserSettingsDialog',
+                ],
+                lib: ['UButton'],
+                parents: [],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/gears-editor',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                ],
+                note: '會員子頁。負責返回路徑、離線狀態與頁首操作區。',
+            },
+            'layouts/public-page': {
+                f: 'layouts/public-page.vue',
+                lines: 21,
+                deps: [
+                    'AppHeader',
+                    'UserMenu',
+                    'UserMobileMenuV2',
+                    'AppFooter',
+                    'UserSettingsDialog',
+                ],
+                lib: [],
+                parents: [],
+                pages: [
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/public-trips',
+                    'pages/trip-share/[id]',
+                    'error',
+                ],
+                note: '公開頁與設計預覽共用，手機選單使用 UserMobileMenuV2。',
+            },
+            'layouts/doc-page': {
+                f: 'layouts/doc-page.vue',
+                lines: 148,
+                deps: [
+                    'AppHeader',
+                    'UserMenu',
+                    'AppFooter',
+                    'UserSettingsDialog',
+                ],
+                lib: ['UButton'],
+                parents: [],
+                pages: [
+                    'pages/privacy/[[locale]]',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                ],
+                note: '文件頁用 NuxtLayout 手動傳入標題與卡片設定。',
+            },
+            'layouts/admin': {
+                f: 'layouts/admin.vue',
+                lines: 166,
+                deps: [],
+                lib: ['UIcon', 'UButton'],
+                parents: [],
+                pages: [
+                    'pages/admin/admins',
+                    'pages/admin/gears',
+                    'pages/admin/index',
+                    'pages/admin/snapshots',
+                    'pages/admin/trends',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                ],
+                note: '後台導覽獨立實作，頁面另有 admin-guard。',
+            },
+            'pages/gears': {
+                f: 'pages/gears.vue',
+                lines: 244,
+                deps: [
+                    'PageLoading',
+                    'UserPageMobileHeader',
+                    'GearNum',
+                    'ImportGearsButton',
+                    'SearchTextInput',
+                    'GearLibraryToolbar',
+                    'GearLibrarySections',
+                    'TapePanel',
+                    'AnniversaryGearList',
+                    'EmptyState',
+                    'ImportGearsDialog',
+                    'GearEditorDialog',
+                    'GearArchiveDialog',
+                ],
+                lib: ['UButton'],
+                layout: 'user-page',
+                parents: [],
+                pages: ['pages/gears'],
+                title: '裝備庫',
+                route: '/gears',
+                mode: 'SPA',
+                note: '透過 GearLibrarySections 放入卡片與週年清單。使用次數在頁面統計，所有匯入按鈕共用一個 CSV 對話框。',
+            },
+            'pages/trips': {
+                f: 'pages/trips.vue',
+                lines: 190,
+                deps: [
+                    'UserPageMobileHeader',
+                    'SectionTitleBar',
+                    'TripList',
+                    'TripCard',
+                    'MoreActionsMenuButton',
+                    'EmptyState',
+                    'TripInfoEditorDialog',
+                    'TripCloneDialog',
+                ],
+                lib: ['UButton'],
+                layout: 'user-page',
+                parents: [],
+                pages: ['pages/trips'],
+                title: '我的行程',
+                route: '/trips',
+                mode: 'SPA',
+            },
+            'pages/menu': {
+                f: 'pages/menu.vue',
+                lines: 37,
+                deps: [
+                    'MobileMenuContent',
+                    'LocaleMenuBottomSheet',
+                    'ThemeMenuBottomSheet',
+                    'PwaInstallSheet',
+                ],
+                lib: [],
+                layout: 'user-page',
+                parents: [],
+                pages: ['pages/menu'],
+                title: '行動版選單',
+                route: '/menu',
+                mode: 'SPA',
+            },
+            'pages/archived-gears': {
+                f: 'pages/archived-gears.vue',
+                lines: 167,
+                deps: [
+                    'SubPageAppHeader',
+                    'PageLoading',
+                    'GearNum',
+                    'GearCardList',
+                    'GearCardHorizontal',
+                    'GearInfos',
+                    'EmptyState',
+                    'GearEditorDialog',
+                    'GearArchiveDialog',
+                ],
+                lib: [],
+                layout: 'sub-page',
+                parents: [],
+                pages: ['pages/archived-gears'],
+                title: '封存裝備',
+                route: '/archived-gears',
+                mode: 'SPA',
+                note: '依封存年份分組，沿用裝備卡片與 GearInfos。',
+            },
+            'pages/gears-editor': {
+                f: 'pages/gears-editor.vue',
+                lines: 82,
+                deps: [
+                    'PageLoading',
+                    'SectionPanel',
+                    'CategoryHeader',
+                    'GearEditDataTable',
+                ],
+                lib: [],
+                layout: 'sub-page',
+                parents: [],
+                pages: ['pages/gears-editor'],
+                title: '批次編輯裝備',
+                route: '/gears-editor',
+                mode: 'SPA',
+            },
+            'pages/import-gears-from-lighterpack': {
+                f: 'pages/import-gears-from-lighterpack.vue',
+                lines: 246,
+                deps: [
+                    'Panel',
+                    'FormField',
+                    'HorizontalLine',
+                    'ImportGearsWidget',
+                ],
+                lib: ['UInput', 'USelect', 'UButton'],
+                layout: 'sub-page',
+                parents: [],
+                pages: ['pages/import-gears-from-lighterpack'],
+                title: '從 LighterPack 匯入',
+                route: '/import-gears-from-lighterpack',
+                mode: 'SPA',
+            },
+            'pages/trip/[id]/index': {
+                f: 'pages/trip/[id]/index.vue',
+                lines: 303,
+                deps: [
+                    'SubPageAppHeader',
+                    'TripShareButton',
+                    'MoreActionsMenuButton',
+                    'TripPageLayout',
+                    'TripHeader',
+                    'ImageUploadButton',
+                    'TripWeightInfo',
+                    'TripPackingCard',
+                    'TripGearSection',
+                    'TripItemSection',
+                    'ActionButtonsGroup',
+                    'ConsumableDataTable',
+                    'HintInfo',
+                    'PageLoading',
+                    'EmptyState',
+                    'GearsSelectorDialog',
+                    'GearEditorDialog',
+                    'GearQuantityEditorDialog',
+                    'TripInfoEditorDialog',
+                    'TripCloneDialog',
+                    'ConsumableEditorDialog',
+                ],
+                lib: ['UIcon', 'UButton'],
+                layout: 'sub-page',
+                parents: [],
+                pages: ['pages/trip/[id]/index'],
+                title: '行程詳情與編輯',
+                route: '/trip/:id',
+                mode: 'SPA',
+                note: '透過 TripPageLayout 的 header、side、main 插槽組合詳情與編輯功能。頁尾另宣告六個操作對話框。',
+            },
+            'pages/trip/[id]/packing': {
+                f: 'pages/trip/[id]/packing.vue',
+                lines: 305,
+                deps: [
+                    'SubPageAppHeader',
+                    'TripDate',
+                    'EmptyState',
+                    'SegmentedSelect',
+                    'TripPackingSection',
+                    'PageLoading',
+                ],
+                lib: ['UIcon', 'UButton'],
+                layout: 'sub-page',
+                parents: [],
+                pages: ['pages/trip/[id]/packing'],
+                title: '打包清單',
+                route: '/trip/:id/packing',
+                mode: 'SPA',
+                note: '背包、消耗品與穿戴分別使用一個 TripPackingSection，共用 useTripItems 與 useTripPacking。',
+            },
+            'pages/public-trips': {
+                f: 'pages/public-trips.vue',
+                lines: 105,
+                deps: ['SectionTitleBar', 'TripList', 'TripCard'],
+                lib: ['USelect'],
+                layout: 'public-page',
+                parents: [],
+                pages: ['pages/public-trips'],
+                title: '公開行程列表',
+                route: '/public-trips',
+                mode: 'SPA',
+            },
+            'pages/trip-share/[id]': {
+                f: 'pages/trip-share/[id].vue',
+                lines: 328,
+                deps: [
+                    'TripPageLayout',
+                    'TripHeader',
+                    'TripShareOwnerLabel',
+                    'VerticalSeparatorLine',
+                    'TripWeightInfo',
+                    'TripItemSection',
+                    'GearDataTable',
+                    'ConsumableDataTable',
+                    'EmptyState',
+                ],
+                lib: ['UIcon', 'UButton'],
+                layout: 'public-page',
+                parents: [],
+                pages: ['pages/trip-share/[id]'],
+                title: '公開分享頁',
+                route: '/trip-share/:id',
+                mode: 'SSR',
+                note: '公開快照由 useTripShareSections 統一計算重量，TripItemSection 放入唯讀表格。捲動狀態來自 public-page。',
+            },
+            'pages/design-system': {
+                f: 'pages/design-system.vue',
+                lines: 1821,
+                deps: [
+                    'GearWeightTag',
+                    'GearCategoryAvatar',
+                    'GearCardHorizontal',
+                    'TripCard',
+                ],
+                lib: [
+                    'UIcon',
+                    'UButton',
+                    'UInput',
+                    'UFieldGroup',
+                    'USelect',
+                    'UInputNumber',
+                    'UCheckbox',
+                    'UTextarea',
+                    'UDropdownMenu',
+                    'UPopover',
+                    'UTooltip',
+                    'UModal',
+                    'UDrawer',
+                    'USlideover',
+                    'USkeleton',
+                    'UPagination',
+                ],
+                layout: 'public-page',
+                parents: [],
+                pages: ['pages/design-system'],
+                title: '設計系統',
+                route: '/design-system',
+                mode: 'SSR（預設）',
+                note: '色票直接使用 CSS 變數與 Tailwind 色階，切換佈景時同步更新。',
+            },
+            'pages/design-system-gears': {
+                f: 'pages/design-system-gears.vue',
+                lines: 315,
+                deps: ['GearLibraryToolbar', 'GearLibrarySections'],
+                lib: ['UIcon', 'UButton'],
+                layout: 'public-page',
+                parents: [],
+                pages: ['pages/design-system-gears'],
+                title: '裝備庫互動預覽',
+                route: '/design-system-gears',
+                mode: 'SSR（預設）',
+                note: '與裝備庫共用搜尋列、分類、卡片和 GearInfos，資料與管理操作均使用本機範例。',
+            },
+            'pages/privacy/[[locale]]': {
+                f: 'pages/privacy/[[locale]].vue',
+                lines: 42,
+                deps: ['MarkdownRenderer'],
+                lib: [],
+                layout: 'doc-page',
+                parents: [],
+                pages: ['pages/privacy/[[locale]]'],
+                title: '隱私權政策',
+                route: '/privacy/:locale?',
+                mode: 'SSR',
+            },
+            'pages/release-notes': {
+                f: 'pages/release-notes.vue',
+                lines: 84,
+                deps: ['MarkdownRenderer'],
+                lib: [],
+                layout: 'doc-page',
+                parents: [],
+                pages: ['pages/release-notes'],
+                title: '版本紀錄',
+                route: '/release-notes',
+                mode: 'SSR',
+            },
+            'pages/terms/[[locale]]': {
+                f: 'pages/terms/[[locale]].vue',
+                lines: 43,
+                deps: ['MarkdownRenderer'],
+                lib: [],
+                layout: 'doc-page',
+                parents: [],
+                pages: ['pages/terms/[[locale]]'],
+                title: '服務條款',
+                route: '/terms/:locale?',
+                mode: 'SSR',
+            },
+            'pages/index': {
+                f: 'pages/index.vue',
+                lines: 309,
+                deps: [
+                    'AppHeader',
+                    'UserMenu',
+                    'UserMobileMenuV2',
+                    'HomeHero',
+                    'HomeTriangleLine',
+                    'HomeBrandIconSection',
+                    'HomeTriangleConnectLine',
+                    'HomeKeyFeature',
+                    'HomeKeyFeaturePreview',
+                    'HomeCtaButton',
+                    'HomeAllDevicesPreview',
+                    'AppFooter',
+                    'UserSettingsDialog',
+                ],
+                lib: ['UButton'],
+                parents: [],
+                pages: ['pages/index'],
+                title: '品牌首頁',
+                route: '/',
+                mode: 'SSR',
+                note: '自行組合頁首、選單與頁尾，首屏有反白導覽。',
+            },
+            'pages/trip-og-image/[id]': {
+                f: 'pages/trip-og-image/[id].vue',
+                lines: 103,
+                deps: ['UserAvatar', 'TripWeightInfo'],
+                lib: [],
+                parents: [],
+                pages: ['pages/trip-og-image/[id]'],
+                title: '分享預覽圖',
+                route: '/trip-og-image/:id',
+                mode: 'SSR',
+                note: '獨立構圖，不套導覽。沿用行程重量與頭像元件。',
+            },
+            'pages/admin/index': {
+                f: 'pages/admin/index.vue',
+                lines: 14,
+                deps: ['AdminStatsState', 'AdminOverview'],
+                lib: [],
+                layout: 'admin',
+                parents: [],
+                pages: ['pages/admin/index'],
+                title: '後台總覽',
+                route: '/admin',
+                mode: 'SPA',
+            },
+            'pages/admin/admins': {
+                f: 'pages/admin/admins.vue',
+                lines: 347,
+                deps: ['AdminCard'],
+                lib: ['UInput', 'USelect', 'UButton', 'UIcon'],
+                layout: 'admin',
+                parents: [],
+                pages: ['pages/admin/admins'],
+                title: '管理員',
+                route: '/admin/admins',
+                mode: 'SPA',
+            },
+            'pages/admin/users': {
+                f: 'pages/admin/users.vue',
+                lines: 239,
+                deps: [
+                    'AdminStatsState',
+                    'AdminKpiCard',
+                    'AdminCard',
+                    'AdminBarChart',
+                ],
+                lib: ['UInput', 'UIcon', 'UPagination'],
+                layout: 'admin',
+                parents: [],
+                pages: ['pages/admin/users'],
+                title: '使用者統計',
+                route: '/admin/users',
+                mode: 'SPA',
+            },
+            'pages/admin/gears': {
+                f: 'pages/admin/gears.vue',
+                lines: 114,
+                deps: [
+                    'AdminStatsState',
+                    'AdminKpiCard',
+                    'AdminCard',
+                    'AdminBarChart',
+                    'AdminRankTable',
+                ],
+                lib: [],
+                layout: 'admin',
+                parents: [],
+                pages: ['pages/admin/gears'],
+                title: '裝備統計',
+                route: '/admin/gears',
+                mode: 'SPA',
+            },
+            'pages/admin/trips': {
+                f: 'pages/admin/trips.vue',
+                lines: 112,
+                deps: [
+                    'AdminStatsState',
+                    'AdminKpiCard',
+                    'AdminCard',
+                    'AdminBarChart',
+                    'AdminRankTable',
+                    'AdminViewGrowth',
+                ],
+                lib: [],
+                layout: 'admin',
+                parents: [],
+                pages: ['pages/admin/trips'],
+                title: '行程統計',
+                route: '/admin/trips',
+                mode: 'SPA',
+            },
+            'pages/admin/trends': {
+                f: 'pages/admin/trends.vue',
+                lines: 97,
+                deps: ['AdminCard', 'AdminLineChart'],
+                lib: ['UCheckbox'],
+                layout: 'admin',
+                parents: [],
+                pages: ['pages/admin/trends'],
+                title: '趨勢',
+                route: '/admin/trends',
+                mode: 'SPA',
+            },
+            'pages/admin/snapshots': {
+                f: 'pages/admin/snapshots.vue',
+                lines: 64,
+                deps: ['AdminOverview'],
+                lib: ['USelect'],
+                layout: 'admin',
+                parents: [],
+                pages: ['pages/admin/snapshots'],
+                title: '歷史快照',
+                route: '/admin/snapshots',
+                mode: 'SPA',
+            },
+            AppHeader: {
+                f: 'components/AppHeader.vue',
+                lines: 97,
+                deps: [],
+                lib: [],
+                parents: [
+                    'layouts/doc-page',
+                    'layouts/public-page',
+                    'layouts/sub-page',
+                    'layouts/user-page',
+                    'pages/index',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/privacy/[[locale]]',
+                    'pages/public-trips',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                    'error',
+                ],
+                group: '全站與導覽',
+            },
+            AppFooter: {
+                f: 'components/AppFooter.vue',
+                lines: 184,
+                deps: [],
+                lib: ['UButton'],
+                parents: [
+                    'layouts/doc-page',
+                    'layouts/public-page',
+                    'layouts/sub-page',
+                    'layouts/user-page',
+                    'pages/index',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/privacy/[[locale]]',
+                    'pages/public-trips',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                    'error',
+                ],
+                group: '全站與導覽',
+            },
+            UserNavButtons: {
+                f: 'components/UserNavButtons.vue',
+                lines: 99,
+                deps: [],
+                lib: ['UIcon', 'UButton'],
+                parents: ['layouts/user-page'],
+                pages: ['pages/gears', 'pages/menu', 'pages/trips'],
+                group: '全站與導覽',
+            },
+            UserMenu: {
+                f: 'components/UserMenu.vue',
+                lines: 305,
+                deps: ['UserLabel'],
+                lib: ['UPopover', 'UButton', 'UIcon'],
+                parents: [
+                    'layouts/doc-page',
+                    'layouts/public-page',
+                    'layouts/sub-page',
+                    'layouts/user-page',
+                    'pages/index',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/privacy/[[locale]]',
+                    'pages/public-trips',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                    'error',
+                ],
+                group: '全站與導覽',
+            },
+            UserMobileMenuV2: {
+                f: 'components/UserMobileMenuV2.vue',
+                lines: 99,
+                deps: [
+                    'UserAvatar',
+                    'BottomSheet',
+                    'MobileMenuContent',
+                    'PwaInstallSheet',
+                    'LocaleMenuBottomSheet',
+                    'ThemeMenuBottomSheet',
+                ],
+                lib: ['UButton'],
+                parents: ['layouts/public-page', 'pages/index'],
+                pages: [
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/index',
+                    'pages/public-trips',
+                    'pages/trip-share/[id]',
+                    'error',
+                ],
+                group: '全站與導覽',
+            },
+            MobileMenuContent: {
+                f: 'components/MobileMenuContent.vue',
+                lines: 261,
+                deps: ['UserLabel'],
+                lib: ['UIcon', 'UButton'],
+                parents: ['UserMobileMenuV2', 'pages/menu'],
+                pages: [
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/public-trips',
+                    'pages/trip-share/[id]',
+                    'error',
+                ],
+                group: '全站與導覽',
+            },
+            UserPageMobileHeader: {
+                f: 'components/UserPageMobileHeader.vue',
+                lines: 17,
+                deps: [],
+                lib: [],
+                parents: ['pages/gears', 'pages/trips'],
+                pages: ['pages/gears', 'pages/trips'],
+                group: '全站與導覽',
+                note: '掛載後將 actions、subtitle 傳送到 user-page。',
+            },
+            SubPageAppHeader: {
+                f: 'components/SubPageAppHeader.vue',
+                lines: 18,
+                deps: [],
+                lib: [],
+                parents: [
+                    'pages/archived-gears',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                ],
+                group: '全站與導覽',
+                note: '掛載後將 navigation、mobile-actions 傳送到 sub-page。',
+            },
+            UserAvatar: {
+                f: 'components/UserAvatar.vue',
+                lines: 31,
+                deps: [],
+                lib: [],
+                parents: [
+                    'UserLabel',
+                    'UserMobileMenuV2',
+                    'pages/trip-og-image/[id]',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/privacy/[[locale]]',
+                    'pages/public-trips',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                    'pages/trip-og-image/[id]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                    'error',
+                ],
+                group: '全站與導覽',
+            },
+            UserLabel: {
+                f: 'components/UserLabel.vue',
+                lines: 15,
+                deps: ['UserAvatar'],
+                lib: [],
+                parents: [
+                    'MobileMenuContent',
+                    'TripCard',
+                    'UserMenu',
+                    'TripShareOwnerLabel',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/privacy/[[locale]]',
+                    'pages/public-trips',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                    'error',
+                ],
+                group: '全站與導覽',
+            },
+            UserSettingsDialog: {
+                f: 'components/UserSettingsDialog.vue',
+                lines: 167,
+                deps: ['FormField', 'ImageUploadBox'],
+                lib: ['UModal', 'UInput', 'UButton'],
+                parents: [
+                    'layouts/doc-page',
+                    'layouts/public-page',
+                    'layouts/sub-page',
+                    'layouts/user-page',
+                    'pages/index',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/privacy/[[locale]]',
+                    'pages/public-trips',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                    'error',
+                ],
+                group: '全站與導覽',
+                note: '由 UserMenu 與 MobileMenuContent 透過 useUserSettingsDialog 開啟。',
+            },
+            LocaleMenuBottomSheet: {
+                f: 'components/LocaleMenuBottomSheet.vue',
+                lines: 23,
+                deps: ['BottomSheetMenu'],
+                lib: [],
+                parents: ['UserMobileMenuV2', 'pages/menu'],
+                pages: [
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/public-trips',
+                    'pages/trip-share/[id]',
+                    'error',
+                ],
+                group: '全站與導覽',
+            },
+            ThemeMenuBottomSheet: {
+                f: 'components/ThemeMenuBottomSheet.vue',
+                lines: 23,
+                deps: ['BottomSheetMenu'],
+                lib: [],
+                parents: ['UserMobileMenuV2', 'pages/menu'],
+                pages: [
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/public-trips',
+                    'pages/trip-share/[id]',
+                    'error',
+                ],
+                group: '全站與導覽',
+            },
+            PwaInstallSheet: {
+                f: 'components/PwaInstallSheet.vue',
+                lines: 155,
+                deps: ['BottomSheet'],
+                lib: ['UButton', 'UIcon'],
+                parents: ['UserMobileMenuV2', 'pages/menu'],
+                pages: [
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/public-trips',
+                    'pages/trip-share/[id]',
+                    'error',
+                ],
+                group: '全站與導覽',
+            },
+            AppConfirmDialog: {
+                f: 'components/AppConfirmDialog.vue',
+                lines: 44,
+                deps: [],
+                lib: ['UModal', 'UIcon', 'UButton'],
+                parents: ['app'],
+                pages: [
+                    'pages/admin/admins',
+                    'pages/admin/gears',
+                    'pages/admin/index',
+                    'pages/admin/snapshots',
+                    'pages/admin/trends',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/privacy/[[locale]]',
+                    'pages/public-trips',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                    'pages/trip-og-image/[id]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                ],
+                group: '選單與狀態',
+            },
+            BottomSheet: {
+                f: 'components/BottomSheet.vue',
+                lines: 35,
+                deps: [],
+                lib: ['UDrawer'],
+                parents: [
+                    'BottomSheetMenu',
+                    'PwaInstallSheet',
+                    'UserMobileMenuV2',
+                    'TripShareButton',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/public-trips',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trips',
+                    'error',
+                ],
+                group: '選單與狀態',
+                note: '透過 UDrawer 呈現，開啟時使用 CSS 限制背景過度捲動。',
+            },
+            BottomSheetMenu: {
+                f: 'components/BottomSheetMenu.vue',
+                lines: 72,
+                deps: ['BottomSheet'],
+                lib: ['UIcon'],
+                parents: [
+                    'ImportGearsButton',
+                    'LocaleMenuBottomSheet',
+                    'MoreActionsMenuButton',
+                    'ThemeMenuBottomSheet',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/public-trips',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trips',
+                    'error',
+                ],
+                group: '選單與狀態',
+            },
+            MoreActionsMenuButton: {
+                f: 'components/MoreActionsMenuButton.vue',
+                lines: 109,
+                deps: ['BottomSheetMenu'],
+                lib: ['UDropdownMenu', 'UButton', 'UIcon'],
+                parents: [
+                    'ConsumableDataTable',
+                    'GearActionsMenuButton',
+                    'TripGearSection',
+                    'pages/trip/[id]/index',
+                    'pages/trips',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trips',
+                ],
+                group: '選單與狀態',
+                note: '桌面與手機共用選項分組。手機在首次操作時才掛載 BottomSheetMenu。',
+            },
+            OfflineBanner: {
+                f: 'components/OfflineBanner.vue',
+                lines: 38,
+                deps: [],
+                lib: ['UIcon'],
+                parents: ['app'],
+                pages: [
+                    'pages/admin/admins',
+                    'pages/admin/gears',
+                    'pages/admin/index',
+                    'pages/admin/snapshots',
+                    'pages/admin/trends',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/privacy/[[locale]]',
+                    'pages/public-trips',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                    'pages/trip-og-image/[id]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                ],
+                group: '選單與狀態',
+            },
+            OfflineEmptyState: {
+                f: 'components/OfflineEmptyState.vue',
+                lines: 34,
+                deps: [],
+                lib: ['UIcon', 'UButton'],
+                parents: ['layouts/sub-page', 'layouts/user-page'],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/menu',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                ],
+                group: '選單與狀態',
+            },
+            PageLoading: {
+                f: 'components/PageLoading.vue',
+                lines: 9,
+                deps: [],
+                lib: [],
+                parents: [
+                    'pages/archived-gears',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                ],
+                group: '選單與狀態',
+            },
+            EmptyState: {
+                f: 'components/EmptyState.vue',
+                lines: 42,
+                deps: [],
+                lib: [],
+                parents: [
+                    'GearLibrarySections',
+                    'GearsSelectorDialog',
+                    'ImportGearsWidget',
+                    'pages/archived-gears',
+                    'pages/gears',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                ],
+                group: '選單與狀態',
+            },
+            HintInfo: {
+                f: 'components/HintInfo.vue',
+                lines: 27,
+                deps: [],
+                lib: ['UIcon'],
+                parents: [
+                    'GearArchiveDialog',
+                    'GearEditorDialog',
+                    'TripCloneDialog',
+                    'TripInfoEditorDialog',
+                    'TripGearSection',
+                    'pages/trip/[id]/index',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/gears',
+                    'pages/trip/[id]/index',
+                    'pages/trips',
+                ],
+                group: '選單與狀態',
+            },
+            Panel: {
+                f: 'components/Panel.vue',
+                lines: 5,
+                deps: [],
+                lib: [],
+                parents: [
+                    'ImportGearsWidget',
+                    'pages/import-gears-from-lighterpack',
+                ],
+                pages: ['pages/import-gears-from-lighterpack'],
+                group: '版面與文字',
+            },
+            SectionPanel: {
+                f: 'components/SectionPanel.vue',
+                lines: 8,
+                deps: [],
+                lib: [],
+                parents: [
+                    'TripItemSection',
+                    'TripPackingSection',
+                    'pages/gears-editor',
+                ],
+                pages: [
+                    'pages/gears-editor',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                ],
+                group: '版面與文字',
+            },
+            SectionTitleBar: {
+                f: 'components/SectionTitleBar.vue',
+                lines: 24,
+                deps: [],
+                lib: [],
+                parents: [
+                    'TripItemSection',
+                    'TripPackingSection',
+                    'pages/public-trips',
+                    'pages/trips',
+                ],
+                pages: [
+                    'pages/public-trips',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                ],
+                group: '版面與文字',
+            },
+            TapePanel: {
+                f: 'components/TapePanel.vue',
+                lines: 52,
+                deps: [],
+                lib: [],
+                parents: ['pages/gears'],
+                pages: ['pages/gears'],
+                group: '版面與文字',
+            },
+            ActionButtonsGroup: {
+                f: 'components/ActionButtonsGroup.vue',
+                lines: 51,
+                deps: [],
+                lib: ['UTooltip', 'UButton'],
+                parents: ['TripGearSection', 'pages/trip/[id]/index'],
+                pages: ['pages/trip/[id]/index'],
+                group: '版面與文字',
+            },
+            DashedLine: {
+                f: 'components/DashedLine.vue',
+                lines: 5,
+                deps: [],
+                lib: [],
+                parents: [
+                    'CategoryHeader',
+                    'WeightBarChart',
+                    'HomeAllDevicesPreview',
+                    'HomeKeyFeaturePreview',
+                ],
+                pages: [
+                    'pages/gears-editor',
+                    'pages/index',
+                    'pages/trip-og-image/[id]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                ],
+                group: '版面與文字',
+            },
+            HorizontalLine: {
+                f: 'components/HorizontalLine.vue',
+                lines: 12,
+                deps: [],
+                lib: [],
+                parents: [
+                    'GearEditorDialog',
+                    'TripCloneDialog',
+                    'pages/import-gears-from-lighterpack',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/trip/[id]/index',
+                    'pages/trips',
+                ],
+                group: '版面與文字',
+            },
+            VerticalSeparatorLine: {
+                f: 'components/VerticalSeparatorLine.vue',
+                lines: 12,
+                deps: [],
+                lib: [],
+                parents: ['pages/trip-share/[id]'],
+                pages: ['pages/trip-share/[id]'],
+                group: '版面與文字',
+            },
+            InlineText: {
+                f: 'components/InlineText.vue',
+                lines: 11,
+                deps: [],
+                lib: [],
+                parents: ['GearAgeInfo', 'GearInfos'],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                ],
+                group: '版面與文字',
+            },
+            MarkdownRenderer: {
+                f: 'components/MarkdownRenderer.vue',
+                lines: 55,
+                deps: [],
+                lib: [],
+                parents: [
+                    'TripDescription',
+                    'pages/privacy/[[locale]]',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                ],
+                pages: [
+                    'pages/privacy/[[locale]]',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                ],
+                group: '版面與文字',
+            },
+            FormField: {
+                f: 'components/FormField.vue',
+                lines: 25,
+                deps: [],
+                lib: [],
+                parents: [
+                    'TripTitleAndDateFields',
+                    'ConsumableEditorDialog',
+                    'GearArchiveDialog',
+                    'GearEditorDialog',
+                    'GearQuantityEditorDialog',
+                    'TripCloneDialog',
+                    'TripInfoEditorDialog',
+                    'UserSettingsDialog',
+                    'pages/import-gears-from-lighterpack',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/privacy/[[locale]]',
+                    'pages/public-trips',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                    'error',
+                ],
+                group: '表單與上傳',
+            },
+            SearchTextInput: {
+                f: 'components/SearchTextInput.vue',
+                lines: 45,
+                deps: [],
+                lib: ['UInput', 'UButton'],
+                parents: [
+                    'GearLibraryToolbar',
+                    'GearsSelectorDialog',
+                    'pages/gears',
+                ],
+                pages: [
+                    'pages/design-system-gears',
+                    'pages/gears',
+                    'pages/trip/[id]/index',
+                ],
+                group: '表單與上傳',
+            },
+            SegmentedSelect: {
+                f: 'components/SegmentedSelect.vue',
+                lines: 39,
+                deps: [],
+                lib: ['UButton'],
+                parents: ['TripTitleAndDateFields', 'pages/trip/[id]/packing'],
+                pages: [
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                ],
+                group: '表單與上傳',
+            },
+            DatePickerInput: {
+                f: 'components/DatePickerInput.vue',
+                lines: 95,
+                deps: [],
+                lib: ['UPopover', 'UInput', 'UButton', 'UCalendar'],
+                parents: ['TripTitleAndDateFields', 'GearEditorDialog'],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/gears',
+                    'pages/trip/[id]/index',
+                    'pages/trips',
+                ],
+                group: '表單與上傳',
+            },
+            WeightUnitAddon: {
+                f: 'components/WeightUnitAddon.vue',
+                lines: 7,
+                deps: [],
+                lib: [],
+                parents: [
+                    'ConsumableEditorDialog',
+                    'GearEditDataTable',
+                    'GearEditorDialog',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/trip/[id]/index',
+                ],
+                group: '表單與上傳',
+            },
+            ImageUploadBox: {
+                f: 'components/ImageUploadBox.vue',
+                lines: 126,
+                deps: [],
+                lib: ['UIcon'],
+                parents: ['GearEditorDialog', 'UserSettingsDialog'],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/privacy/[[locale]]',
+                    'pages/public-trips',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                    'error',
+                ],
+                group: '表單與上傳',
+            },
+            ImageUploadButton: {
+                f: 'components/ImageUploadButton.vue',
+                lines: 82,
+                deps: [],
+                lib: ['UButton'],
+                parents: ['pages/trip/[id]/index'],
+                pages: ['pages/trip/[id]/index'],
+                group: '表單與上傳',
+            },
+            FileUploadDropZone: {
+                f: 'components/FileUploadDropZone.vue',
+                lines: 66,
+                deps: [],
+                lib: ['UButton'],
+                parents: ['ImportGearsDialog'],
+                pages: ['pages/gears'],
+                group: '表單與上傳',
+            },
+            CategoryHeader: {
+                f: 'components/CategoryHeader.vue',
+                lines: 77,
+                deps: [
+                    'GearCategoryAvatar',
+                    'ConsumableCategoryAvatar',
+                    'DashedLine',
+                ],
+                lib: [],
+                parents: [
+                    'TripItemSection',
+                    'TripPackingSection',
+                    'pages/gears-editor',
+                ],
+                pages: [
+                    'pages/gears-editor',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                ],
+                group: '分類與重量',
+            },
+            CategoryLabel: {
+                f: 'components/CategoryLabel.vue',
+                lines: 31,
+                deps: ['GearCategoryAvatar', 'ConsumableCategoryAvatar'],
+                lib: [],
+                parents: [
+                    'ConsumableEditorDialog',
+                    'GearEditorDialog',
+                    'GearInfos',
+                    'GearSelectDataTable',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/trip/[id]/index',
+                ],
+                group: '分類與重量',
+            },
+            CategoryAvatar: {
+                f: 'components/CategoryAvatar.vue',
+                lines: 51,
+                deps: [],
+                lib: ['UIcon'],
+                parents: ['ConsumableCategoryAvatar', 'GearCategoryAvatar'],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                ],
+                group: '分類與重量',
+            },
+            GearCategoryAvatar: {
+                f: 'components/GearCategoryAvatar.vue',
+                lines: 21,
+                deps: ['CategoryAvatar'],
+                lib: [],
+                parents: [
+                    'GearLibrarySections',
+                    'CategoryHeader',
+                    'CategoryLabel',
+                    'GearInfos',
+                    'GearSelectDataTable',
+                    'HomeAllDevicesPreview',
+                    'HomeKeyFeaturePreview',
+                    'pages/design-system',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                ],
+                group: '分類與重量',
+            },
+            ConsumableCategoryAvatar: {
+                f: 'components/ConsumableCategoryAvatar.vue',
+                lines: 23,
+                deps: ['CategoryAvatar'],
+                lib: [],
+                parents: ['CategoryHeader', 'CategoryLabel'],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                ],
+                group: '分類與重量',
+            },
+            GearWeightTag: {
+                f: 'components/GearWeightTag.vue',
+                lines: 22,
+                deps: [],
+                lib: [],
+                parents: [
+                    'GearInfos',
+                    'TripCard',
+                    'HomeKeyFeaturePreview',
+                    'pages/design-system',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/public-trips',
+                    'pages/trips',
+                ],
+                group: '分類與重量',
+            },
+            WeightBarChart: {
+                f: 'components/WeightBarChart.vue',
+                lines: 145,
+                deps: ['DashedLine'],
+                lib: ['UIcon'],
+                parents: ['TripWeightInfo'],
+                pages: [
+                    'pages/trip-og-image/[id]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                ],
+                group: '分類與重量',
+            },
+            GearLibrarySections: {
+                f: 'components/GearLibrarySections.vue',
+                lines: 248,
+                deps: [
+                    'EmptyState',
+                    'GearCategoryAvatar',
+                    'GearCardList',
+                    'GearCardHorizontal',
+                    'GearInfos',
+                ],
+                lib: ['UButton'],
+                parents: ['pages/design-system-gears', 'pages/gears'],
+                pages: ['pages/design-system-gears', 'pages/gears'],
+                group: '裝備卡片與資訊',
+                note: '共用分類導覽、空狀態、分類排序與卡片插槽。排序依賴分類與裝備資料，開關工具列不需要重新排序。',
+            },
+            GearLibraryToolbar: {
+                f: 'components/GearLibraryToolbar.vue',
+                lines: 53,
+                deps: ['GearNum', 'SearchTextInput'],
+                lib: [],
+                parents: ['pages/design-system-gears', 'pages/gears'],
+                pages: ['pages/design-system-gears', 'pages/gears'],
+                group: '裝備卡片與資訊',
+                note: '裝備庫與設計預覽的搜尋列。預覽模式也顯示手機計數，操作按鈕透過插槽提供。',
+            },
+            GearCardList: {
+                f: 'components/GearCardList.vue',
+                lines: 33,
+                deps: [],
+                lib: [],
+                parents: [
+                    'GearLibrarySections',
+                    'AnniversaryGearList',
+                    'ImportGearsWidget',
+                    'pages/archived-gears',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                ],
+                group: '裝備卡片與資訊',
+                note: '只處理網格和迴圈。卡片內容由使用方透過 gear-card 插槽提供。',
+            },
+            GearCardHorizontal: {
+                f: 'components/GearCardHorizontal.vue',
+                lines: 83,
+                deps: ['GearLabel', 'GearActionsMenuButton'],
+                lib: [],
+                parents: [
+                    'GearLibrarySections',
+                    'GearCardHorizontalSelectable',
+                    'pages/archived-gears',
+                    'pages/design-system',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                ],
+                group: '裝備卡片與資訊',
+                note: 'GearLabel 與預設操作按鈕由卡片宣告，左右資訊由外部插槽提供。',
+            },
+            GearCardHorizontalSelectable: {
+                f: 'components/GearCardHorizontalSelectable.vue',
+                lines: 38,
+                deps: ['GearCardHorizontal'],
+                lib: ['UCheckbox'],
+                parents: ['ImportGearsWidget'],
+                pages: ['pages/import-gears-from-lighterpack'],
+                group: '裝備卡片與資訊',
+            },
+            GearCardHorizontalSkeleton: {
+                f: 'components/GearCardHorizontalSkeleton.vue',
+                lines: 50,
+                deps: [],
+                lib: ['USkeleton'],
+                parents: ['ImportGearsWidget'],
+                pages: ['pages/import-gears-from-lighterpack'],
+                group: '裝備卡片與資訊',
+            },
+            AnniversaryGearList: {
+                f: 'components/AnniversaryGearList.vue',
+                lines: 57,
+                deps: ['GearCardList', 'AnniversaryGearCard'],
+                lib: [],
+                parents: ['pages/gears'],
+                pages: ['pages/gears'],
+                group: '裝備卡片與資訊',
+            },
+            AnniversaryGearCard: {
+                f: 'components/AnniversaryGearCard.vue',
+                lines: 87,
+                deps: ['GearLabel'],
+                lib: [],
+                parents: ['AnniversaryGearList'],
+                pages: ['pages/gears'],
+                group: '裝備卡片與資訊',
+            },
+            GearCardDialog: {
+                f: 'components/GearCardDialog.vue',
+                lines: 104,
+                deps: ['GearNameWithBrand'],
+                lib: ['UModal', 'UIcon', 'USkeleton'],
+                parents: ['app'],
+                pages: [
+                    'pages/admin/admins',
+                    'pages/admin/gears',
+                    'pages/admin/index',
+                    'pages/admin/snapshots',
+                    'pages/admin/trends',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/privacy/[[locale]]',
+                    'pages/public-trips',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                    'pages/trip-og-image/[id]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                ],
+                group: '裝備卡片與資訊',
+                note: '掛在 app.vue，由 GearPhoto 或 GearCardHorizontal 透過 useGearCardDialog 開啟。',
+            },
+            GearNum: {
+                f: 'components/GearNum.vue',
+                lines: 12,
+                deps: [],
+                lib: [],
+                parents: [
+                    'GearLibraryToolbar',
+                    'pages/archived-gears',
+                    'pages/gears',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/gears',
+                ],
+                group: '裝備卡片與資訊',
+            },
+            GearLabel: {
+                f: 'components/GearLabel.vue',
+                lines: 24,
+                deps: ['GearPhoto', 'GearNameWithBrand'],
+                lib: [],
+                parents: [
+                    'AnniversaryGearCard',
+                    'GearArchiveDialog',
+                    'GearCardHorizontal',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                ],
+                group: '裝備卡片與資訊',
+            },
+            GearPhoto: {
+                f: 'components/GearPhoto.vue',
+                lines: 58,
+                deps: [],
+                lib: ['UIcon'],
+                parents: [
+                    'GearDataTable',
+                    'GearLabel',
+                    'GearSelectDataTable',
+                    'TripPackingItemRow',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                ],
+                group: '裝備卡片與資訊',
+            },
+            GearNameWithBrand: {
+                f: 'components/GearNameWithBrand.vue',
+                lines: 42,
+                deps: [],
+                lib: [],
+                parents: [
+                    'GearCardDialog',
+                    'GearDataTable',
+                    'GearEditDataTable',
+                    'GearLabel',
+                    'GearSelectDataTable',
+                    'TripPackingItemRow',
+                ],
+                pages: [
+                    'pages/admin/admins',
+                    'pages/admin/gears',
+                    'pages/admin/index',
+                    'pages/admin/snapshots',
+                    'pages/admin/trends',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/index',
+                    'pages/menu',
+                    'pages/privacy/[[locale]]',
+                    'pages/public-trips',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                    'pages/trip-og-image/[id]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                    'pages/trips',
+                ],
+                group: '裝備卡片與資訊',
+            },
+            GearInfos: {
+                f: 'components/GearInfos.vue',
+                lines: 144,
+                deps: [
+                    'GearCategoryAvatar',
+                    'CategoryLabel',
+                    'GearWeightTag',
+                    'InlineText',
+                    'GearAgeInfo',
+                    'GearUsedCountInfo',
+                    'ArchivedGearTag',
+                ],
+                lib: [],
+                parents: [
+                    'GearLibrarySections',
+                    'ImportGearsWidget',
+                    'pages/archived-gears',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                ],
+                group: '裝備卡片與資訊',
+                note: '依 infos 和資料組成七種候選元件，使用次數由外層傳入，無須逐卡訂閱行程。',
+            },
+            GearUsedCountInfo: {
+                f: 'components/GearUsedCountInfo.vue',
+                lines: 20,
+                deps: [],
+                lib: ['UTooltip', 'UIcon'],
+                parents: ['GearInfos'],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                ],
+                group: '裝備卡片與資訊',
+            },
+            GearAgeInfo: {
+                f: 'components/GearAgeInfo.vue',
+                lines: 20,
+                deps: ['InlineText'],
+                lib: ['UTooltip'],
+                parents: ['GearInfos'],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                ],
+                group: '裝備卡片與資訊',
+            },
+            ArchivedGearTag: {
+                f: 'components/ArchivedGearTag.vue',
+                lines: 31,
+                deps: [],
+                lib: ['UTooltip'],
+                parents: ['GearDataTable', 'GearEditDataTable', 'GearInfos'],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/gears-editor',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                ],
+                group: '裝備卡片與資訊',
+            },
+            NotInGearsIcon: {
+                f: 'components/NotInGearsIcon.vue',
+                lines: 38,
+                deps: [],
+                lib: ['UTooltip', 'UIcon'],
+                parents: ['GearDataTable', 'GearEditDataTable'],
+                pages: [
+                    'pages/gears-editor',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                ],
+                group: '裝備卡片與資訊',
+            },
+            GearActionsMenuButton: {
+                f: 'components/GearActionsMenuButton.vue',
+                lines: 99,
+                deps: ['MoreActionsMenuButton'],
+                lib: [],
+                parents: ['GearCardHorizontal', 'GearDataTable'],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/design-system-gears',
+                    'pages/design-system',
+                    'pages/gears',
+                    'pages/import-gears-from-lighterpack',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                ],
+                group: '裝備與消耗品操作',
+            },
+            GearDataTable: {
+                f: 'components/GearDataTable.vue',
+                lines: 111,
+                deps: [
+                    'GearPhoto',
+                    'GearNameWithBrand',
+                    'NotInGearsIcon',
+                    'ArchivedGearTag',
+                    'GearActionsMenuButton',
+                ],
+                lib: [],
+                parents: ['TripGearSection', 'pages/trip-share/[id]'],
+                pages: ['pages/trip-share/[id]', 'pages/trip/[id]/index'],
+                group: '裝備與消耗品操作',
+            },
+            GearEditDataTable: {
+                f: 'components/GearEditDataTable.vue',
+                lines: 136,
+                deps: [
+                    'GearPhotoEditable',
+                    'GearNameWithBrand',
+                    'NotInGearsIcon',
+                    'ArchivedGearTag',
+                    'WeightUnitAddon',
+                ],
+                lib: ['UInput', 'UFieldGroup', 'UInputNumber'],
+                parents: ['pages/gears-editor'],
+                pages: ['pages/gears-editor'],
+                group: '裝備與消耗品操作',
+            },
+            GearSelectDataTable: {
+                f: 'components/GearSelectDataTable.vue',
+                lines: 251,
+                deps: [
+                    'GearPhoto',
+                    'GearNameWithBrand',
+                    'CategoryLabel',
+                    'GearCategoryAvatar',
+                ],
+                lib: ['UCheckbox'],
+                parents: ['GearsSelectorDialog', 'ImportGearsDialog'],
+                pages: ['pages/gears', 'pages/trip/[id]/index'],
+                group: '裝備與消耗品操作',
+            },
+            GearsSelectorDialog: {
+                f: 'components/GearsSelectorDialog.vue',
+                lines: 155,
+                deps: ['EmptyState', 'SearchTextInput', 'GearSelectDataTable'],
+                lib: ['UModal', 'UButton'],
+                parents: ['pages/trip/[id]/index'],
+                pages: ['pages/trip/[id]/index'],
+                group: '裝備與消耗品操作',
+            },
+            GearPhotoEditable: {
+                f: 'components/GearPhotoEditable.vue',
+                lines: 128,
+                deps: [],
+                lib: ['UIcon'],
+                parents: ['GearEditDataTable'],
+                pages: ['pages/gears-editor'],
+                group: '裝備與消耗品操作',
+            },
+            GearBrandDropdown: {
+                f: 'components/GearBrandDropdown.vue',
+                lines: 362,
+                deps: [],
+                lib: ['UInput', 'UButton', 'UIcon'],
+                parents: ['GearEditorDialog'],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/gears',
+                    'pages/trip/[id]/index',
+                ],
+                group: '裝備與消耗品操作',
+            },
+            GearEditorDialog: {
+                f: 'components/GearEditorDialog.vue',
+                lines: 529,
+                deps: [
+                    'FormField',
+                    'WeightUnitAddon',
+                    'GearBrandDropdown',
+                    'CategoryLabel',
+                    'ImageUploadBox',
+                    'HorizontalLine',
+                    'DatePickerInput',
+                    'HintInfo',
+                ],
+                lib: [
+                    'UModal',
+                    'UInput',
+                    'UFieldGroup',
+                    'UInputNumber',
+                    'USelect',
+                    'UTextarea',
+                    'UCheckbox',
+                    'UButton',
+                ],
+                parents: [
+                    'pages/archived-gears',
+                    'pages/gears',
+                    'pages/trip/[id]/index',
+                ],
+                pages: [
+                    'pages/archived-gears',
+                    'pages/gears',
+                    'pages/trip/[id]/index',
+                ],
+                group: '裝備與消耗品操作',
+            },
+            GearArchiveDialog: {
+                f: 'components/GearArchiveDialog.vue',
+                lines: 183,
+                deps: ['GearLabel', 'FormField', 'HintInfo'],
+                lib: ['UModal', 'USelect', 'UInput', 'UButton'],
+                parents: ['pages/archived-gears', 'pages/gears'],
+                pages: ['pages/archived-gears', 'pages/gears'],
+                group: '裝備與消耗品操作',
+            },
+            GearQuantityEditorDialog: {
+                f: 'components/GearQuantityEditorDialog.vue',
+                lines: 60,
+                deps: ['FormField'],
+                lib: ['UModal', 'UInputNumber', 'UButton'],
+                parents: ['pages/trip/[id]/index'],
+                pages: ['pages/trip/[id]/index'],
+                group: '裝備與消耗品操作',
+            },
+            ConsumableDataTable: {
+                f: 'components/ConsumableDataTable.vue',
+                lines: 72,
+                deps: ['MoreActionsMenuButton'],
+                lib: [],
+                parents: ['pages/trip-share/[id]', 'pages/trip/[id]/index'],
+                pages: ['pages/trip-share/[id]', 'pages/trip/[id]/index'],
+                group: '裝備與消耗品操作',
+            },
+            ConsumableEditorDialog: {
+                f: 'components/ConsumableEditorDialog.vue',
+                lines: 257,
+                deps: ['FormField', 'WeightUnitAddon', 'CategoryLabel'],
+                lib: [
+                    'UModal',
+                    'UInput',
+                    'UFieldGroup',
+                    'UInputNumber',
+                    'USelect',
+                    'UButton',
+                ],
+                parents: ['pages/trip/[id]/index'],
+                pages: ['pages/trip/[id]/index'],
+                group: '裝備與消耗品操作',
+            },
+            ImportGearsButton: {
+                f: 'components/ImportGearsButton.vue',
+                lines: 78,
+                deps: ['BottomSheetMenu'],
+                lib: ['UDropdownMenu', 'UButton'],
+                parents: ['pages/gears'],
+                pages: ['pages/gears'],
+                group: '匯入',
+            },
+            ImportGearsDialog: {
+                f: 'components/ImportGearsDialog.vue',
+                lines: 421,
+                deps: ['FileUploadDropZone', 'GearSelectDataTable'],
+                lib: ['UModal', 'UButton', 'UCard'],
+                parents: ['pages/gears'],
+                pages: ['pages/gears'],
+                group: '匯入',
+            },
+            ImportGearsWidget: {
+                f: 'components/ImportGearsWidget.vue',
+                lines: 157,
+                deps: [
+                    'Panel',
+                    'GearCardList',
+                    'GearCardHorizontalSkeleton',
+                    'GearCardHorizontalSelectable',
+                    'GearInfos',
+                    'EmptyState',
+                ],
+                lib: ['UButton'],
+                parents: ['pages/import-gears-from-lighterpack'],
+                pages: ['pages/import-gears-from-lighterpack'],
+                group: '匯入',
+            },
+            TripTitleAndDateFields: {
+                f: 'components/TripTitleAndDateFields.vue',
+                lines: 85,
+                deps: ['FormField', 'SegmentedSelect', 'DatePickerInput'],
+                lib: ['UInput'],
+                parents: ['TripCloneDialog', 'TripInfoEditorDialog'],
+                pages: ['pages/trip/[id]/index', 'pages/trips'],
+                group: '行程列表與表單',
+                note: '新增、編輯及複製行程共用標題與日期輸入。日期限制與送出流程留在各對話框。',
+            },
+            TripList: {
+                f: 'components/TripList.vue',
+                lines: 57,
+                deps: ['TripCardSkeleton'],
+                lib: [],
+                parents: ['pages/public-trips', 'pages/trips'],
+                pages: ['pages/public-trips', 'pages/trips'],
+                group: '行程列表與表單',
+                note: '清單提供插槽與載入骨架。TripCard 由外層頁面傳入，只有公開列表接收 load-more。',
+            },
+            TripCard: {
+                f: 'components/TripCard.vue',
+                lines: 118,
+                deps: ['GearWeightTag', 'UserLabel'],
+                lib: ['UIcon'],
+                parents: [
+                    'pages/design-system',
+                    'pages/public-trips',
+                    'pages/trips',
+                ],
+                pages: [
+                    'pages/design-system',
+                    'pages/public-trips',
+                    'pages/trips',
+                ],
+                group: '行程列表與表單',
+            },
+            TripCardSkeleton: {
+                f: 'components/TripCardSkeleton.vue',
+                lines: 32,
+                deps: [],
+                lib: ['USkeleton'],
+                parents: ['TripList'],
+                pages: ['pages/public-trips', 'pages/trips'],
+                group: '行程列表與表單',
+            },
+            TripInfoEditorDialog: {
+                f: 'components/TripInfoEditorDialog.vue',
+                lines: 218,
+                deps: ['TripTitleAndDateFields', 'FormField', 'HintInfo'],
+                lib: ['UModal', 'UTextarea', 'UButton'],
+                parents: ['pages/trip/[id]/index', 'pages/trips'],
+                pages: ['pages/trip/[id]/index', 'pages/trips'],
+                group: '行程列表與表單',
+            },
+            TripCloneDialog: {
+                f: 'components/TripCloneDialog.vue',
+                lines: 457,
+                deps: [
+                    'TripTitleAndDateFields',
+                    'FormField',
+                    'HorizontalLine',
+                    'HintInfo',
+                ],
+                lib: ['UModal', 'UIcon', 'UCheckbox', 'UButton'],
+                parents: ['pages/trip/[id]/index', 'pages/trips'],
+                pages: ['pages/trip/[id]/index', 'pages/trips'],
+                group: '行程列表與表單',
+            },
+            TripItemSection: {
+                f: 'components/trip/TripItemSection.vue',
+                lines: 46,
+                deps: ['SectionPanel', 'SectionTitleBar', 'CategoryHeader'],
+                lib: [],
+                parents: [
+                    'TripGearSection',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                ],
+                pages: ['pages/trip-share/[id]', 'pages/trip/[id]/index'],
+                group: '行程詳情與分享',
+                note: '私人與公開行程共用分類和小計。category-body 插槽接收分類與 items。',
+            },
+            TripPageLayout: {
+                f: 'components/trip/TripPageLayout.vue',
+                lines: 18,
+                deps: [],
+                lib: [],
+                parents: ['pages/trip-share/[id]', 'pages/trip/[id]/index'],
+                pages: ['pages/trip-share/[id]', 'pages/trip/[id]/index'],
+                group: '行程詳情與分享',
+                note: '此元件只定義 header、side、main 插槽和欄位配置。內容由私人與公開行程頁提供。',
+            },
+            TripHeader: {
+                f: 'components/trip/TripHeader.vue',
+                lines: 109,
+                deps: ['TripDate', 'TripDescription'],
+                lib: [],
+                parents: ['pages/trip-share/[id]', 'pages/trip/[id]/index'],
+                pages: ['pages/trip-share/[id]', 'pages/trip/[id]/index'],
+                group: '行程詳情與分享',
+            },
+            TripDate: {
+                f: 'components/trip/TripDate.vue',
+                lines: 23,
+                deps: [],
+                lib: ['UIcon'],
+                parents: ['TripHeader', 'pages/trip/[id]/packing'],
+                pages: [
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                    'pages/trip/[id]/packing',
+                ],
+                group: '行程詳情與分享',
+            },
+            TripDescription: {
+                f: 'components/trip/TripDescription.vue',
+                lines: 96,
+                deps: ['MarkdownRenderer'],
+                lib: ['UButton'],
+                parents: ['TripHeader'],
+                pages: ['pages/trip-share/[id]', 'pages/trip/[id]/index'],
+                group: '行程詳情與分享',
+            },
+            TripWeightInfo: {
+                f: 'components/trip/TripWeightInfo.vue',
+                lines: 92,
+                deps: ['WeightBarChart'],
+                lib: [],
+                parents: [
+                    'pages/trip-og-image/[id]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                ],
+                pages: [
+                    'pages/trip-og-image/[id]',
+                    'pages/trip-share/[id]',
+                    'pages/trip/[id]/index',
+                ],
+                group: '行程詳情與分享',
+            },
+            TripGearSection: {
+                f: 'components/trip/TripGearSection.vue',
+                lines: 87,
+                deps: [
+                    'TripItemSection',
+                    'ActionButtonsGroup',
+                    'MoreActionsMenuButton',
+                    'GearDataTable',
+                    'HintInfo',
+                ],
+                lib: [],
+                parents: ['pages/trip/[id]/index'],
+                pages: ['pages/trip/[id]/index'],
+                group: '行程詳情與分享',
+                note: '私人行程的裝備區塊，依背包或穿戴情境切換可用操作，透過 TripItemSection 呈現分類。',
+            },
+            TripShareButton: {
+                f: 'components/trip/TripShareButton.vue',
+                lines: 71,
+                deps: ['TripShareContent', 'BottomSheet'],
+                lib: ['UPopover', 'UButton'],
+                parents: ['pages/trip/[id]/index'],
+                pages: ['pages/trip/[id]/index'],
+                group: '行程詳情與分享',
+            },
+            TripShareContent: {
+                f: 'components/trip/TripShareContent.vue',
+                lines: 79,
+                deps: [],
+                lib: ['UFieldGroup', 'UInput', 'UButton'],
+                parents: ['TripShareButton'],
+                pages: ['pages/trip/[id]/index'],
+                group: '行程詳情與分享',
+            },
+            TripShareOwnerLabel: {
+                f: 'components/trip/TripShareOwnerLabel.vue',
+                lines: 26,
+                deps: ['UserLabel'],
+                lib: [],
+                parents: ['pages/trip-share/[id]'],
+                pages: ['pages/trip-share/[id]'],
+                group: '行程詳情與分享',
+            },
+            TripPackingSection: {
+                f: 'components/trip/TripPackingSection.vue',
+                lines: 169,
+                deps: [
+                    'SectionPanel',
+                    'SectionTitleBar',
+                    'CategoryHeader',
+                    'TripPackingItemRow',
+                ],
+                lib: ['UIcon'],
+                parents: ['pages/trip/[id]/packing'],
+                pages: ['pages/trip/[id]/packing'],
+                group: '打包清單',
+                note: '三組共用打包區塊，分別快取分類排序、勾選進度與可見列，篩選不改變總數。',
+            },
+            TripPackingCard: {
+                f: 'components/trip/TripPackingCard.vue',
+                lines: 214,
+                deps: [],
+                lib: ['UButton', 'UIcon'],
+                parents: ['pages/trip/[id]/index'],
+                pages: ['pages/trip/[id]/index'],
+                group: '打包清單',
+            },
+            TripPackingItemRow: {
+                f: 'components/trip/TripPackingItemRow.vue',
+                lines: 90,
+                deps: ['GearPhoto', 'GearNameWithBrand'],
+                lib: ['UCheckbox'],
+                parents: ['TripPackingSection'],
+                pages: ['pages/trip/[id]/packing'],
+                group: '打包清單',
+            },
+            HomeHero: {
+                f: 'components/home/Hero.vue',
+                lines: 75,
+                deps: ['HomeCtaButton'],
+                lib: ['UButton'],
+                parents: ['pages/index'],
+                pages: ['pages/index'],
+                group: '首頁',
+            },
+            HomeCtaButton: {
+                f: 'components/home/CtaButton.vue',
+                lines: 85,
+                deps: [],
+                lib: ['UButton'],
+                parents: ['HomeHero', 'pages/index'],
+                pages: ['pages/index'],
+                group: '首頁',
+            },
+            HomeBrandIconSection: {
+                f: 'components/home/BrandIconSection.vue',
+                lines: 14,
+                deps: [],
+                lib: [],
+                parents: ['pages/index'],
+                pages: ['pages/index'],
+                group: '首頁',
+            },
+            HomeAllDevicesPreview: {
+                f: 'components/home/AllDevicesPreview.vue',
+                lines: 362,
+                deps: ['GearCategoryAvatar', 'DashedLine'],
+                lib: ['UIcon'],
+                parents: ['pages/index'],
+                pages: ['pages/index'],
+                group: '首頁',
+            },
+            HomeKeyFeature: {
+                f: 'components/home/KeyFeature.vue',
+                lines: 106,
+                deps: [],
+                lib: [],
+                parents: ['pages/index'],
+                pages: ['pages/index'],
+                group: '首頁',
+            },
+            HomeKeyFeaturePreview: {
+                f: 'components/home/KeyFeaturePreview.vue',
+                lines: 431,
+                deps: ['GearCategoryAvatar', 'GearWeightTag', 'DashedLine'],
+                lib: ['UIcon'],
+                parents: ['pages/index'],
+                pages: ['pages/index'],
+                group: '首頁',
+            },
+            HomeTriangleLine: {
+                f: 'components/home/TriangleLine.vue',
+                lines: 13,
+                deps: [],
+                lib: [],
+                parents: ['pages/index'],
+                pages: ['pages/index'],
+                group: '首頁',
+            },
+            HomeTriangleConnectLine: {
+                f: 'components/home/TriangleConnectLine.vue',
+                lines: 27,
+                deps: [],
+                lib: [],
+                parents: ['pages/index'],
+                pages: ['pages/index'],
+                group: '首頁',
+            },
+            AdminStatsState: {
+                f: 'components/admin/StatsState.vue',
+                lines: 14,
+                deps: [],
+                lib: [],
+                parents: [
+                    'pages/admin/gears',
+                    'pages/admin/index',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                ],
+                pages: [
+                    'pages/admin/gears',
+                    'pages/admin/index',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                ],
+                group: '管理後台',
+            },
+            AdminOverview: {
+                f: 'components/admin/Overview.vue',
+                lines: 72,
+                deps: ['AdminKpiCard', 'AdminCard', 'AdminBarChart'],
+                lib: [],
+                parents: ['pages/admin/index', 'pages/admin/snapshots'],
+                pages: ['pages/admin/index', 'pages/admin/snapshots'],
+                group: '管理後台',
+            },
+            AdminKpiCard: {
+                f: 'components/admin/KpiCard.vue',
+                lines: 23,
+                deps: [],
+                lib: [],
+                parents: [
+                    'AdminOverview',
+                    'pages/admin/gears',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                ],
+                pages: [
+                    'pages/admin/gears',
+                    'pages/admin/index',
+                    'pages/admin/snapshots',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                ],
+                group: '管理後台',
+            },
+            AdminCard: {
+                f: 'components/admin/Card.vue',
+                lines: 10,
+                deps: [],
+                lib: [],
+                parents: [
+                    'AdminOverview',
+                    'AdminViewGrowth',
+                    'pages/admin/admins',
+                    'pages/admin/gears',
+                    'pages/admin/trends',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                ],
+                pages: [
+                    'pages/admin/admins',
+                    'pages/admin/gears',
+                    'pages/admin/index',
+                    'pages/admin/snapshots',
+                    'pages/admin/trends',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                ],
+                group: '管理後台',
+            },
+            AdminViewGrowth: {
+                f: 'components/admin/ViewGrowth.vue',
+                lines: 111,
+                deps: ['AdminCard', 'AdminRankTable'],
+                lib: [],
+                parents: ['pages/admin/trips'],
+                pages: ['pages/admin/trips'],
+                group: '管理後台',
+            },
+            AdminRankTable: {
+                f: 'components/admin/RankTable.vue',
+                lines: 51,
+                deps: [],
+                lib: [],
+                parents: [
+                    'AdminViewGrowth',
+                    'pages/admin/gears',
+                    'pages/admin/trips',
+                ],
+                pages: ['pages/admin/gears', 'pages/admin/trips'],
+                group: '管理後台',
+            },
+            AdminBarChart: {
+                f: 'components/admin/BarChart.vue',
+                lines: 68,
+                deps: ['AdminBaseChart'],
+                lib: [],
+                parents: [
+                    'AdminOverview',
+                    'pages/admin/gears',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                ],
+                pages: [
+                    'pages/admin/gears',
+                    'pages/admin/index',
+                    'pages/admin/snapshots',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                ],
+                group: '管理後台',
+            },
+            AdminLineChart: {
+                f: 'components/admin/LineChart.vue',
+                lines: 72,
+                deps: ['AdminBaseChart'],
+                lib: [],
+                parents: ['pages/admin/trends'],
+                pages: ['pages/admin/trends'],
+                group: '管理後台',
+            },
+            AdminBaseChart: {
+                f: 'components/admin/BaseChart.vue',
+                lines: 59,
+                deps: [],
+                lib: [],
+                parents: ['AdminBarChart', 'AdminLineChart'],
+                pages: [
+                    'pages/admin/gears',
+                    'pages/admin/index',
+                    'pages/admin/snapshots',
+                    'pages/admin/trends',
+                    'pages/admin/trips',
+                    'pages/admin/users',
+                ],
+                group: '管理後台',
+            },
+        };
+        const $ = (id) => document.getElementById(id),
+            keys = Object.keys(db);
+        const label = (n) => db[n].route || n.replace('layouts/', '');
+        const link = (n) =>
+            '<a href="#' + encodeURIComponent(n) + '">' + label(n) + '</a>';
+        const chips = (ns) =>
+            '<div class="links">' + ns.map(link).join('') + '</div>';
+        const layout = (n) =>
+            n === 'error'
+                ? 'layouts/public-page'
+                : db[n].layout
+                  ? 'layouts/' + db[n].layout
+                  : null;
+        const current = () => {
+            try {
+                const key = decodeURIComponent(location.hash.slice(1));
+                if (keys.includes(key)) return key;
+            } catch {}
+            return 'app';
+        };
+        const group = (n) =>
+            db[n].group ||
+            (db[n].route
+                ? '頁面 · ' + (db[n].layout || '自行排版')
+                : n.startsWith('layouts/')
+                  ? '版型'
+                  : '應用入口');
+        function menu() {
+            const q = $('q').value.toLowerCase().trim(),
+                s = $('scope').value,
+                groups = new Map();
+            for (const n of keys) {
+                const v = db[n],
+                    kind = v.group
+                        ? v.pages.length
+                            ? 'components'
+                            : 'none'
+                        : v.route
+                          ? 'routes'
+                          : 'layouts';
+                if (s !== 'all' && kind !== s) continue;
+                const g = group(n);
+                if (
+                    ![n, g, v.f, v.route, v.title, ...v.lib]
+                        .join(' ')
+                        .toLowerCase()
+                        .includes(q)
+                )
+                    continue;
+                if (!groups.has(g)) groups.set(g, []);
+                groups
+                    .get(g)
+                    .push(
+                        '<a ' +
+                            (current() === n ? 'aria-current="page"' : '') +
+                            ' href="#' +
+                            encodeURIComponent(n) +
+                            '">' +
+                            (v.title
+                                ? v.title + ' <small>' + v.route + '</small>'
+                                : label(n)) +
+                            '</a>',
+                    );
+            }
+            $('list').innerHTML =
+                Array.from(
+                    groups,
+                    ([g, a]) =>
+                        '<h3>' + g + ' · ' + a.length + '</h3>' + a.join(''),
+                ).join('') || '<p>找不到檔案，請調整篩選條件。</p>';
+        }
+        function tree(ns, depth = 0) {
+            return ns
+                .map((n) => {
+                    const { deps, lib } = db[n],
+                        a = link(n);
+                    return deps.length
+                        ? '<details ' +
+                              (depth === 0 && ns.length <= 6 ? 'open' : '') +
+                              '><summary>' +
+                              a +
+                              '<small>' +
+                              deps.length +
+                              ' 個直接引用</small></summary><div class="branch">' +
+                              tree(deps, depth + 1) +
+                              '</div></details>'
+                        : '<div class="leaf">' +
+                              a +
+                              '<small>' +
+                              lib.join(' · ') +
+                              '</small></div>';
+                })
+                .join('');
+        }
+        function render() {
+            menu();
+            const n = current(),
+                v = db[n],
+                lay = layout(n),
+                entry = n.startsWith('layouts/'),
+                refs = [...v.parents, ...(entry ? v.pages : [])];
+            const routes = v.pages.filter((p) => p !== 'error'),
+                normal = routes.filter((p) => !p.startsWith('pages/design-')),
+                preview = routes.filter((p) => p.startsWith('pages/design-'));
+            const deps = v.deps;
+            let html =
+                '<span class="pill">' +
+                group(n) +
+                '</span>' +
+                (v.mode ? '<span class="pill">' + v.mode + '</span>' : '') +
+                '<h1>' +
+                (v.title || label(n)) +
+                '</h1><code>' +
+                v.f +
+                '</code> <small>· ' +
+                v.lines +
+                ' 行</small>';
+            if (v.route || n === 'error') {
+                html +=
+                    '<h2>入口與版型</h2>' +
+                    (n === 'error'
+                        ? 'error → ' + link(lay) + '（手動引入）'
+                        : link('app') +
+                          ' → ' +
+                          (lay ? link(lay) : '自行排版') +
+                          ' → <strong>' +
+                          v.route +
+                          '</strong>');
+            } else if (n === 'app') {
+                html +=
+                    '<h2>NuxtLayout 與 NuxtPage</h2>' +
+                    chips(keys.filter((x) => x.startsWith('layouts/'))) +
+                    '<p>自行排版的頁面</p>' +
+                    chips(keys.filter((x) => db[x].route && !layout(x)));
+            }
+            if (n === 'app')
+                html +=
+                    '<p>搜尋頁面或元件，也可以直接查看 ' +
+                    link('pages/gears') +
+                    '、' +
+                    link('pages/trip/[id]/index') +
+                    ' 或 ' +
+                    link('pages/trip-share/[id]') +
+                    '。</p>';
+            if (v.note) html += '<div class="note">' + v.note + '</div>';
+            if (v.group || entry) {
+                html +=
+                    '<h2>' +
+                    (entry ? '使用此版型的入口' : '直接引用此元件的檔案') +
+                    ' · ' +
+                    refs.length +
+                    '</h2>' +
+                    (refs.length ? chips(refs) : '<p>未找到直接引用。</p>');
+            }
+            if (!v.pages.length)
+                html +=
+                    '<div class="note">未從現有入口找到引用路徑。刪除前仍需確認外部用法與保留意圖。</div>';
+            html +=
+                '<h2>' +
+                (n === 'app' ? '全站常駐元件' : '檔案內的自訂元件') +
+                ' · ' +
+                deps.length +
+                '</h2>';
+            html += deps.length
+                ? '<p class="dim">點三角形展開下一層，點名稱查看該元件。插槽內容歸在宣告它的檔案。</p><div class="tree">' +
+                  tree(deps) +
+                  '</div>'
+                : '<p class="dim">沒有直接宣告其他專案元件。</p>';
+            if (v.lib.length)
+                html +=
+                    '<h2>直接使用的 Nuxt UI</h2>' +
+                    v.lib
+                        .map((x) => '<span class="tag">' + x + '</span>')
+                        .join('');
+            if (v.group && v.pages.length) {
+                html +=
+                    '<h2>可追溯的產品與後台路由 · ' +
+                    normal.length +
+                    '</h2>' +
+                    chips(normal);
+                if (preview.length || routes.length !== v.pages.length)
+                    html +=
+                        '<h2>設計預覽與錯誤入口</h2>' +
+                        chips([
+                            ...preview,
+                            ...v.pages.filter((x) => x === 'error'),
+                        ]);
+            }
+            html +=
+                '<footer>靜態引用包含條件分支及動態候選，無法代表同時掛載的實例數或渲染時間。版型、全站元件和頁面內的引用分開顯示。可用瀏覽器上一頁返回。</footer>';
+            $('view').innerHTML = html;
+        }
+        $('q').oninput = menu;
+        $('scope').onchange = menu;
+        window.onhashchange = () => {
+            render();
+            if (innerWidth <= 780) $('view').scrollIntoView();
+            else window.scrollTo(0, 0);
+        };
+        render();
+    </script>
+</html>

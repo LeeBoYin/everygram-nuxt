@@ -22,10 +22,8 @@ const ROLES = {
 };
 
 const COLORS = {
-    BASE_WEIGHT: '#444444',
-    WORN_WEIGHT: '#888888',
-    CONSUMABLES_WEIGHT: '#ffffff',
-    EMPTY_WEIGHT: '#cccccc',
+    CONSUMABLES_WEIGHT: 'var(--weight-consumables-color)',
+    EMPTY_WEIGHT: 'var(--weight-empty-color)',
 };
 
 const EMPTY_GEAR_DATA: Omit<Gear, 'id'> = {
@@ -44,7 +42,7 @@ const EMPTY_TRIP_DATA: Omit<Trip, 'id'> = {
     consumables: {},
 };
 
-const LOCALES: Locale[] = ['en', 'zh-tw', 'ja'];
+const LOCALES: Locale[] = ['en', 'zh-tw', 'ja', 'ko'];
 
 const LIMIT = {
     minWeight: 0,
@@ -91,14 +89,17 @@ const GEAR_ARCHIVE_REASONS: Record<string, GearArchiveReason> = {
     OTHER: 'other',
 };
 
-const DEFAULT_TRIP_BANNER_IMAGE_PATH = '/image/illustration/illu-mountains.jpg';
+const DEFAULT_TRIP_BANNER_IMAGE_PATH =
+    '/image/illustration/illu-mountains-light.svg';
+const DEFAULT_TRIP_BANNER_IMAGE_DARK_PATH =
+    '/image/illustration/illu-mountains-dark.svg';
 const SITE_DOMAIN = 'https://everygram.app';
 
 const BREAK_POINTS = {
-    sm: 576,
+    sm: 640,
     md: 768,
-    lg: 992,
-    xl: 1200,
+    lg: 1024,
+    xl: 1280,
 };
 
 const PUBLIC_TRIPS_PAGE_SIZE = 24;
@@ -155,6 +156,7 @@ export default {
     TRIP_DATE_MODE,
     GEAR_ARCHIVE_REASONS,
     DEFAULT_TRIP_BANNER_IMAGE_PATH,
+    DEFAULT_TRIP_BANNER_IMAGE_DARK_PATH,
     SITE_DOMAIN,
     ANALYTICS_EVENTS,
     STORAGE_PATH,

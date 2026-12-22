@@ -1,44 +1,40 @@
 <template>
-    <PrimeDialog
-        modal
-        class="w-full mx-2 max-w-20rem"
-        :visible="isOpen"
-        :header="$t('ACTION_EDIT_QUANTITY')"
-        @update:visible="(value: boolean) => !value && onCancel()"
+    <UModal
+        :open="isOpen"
+        :title="$t('ACTION_EDIT_QUANTITY')"
+        :ui="{ content: 'sm:max-w-80' }"
+        @update:open="(value: boolean) => !value && onCancel()"
     >
-        <template v-if="isOpen" #default>
+        <template v-if="isOpen" #body>
             <FormField :label="$t('LABEL_QUANTITY')" required>
-                <PrimeInputNumber
+                <UInputNumber
                     v-model="quantity"
                     :min="constants.LIMIT.minQuantity"
                     :max="constants.LIMIT.maxQuantity"
-                    class="text-right flex w-min"
-                    @keypress.enter="onSubmit"
-                    showButtons
-                    buttonLayout="horizontal"
+                    class="w-36"
+                    :ui="{ base: 'text-right' }"
                     :step="1"
                     autofocus
-                >
-                    <template #incrementbuttonicon>
-                        <span class="pi pi-plus" />
-                    </template>
-                    <template #decrementbuttonicon>
-                        <span class="pi pi-minus" />
-                    </template>
-                </PrimeInputNumber>
+                    @keypress.enter="onSubmit"
+                />
             </FormField>
         </template>
         <template #footer>
-            <PrimeButton
-                :label="$t('ACTION_CANCEL')"
-                text
-                rounded
-                severity="secondary"
-                @click="onCancel"
-            />
-            <PrimeButton :label="$t('ACTION_SAVE')" rounded @click="onSubmit" />
+            <div class="flex justify-end gap-2 w-full">
+                <UButton
+                    :label="$t('ACTION_CANCEL')"
+                    variant="ghost"
+                    color="neutral"
+                    @click="onCancel"
+                />
+                <UButton
+                    color="secondary"
+                    :label="$t('ACTION_SAVE')"
+                    @click="onSubmit"
+                />
+            </div>
         </template>
-    </PrimeDialog>
+    </UModal>
 </template>
 
 <script setup lang="ts">

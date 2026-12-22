@@ -1,10 +1,9 @@
 <template>
-    <PrimeDialog
-        :visible="isOpen"
-        :header="$t('ACTION_CLONE_TRIP')"
-        modal
-        class="w-full mx-2 max-w-30rem"
-        @update:visible="
+    <UModal
+        :open="isOpen"
+        :title="$t('ACTION_CLONE_TRIP')"
+        :ui="{ content: 'sm:max-w-[30rem]' }"
+        @update:open="
             (value: boolean) => {
                 if (!value) {
                     onCancel();
@@ -12,14 +11,17 @@
             }
         "
     >
-        <template v-if="isOpen && cloningTrip" #default>
-            <div class="flex flex-column">
+        <template v-if="isOpen && cloningTrip" #body>
+            <div class="flex flex-col">
                 <!-- Source trip indicator -->
                 <div
-                    class="flex align-items-center gap-2 text-sm text-color-light mb-3"
+                    class="flex items-center gap-2 text-sm text-color-light mb-4"
                 >
-                    <i class="pi pi-copy text-xs flex-shrink-0" />
-                    <span class="text-ellipsis">
+                    <UIcon
+                        name="i-material-symbols-light-content-copy-outline-rounded"
+                        class="size-4 shrink-0 text-color-lighter"
+                    />
+                    <span class="truncate">
                         {{
                             $t('INFO_CLONE_TRIP_FROM', {
                                 tripName: cloningTrip.title,
@@ -28,81 +30,30 @@
                     </span>
                 </div>
 
-                <!-- New trip title -->
-                <FormField
-                    :label="$t('LABEL_NAME')"
-                    :errors="vuelidate.title.$errors"
-                    required
-                >
-                    <PrimeInputText
-                        ref="titleInputRef"
-                        v-model="formState.title"
-                        class="w-full"
-                        :minlength="constants.LIMIT.minNameLength"
-                        :maxlength="constants.LIMIT.maxNameLength"
-                        autofocus
-                        :invalid="vuelidate.title.$error"
-                        @keypress.enter="onSubmit"
-                    />
-                </FormField>
-
-                <!-- New trip dates (optional, blank by default) -->
-                <FormField
-                    :label="
-                        formState.dateMode === 'multi'
-                            ? $t('LABEL_TRIP_DATES')
-                            : $t('LABEL_TRIP_DATE')
-                    "
-                >
-                    <PrimeSelectButton
-                        v-model="formState.dateMode"
-                        :options="dateModeOptions"
-                        optionLabel="label"
-                        optionValue="value"
-                        aria-labelledby="Date Mode"
-                        class="mb-2 p-selectbutton--stretch"
-                    />
-                    <PrimeInputGroup v-if="formState.dateMode === 'multi'">
-                        <PrimeCalendar
-                            v-model="formState.startDate"
-                            :dateFormat="constants.DATE_FORMAT"
-                            :placeholder="constants.DATE_PLACEHOLDER"
-                            class="w-7rem"
-                        />
-                        <PrimeInputGroupAddon class="min-w-0 p-1"
-                            >~</PrimeInputGroupAddon
-                        >
-                        <PrimeCalendar
-                            v-model="formState.endDate"
-                            :minDate="minEndDate"
-                            :dateFormat="constants.DATE_FORMAT"
-                            :placeholder="constants.DATE_PLACEHOLDER"
-                            class="w-7rem"
-                        />
-                    </PrimeInputGroup>
-                    <PrimeCalendar
-                        v-else-if="formState.dateMode === 'single'"
-                        v-model="formState.startDate"
-                        :dateFormat="constants.DATE_FORMAT"
-                        :placeholder="constants.DATE_PLACEHOLDER"
-                        class="w-full"
-                    />
-                </FormField>
+                <TripTitleAndDateFields
+                    v-model:title="formState.title"
+                    v-model:date-mode="formState.dateMode"
+                    v-model:start-date="formState.startDate"
+                    v-model:end-date="formState.endDate"
+                    :title-errors="vuelidate.title.$errors"
+                    :title-invalid="vuelidate.title.$error"
+                    :min-end-date="minEndDate"
+                    autofocus
+                    select-title-on-focus
+                    @submit="onSubmit"
+                />
 
                 <!-- Content selection -->
                 <FormField :label="$t('LABEL_CLONE_CONTENT')">
                     <div
-                        class="surface-50 border-round-md p-3 flex flex-column gap-3"
+                        class="bg-surface-subtle/70 rounded-xl p-4 flex flex-col gap-4"
                     >
                         <!-- Base gears -->
-                        <div
-                            class="flex align-items-center justify-content-between gap-2"
-                        >
-                            <div class="flex align-items-center gap-2">
-                                <PrimeCheckbox
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <UCheckbox
                                     v-model="formState.includeBaseGears"
-                                    inputId="clone-base-gears"
-                                    binary
+                                    id="clone-base-gears"
                                     :disabled="!hasAnyBaseGears"
                                 />
                                 <label
@@ -128,14 +79,11 @@
                         </div>
 
                         <!-- Worn gears -->
-                        <div
-                            class="flex align-items-center justify-content-between gap-2"
-                        >
-                            <div class="flex align-items-center gap-2">
-                                <PrimeCheckbox
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <UCheckbox
                                     v-model="formState.includeWornGears"
-                                    inputId="clone-worn-gears"
-                                    binary
+                                    id="clone-worn-gears"
                                     :disabled="!hasAnyWornGears"
                                 />
                                 <label
@@ -161,14 +109,11 @@
                         </div>
 
                         <!-- Consumables -->
-                        <div
-                            class="flex align-items-center justify-content-between gap-2"
-                        >
-                            <div class="flex align-items-center gap-2">
-                                <PrimeCheckbox
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <UCheckbox
                                     v-model="formState.includeConsumables"
-                                    inputId="clone-consumables"
-                                    binary
+                                    id="clone-consumables"
                                     :disabled="summary.consumablesCount === 0"
                                 />
                                 <label
@@ -196,13 +141,12 @@
                         <!-- Description (only shown if source trip has one) -->
                         <div
                             v-if="summary.hasDescription"
-                            class="flex align-items-center justify-content-between gap-2"
+                            class="flex items-center justify-between gap-2"
                         >
-                            <div class="flex align-items-center gap-2">
-                                <PrimeCheckbox
+                            <div class="flex items-center gap-2">
+                                <UCheckbox
                                     v-model="formState.includeDescription"
-                                    inputId="clone-description"
-                                    binary
+                                    id="clone-description"
                                 />
                                 <label
                                     for="clone-description"
@@ -217,13 +161,12 @@
                         <template v-if="summary.archivedGearsCount > 0">
                             <HorizontalLine />
                             <div
-                                class="flex align-items-center justify-content-between gap-2"
+                                class="flex items-center justify-between gap-2"
                             >
-                                <div class="flex align-items-center gap-2">
-                                    <PrimeCheckbox
+                                <div class="flex items-center gap-2">
+                                    <UCheckbox
                                         v-model="formState.includeArchivedGears"
-                                        inputId="clone-archived-gears"
-                                        binary
+                                        id="clone-archived-gears"
                                         :disabled="!canIncludeArchivedGears"
                                     />
                                     <label
@@ -267,33 +210,33 @@
             </div>
         </template>
         <template #footer>
-            <PrimeButton
-                :label="$t('ACTION_CANCEL')"
-                text
-                rounded
-                severity="secondary"
-                :disabled="isSaving"
-                @click="onCancel"
-            />
-            <PrimeButton
-                rounded
-                :label="$t('ACTION_CLONE')"
-                icon="pi pi-copy"
-                :loading="isSaving"
-                @click="onSubmit"
-            />
+            <div class="flex justify-end gap-2.5 w-full">
+                <UButton
+                    :label="$t('ACTION_CANCEL')"
+                    variant="ghost"
+                    color="neutral"
+                    :disabled="isSaving"
+                    @click="onCancel"
+                />
+                <UButton
+                    color="secondary"
+                    icon="i-material-symbols-light-content-copy-outline-rounded"
+                    :label="$t('ACTION_CLONE')"
+                    :loading="isSaving"
+                    @click="onSubmit"
+                />
+            </div>
         </template>
-    </PrimeDialog>
+    </UModal>
 </template>
 
 <script setup lang="ts">
 import useVuelidate from '@vuelidate/core';
-import { useToast } from 'primevue/usetoast';
 
 const { isCloningTrip, cloningTrip, onCompleteCloneTrip, onCancelCloneTrip } =
     useCloneTrip();
 const { errorToast } = useErrorToast();
-const toast = useToast();
+const { successToast } = useAppToast();
 const i18n = useI18n();
 const userTripsStore = useUserTripsStore();
 const { trips } = storeToRefs(userTripsStore);
@@ -306,21 +249,6 @@ const emit = defineEmits<{
 }>();
 
 const isOpen = computed(() => isCloningTrip.value && !!cloningTrip.value);
-
-const titleInputRef = ref<{ $el?: HTMLInputElement } | null>(null);
-
-const dateModeOptions = computed<{ label: string; value: TripDateMode }[]>(
-    () => [
-        {
-            label: i18n.t('LABEL_ONE_DAY'),
-            value: constants.TRIP_DATE_MODE.single,
-        },
-        {
-            label: i18n.t('LABEL_MULTI_DAY'),
-            value: constants.TRIP_DATE_MODE.multi,
-        },
-    ],
-);
 
 const summary = computed(() =>
     cloningTrip.value
@@ -425,7 +353,7 @@ watch(
     },
 );
 
-watch(isOpen, async (open) => {
+watch(isOpen, (open) => {
     if (open && cloningTrip.value) {
         const sourceSummary = summary.value;
         formState.title = tripClone.buildClonedTripTitle(
@@ -448,9 +376,6 @@ watch(isOpen, async (open) => {
         formState.includeDescription = false;
         formState.includeArchivedGears = false;
         vuelidate.value.$reset();
-
-        await nextTick();
-        titleInputRef.value?.$el?.select?.();
     }
 });
 
@@ -513,13 +438,11 @@ const onSubmit = async () => {
             date_mode: clonedTripData.dateMode,
             user_trip_num: trips.value.length,
         });
-        toast.add({
-            severity: 'secondary',
-            summary: i18n.t('FEEDBACK_TRIP_CLONED', {
+        successToast(
+            i18n.t('FEEDBACK_TRIP_CLONED', {
                 tripName: clonedTripData.title,
             }),
-            life: constants.TOAST_TTL,
-        });
+        );
         onCompleteCloneTrip();
         emit('complete-clone', newTripId);
         await navigateTo(`/trip/${newTripId}`);

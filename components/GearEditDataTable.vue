@@ -1,69 +1,83 @@
 <template>
-    <PrimeDataTable
-        :value="sortedGears"
-        dataKey="id"
-        edit-mode="cell"
-        @cell-edit-complete="(e: any) => emit('gear-cell-edit-complete', e)"
-        class="p-datatable-hide-thead p-datatable-left-no-padding"
-    >
-        <!-- desktop -->
-        <PrimeColumn field="photo" :header="$t('LABEL_PHOTO')" class="w-3rem">
-            <template #body="{ data }">
-                <!-- TODO: extend GearPhoto as GearPhotoEditable -->
-                <GearPhotoEditable
-                    :gear="data"
-                    :size="isLargeScreen ? 'sm' : 'xs'"
-                />
-            </template>
-        </PrimeColumn>
-        <PrimeColumn
-            field="name"
-            :header="$t('LABEL_NAME')"
-            :class="['hover:surface-50']"
-        >
-            <template #body="{ data }">
-                <GearNameWithBrand :gear="data">
-                    <template #extra-info>
-                        <NotInGearsIcon v-if="data.isForOneTrip" />
-                        <ArchivedGearTag
-                            v-if="data.isArchived"
-                            :gear="data"
-                            size="xs"
-                        />
-                    </template>
-                </GearNameWithBrand>
-            </template>
-            <template #editor="{ data, field }">
-                <PrimeInputText
-                    v-model="data[field]"
-                    :minlength="constants.LIMIT.minNameLength"
-                    :maxlength="constants.LIMIT.maxNameLength"
-                    class="w-full"
-                />
-            </template>
-        </PrimeColumn>
-        <PrimeColumn
-            field="weight"
-            :header="$t('LABEL_WEIGHT')"
-            :class="['text-right white-space-nowrap w-8rem hover:surface-50']"
-        >
-            <template #body="{ data }">
-                {{ data.weight ? formatWeight(data.weight) : '-' }}
-            </template>
-            <template #editor="{ data, field }">
-                <PrimeInputGroup class="w-7rem">
-                    <PrimeInputNumber
-                        v-model="data[field]"
-                        :maxFractionDigits="constants.LIMIT.maxFractionDigits"
-                        :min="constants.LIMIT.minWeight"
-                        :max="constants.LIMIT.maxWeight"
-                        class="text-right"
+    <table class="w-full border-collapse">
+        <tbody>
+            <tr
+                v-for="data in sortedGears"
+                :key="data.id"
+                class="border-b border-surface-border last:border-b-0"
+            >
+                <!-- photo -->
+                <td class="py-3 pl-0 pr-2 w-12">
+                    <GearPhotoEditable
+                        :gear="data"
+                        :size="isLargeScreen ? 'sm' : 'xs'"
                     />
-                    <WeightUnitAddon />
-                </PrimeInputGroup>
-            </template>
-        </PrimeColumn>
-    </PrimeDataTable>
+                </td>
+
+                <!-- name -->
+                <td
+                    class="py-3 px-2 cursor-pointer hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors"
+                    @click="startEdit(data, 'name')"
+                >
+                    <UInput
+                        v-if="isEditing(data.id, 'name')"
+                        v-model="editName"
+                        :minlength="constants.LIMIT.minNameLength"
+                        :maxlength="constants.LIMIT.maxNameLength"
+                        autofocus
+                        class="w-full"
+                        @click.stop
+                        @blur="commitEdit(data, 'name')"
+                        @keydown.enter.prevent="commitEdit(data, 'name')"
+                        @keydown.escape.prevent="cancelEdit"
+                    />
+                    <GearNameWithBrand v-else :gear="data">
+                        <template #extra-info>
+                            <NotInGearsIcon v-if="data.isForOneTrip" />
+                            <ArchivedGearTag
+                                v-if="data.isArchived"
+                                :gear="data"
+                            />
+                        </template>
+                    </GearNameWithBrand>
+                </td>
+
+                <!-- weight -->
+                <td
+                    class="py-3 px-2 text-right whitespace-nowrap w-32 cursor-pointer hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors"
+                    @click="startEdit(data, 'weight')"
+                >
+                    <UFieldGroup
+                        v-if="isEditing(data.id, 'weight')"
+                        class="w-28 ml-auto"
+                        @click.stop
+                    >
+                        <UInputNumber
+                            v-model="editWeight"
+                            :increment="false"
+                            :decrement="false"
+                            :format-options="{
+                                maximumFractionDigits:
+                                    constants.LIMIT.maxFractionDigits,
+                            }"
+                            :min="constants.LIMIT.minWeight"
+                            :max="constants.LIMIT.maxWeight"
+                            autofocus
+                            class="w-full"
+                            :ui="{ base: 'text-right' }"
+                            @blur="commitEdit(data, 'weight')"
+                            @keydown.enter.prevent="commitEdit(data, 'weight')"
+                            @keydown.escape.prevent="cancelEdit"
+                        />
+                        <WeightUnitAddon />
+                    </UFieldGroup>
+                    <span v-else>
+                        {{ data.weight ? formatWeight(data.weight) : '-' }}
+                    </span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
 </template>
 
 <script setup lang="ts">
@@ -87,4 +101,36 @@ const emit = defineEmits<{
 
 const { formatWeight } = useLangUtils();
 const { isLargeScreen } = useDeviceMeta();
+
+const editingCell = ref<{ id: string; field: 'name' | 'weight' } | null>(null);
+const editName = ref('');
+const editWeight = ref<number | undefined>(undefined);
+
+const isEditing = (id: string, field: 'name' | 'weight') =>
+    editingCell.value?.id === id && editingCell.value?.field === field;
+
+const startEdit = (data: Gear, field: 'name' | 'weight') => {
+    if (isEditing(data.id, field)) return;
+    editingCell.value = { id: data.id, field };
+    if (field === 'name') {
+        editName.value = data.name;
+    } else {
+        editWeight.value = data.weight;
+    }
+};
+
+const cancelEdit = () => {
+    editingCell.value = null;
+};
+
+const commitEdit = (data: Gear, field: 'name' | 'weight') => {
+    if (!isEditing(data.id, field)) return;
+    const newValue = field === 'name' ? editName.value : editWeight.value;
+    editingCell.value = null;
+    emit('gear-cell-edit-complete', {
+        data,
+        newValue,
+        field,
+    });
+};
 </script>

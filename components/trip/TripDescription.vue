@@ -1,50 +1,53 @@
 <template>
-    <div class="trip-description relative">
-        <div
-            ref="contentRef"
-            class="overflow-hidden"
-            :style="{ maxHeight: isExpanded ? '' : `${maxHeight}px` }"
-        >
-            <MarkdownRenderer
-                :content="trip.description"
-                :class="['text-color line-height-3']"
-            />
-        </div>
-        <template v-if="isShowReadMore">
+    <div class="trip-description">
+        <div class="relative">
+            <div
+                ref="contentRef"
+                class="overflow-hidden"
+                :style="{ maxHeight: isExpanded ? '' : `${maxHeight}px` }"
+            >
+                <MarkdownRenderer
+                    :content="trip.description"
+                    :class="['text-color line-height-3']"
+                />
+            </div>
             <!-- gradient background at the bottom -->
             <div
+                v-if="isShowReadMore && !isExpanded"
+                class="pointer-events-none absolute bottom-0 left-0 right-0 h-10 trip-description__bottom-gradient"
+            />
+        </div>
+        <!-- collapsed: the button sits slightly over the fade -->
+        <div
+            v-if="isShowReadMore"
+            :class="[
+                'flex justify-start',
+                isExpanded ? 'mt-1' : 'relative -mt-4',
+            ]"
+        >
+            <UButton
                 v-if="!isExpanded"
-                :class="[
-                    'absolute bottom-0 left-0 right-0 h-4rem cursor-pointer',
-                    'trip-description__bottom-gradient',
-                    'flex align-items-end justify-content-end',
-                ]"
-                role="button"
+                :label="$t('ACTION_READ_MORE')"
+                color="neutral"
+                variant="ghost"
+                size="md"
+                trailing
+                class="px-0 hover:bg-transparent active:bg-transparent text-color-light hover:text-color"
+                icon="i-material-symbols-light-keyboard-arrow-down-rounded"
                 @click="isExpanded = true"
-            >
-                <PrimeButton
-                    :label="$t('ACTION_READ_MORE')"
-                    text
-                    outlined
-                    rounded
-                    icon="pi pi-chevron-down"
-                    size="small"
-                    @click.stop="isExpanded = true"
-                />
-            </div>
-            <!-- collapse button when expanded -->
-            <div v-else class="flex justify-content-end mt-2">
-                <PrimeButton
-                    :label="$t('ACTION_COLLAPSE')"
-                    text
-                    outlined
-                    rounded
-                    icon="pi pi-chevron-up"
-                    size="small"
-                    @click="isExpanded = false"
-                />
-            </div>
-        </template>
+            />
+            <UButton
+                v-else
+                :label="$t('ACTION_COLLAPSE')"
+                color="neutral"
+                variant="ghost"
+                size="md"
+                trailing
+                class="px-0 hover:bg-transparent active:bg-transparent text-color-light hover:text-color"
+                icon="i-material-symbols-light-keyboard-arrow-up-rounded"
+                @click="isExpanded = false"
+            />
+        </div>
     </div>
 </template>
 
@@ -91,7 +94,7 @@ watch(
         background: linear-gradient(
             to bottom,
             transparent 0%,
-            var(--app-background-color) 70%
+            var(--trip-description-fade, var(--app-background-color)) 70%
         );
     }
 }

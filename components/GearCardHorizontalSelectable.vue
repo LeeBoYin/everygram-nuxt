@@ -2,14 +2,13 @@
     <GearCardHorizontal
         :gear="gear"
         :class="[
-            'cursor-pointer user-select-none',
-            'hover:shadow-3',
+            'cursor-pointer select-none',
             { 'gear-card-horizontal--not-selected': !selected },
         ]"
         @click="toggle"
     >
         <template #actions>
-            <PrimeCheckbox :modelValue="selected" binary />
+            <UCheckbox :model-value="selected" />
         </template>
         <template #info-left>
             <slot name="info-left" />

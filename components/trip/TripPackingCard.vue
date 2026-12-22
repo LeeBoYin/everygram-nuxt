@@ -1,146 +1,99 @@
 <template>
-    <div v-if="displayMode !== 'hidden'" class="trip-packing-card mt-3">
-        <!-- Lightweight button: 0% not started or past trip -->
+    <div v-if="!summary.isEmpty" class="trip-packing-card mt-4">
         <NuxtLink
-            v-if="displayMode === 'button'"
             :to="packingRoute"
-            class="block w-full"
+            class="flex items-center justify-between gap-3 p-3 lg:p-4 rounded-xl bg-surface-card border border-surface-border hover:border-surface-border-strong hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors"
         >
-            <PrimeButton
-                :label="$t('ACTION_PACKING_CHECKLIST')"
-                severity="contrast"
-                raised
-                rounded
-                class="w-full"
-            >
-                <template #icon>
-                    <span class="material-symbols-outlined mr-2">
-                        checklist
-                    </span>
-                </template>
-            </PrimeButton>
-        </NuxtLink>
-
-        <!-- In-progress card (1%-99%, upcoming/ongoing/dateless) -->
-        <div
-            v-else-if="displayMode === 'progress'"
-            class="trip-packing-card__panel p-3 bg-white lg:border-round-md flex flex-column gap-3"
-        >
-            <div class="flex align-items-center justify-content-between gap-2">
-                <NuxtLink
-                    :to="packingRoute"
-                    class="flex align-items-center gap-2 text-color flex-1 min-w-0"
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Complete: green bg + white check -->
+                <div
+                    v-if="summary.isComplete"
+                    class="size-10 rounded-xl bg-[#4a7c59] text-white flex items-center justify-center shrink-0"
                 >
-                    <span
-                        class="material-symbols-outlined text-color-light flex-shrink-0"
+                    <UIcon
+                        name="i-material-symbols-light-check-rounded"
+                        class="size-6"
+                    />
+                </div>
+                <!-- Partial: tinted blue bg + circular progress ring -->
+                <div
+                    v-else-if="summary.packedCount > 0"
+                    class="size-10 rounded-xl bg-eg-blue-500/12 text-eg-blue-600 dark:bg-[#9eb2c9]/15 dark:text-[#9eb2c9] flex items-center justify-center shrink-0 relative"
+                >
+                    <svg
+                        class="size-7 -rotate-90"
+                        viewBox="0 0 28 28"
+                        aria-hidden="true"
                     >
-                        checklist
-                    </span>
-                    <span class="font-bold text-base">
-                        {{ $t('LABEL_PACKING_PROGRESS') }}
-                    </span>
-                    <span class="text-sm text-color-light white-space-nowrap">
-                        {{ summary.packedCount }} / {{ summary.totalCount }}
-                    </span>
-                </NuxtLink>
-                <PrimeButton
-                    :icon="
-                        isCollapsed ? 'pi pi-chevron-down' : 'pi pi-chevron-up'
-                    "
-                    :aria-label="
-                        isCollapsed
-                            ? $t('ACTION_EXPAND')
-                            : $t('ACTION_COLLAPSE')
-                    "
-                    text
-                    rounded
-                    size="small"
-                    severity="secondary"
-                    @click="toggleCollapse"
-                />
-            </div>
-
-            <template v-if="!isCollapsed">
-                <div class="flex flex-column gap-2">
-                    <div
-                        class="trip-packing-card__bar-track"
-                        role="progressbar"
-                        :aria-valuenow="summary.percentage"
-                        aria-valuemin="0"
-                        aria-valuemax="100"
-                    >
-                        <div
-                            class="trip-packing-card__bar-fill"
-                            :style="{ width: `${summary.percentage}%` }"
+                        <circle
+                            cx="14"
+                            cy="14"
+                            r="11"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.25"
+                            class="opacity-20"
                         />
-                    </div>
-                    <div
-                        class="flex justify-content-between text-xs text-color-light"
-                    >
-                        <span>
-                            {{
-                                $t(
-                                    'INFO_PACKING_REMAINING',
-                                    { count: summary.remainingCount },
-                                    summary.remainingCount,
-                                )
-                            }}
-                        </span>
-                        <span>{{ summary.percentage }}%</span>
-                    </div>
+                        <circle
+                            cx="14"
+                            cy="14"
+                            r="11"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.25"
+                            stroke-linecap="round"
+                            :stroke-dasharray="ringCircumference"
+                            :stroke-dashoffset="ringDashOffset"
+                        />
+                    </svg>
+                    <UIcon
+                        name="i-material-symbols-light-check-rounded"
+                        class="size-4 absolute"
+                    />
                 </div>
-
-                <NuxtLink :to="packingRoute" class="block w-full">
-                    <PrimeButton
-                        :label="$t('ACTION_CONTINUE_PACKING')"
-                        severity="secondary"
-                        rounded
-                        outlined
-                        size="small"
-                        class="w-full"
-                    >
-                        <template #icon>
-                            <span class="material-symbols-outlined mr-2">
-                                checklist
-                            </span>
-                        </template>
-                    </PrimeButton>
-                </NuxtLink>
-            </template>
-        </div>
-
-        <!-- Completed card (100%, upcoming/ongoing/dateless) -->
-        <div
-            v-else-if="displayMode === 'complete'"
-            class="trip-packing-card__panel p-3 bg-white lg:border-round-md flex align-items-center justify-content-between gap-2"
-        >
-            <div class="flex align-items-center gap-2 min-w-0">
-                <i class="pi pi-check-circle text-green-600 text-lg" />
-                <div class="flex flex-column min-w-0">
-                    <span class="font-bold text-sm lg:text-base">
-                        {{ $t('INFO_PACKING_ALL_PACKED') }}
+                <!-- 0 packed: neutral gray bg + gray check -->
+                <div
+                    v-else
+                    class="size-10 rounded-xl bg-surface-subtle text-color-lighter flex items-center justify-center shrink-0"
+                >
+                    <UIcon
+                        name="i-material-symbols-light-check-rounded"
+                        class="size-6"
+                    />
+                </div>
+                <div class="flex flex-col min-w-0">
+                    <span class="font-semibold text-base text-color truncate">
+                        {{ $t('ACTION_PACKING_CHECKLIST') }}
                     </span>
-                    <span class="text-xs text-color-light">
-                        {{ summary.packedCount }} / {{ summary.totalCount }}
+                    <span
+                        class="text-sm text-color-light tabular-nums truncate"
+                    >
+                        <template v-if="summary.isComplete">
+                            {{ $t('INFO_PACKING_ALL_COMPLETED') }}
+                        </template>
+                        <template v-else-if="summary.packedCount > 0">
+                            {{
+                                $t('INFO_PACKING_PACKED_SUMMARY', {
+                                    packed: summary.packedCount,
+                                    total: summary.totalCount,
+                                })
+                            }}
+                        </template>
+                        <template v-else>
+                            {{ $t('INFO_PACKING_NOT_STARTED') }}
+                        </template>
                     </span>
                 </div>
             </div>
-            <NuxtLink :to="packingRoute" class="flex-shrink-0">
-                <PrimeButton
-                    :label="$t('ACTION_VIEW_PACKING_CHECKLIST')"
-                    severity="secondary"
-                    text
-                    rounded
-                    size="small"
-                />
-            </NuxtLink>
-        </div>
+            <UIcon
+                name="i-material-symbols-light-chevron-right-rounded"
+                class="size-6 text-color-lighter shrink-0"
+            />
+        </NuxtLink>
     </div>
 </template>
 
 <script setup lang="ts">
-const COLLAPSED_STORAGE_KEY = 'eg_packing_card_collapsed';
-
 const props = defineProps<{
     trip: Trip;
     gearMap: Record<string, Gear>;
@@ -151,77 +104,8 @@ const packingRoute = computed(() => `/trip/${props.trip.id}/packing`);
 const summary = computed(() =>
     tripPacking.getTripPackingSummary(props.trip, props.gearMap),
 );
-const isPast = computed(() => tripPacking.isTripPast(props.trip));
-const displayMode = computed(() =>
-    tripPacking.getPackingCardDisplayMode(summary.value, isPast.value),
+const ringCircumference = 2 * Math.PI * 11;
+const ringDashOffset = computed(
+    () => ringCircumference * (1 - summary.value.percentage / 100),
 );
-
-const isCollapsed = ref(false);
-
-const readCollapsedIds = (): Set<string> => {
-    try {
-        const raw = localStorage.getItem(COLLAPSED_STORAGE_KEY);
-        if (!raw) return new Set();
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? new Set(parsed) : new Set();
-    } catch {
-        return new Set();
-    }
-};
-
-const syncCollapsedState = () => {
-    if (!import.meta.client) return;
-    isCollapsed.value = readCollapsedIds().has(props.trip.id);
-};
-
-const toggleCollapse = () => {
-    const next = !isCollapsed.value;
-    isCollapsed.value = next;
-    try {
-        const ids = readCollapsedIds();
-        if (next) {
-            ids.add(props.trip.id);
-        } else {
-            ids.delete(props.trip.id);
-        }
-        localStorage.setItem(
-            COLLAPSED_STORAGE_KEY,
-            JSON.stringify(Array.from(ids)),
-        );
-    } catch {
-        // ignore storage errors
-    }
-};
-
-onMounted(syncCollapsedState);
-watch(() => props.trip.id, syncCollapsedState);
 </script>
-
-<style lang="scss">
-@import '~/assets/theme/primeflex/core/_variables.scss';
-@import '~/assets/theme/_eg-colors.scss';
-
-.trip-packing-card {
-    &__panel {
-        margin: 0 calc(-1 * var(--page-container-padding));
-        @media (min-width: $lg) {
-            margin: 0;
-        }
-    }
-
-    &__bar-track {
-        width: 100%;
-        height: 8px;
-        border-radius: 999px;
-        background-color: $eg-c-primary-lighter;
-        overflow: hidden;
-    }
-
-    &__bar-fill {
-        height: 100%;
-        border-radius: 999px;
-        background-color: $eg-c-primary;
-        transition: width 0.2s ease;
-    }
-}
-</style>

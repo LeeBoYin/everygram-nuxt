@@ -1,9 +1,9 @@
 <template>
-    <div class="flex flex-column gap-3 w-full">
+    <div class="flex flex-col gap-4 w-full">
         <div
             :class="[
-                'file-upload-drop-zone flex flex-column gap-4 align-items-center justify-content-center text-center text-primary cursor-pointer w-full h-10rem border-dashed border-primary border-round-md p-5',
-                { 'opacity-80': isHovering },
+                'file-upload-drop-zone flex flex-col gap-5 items-center justify-center text-center text-color-light cursor-pointer w-full h-44 border border-dashed border-surface-border-strong bg-surface-card hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors rounded-xl p-8',
+                { 'bg-eg-brown-50 border-eg-brown-400 dark:bg-surface-hover dark:border-[#c4b299]': isHovering },
             ]"
             @dragover.prevent="onDragOver"
             @dragleave.prevent="onDragLeave"
@@ -18,12 +18,14 @@
                 }
             "
         >
-            {{ description || $t('INFO_DROP_FILE_HERE') }}
-            <PrimeButton
+            <span class="text-base">
+                {{ description || $t('INFO_DROP_FILE_HERE') }}
+            </span>
+            <UButton
                 :label="buttonLabel || $t('ACTION_UPLOAD_FILE')"
-                icon="pi pi-upload"
-                rounded
-                outlined
+                color="neutral"
+                variant="outline"
+                icon="i-material-symbols-light-upload-rounded"
                 :loading="isLoading"
                 :disabled="isLoading"
             />
@@ -56,7 +58,7 @@ const {
     fileInput,
     openFilePicker,
     onFileChange,
-} = useFileUpload({
+} = useLocalFileUpload({
     onFileSelected: ({ file }) => {
         emit('file-selected', file);
     },

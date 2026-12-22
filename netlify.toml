@@ -1,2 +1,8 @@
+[[redirects]]
+  from = "/__/auth/*"
+  to = "https://everygram.firebaseapp.com/__/auth/:splat"
+  status = 200
+  force = true
+
 [build.environment]
   NODE_VERSION = "24"

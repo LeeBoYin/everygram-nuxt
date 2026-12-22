@@ -158,6 +158,20 @@ const getTripDays = (trip: Trip | TripShare): number => {
     return 0;
 };
 
+/** Weight of a list row, counting its quantity. */
+const getTotalWeight = (item: { weight: number; quantity?: number }) =>
+    (item.weight || 0) * (item.quantity || 1);
+
+/** Heaviest row first; equal totals keep the unit-weight order. */
+const getTotalWeightSortedItems = <
+    T extends { id: string; name: string; weight: number; quantity?: number },
+>(
+    items: T[],
+): T[] =>
+    getWeightSortedItems(items).sort(
+        (a, b) => getTotalWeight(b) - getTotalWeight(a),
+    );
+
 const getWeightSortedItems = <
     T extends { id: string; name: string; weight: number },
 >(
@@ -169,18 +183,6 @@ const getWeightSortedItems = <
             (b.name < a.name ? 1 : -1) ||
             (b.id < a.id ? 1 : -1),
     ) ?? [];
-
-const getGearUsedCount = (gear: Gear, trips: Trip[]): number => {
-    return trips.reduce((count, trip) => {
-        // count once if gear is either in gears or wornGears
-        if (trip.gears && trip.gears[gear.id]) {
-            count += 1;
-        } else if (trip.wornGears && trip.wornGears[gear.id]) {
-            count += 1;
-        }
-        return count;
-    }, 0);
-};
 
 /**
  * Format form state to EditingGear object
@@ -337,7 +339,8 @@ export default {
     getGearPhotoUrl,
     getTripDays,
     getWeightSortedItems,
-    getGearUsedCount,
+    getTotalWeight,
+    getTotalWeightSortedItems,
     formatFormStateToEditingGear,
     convertedEditingGearToTempGear,
 };

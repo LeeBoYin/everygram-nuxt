@@ -13,10 +13,10 @@
             "type": "image/png"
         }
     ],
-    "theme_color": "#ffffff",
-    "background_color": "#ffffff",
+    "theme_color": "#f7f6f3",
+    "background_color": "#f7f6f3",
     "id": "/",
-    "start_url": "/trips?source=pwa",
+    "start_url": "/gears?source=pwa",
     "scope": "/",
     "display": "standalone"
 }

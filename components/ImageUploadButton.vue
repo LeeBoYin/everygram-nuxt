@@ -1,12 +1,20 @@
 <template>
-    <PrimeButton
-        rounded
-        icon="pi pi-image"
-        icon-pos="left"
+    <UButton
         :label="label || $t('ACTION_UPLOAD_PHOTO')"
+        icon="i-material-symbols-light-image-outline-rounded"
+        :class="buttonClass"
         :loading="isUploading || isCompressing"
         :disabled="isUploading || isCompressing"
-        :severity="severity"
+        :color="
+            severity === 'secondary'
+                ? 'secondary'
+                : severity === 'danger'
+                  ? 'error'
+                  : severity === 'contrast'
+                    ? 'neutral'
+                    : 'secondary'
+        "
+        :variant="outlined || severity === 'contrast' ? 'outline' : undefined"
         @dragover.prevent="onDragOver"
         @dragleave.prevent="onDragLeave"
         @drop.prevent="onDrop"
@@ -26,6 +34,8 @@ const props = defineProps<{
     path: string;
     label?: string;
     severity?: string;
+    outlined?: boolean;
+    buttonClass?: string;
 }>();
 
 const emit = defineEmits<{
@@ -71,4 +81,8 @@ const {
 });
 
 const { isUploading, uploadFile } = useStorage();
+
+defineExpose({
+    openFilePicker,
+});
 </script>

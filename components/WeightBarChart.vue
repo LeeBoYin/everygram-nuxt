@@ -1,11 +1,11 @@
 <template>
-    <div class="weight-bar-chart flex flex-column gap-3">
+    <div class="weight-bar-chart flex flex-col gap-4">
         <!-- labels -->
-        <div v-if="showLabel" class="flex flex-column gap-1">
+        <div v-if="showLabel" class="flex flex-col gap-1 text-sm">
             <div v-for="(item, index) in sortedItems" :key="item.label">
                 <div
                     :class="[
-                        'flex gap-2 align-items-center py-1',
+                        'flex gap-2 items-center py-1',
                         { 'cursor-pointer': item.subItems },
                     ]"
                     @click="itemsToggle[index] = !itemsToggle[index]"
@@ -16,29 +16,28 @@
                             backgroundColor: item.color,
                             width: getBarWidth(item.weight),
                             outline: item.addBorder
-                                ? '1px solid var(--gray-500)'
+                                ? '1px solid var(--surface-border-strong)'
                                 : '',
                         }"
                     ></div>
-                    <div class="text-ellipsis flex-shrink-1">
-                        {{ item.label }}
-                        <span
+                    <div class="min-w-0 flex items-center gap-0.5">
+                        <span class="truncate">{{ item.label }}</span>
+                        <UIcon
                             v-if="item.subItems"
-                            :class="[
-                                'pi text-xs text-color-light',
-                                {
-                                    'pi-chevron-up': itemsToggle[index],
-                                    'pi-chevron-down': !itemsToggle[index],
-                                },
-                            ]"
-                        ></span>
+                            :name="
+                                itemsToggle[index]
+                                    ? 'i-material-symbols-light-keyboard-arrow-up-rounded'
+                                    : 'i-material-symbols-light-keyboard-arrow-down-rounded'
+                            "
+                            class="size-4 text-color-light shrink-0"
+                        />
                     </div>
                     <DashedLine />
-                    <div class="white-space-nowrap">
+                    <div class="whitespace-nowrap">
                         {{ formatWeight(item.weight) }}
                     </div>
                     <div
-                        class="w-2rem text-color-light text-right white-space-nowrap"
+                        class="w-8 text-color-light text-right whitespace-nowrap"
                     >
                         {{
                             _round(
@@ -51,17 +50,17 @@
                 <!-- sub items -->
                 <div
                     v-if="item.subItems && itemsToggle[index]"
-                    class="flex flex-column gap-1 mt-1 ml-3 text-color-light"
+                    class="flex flex-col gap-1 mt-1 ml-4 text-color-light"
                 >
                     <div
                         v-for="subItem in item.subItems"
-                        class="flex gap-2 align-items-center py-1"
+                        class="flex gap-2 items-center py-1"
                         :key="subItem.label"
                     >
                         <div>{{ subItem.label }}</div>
                         <DashedLine />
                         <div>{{ formatWeight(subItem.weight) }}</div>
-                        <div class="w-2rem text-color-light text-right">
+                        <div class="w-8 text-color-light text-right">
                             {{
                                 _round(
                                     (totalWeight
@@ -112,12 +111,14 @@ const getBarWidth = (weight: number) => {
     ) {
         return '';
     }
-    return `${(weight / maxItemWeight.value) * 140}px`;
+    // bars shrink with the card so long labels still fit on one line
+    return `calc(clamp(40px, 100cqw - 220px, 140px) * ${weight / maxItemWeight.value})`;
 };
 </script>
 
 <style lang="scss">
 .weight-bar-chart {
+    container-type: inline-size;
     &__section {
         flex: 1 1 auto;
         transition: all 0.3s;

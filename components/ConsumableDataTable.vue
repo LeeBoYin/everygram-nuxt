@@ -1,63 +1,67 @@
 <template>
-    <PrimeDataTable
-        :value="sortedConsumables"
-        dataKey="id"
-        class="p-datatable-hide-thead"
-    >
-        <!-- name -->
-        <PrimeColumn field="name" :header="$t('LABEL_NAME')" />
+    <table class="w-full border-collapse">
+        <tbody>
+            <tr
+                v-for="data in sortedConsumables"
+                :key="data.id"
+                class="border-b border-surface-border last:border-b-0"
+            >
+                <!-- name -->
+                <td class="py-3 pl-0 pr-2 text-base text-color">
+                    {{ data.name }}
+                </td>
 
-        <!-- weight -->
-        <PrimeColumn
-            field="weight"
-            :header="$t('LABEL_WEIGHT')"
-            class="text-right white-space-nowrap"
-        >
-            <template #body="{ data }">
-                <div class="flex flex-column gap-1 lg:gap-2">
-                    <div>
-                        {{ data.weight ? formatWeight(data.weight) : '-' }}
-                    </div>
-                    <div
-                        v-if="data.quantity && data.quantity > 1"
-                        class="text-color-light"
-                    >
-                        x {{ data.quantity }}
-                    </div>
-                </div>
-            </template>
-        </PrimeColumn>
-
-        <!-- actions -->
-        <PrimeColumn
-            v-if="editable"
-            :exportable="false"
-            class="w-1rem px-0 lg:pl-2"
-        >
-            <template #body="{ data }">
-                <MoreActionsMenuButton
-                    text
-                    size="small"
-                    :items="[
-                        {
-                            icon: 'pi pi-pencil',
-                            label: $t('ACTION_EDIT'),
-                            command: () => {
-                                emit('consumable-edit', data);
-                            },
-                        },
-                        {
-                            icon: 'pi pi-times',
-                            label: $t('ACTION_DELETE'),
-                            command: () => {
-                                emit('consumable-delete', data);
-                            },
-                        },
+                <!-- weight -->
+                <td
+                    :class="[
+                        'py-3 pl-2 text-right whitespace-nowrap tabular-nums',
+                        editable ? 'pr-2' : 'pr-0',
                     ]"
-                />
-            </template>
-        </PrimeColumn>
-    </PrimeDataTable>
+                >
+                    <!-- the tag is the row total, quantity included -->
+                    <div class="inline-flex items-center gap-2">
+                        <span
+                            v-if="data.quantity && data.quantity > 1"
+                            class="text-xs text-color-light tabular-nums"
+                        >
+                            × {{ data.quantity }}
+                        </span>
+                        <GearWeightTag
+                            v-if="data.weight"
+                            :weight="dataUtils.getTotalWeight(data)"
+                            size="responsive"
+                        />
+                        <span v-else class="text-color-lighter">-</span>
+                    </div>
+                </td>
+
+                <!-- actions -->
+                <td v-if="editable" class="py-3 w-12 text-right px-0 lg:pl-2">
+                    <MoreActionsMenuButton
+                        text
+                        size="small"
+                        :items="[
+                            {
+                                icon: 'i-material-symbols-light-edit-outline-rounded',
+                                label: $t('ACTION_EDIT'),
+                                command: () => {
+                                    emit('consumable-edit', data);
+                                },
+                            },
+                            {
+                                icon: 'i-material-symbols-light-delete-outline-rounded',
+                                label: $t('ACTION_DELETE'),
+                                color: 'error',
+                                command: () => {
+                                    emit('consumable-delete', data);
+                                },
+                            },
+                        ]"
+                    />
+                </td>
+            </tr>
+        </tbody>
+    </table>
 </template>
 
 <script setup lang="ts">
@@ -67,7 +71,7 @@ const props = defineProps<{
 }>();
 
 const sortedConsumables = computed(() =>
-    dataUtils.getWeightSortedItems<Consumable>(props.consumables || []),
+    dataUtils.getTotalWeightSortedItems<Consumable>(props.consumables || []),
 );
 
 const emit = defineEmits<{

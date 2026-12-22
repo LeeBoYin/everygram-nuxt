@@ -2,15 +2,16 @@
 name: primevue-migration
 description: >-
     Runbook for migrating Everygram from PrimeFlex to Tailwind CSS 4 (Stage 2)
-    and upgrading PrimeVue 3 to PrimeVue 4/5 with design tokens (Stages 3-4).
-    Use this skill when replacing PrimeFlex utility classes, refactoring
-    eg-custom.scss, upgrading PrimeVue components/themes/pass-through props,
-    or replacing deprecated PrimeChart and PrimeImage components.
+    and transitioning off PrimeVue 3 (Stages 3-4: Nuxt UI decision gate vs.
+    PrimeVue 4/5 with design tokens). Use this skill when replacing PrimeFlex
+    utility classes, refactoring eg-custom.scss, evaluating Nuxt UI vs.
+    PrimeVue 4/5, upgrading/replacing PrimeVue components/themes/pass-through
+    props, or replacing deprecated PrimeChart and PrimeImage components.
 ---
 
-# Everygram PrimeFlex & PrimeVue Migration Runbook
+# Everygram UI Layer Migration Runbook (Stages 2–4)
 
-Follow this runbook during Stages 2–4 of the Everygram upgrade plan. Keep technical upgrades visually close to current UI (defer visual redesign until after PrimeVue 5 is live).
+Follow this runbook alongside `docs/plans/tech-stack-upgrade.md` during Stages 2–4 of the Everygram upgrade plan. Keep Stage 2 visually close to the current UI; decide the target component library at the post-Stage-2 Decision Gate before starting Stages 3–4.
 
 ## Ground Rules
 
@@ -39,7 +40,31 @@ Follow this runbook during Stages 2–4 of the Everygram upgrade plan. Keep tech
 
 ---
 
-## Stages 3–4: PrimeVue 3 → 4 / 5
+## Decision Gate (Between Stage 2 and Stages 3–4): Nuxt UI vs. PrimeVue 4/5
+
+Before committing to a PrimeVue 3 → 4/5 upgrade, run a **0.5-day POC** (see `docs/plans/tech-stack-upgrade.md`):
+
+- Build 1 representative view (e.g., Notion-style Gear Detail Slideover + Gear List/Table) using **Nuxt UI (v3/v4, Reka UI + Tailwind 4 + TanStack Table)**.
+- Compare against PrimeVue 4/5 on: consumer-grade Visual Redesign fit (Flighty/Notion aesthetic, Dark Mode), mobile ergonomics, DataTable/inline-edit ergonomics, SSR behavior, and total migration effort across the 29 components in [component-inventory.md](./references/component-inventory.md).
+
+---
+
+## Stages 3–4 — Option A (Recommended): PrimeVue 3 → Nuxt UI
+
+If the POC confirms Nuxt UI:
+
+1. **Install `@nuxt/ui`** alongside PrimeVue 3 temporarily so migration stays incremental and shippable.
+2. **Define Design Tokens**: Map the earth-tone palette (`assets/theme/_eg-colors.scss`) and Dark Mode tokens in Tailwind 4 / `app.config.ts`.
+3. **Incremental Component Family Swap** (1 focused batch per PR, referencing [component-inventory.md](./references/component-inventory.md)):
+    - Overlays & navigation: `PrimeDialog` → `UModal`, `PrimeSidebar` → `UDrawer`/`USlideover`, `PrimeOverlayPanel` → `UPopover`, `PrimeMenu` → `UDropdownMenu`, `PrimeToast` → `UToast`, `PrimeConfirmDialog` → composable `UModal`.
+    - Form controls: `PrimeInputText`, `PrimeTextarea`, `PrimeInputNumber`, `PrimeCheckbox`, `PrimeDropdown` / `PrimeAutoComplete` → `USelect` / `USelectMenu`, `PrimeCalendar` → Reka/Nuxt UI date picker (verify local `YYYY-MM-DD` & timezone).
+    - Feedback & misc: `PrimeButton`, `PrimeTag`, `PrimeSkeleton`, `PrimePanel`, `PrimeSelectButton`, `PrimeStepper`, `PrimeImage` → native `<img>`, `PrimeChart` → thin `chart.js` wrapper (or ECharts/SVG for personal stats).
+    - Data tables (last, highest risk): migrate the 7 `PrimeDataTable` views to `UTable` (TanStack Table) or responsive Tailwind list rows where better suited on mobile.
+4. **Cleanup**: Remove `primevue`, `plugins/primevue.ts`, `assets/theme/theme-base/`, and `assets/theme/themes/mytheme/`.
+
+---
+
+## Stages 3–4 — Option B (Fallback): PrimeVue 3 → 4 / 5
 
 Prefer upgrading straight to PrimeVue 5 (using the 14px compat preset initially if needed) or finishing 3→4→5 on one long-lived branch to avoid double manual QA of all DataTables and locales.
 

@@ -1,0 +1,80 @@
+name: Deploy Firestore & Storage rules
+
+# Deploys firestore.rules and storage.rules to production when master changes.
+# Setup guide: docs/deploy-functions.md
+on:
+    push:
+        branches: [master]
+        paths:
+            - 'firestore.rules'
+            - 'storage.rules'
+            - 'firebase.json'
+            - '.github/workflows/deploy-rules.yml'
+    workflow_dispatch:
+
+concurrency:
+    group: deploy-rules
+    cancel-in-progress: false
+
+permissions:
+    contents: read
+
+jobs:
+    deploy:
+        name: Deploy rules to production
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        # Secrets live in this environment, which only allows the `master` branch.
+        environment: production
+        steps:
+            # `secrets.*` can't be used in a job-level `if`, so check here and
+            # let the later steps read the output.
+            - name: Check deploy secret
+              id: secrets
+              env:
+                  GCP_DEPLOY_SA_KEY: ${{ secrets.GCP_DEPLOY_SA_KEY }}
+              run: |
+                  if [ -n "$GCP_DEPLOY_SA_KEY" ]; then
+                      echo "ready=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "ready=false" >> "$GITHUB_OUTPUT"
+                      echo "::warning::GCP_DEPLOY_SA_KEY is not set in the 'production' environment. Skipping deploy. See docs/deploy-functions.md"
+                  fi
+
+            - uses: actions/checkout@v7
+              if: steps.secrets.outputs.ready == 'true'
+
+            - uses: actions/setup-node@v7
+              if: steps.secrets.outputs.ready == 'true'
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - uses: actions/setup-java@v6
+              if: steps.secrets.outputs.ready == 'true'
+              with:
+                  distribution: temurin
+                  java-version: '21'
+
+            - name: Install dependencies
+              if: steps.secrets.outputs.ready == 'true'
+              run: npm ci
+
+            - name: Install Firebase CLI
+              if: steps.secrets.outputs.ready == 'true'
+              run: npm install -g firebase-tools@15.37.0
+
+            # Don't ship rules that fail their own tests.
+            - name: Firestore rules tests
+              if: steps.secrets.outputs.ready == 'true'
+              run: npm run test:rules
+
+            - id: auth
+              if: steps.secrets.outputs.ready == 'true'
+              uses: google-github-actions/auth@v3
+              with:
+                  credentials_json: ${{ secrets.GCP_DEPLOY_SA_KEY }}
+
+            - name: Deploy
+              if: steps.secrets.outputs.ready == 'true'
+              run: firebase deploy --only firestore:rules,storage --project everygram --non-interactive

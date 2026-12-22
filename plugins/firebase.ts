@@ -70,7 +70,13 @@ export default defineNuxtPlugin({
             import.meta.dev && String(config.public.USE_EMULATOR) === 'true';
         const firebaseConfig = {
             apiKey: config.public.FIREBASE_API_KEY as string,
-            authDomain: config.public.FIREBASE_AUTH_DOMAIN as string,
+            authDomain: resolveAuthDomain({
+                configuredAuthDomain: config.public
+                    .FIREBASE_AUTH_DOMAIN as string,
+                currentHostname: process.client
+                    ? window.location.hostname
+                    : undefined,
+            }),
             databaseURL: config.public.FIREBASE_DATABASE_URL as string,
             projectId: config.public.FIREBASE_PROJECT_ID as string,
             storageBucket: config.public.FIREBASE_STORAGE_BUCKET as string,

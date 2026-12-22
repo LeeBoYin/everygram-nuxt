@@ -16,6 +16,7 @@
         "test:rules": "firebase emulators:exec --only firestore --project demo-everygram \"node --test tests/*.test.mjs\"",
         "test:functions": "node scripts/emulators.mjs \"node --test --test-concurrency=1 tests/functions/*.mjs\"",
         "test:e2e:public": "playwright test tests/e2e/public-ssr.spec.ts",
+        "test:e2e:a11y": "playwright test tests/e2e/a11y.spec.ts",
         "test:e2e": "REQUIRE_EMULATOR=true node scripts/emulators.mjs \"npx playwright test\"",
         "emulator": "node scripts/emulators.mjs",
         "dev:emulator": "NUXT_PUBLIC_USE_EMULATOR=true nuxt dev",
@@ -23,11 +24,13 @@
         "deploy-rules": "firebase deploy --only firestore:rules,storage"
     },
     "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
         "@firebase/rules-unit-testing": "^6.0.0",
         "@nuxt/fonts": "^1.2.2",
         "@nuxtjs/i18n": "^10.8.0",
         "@pinia/nuxt": "1.0.2",
         "@playwright/test": "^1.66.0",
+        "@tailwindcss/vite": "^4.3.5",
         "@types/lodash-es": "^4.17.12",
         "@types/papaparse": "^5.5.2",
         "husky": "^9.1.7",
@@ -35,11 +38,16 @@
         "nuxt": "~4.7.1",
         "prettier": "3.10.1",
         "sass": "^1.108.2",
+        "tailwindcss": "^4.3.5",
         "typescript": "^6.0.3",
         "unplugin": "^3.7.0",
         "vue-tsc": "^3.4.2"
     },
     "dependencies": {
+        "@iconify-json/lucide": "^1.2.167",
+        "@iconify-json/material-symbols-light": "^1.2.104",
+        "@netlify/functions": "^7.1.1",
+        "@nuxt/ui": "^4.13.3",
         "@vuelidate/core": "^2.0.3",
         "@vuelidate/validators": "^2.0.4",
         "chart.js": "^4.6.2",
@@ -50,8 +58,6 @@
         "marked": "^18.3.0",
         "papaparse": "^5.7.1",
         "pinia": "^4.0.3",
-        "primeicons": "^7.0.0",
-        "primevue": "^3.53.1",
         "ua-parser-js": "^2.0.10"
     },
     "lint-staged": {

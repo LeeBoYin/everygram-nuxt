@@ -12,30 +12,58 @@ const renderedHtml = computed(() => renderMarkdown(props.content));
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/_eg-colors.scss';
-
 .markdown-content {
+    font-size: 1rem;
+    color: var(--text-color);
     line-height: 2;
     a {
-        color: $eg-c-secondary;
+        color: var(--secondary-color);
         text-decoration: underline;
     }
     a:hover {
-        color: $eg-c-secondary-dark;
+        opacity: 0.8;
     }
     h1,
     h2,
     h3,
     h4 {
-        margin-top: 1rem;
+        margin-top: 1.5rem;
+        font-weight: 600;
+        color: var(--text-color);
         &:first-child {
             margin-top: 0;
         }
     }
+    h2 {
+        font-size: 1.25rem;
+        line-height: 1.75rem;
+    }
+    h3 {
+        font-size: 1.125rem;
+        line-height: 1.75rem;
+    }
+    h4 {
+        font-size: 1rem;
+        line-height: 1.5rem;
+    }
     hr {
         margin: 2.5rem 0;
-        border-style: solid;
-        border-color: $eg-c-gray-400;
+        border: 0;
+        border-top: 1px solid var(--surface-border);
+    }
+    ul,
+    ol {
+        padding-left: 1.5rem;
+        margin: 0.5rem 0;
+    }
+    ul {
+        list-style-type: disc;
+    }
+    ol {
+        list-style-type: decimal;
+    }
+    li + li {
+        margin-top: 0.25rem;
     }
 }
 </style>

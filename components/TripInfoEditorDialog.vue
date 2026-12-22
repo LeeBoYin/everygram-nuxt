@@ -1,12 +1,9 @@
 <template>
-    <PrimeDialog
-        :visible="isOpen"
-        :header="
-            editingTrip ? $t('ACTION_EDIT_TRIP') : $t('ACTION_CREATE_TRIP')
-        "
-        modal
-        class="w-full mx-2 max-w-50rem"
-        @update:visible="
+    <UModal
+        :open="isOpen"
+        :title="editingTrip ? $t('ACTION_EDIT_TRIP') : $t('ACTION_CREATE_TRIP')"
+        :ui="{ content: 'sm:max-w-[50rem]' }"
+        @update:open="
             (value: boolean) => {
                 if (!value) {
                     $emit('cancel');
@@ -15,77 +12,36 @@
             }
         "
     >
-        <template v-if="isOpen" #default>
-            <div class="grid">
+        <template v-if="isOpen" #body>
+            <div class="grid grid-cols-12 gap-4">
                 <!-- primary data: left column -->
-                <div class="col-12 lg:col-5">
-                    <FormField
-                        :label="$t('LABEL_NAME')"
-                        :errors="vuelidate.title.$errors"
-                        required
-                    >
-                        <PrimeInputText
-                            v-model="formState.title"
-                            class="w-full"
-                            :minlength="constants.LIMIT.minNameLength"
-                            :maxlength="constants.LIMIT.maxNameLength"
-                            :autofocus="!editingTrip"
-                            :invalid="vuelidate.title.$error"
-                            @keypress.enter="onSubmit"
-                        />
-                    </FormField>
-                    <FormField
-                        :label="
-                            formState.dateMode === 'multi'
-                                ? $t('LABEL_TRIP_DATES')
-                                : $t('LABEL_TRIP_DATE')
-                        "
-                    >
-                        <PrimeSelectButton
-                            v-model="formState.dateMode"
-                            :options="dateModeOptions"
-                            optionLabel="label"
-                            optionValue="value"
-                            aria-labelledby="Date Mode"
-                            class="mb-2 p-selectbutton--stretch"
-                        />
-                        <PrimeInputGroup v-if="formState.dateMode === 'multi'">
-                            <PrimeCalendar
-                                v-model="formState.startDate"
-                                :dateFormat="constants.DATE_FORMAT"
-                                :placeholder="constants.DATE_PLACEHOLDER"
-                                class="w-7rem"
-                            />
-                            <PrimeInputGroupAddon class="min-w-0 p-1"
-                                >~</PrimeInputGroupAddon
-                            >
-                            <PrimeCalendar
-                                v-model="formState.endDate"
-                                :dateFormat="constants.DATE_FORMAT"
-                                :placeholder="constants.DATE_PLACEHOLDER"
-                                class="w-7rem"
-                            />
-                        </PrimeInputGroup>
-                        <PrimeCalendar
-                            v-else-if="formState.dateMode === 'single'"
-                            v-model="formState.startDate"
-                            :dateFormat="constants.DATE_FORMAT"
-                            :placeholder="constants.DATE_PLACEHOLDER"
-                            class="w-full"
-                        >
-                        </PrimeCalendar>
-                    </FormField>
+                <div class="col-span-12 lg:col-span-5">
+                    <TripTitleAndDateFields
+                        v-model:title="formState.title"
+                        v-model:date-mode="formState.dateMode"
+                        v-model:start-date="formState.startDate"
+                        v-model:end-date="formState.endDate"
+                        :title-errors="vuelidate.title.$errors"
+                        :title-invalid="vuelidate.title.$error"
+                        :autofocus="!editingTrip"
+                        @submit="onSubmit"
+                    />
                 </div>
                 <!-- secondary data: right column -->
-                <div class="col-12 lg:col-7">
+                <div class="col-span-12 lg:col-span-7">
                     <!-- textarea form field for trip description -->
                     <FormField :label="$t('LABEL_DESCRIPTION')">
-                        <PrimeTextarea
+                        <UTextarea
                             v-model="formState.description"
                             class="w-full"
-                            rows="6"
-                            autoResize
-                            :invalid="vuelidate.description.$error"
+                            :rows="6"
+                            autoresize
+                            :highlight="vuelidate.description.$error"
+                            :color="
+                                vuelidate.description.$error
+                                    ? 'error'
+                                    : 'primary'
+                            "
                             :maxlength="
                                 constants.LIMIT.maxTripDescriptionLength
                             "
@@ -100,27 +56,30 @@
             </div>
         </template>
         <template #footer>
-            <PrimeButton
-                :label="$t('ACTION_CANCEL')"
-                text
-                rounded
-                severity="secondary"
-                :disabled="isSaving"
-                @click="
-                    () => {
-                        $emit('cancel');
-                        onCancelEditTrip();
-                    }
-                "
-            />
-            <PrimeButton
-                rounded
-                :label="editingTrip ? $t('ACTION_SAVE') : $t('ACTION_CREATE')"
-                :loading="isSaving"
-                @click="onSubmit()"
-            />
+            <div class="flex justify-end gap-2.5 w-full">
+                <UButton
+                    :label="$t('ACTION_CANCEL')"
+                    variant="ghost"
+                    color="neutral"
+                    :disabled="isSaving"
+                    @click="
+                        () => {
+                            $emit('cancel');
+                            onCancelEditTrip();
+                        }
+                    "
+                />
+                <UButton
+                    color="secondary"
+                    :label="
+                        editingTrip ? $t('ACTION_SAVE') : $t('ACTION_CREATE')
+                    "
+                    :loading="isSaving"
+                    @click="onSubmit()"
+                />
+            </div>
         </template>
-    </PrimeDialog>
+    </UModal>
 </template>
 
 <script setup lang="ts">
@@ -146,19 +105,6 @@ const emit = defineEmits<{
 
 const userTripsStore = useUserTripsStore();
 const { trips } = storeToRefs(userTripsStore);
-const i18n = useI18n();
-const dateModeOptions = computed<{ label: string; value: TripDateMode }[]>(
-    () => [
-        {
-            label: i18n.t('LABEL_ONE_DAY'),
-            value: constants.TRIP_DATE_MODE.single,
-        },
-        {
-            label: i18n.t('LABEL_MULTI_DAY'),
-            value: constants.TRIP_DATE_MODE.multi,
-        },
-    ],
-);
 
 // form state and validation rules
 const initialFormState = {

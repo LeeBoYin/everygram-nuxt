@@ -1,16 +1,17 @@
 <template>
     <div
         :class="[
-            'gear-photo flex align-items-center justify-content-center border-round-md overflow-hidden relative cursor-pointer',
+            'gear-photo flex items-center justify-center rounded-lg overflow-hidden relative cursor-pointer',
             {
-                'gear-photo--empty surface-100 text-color-lightest border-2 border-100 hover:border-dashed hover:border-400':
+                'gear-photo--empty bg-surface-subtle text-color-lightest border border-surface-border hover:border-dashed hover:border-surface-border-strong':
                     !displayImageUrl,
                 'opacity-50': isHovering || isCompressing || isLoading,
                 // show dashed border when hovering on empty gear photo
-                'border-dashed border-400': isHovering && !displayImageUrl,
-                'w-3rem h-3rem': !size || size === 'xs',
-                'w-4rem h-4rem': size === 'sm',
-                'w-6rem h-6rem': size === 'md',
+                'border-dashed border-surface-border-strong':
+                    isHovering && !displayImageUrl,
+                'w-12 h-12': !size || size === 'xs',
+                'w-16 h-16': size === 'sm',
+                'w-24 h-24': size === 'md',
             },
         ]"
     >
@@ -21,9 +22,11 @@
             class="gear-photo__img"
             loading="lazy"
         />
-        <span v-else class="material-symbols-outlined text-2xl">{{
-            gearCategoryIcon
-        }}</span>
+        <UIcon
+            v-else
+            :name="getCategoryIconName(gearCategoryIcon)"
+            class="size-7"
+        />
         <!-- invisible image uploader -->
         <div
             class="gear-photo__image-uploader absolute top-0 left-0 right-0 bottom-0"

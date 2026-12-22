@@ -4,18 +4,17 @@
         :aria-checked="packed"
         tabindex="0"
         :class="[
-            'trip-packing-item-row flex align-items-center gap-3 py-2 px-2 lg:px-3 border-round-md cursor-pointer select-none',
+            'trip-packing-item-row flex items-center gap-4 py-2 cursor-pointer select-none',
             { 'trip-packing-item-row--packed': packed },
         ]"
         @click="emit('toggle')"
         @keydown.enter.prevent="emit('toggle')"
         @keydown.space.prevent="emit('toggle')"
     >
-        <PrimeCheckbox
+        <UCheckbox
             :model-value="packed"
-            binary
             tabindex="-1"
-            class="pointer-events-none flex-shrink-0"
+            class="pointer-events-none shrink-0"
         />
 
         <template v-if="gear">
@@ -23,11 +22,12 @@
                 :gear="gear"
                 size="xs"
                 :clickable="false"
-                class="flex-shrink-0"
+                class="shrink-0"
             />
             <GearNameWithBrand
                 :gear="gear"
                 size="md"
+                hide-description
                 class="flex-1 min-w-0 trip-packing-item-row__content"
             />
         </template>
@@ -41,7 +41,7 @@
 
         <div
             v-if="quantity && quantity > 1"
-            class="trip-packing-item-row__qty flex-shrink-0 text-xs lg:text-sm font-medium surface-100 text-color-light border-round-md px-2 py-1 white-space-nowrap"
+            class="trip-packing-item-row__qty shrink-0 text-sm font-medium bg-surface-subtle text-color-light rounded-md px-1.5 py-0.5 whitespace-nowrap"
         >
             x {{ quantity }}
         </div>
@@ -66,7 +66,7 @@ const emit = defineEmits<{
 
 .trip-packing-item-row {
     min-height: 3.5rem;
-    border-bottom: 1px solid $eg-c-gray-200;
+    border-bottom: 1px solid var(--surface-border);
     transition:
         opacity 0.15s ease,
         background-color 0.15s ease;
@@ -76,21 +76,16 @@ const emit = defineEmits<{
     }
 
     &:hover {
-        background-color: $eg-c-primary-lightest;
+        background-color: var(--surface-hover);
     }
 
     &:focus-visible {
-        outline: 2px solid $eg-c-primary;
+        outline: 2px solid var(--primary-color);
         outline-offset: -2px;
     }
 
     &--packed {
-        opacity: 0.5;
-
-        .gear-name-with-brand__name,
-        .trip-packing-item-row__consumable-name {
-            text-decoration: line-through;
-        }
+        opacity: 0.55;
     }
 }
 </style>

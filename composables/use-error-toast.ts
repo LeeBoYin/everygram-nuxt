@@ -1,12 +1,11 @@
-import { useToast } from 'primevue/usetoast';
 export default function useErrorToast() {
-    const toast = useToast();
+    const { errorToast: showErrorToast, offlineToast } = useAppToast();
     const errorToast = (message: string, error?: any) => {
-        toast.add({
-            severity: 'error',
-            summary: message,
-            life: constants.TOAST_TTL_ERROR,
-        });
+        if (import.meta.client && !navigator.onLine) {
+            offlineToast();
+            return;
+        }
+        showErrorToast(message);
         console.error('Error:', message, error);
     };
     return {

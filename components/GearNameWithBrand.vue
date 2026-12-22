@@ -1,34 +1,31 @@
 <template>
-    <div class="gear-name-with-brand flex flex-column min-w-0 gap-1">
+    <div class="gear-name-with-brand flex flex-col min-w-0 gap-1">
         <!-- brand -->
         <div
             v-if="gear.brand"
-            :class="[
-                'text-color-light',
-                'line-clamp-1', // text-ellipsis doesn't work in data table
-                size === 'lg' ? 'text-xs lg:text-sm' : 'text-xs',
-            ]"
+            class="text-sm text-color-light line-clamp-1 leading-snug"
         >
             {{ formatBrand(gear.brand) }}
         </div>
         <!-- name -->
         <div
-            :class="[
-                'gear-name-with-brand__name',
-                'line-clamp-1',
-                'text-sm lg:text-base',
-            ]"
+            class="gear-name-with-brand__name text-base font-medium text-color group-hover:text-eg-blue-700 dark:group-hover:text-[#9eb2c9] flex items-center gap-2 min-w-0 leading-snug transition-colors"
         >
-            {{ gear.name }}
-            <slot name="extra-info" />
+            <!-- only the name is truncated, so the ellipsis stays before the tags -->
+            <span class="min-w-0 line-clamp-1">{{ gear.name }}</span>
+            <span class="flex shrink-0 items-center gap-2 empty:hidden">
+                <slot name="extra-info" />
+            </span>
         </div>
         <!-- description -->
         <div
-            v-if="gear.description"
-            :class="[
-                'text-color-light line-clamp-2',
-                size === 'lg' ? 'text-xs lg:text-sm' : 'text-xs',
-            ]"
+            v-if="!hideDescription && gear.description"
+            class="text-sm text-color-light leading-relaxed"
+            :class="
+                compactDescription
+                    ? 'line-clamp-1 sm:line-clamp-2'
+                    : 'line-clamp-2'
+            "
         >
             {{ gear.description }}
         </div>
@@ -36,18 +33,11 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
     gear: Gear;
     size?: 'md' | 'lg';
+    hideDescription?: boolean;
+    compactDescription?: boolean;
 }>();
 const { formatBrand } = useLangUtils();
 </script>
-
-<style lang="scss">
-.gear-name-with-brand {
-    // add a gap between name and extra-info
-    &__name > :last-child {
-        margin-left: 0.5rem;
-    }
-}
-</style>

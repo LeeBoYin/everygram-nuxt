@@ -1,3 +1,5 @@
+import type { GoogleSignInResult } from '~/stores/user';
+
 export default function () {
     const userStore = useUserStore();
     const isSigningIn = ref(false);
@@ -5,16 +7,23 @@ export default function () {
 
     return {
         isSigningIn,
-        signInWithGoogle: async () => {
+        signInWithGoogle: async (): Promise<GoogleSignInResult | 'error'> => {
+            isSigningIn.value = true;
+            const timeoutId = setTimeout(() => {
+                isSigningIn.value = false;
+            }, 10000);
+            let result: GoogleSignInResult | 'error' = 'error';
             try {
-                isSigningIn.value = true;
-                setTimeout(() => {
-                    isSigningIn.value = false;
-                }, 10000);
-                await userStore.signInWithGoogle();
+                result = await userStore.signInWithGoogle();
+                return result;
             } catch (error) {
                 errorToast('Failed to sign in with Google', error);
-                throw error;
+                return 'error';
+            } finally {
+                clearTimeout(timeoutId);
+                if (result !== 'redirect') {
+                    isSigningIn.value = false;
+                }
             }
         },
     };

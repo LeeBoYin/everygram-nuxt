@@ -1,16 +1,16 @@
 <template>
-    <div
-        class="gear-used-count-info inline-flex align-items-center gap-1"
-        v-tooltip.bottom="{
-            value: $t('INFO_GEAR_USED_COUNT', { count }, count),
-            class: 'text-xs',
-        }"
+    <UTooltip
+        :text="$t('INFO_GEAR_USED_COUNT', { count }, count)"
+        :content="{ side: 'bottom' }"
     >
-        <span class="gear-used-count-info__icon material-symbols-outlined"
-            >landscape</span
-        >
-        <span>{{ count }}</span>
-    </div>
+        <div class="gear-used-count-info inline-flex items-center gap-1">
+            <UIcon
+                name="i-material-symbols-light-landscape-outline-rounded"
+                class="size-6 text-color-lighter"
+            />
+            <span>{{ count }}</span>
+        </div>
+    </UTooltip>
 </template>
 
 <script lang="ts" setup>
@@ -18,11 +18,3 @@ defineProps<{
     count: number;
 }>();
 </script>
-
-<style lang="scss">
-.gear-used-count-info {
-    &__icon {
-        font-size: 1.5em;
-    }
-}
-</style>

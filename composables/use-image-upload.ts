@@ -1,5 +1,21 @@
-import { useToast } from 'primevue/usetoast';
 import Compressor from 'compressorjs';
+
+let cachedWebpSupport: boolean | null = null;
+const supportsWebpEncoding = (): boolean => {
+    if (cachedWebpSupport !== null) return cachedWebpSupport;
+    if (!import.meta.client) return false;
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1;
+        canvas.height = 1;
+        cachedWebpSupport = canvas
+            .toDataURL('image/webp')
+            .startsWith('data:image/webp');
+    } catch {
+        cachedWebpSupport = false;
+    }
+    return cachedWebpSupport;
+};
 
 export default function (
     options?: PhotoCompressorOptions & {
@@ -19,13 +35,12 @@ export default function (
         openFilePicker,
         onFileChange,
         onRemoveFile,
-    } = useFileUpload({
+    } = useLocalFileUpload({
         onFileSelected: options?.onFileSelected,
         onFileRemoved: options?.onFileRemoved,
     });
     const compressedFile = ref<Blob | null>(null);
     const isCompressing = ref(false);
-    const toast = useToast();
     const i18n = useI18n();
     const { errorToast } = useErrorToast();
 
@@ -43,12 +58,7 @@ export default function (
             selectedFilePath.value,
         );
         if (!isImageSupported) {
-            errorToast('image format is not supported');
-            toast.add({
-                severity: 'error',
-                summary: i18n.t('ERROR_IMAGE_FORMAT_NOT_SUPPORTED'),
-                life: constants.TOAST_TTL,
-            });
+            errorToast(i18n.t('ERROR_IMAGE_FORMAT_NOT_SUPPORTED'));
             return;
         }
         try {
@@ -56,7 +66,12 @@ export default function (
             compressedFile.value = await new Promise<Blob>((resolve) => {
                 new Compressor(file, {
                     ...options,
-                    convertSize: 0, // always convert to jpg
+                    mimeType: supportsWebpEncoding()
+                        ? 'image/webp'
+                        : 'image/jpeg',
+                    convertSize: 0, // always re-encode through canvas to strip EXIF/GPS
+                    checkOrientation: true,
+                    retainExif: false,
                     quality: constants.LIMIT.jpgQuality,
                     success: (result) => {
                         resolve(result);

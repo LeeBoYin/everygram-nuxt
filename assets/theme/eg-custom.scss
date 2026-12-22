@@ -1,17 +1,16 @@
 @import './eg-colors';
-@import '~/assets/theme/themes/mytheme/_variables.scss';
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 
 /* custom CSS properties */
 :root {
-    --app-header-height: 48px;
+    --app-header-height: 56px;
     --app-footer-height: 145px;
     @media (min-width: $lg) {
         --app-header-height: 60px;
         --app-footer-height: 120px;
     }
 
-    --app-background-color: #{$eg-c-background};
+    --app-background-color: var(--surface-ground);
     --max-page-width: 1600px;
     --page-container-padding: 0.75rem;
     @media (min-width: $lg) {
@@ -20,143 +19,291 @@
 }
 
 /* reset & normalize */
-body {
-    font-family: var(--font-family);
-    letter-spacing: 0.5px;
-    margin: 0;
-    background-color: var(--app-background-color);
-    color: $textColor;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-ul,
-ol {
-    margin: 0;
-}
-
-a {
-    text-decoration: none;
-}
-
-img {
-    max-width: 100%;
-}
-
-/* prime components customization */
-
-// data table
-.p-datatable-hide-thead {
-    thead {
-        display: none;
+@layer base {
+    html {
+        background-color: var(--app-background-color);
+        min-height: 100%;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
     }
-    tr:last-child td {
-        border-bottom: 0;
+
+    @supports (font: -apple-system-body) {
+        html {
+            font: -apple-system-body;
+        }
     }
-}
 
-.p-datatable-left-no-padding {
-    th:first-child,
-    td:first-child {
-        padding-left: 0;
+    body {
+        font-family: var(--font-family);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        margin: 0;
+        min-height: 100%;
+        overflow-x: clip;
+        background-color: var(--app-background-color);
+        color: var(--text-color);
+        touch-action: manipulation;
     }
-}
 
-// select button
-.p-selectbutton--stretch {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-}
+    @media (display-mode: standalone) {
+        html,
+        body,
+        *,
+        *::before,
+        *::after {
+            touch-action: pan-x pan-y;
+        }
+    }
 
-// input number
-.p-inputnumber.text-right .p-inputtext {
-    text-align: right !important;
-}
+    /* Prevent accidental text selection & iOS callout on interactive UI chrome */
+    button,
+    [role='button'],
+    header,
+    nav {
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+    }
 
-// tag
-.p-tag-primary-light {
-    background-color: $eg-c-primary-lighter;
-    color: $eg-c-primary-dark;
-}
+    a[href]:not([target='_blank']) {
+        -webkit-touch-callout: none;
+    }
 
-.material-symbols-outlined {
-    font-size: 1.25em;
-}
+    button img,
+    a[href]:not([target='_blank']) img {
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+    }
 
-/* utility class */
-.text-ellipsis {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
+    /* Prevent iOS Safari auto-zoom on form fields (< 16px triggers zoom) */
+    @media (max-width: 1023px) {
+        input:not([type='checkbox']):not([type='radio']),
+        textarea,
+        select {
+            font-size: max(16px, 1rem);
+        }
+    }
 
-.text-danger {
-    color: var(--red-700) !important;
-}
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+        }
+    }
 
-.surface-glass {
-    background: rgba(255, 255, 255, 0.9);
-    backdrop-filter: blur(6px);
-}
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    ul,
+    ol {
+        margin: 0;
+    }
 
-.line-clamp-1 {
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
+    a {
+        text-decoration: none;
+    }
 
-.line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    a[href] {
+        cursor: pointer;
+    }
 
-.whitespace-pre-wrap {
-    white-space: pre-wrap;
-}
-
-.white-space-nowrap {
-    white-space: nowrap;
-}
-
-.cursor-default {
-    cursor: default !important;
-}
-
-.cursor-pointer {
-    cursor: pointer !important;
-}
-
-.user-select-none {
-    user-select: none !important;
-}
-
-.hide-when-empty:empty {
-    display: none !important;
-}
-
-.container {
-    max-width: var(--max-page-width);
-    margin: auto;
-    padding: 0.75rem 1rem;
-    @media (min-width: $lg) {
-        padding-left: 24px;
-        padding-right: 24px;
+    img {
+        max-width: 100%;
     }
 }
 
-.page-container {
-    max-width: var(--max-page-width);
-    min-height: calc(
-        100vh - var(--app-header-height) - var(--app-footer-height)
+/* components & layout customization */
+@layer components {
+    .container {
+        max-width: var(--max-page-width);
+        margin: auto;
+        padding: 0.75rem 1rem;
+        @media (min-width: $lg) {
+            padding-left: 24px;
+            padding-right: 24px;
+        }
+    }
+
+    .page-container {
+        max-width: var(--max-page-width);
+        min-height: calc(100dvh - var(--app-header-height));
+        margin: auto;
+        padding: var(--page-container-padding);
+        padding-bottom: max(
+            1.5rem,
+            calc(
+                var(--page-container-padding) + env(safe-area-inset-bottom, 0px)
+            )
+        );
+        @media (min-width: $lg) {
+            padding-bottom: var(--page-container-padding);
+            min-height: calc(
+                100dvh - var(--app-header-height) - var(--app-footer-height)
+            );
+        }
+    }
+}
+
+/* Keep this outside the layers to override AppHeader's top-0 utility. */
+.page-sticky-header {
+    position: sticky;
+    top: calc(
+        var(--sticky-header-offset, var(--app-header-height)) - var(
+                --app-header-height
+            )
     );
-    margin: auto;
-    padding: var(--page-container-padding);
+    transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (max-width: 1023px) {
+    .page--header-hidden {
+        --sticky-header-offset: 0px;
+    }
+}
+
+/* custom utility classes */
+@layer utilities {
+    .text-danger {
+        color: var(--red-700) !important;
+    }
+
+    .surface-glass {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(6px);
+    }
+
+    .dark .surface-glass {
+        background: rgba(38, 35, 32, 0.88);
+    }
+
+    /* toggled by the v-sticky-near-top directive */
+    [data-sticky-idle] {
+        position: static !important;
+    }
+
+    .hide-when-empty:empty {
+        display: none !important;
+    }
+}
+
+/* Mobile sub-page iOS stacked push/pop transitions (View Transitions API + CSS fallback) */
+@keyframes eg-push-in {
+    from {
+        transform: translate3d(100%, 0, 0);
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes eg-push-under {
+    from {
+        transform: translate3d(0, 0, 0);
+        filter: brightness(1);
+    }
+    to {
+        transform: translate3d(-28%, 0, 0);
+        filter: brightness(0.86);
+    }
+}
+
+@keyframes eg-pop-out {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(100%, 0, 0);
+    }
+}
+
+@keyframes eg-pop-under {
+    from {
+        transform: translate3d(-28%, 0, 0);
+        filter: brightness(0.86);
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+        filter: brightness(1);
+    }
+}
+
+@keyframes eg-pop-in {
+    from {
+        transform: translate3d(-100%, 0, 0);
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+html.eg-vt-push::view-transition-group(root),
+html.eg-vt-pop::view-transition-group(root) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    overflow: clip;
+}
+
+html.eg-vt-push::view-transition-old(root),
+html.eg-vt-push::view-transition-new(root),
+html.eg-vt-pop::view-transition-old(root),
+html.eg-vt-pop::view-transition-new(root) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    animation-fill-mode: both;
+    mix-blend-mode: normal;
+}
+
+html.eg-vt-push::view-transition-old(root) {
+    z-index: 1;
+    animation-name: eg-push-under;
+}
+
+html.eg-vt-push::view-transition-new(root) {
+    z-index: 2;
+    animation-name: eg-push-in;
+    box-shadow:
+        -14px 0 36px rgba(0, 0, 0, 0.18),
+        -2px 0 8px rgba(0, 0, 0, 0.08);
+}
+
+html.dark.eg-vt-push::view-transition-new(root),
+html.dark.eg-vt-pop::view-transition-old(root) {
+    box-shadow:
+        -14px 0 36px rgba(0, 0, 0, 0.55),
+        -1px 0 0 rgba(255, 255, 255, 0.07);
+}
+
+html.eg-vt-pop::view-transition-old(root) {
+    z-index: 2;
+    animation-name: eg-pop-out;
+    box-shadow:
+        -14px 0 36px rgba(0, 0, 0, 0.18),
+        -2px 0 8px rgba(0, 0, 0, 0.08);
+}
+
+html.eg-vt-pop::view-transition-new(root) {
+    z-index: 1;
+    animation-name: eg-pop-under;
+}
+
+/* Fallback for browsers without View Transitions API */
+.eg-push-enter {
+    animation: eg-push-in 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    will-change: transform;
+}
+
+.eg-pop-enter {
+    animation: eg-pop-in 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    will-change: transform;
 }

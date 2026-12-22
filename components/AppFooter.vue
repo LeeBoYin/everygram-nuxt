@@ -1,5 +1,5 @@
 <template>
-    <footer class="app-footer">
+    <footer class="app-footer hidden lg:block">
         <div class="app-footer__hr">
             <div class="app-footer__hr-line"></div>
             <div
@@ -18,75 +18,90 @@
             <div class="app-footer__hr-line"></div>
         </div>
         <div class="app-footer__content">
-            <div class="text-color-light">
-                <small
-                    >Copyright &copy; {{ currentYear }}
-                    {{ $t('APP_NAME') }}</small
-                >
+            <div class="text-base text-color-light">
+                &copy; 2023&ndash;{{ currentYear }} {{ $t('APP_NAME') }}
             </div>
-            <div class="flex flex-column lg:flex-row gap-2 align-items-center">
-                <!-- facebook page -->
-                <NuxtLink
-                    to="https://www.facebook.com/everygram"
-                    target="_blank"
-                    rel="noopener"
-                    :aria-label="$t('PAGE_FACEBOOK_PAGE')"
-                >
-                    <PrimeButton rounded text icon="pi pi-facebook" />
-                </NuxtLink>
-                <!-- instagram -->
-                <NuxtLink
-                    to="https://www.instagram.com/everygram.app/"
-                    target="_blank"
-                    rel="noopener"
-                    :aria-label="$t('PAGE_INSTAGRAM')"
-                >
-                    <PrimeButton rounded text icon="pi pi-instagram" />
-                </NuxtLink>
-                <!-- github page -->
-                <NuxtLink
-                    to="https://github.com/LeeBoYin/everygram-nuxt"
-                    target="_blank"
-                    rel="noopener"
-                    :aria-label="$t('PAGE_GITHUB')"
-                >
-                    <PrimeButton rounded text icon="pi pi-github" />
-                </NuxtLink>
-                <!-- release notes -->
-                <NuxtLink
-                    to="/release-notes"
-                    :aria-label="$t('PAGE_RELEASE_NOTES')"
-                >
-                    <PrimeButton rounded text size="small">
-                        {{ $t('PAGE_RELEASE_NOTES') }}
-                    </PrimeButton>
-                </NuxtLink>
-                <!-- privacy -->
-                <NuxtLink
-                    :to="`/privacy/${$i18n.locale}`"
-                    :aria-label="$t('PAGE_PRIVACY_POLICY')"
-                >
-                    <PrimeButton rounded text size="small">
-                        {{ $t('PAGE_PRIVACY_POLICY') }}
-                    </PrimeButton>
-                </NuxtLink>
-                <!-- feedback form -->
-                <NuxtLink
-                    to="https://docs.google.com/forms/d/e/1FAIpQLSdYyYfy1i7yfBjf-KrqlpD97UVxxtMrAqEyBlRoqWb3INEgeg/viewform"
-                    target="_blank"
-                    rel="noopener"
-                    @click="
-                        () =>
-                            analyticsUtils.log(
-                                constants.ANALYTICS_EVENTS
-                                    .CLICK_FEEDBACK_BUTTON,
-                            )
-                    "
-                >
-                    <PrimeButton rounded text size="small">
-                        {{ $t('ACTION_FEEDBACK') }}
-                    </PrimeButton>
-                </NuxtLink>
+            <div class="flex flex-col md:flex-row flex-wrap gap-2 items-center">
+                <div class="flex items-center justify-center gap-2">
+                    <!-- facebook page -->
+                    <NuxtLink
+                        to="https://www.facebook.com/everygram"
+                        target="_blank"
+                        rel="noopener"
+                        :aria-label="$t('PAGE_FACEBOOK_PAGE')"
+                    >
+                        <UButton
+                            variant="ghost"
+                            size="lg"
+                            class="rounded-full"
+                            square
+                            icon="i-lucide-facebook"
+                            :aria-label="$t('PAGE_FACEBOOK_PAGE')"
+                        />
+                    </NuxtLink>
+                    <!-- instagram -->
+                    <NuxtLink
+                        to="https://www.instagram.com/everygram.app/"
+                        target="_blank"
+                        rel="noopener"
+                        :aria-label="$t('PAGE_INSTAGRAM')"
+                    >
+                        <UButton
+                            variant="ghost"
+                            size="lg"
+                            class="rounded-full"
+                            square
+                            icon="i-lucide-instagram"
+                            :aria-label="$t('PAGE_INSTAGRAM')"
+                        />
+                    </NuxtLink>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-1">
+                    <!-- release notes -->
+                    <NuxtLink
+                        to="/release-notes"
+                        :aria-label="$t('PAGE_RELEASE_NOTES')"
+                    >
+                        <UButton variant="ghost" class="rounded-lg">
+                            {{ $t('PAGE_RELEASE_NOTES') }}
+                        </UButton>
+                    </NuxtLink>
+                    <!-- privacy -->
+                    <NuxtLink
+                        to="/privacy"
+                        :aria-label="$t('PAGE_PRIVACY_POLICY')"
+                    >
+                        <UButton variant="ghost" class="rounded-lg">
+                            {{ $t('PAGE_PRIVACY_POLICY') }}
+                        </UButton>
+                    </NuxtLink>
+                    <!-- terms -->
+                    <NuxtLink
+                        to="/terms"
+                        :aria-label="$t('PAGE_TERMS_OF_SERVICE')"
+                    >
+                        <UButton variant="ghost" class="rounded-lg">
+                            {{ $t('PAGE_TERMS_OF_SERVICE') }}
+                        </UButton>
+                    </NuxtLink>
+                    <!-- feedback form -->
+                    <NuxtLink
+                        to="https://docs.google.com/forms/d/e/1FAIpQLSdYyYfy1i7yfBjf-KrqlpD97UVxxtMrAqEyBlRoqWb3INEgeg/viewform"
+                        target="_blank"
+                        rel="noopener"
+                        @click="
+                            () =>
+                                analyticsUtils.log(
+                                    constants.ANALYTICS_EVENTS
+                                        .CLICK_FEEDBACK_BUTTON,
+                                )
+                        "
+                    >
+                        <UButton variant="ghost" class="rounded-lg">
+                            {{ $t('ACTION_FEEDBACK') }}
+                        </UButton>
+                    </NuxtLink>
+                </div>
             </div>
         </div>
     </footer>
@@ -103,11 +118,11 @@ const onClickBrandIcon = () => {
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/themes/mytheme/_variables.scss';
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_eg-colors.scss';
+@import '~/assets/theme/_breakpoints.scss';
 
 .app-footer {
-    height: var(--app-footer-height);
+    min-height: var(--app-footer-height);
     &__hr {
         display: grid;
         grid-template-columns: 1fr auto 1fr;
@@ -157,11 +172,11 @@ const onClickBrandIcon = () => {
         padding: 12px 20px 20px;
     }
 
-    @media (min-width: $lg) {
+    @media (min-width: $md) {
         &__content {
             flex-direction: row;
             justify-content: space-between;
-            gap: 0;
+            gap: 16px;
             padding: 20px 40px;
         }
     }

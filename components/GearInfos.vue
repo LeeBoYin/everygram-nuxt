@@ -1,9 +1,15 @@
 <template>
-    <div
-        class="gear-infos flex align-items-center justify-content-between gap-2"
-    >
+    <div class="gear-infos flex items-center gap-1.5 tabular-nums">
         <template v-for="(infoComponent, index) in infoComponents" :key="index">
-            <VerticalSeparatorLine v-if="index > 0" />
+            <span
+                v-if="
+                    index > 0 &&
+                    infoComponents[index - 1]?.key !== 'category-avatar'
+                "
+                class="text-color-lightest select-none"
+                aria-hidden="true"
+                >·</span
+            >
             <component
                 :is="infoComponent['component']"
                 v-bind="infoComponent['props']"
@@ -36,12 +42,11 @@ type GearInfo =
 const props = defineProps<{
     gear: Gear;
     infos: GearInfo[];
+    usedCount?: number;
 }>();
 
 const { formatPrice } = useLangUtils();
 const { isLargeScreen } = useDeviceMeta();
-const userTripsStore = useUserTripsStore();
-const { trips } = storeToRefs(userTripsStore);
 
 function getInfoComponent(
     gear: Gear,
@@ -79,7 +84,7 @@ function getInfoComponent(
                       component: InlineText,
                       props: {
                           text: formattedPrice,
-                          class: isLargeScreen.value ? 'text-sm' : 'text-xs',
+                          class: 'text-sm',
                       },
                   }
                 : null;
@@ -89,7 +94,7 @@ function getInfoComponent(
                       component: InlineText,
                       props: {
                           text: gear.acquiredDate,
-                          class: isLargeScreen.value ? 'text-sm' : 'text-xs',
+                          class: 'text-sm',
                       },
                   }
                 : null;
@@ -99,17 +104,16 @@ function getInfoComponent(
                       component: GearAgeInfo,
                       props: {
                           date: gear.acquiredDate,
-                          class: isLargeScreen.value ? 'text-sm' : 'text-xs',
+                          class: 'text-sm',
                       },
                   }
                 : null;
         case 'usedCount':
-            const usedCount = dataUtils.getGearUsedCount(gear, trips.value);
             return {
                 component: GearUsedCountInfo,
                 props: {
-                    count: usedCount,
-                    class: isLargeScreen.value ? 'text-sm' : 'text-xs',
+                    count: props.usedCount ?? 0,
+                    class: 'text-sm',
                 },
             };
 
@@ -131,7 +135,10 @@ function getInfoComponent(
 
 const infoComponents = computed(() => {
     return props.infos
-        .map((info) => getInfoComponent(props.gear, info))
+        .map((info) => {
+            const comp = getInfoComponent(props.gear, info);
+            return comp ? { ...comp, key: info } : null;
+        })
         .filter((infoComponent) => infoComponent !== null);
 });
 </script>

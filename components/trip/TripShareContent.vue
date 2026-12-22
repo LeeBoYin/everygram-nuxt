@@ -1,6 +1,6 @@
 <template>
-    <div class="flex flex-column gap-3">
-        <h3 class="py-2">
+    <div class="flex flex-col gap-4">
+        <h3 class="text-lg font-semibold text-color">
             {{
                 trip.isPublished
                     ? $t('INFO_SHARE_THIS_TRIP_BY_THIS_LINK')
@@ -8,38 +8,52 @@
             }}
         </h3>
         <template v-if="trip.isPublished">
-            <PrimeInputGroup>
-                <PrimeInputText
-                    :value="tripShareLink"
-                    readonly
-                    class="w-full"
-                ></PrimeInputText>
-                <PrimeButton :icon="copyIcon" @click="onCopyLink" />
-            </PrimeInputGroup>
-            <div class="flex flex-column lg:flex-row-reverse gap-2">
-                <PrimeButton
-                    rounded
-                    :label="$t('ACTION_VIEW_SHARED_TRIP_PAGE')"
-                    class="w-full"
-                    @click="() => onViewSharedTrip()"
+            <UFieldGroup size="lg" class="w-full">
+                <UInput :model-value="tripShareLink" readonly class="w-full" />
+                <UButton
+                    color="neutral"
+                    variant="outline"
+                    :icon="copyIcon"
+                    square
+                    class="shrink-0"
+                    aria-label="Copy share link"
+                    @click="onCopyLink"
                 />
-                <PrimeButton
-                    rounded
+            </UFieldGroup>
+            <div class="flex flex-col lg:flex-row-reverse gap-2.5">
+                <UButton
+                    :to="
+                        isPublishing || isUnpublishing
+                            ? undefined
+                            : `/trip-share/${trip.id}`
+                    "
+                    color="secondary"
+                    :loading="isPublishing"
+                    :disabled="isPublishing || isUnpublishing"
+                    :label="$t('ACTION_VIEW_SHARED_TRIP_PAGE')"
+                    class="w-full justify-center"
+                />
+                <UButton
+                    color="neutral"
+                    variant="outline"
+                    :loading="isUnpublishing"
+                    :disabled="isPublishing || isUnpublishing"
                     :label="$t('ACTION_UNPUBLISH')"
-                    class="w-full"
-                    outlined
+                    class="w-full justify-center"
                     @click="() => unpublishTrip(trip)"
                 />
             </div>
         </template>
         <template v-else>
-            <p>
+            <p class="text-base text-color-light leading-relaxed">
                 {{ $t('INFO_PUBLISH_TO_WEB_DESC') }}
             </p>
-            <PrimeButton
-                rounded
+            <UButton
+                color="secondary"
+                :loading="isPublishing"
+                :disabled="isPublishing"
                 :label="$t('ACTION_PUBLISH')"
-                class="w-full"
+                class="w-full justify-center"
                 @click="() => publishTrip(trip)"
             />
         </template>
@@ -51,25 +65,28 @@ const props = defineProps<{
     trip: Trip;
 }>();
 
-const copyIcon = ref('pi pi-copy');
+const copyIcon = ref('i-material-symbols-light-content-copy-outline-rounded');
 
 const tripShareLink = computed(() => {
-    return `${window.location.origin}/trip-share/${props.trip.id}`;
+    const origin = import.meta.client ? window.location.origin : '';
+    return `${origin}/trip-share/${props.trip.id}`;
 });
 
-const { publishTrip, unpublishTrip } = useShareTrip();
+const { publishTrip, unpublishTrip, isPublishingTrip, isUnpublishingTrip } =
+    useShareTrip();
+
+const isPublishing = computed(() => isPublishingTrip(props.trip.id));
+const isUnpublishing = computed(() => isUnpublishingTrip(props.trip.id));
 
 const onCopyLink = () => {
     utils.copyToClipboard(tripShareLink.value);
-    copyIcon.value = 'pi pi-check';
+    copyIcon.value = 'i-material-symbols-light-check-rounded';
     setTimeout(() => {
-        copyIcon.value = 'pi pi-copy';
+        copyIcon.value =
+            'i-material-symbols-light-content-copy-outline-rounded';
     }, 1000);
     analyticsUtils.log(constants.ANALYTICS_EVENTS.COPY_SHARE_TRIP_LINK, {
         trip_id: props.trip.id,
     });
-};
-const onViewSharedTrip = () => {
-    window.open(tripShareLink.value, '_blank');
 };
 </script>

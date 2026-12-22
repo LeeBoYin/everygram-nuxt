@@ -1,231 +1,171 @@
 <!-- a page to list all gear the user has -->
 <template>
-    <PageLoading v-if="isFetchingGears" />
-    <div
-        v-else-if="visibleGears.length"
-        class="flex flex-column gap-2 lg:gap-3"
-    >
-        <!-- header -->
-        <div class="grid align-items-center">
-            <!-- left -->
-            <div :class="sidebarClass">
+    <GearListSkeleton v-if="isFetchingGears" />
+    <div v-else-if="visibleGears.length" class="flex flex-col gap-4 lg:gap-6">
+        <!-- mobile header actions & subtitle -->
+        <UserPageMobileHeader>
+            <template #subtitle>
                 <GearNum
                     :num="displayGears.length"
                     :lang-key="
                         isFiltered ? 'INFO_GEAR_NUM_FILTERED' : undefined
                     "
-                    class="px-4"
+                    class="text-sm tabular-nums"
                 />
-            </div>
-            <!-- right -->
-            <div :class="mainClass">
-                <div
-                    :class="[
-                        'flex flex-column gap-3',
-                        'md:flex-row-reverse md:justify-content-between md:align-items-center',
-                    ]"
-                >
-                    <div
-                        class="flex justify-content-between align-items-center"
-                    >
-                        <GearNum
-                            :num="displayGears.length"
-                            :lang-key="
-                                isFiltered
-                                    ? 'INFO_GEAR_NUM_FILTERED'
-                                    : undefined
-                            "
-                            class="md:hidden"
-                        />
-                        <div class="flex align-items-center gap-2">
-                            <!-- view archive -->
-                            <NuxtLink to="/archived-gears">
-                                <PrimeButton
-                                    severity="secondary"
-                                    rounded
-                                    :text="isLargeScreen"
-                                    :outlined="!isLargeScreen"
-                                    :label="
-                                        isLargeScreen
-                                            ? $t('ACTION_VIEW_ARCHIVES')
-                                            : ''
-                                    "
-                                    icon="pi pi-box"
-                                />
-                            </NuxtLink>
-                            <!-- import gears -->
-                            <ImportGearsButton
-                                :type="isLargeScreen ? 'text' : 'icon'"
-                            />
-                            <!-- create gear -->
-                            <PrimeButton
-                                severity="secondary"
-                                rounded
-                                :label="
-                                    isLargeScreen
-                                        ? $t('ACTION_CREATE_GEAR')
-                                        : $t('ACTION_CREATE')
-                                "
-                                icon="pi pi-plus"
-                                @click="() => onCreateGear()"
-                            />
-                        </div>
-                    </div>
-                    <SearchTextInput
-                        v-model="filterValue"
-                        :placeholder="$t('ACTION_SEARCH_GEARS')"
-                        class="flex-1 md:flex-none surface-200 border-none"
+            </template>
+            <template #actions>
+                <UButton
+                    :color="isMobileSearchActive ? 'primary' : 'neutral'"
+                    :variant="isMobileSearchActive ? 'soft' : 'ghost'"
+                    size="lg"
+                    square
+                    icon="i-material-symbols-light-search-rounded"
+                    :aria-label="$t('ACTION_SEARCH_GEARS')"
+                    :aria-expanded="isMobileSearchActive"
+                    @click="toggleMobileSearch"
+                />
+                <NuxtLink to="/archived-gears">
+                    <UButton
+                        color="neutral"
+                        variant="ghost"
+                        size="lg"
+                        square
+                        icon="i-material-symbols-light-inventory-2-outline-rounded"
+                        :aria-label="$t('ACTION_VIEW_ARCHIVES')"
                     />
-                </div>
-            </div>
+                </NuxtLink>
+                <ImportGearsButton
+                    @import-csv="isImportDialogOpen = true"
+                    type="icon"
+                    variant="ghost"
+                    size="lg"
+                />
+                <UButton
+                    color="secondary"
+                    size="lg"
+                    square
+                    class="rounded-full"
+                    icon="i-material-symbols-light-add-rounded"
+                    :aria-label="$t('ACTION_CREATE_GEAR')"
+                    @click="() => onCreateGear()"
+                />
+            </template>
+        </UserPageMobileHeader>
+
+        <!-- mobile focused search bar (pinned at very top, covers AppHeader) -->
+        <div
+            v-if="isMobileSearchActive"
+            ref="mobileSearchWrapRef"
+            class="lg:hidden fixed top-0 left-0 right-0 z-[1200] bg-surface-ground px-4 flex items-center gap-2"
+            style="height: var(--app-header-height)"
+        >
+            <SearchTextInput
+                v-model="filterValue"
+                size="large"
+                :placeholder="$t('ACTION_SEARCH_GEARS')"
+                class="flex-1 min-w-0"
+            />
+            <UButton
+                color="neutral"
+                variant="outline"
+                size="lg"
+                square
+                icon="i-material-symbols-light-close-rounded"
+                :aria-label="$t('ACTION_CANCEL')"
+                class="shrink-0 bg-surface-card"
+                @click="closeMobileSearch"
+            />
         </div>
-        <!-- body -->
-        <EmptyState
-            v-if="isFiltered && !displayGears.length"
-            :title="$t('INFO_NO_GEARS_FOUND')"
-            image-src="/image/empty-gear.jpg"
-        />
-        <div v-else class="grid">
-            <!-- sidebar -->
-            <div :class="sidebarClass">
-                <div
-                    class="flex flex-column gap-1 align-items-start sticky z-1"
-                    style="top: var(--app-header-height)"
+
+        <GearLibraryToolbar
+            v-model="filterValue"
+            :count="displayGears.length"
+            :is-filtered="isFiltered"
+        >
+            <!-- view archive -->
+            <NuxtLink to="/archived-gears">
+                <UButton
+                    color="neutral"
+                    :variant="isLargeScreen ? 'ghost' : 'outline'"
+                    size="lg"
+                    icon="i-material-symbols-light-inventory-2-outline-rounded"
+                    :square="!isLargeScreen"
+                    :label="
+                        isLargeScreen ? $t('ACTION_VIEW_ARCHIVES') : undefined
+                    "
+                />
+            </NuxtLink>
+            <!-- import gears -->
+            <ImportGearsButton
+                @import-csv="isImportDialogOpen = true"
+                :type="isLargeScreen ? 'text' : 'icon'"
+            />
+            <!-- create gear (Primary CTA: Sky Blue) -->
+            <UButton
+                color="secondary"
+                size="lg"
+                icon="i-material-symbols-light-add-rounded"
+                :label="
+                    isLargeScreen
+                        ? $t('ACTION_CREATE_GEAR')
+                        : $t('ACTION_CREATE')
+                "
+                @click="() => onCreateGear()"
+            />
+        </GearLibraryToolbar>
+        <GearLibrarySections
+            :categories="displayGearCategories"
+            :groups="gearsGroupByCategory"
+            :is-filtered="isFiltered"
+            :is-mobile-search-active="isMobileSearchActive"
+            :usage-counts="usageCounts"
+            sticky-toolbar
+            @gear-edit="onEditGear"
+            @gear-archive="onArchiveGear"
+            @gear-delete="confirmDeleteGear"
+            @create="onCreateGear({ category: $event })"
+        >
+            <template #before-categories>
+                <TapePanel
+                    v-if="
+                        !isFiltered &&
+                        (anniversaryGearList.length > 0 ||
+                            upcomingAnniversaryGears.length > 0)
+                    "
                 >
-                    <PrimeButton
-                        v-for="category in displayGearCategories"
-                        :key="category"
-                        :label="`${gearCategoryToLabel(category)} (${gearsGroupByCategory[category]?.length || 0})`"
-                        text
-                        size="small"
-                        :class="[
-                            'py-2 text-color text-left w-full',
-                            { 'opacity-50': !gearsGroupByCategory[category] },
-                        ]"
-                        @click="scrollToCategory(category)"
-                    >
-                        <template #icon>
-                            <GearCategoryAvatar
-                                :category="category"
-                                size="medium"
-                                class="mr-3 flex-none"
-                            />
-                        </template>
-                    </PrimeButton>
-                </div>
-            </div>
-            <!-- main -->
-            <div :class="mainClass">
-                <div class="flex flex-column gap-4">
-                    <TapePanel
-                        v-if="
-                            !isFiltered &&
-                            (anniversaryGearList.length > 0 ||
-                                upcomingAnniversaryGears.length > 0)
-                        "
-                    >
-                        <AnniversaryGearList
-                            @gear-clicked="scrollGearCardIntoView"
-                        />
-                    </TapePanel>
-                    <div
-                        v-for="category in displayGearCategories"
-                        :id="`category-section-${category}`"
-                        :key="category"
-                        class="flex flex-column gap-3"
-                        style="scroll-margin-top: var(--app-header-height)"
-                    >
-                        <CategoryHeader
-                            :class="{
-                                'opacity-50': !gearsGroupByCategory[category],
-                            }"
-                            :category="category"
-                            class="py-2"
-                            sticky
-                            sticky-theme="app-background"
-                        >
-                            <template #actions>
-                                <ActionButtonsGroup
-                                    text
-                                    type="icon"
-                                    size="small"
-                                    :actions="[
-                                        {
-                                            icon: 'pi pi-plus',
-                                            label: $t('ACTION_CREATE_GEAR'),
-                                            onClick: () =>
-                                                onCreateGear({ category }),
-                                        },
-                                    ]"
-                                />
-                            </template>
-                        </CategoryHeader>
-                        <GearCardList
-                            v-if="gearsGroupByCategory[category]"
-                            class="pb-2"
-                            :gears="
-                                dataUtils.getWeightSortedItems(
-                                    gearsGroupByCategory[category],
-                                )
-                            "
-                        >
-                            <!-- pb-2 for avoiding card shadow from leaking -->
-                            <template #gear-card="{ gear }">
-                                <GearCardHorizontal
-                                    :id="`gear-card-${gear.id}`"
-                                    :gear="gear"
-                                    :action-items="[
-                                        'edit',
-                                        'archive',
-                                        'delete',
-                                    ]"
-                                    photoClickable
-                                    @gear-edit="onEditGear"
-                                    @gear-archive="onArchiveGear"
-                                    @gear-delete="confirmDeleteGear"
-                                >
-                                    <template #info-left>
-                                        <GearInfos
-                                            :gear="gear"
-                                            :infos="['weight']"
-                                        />
-                                    </template>
-                                    <template #info-right>
-                                        <GearInfos
-                                            :gear="gear"
-                                            :infos="[
-                                                'usedCount',
-                                                'price',
-                                                'age',
-                                            ]"
-                                            class="text-color-lighter"
-                                        />
-                                    </template>
-                                </GearCardHorizontal>
-                            </template>
-                        </GearCardList>
-                    </div>
-                </div>
-            </div>
-        </div>
+                    <AnniversaryGearList
+                        :anniversary-gear-list="anniversaryGearList"
+                        :upcoming-anniversary-gears="upcomingAnniversaryGears"
+                        @gear-clicked="scrollGearCardIntoView"
+                    />
+                </TapePanel>
+            </template>
+        </GearLibrarySections>
     </div>
     <EmptyState
         v-else
         :title="$t('INFO_NO_USER_GEARS')"
         :description="$t('INFO_NO_USER_GEARS_DESC')"
-        image-src="/image/empty-gear.jpg"
+        image-src="/image/empty-gear.png"
     >
         <template #actions>
-            <PrimeButton
-                severity="secondary"
-                rounded
+            <UButton
+                color="secondary"
+                icon="i-material-symbols-light-add-rounded"
+                class="rounded-lg"
                 :label="$t('ACTION_CREATE_GEAR')"
-                icon="pi pi-plus"
                 @click="() => onCreateGear()"
             />
-            <ImportGearsButton type="text" />
+            <ImportGearsButton
+                @import-csv="isImportDialogOpen = true"
+                type="text"
+            />
         </template>
     </EmptyState>
+    <ImportGearsDialog
+        :is-open="isImportDialogOpen"
+        @close="isImportDialogOpen = false"
+    />
     <GearEditorDialog />
     <GearArchiveDialog />
 </template>
@@ -236,7 +176,8 @@ definePageMeta({
     layout: 'user-page',
 });
 
-const { gearCategoryToLabel } = useLangUtils();
+const isImportDialogOpen = ref(false);
+const usageCounts = useGearUsageCounts();
 const { isLargeScreen } = useDeviceMeta();
 const i18n = useI18n();
 
@@ -265,19 +206,6 @@ onMounted(() => {
 });
 
 // for scroll into view
-const scrollToCategory = (category: string) => {
-    const sectionElement = document.getElementById(
-        `category-section-${category}`,
-    );
-    if (!sectionElement) {
-        return;
-    }
-    sectionElement.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-    });
-};
-
 const scrollGearCardIntoView = (gear: Gear) => {
     const gearCardElement = document.getElementById(`gear-card-${gear.id}`);
     if (!gearCardElement) {
@@ -289,8 +217,26 @@ const scrollGearCardIntoView = (gear: Gear) => {
     });
 };
 
-const sidebarClass = 'hidden md:block md:col-3 lg:col-2';
-const mainClass = 'col-12 md:col-9 lg:col-10';
+const isMobileSearchOpen = ref(false);
+const mobileSearchWrapRef = ref<HTMLElement | null>(null);
+const isMobileSearchActive = computed(
+    () => isMobileSearchOpen.value || !!filterValue.value,
+);
+
+const toggleMobileSearch = async () => {
+    if (isMobileSearchActive.value) {
+        closeMobileSearch();
+        return;
+    }
+    isMobileSearchOpen.value = true;
+    await nextTick();
+    mobileSearchWrapRef.value?.querySelector('input')?.focus();
+};
+
+const closeMobileSearch = () => {
+    filterValue.value = '';
+    isMobileSearchOpen.value = false;
+};
 
 useHead({
     title: i18n.t('PAGE_GEARS'),

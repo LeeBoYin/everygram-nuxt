@@ -1,13 +1,33 @@
 <!-- A dedicated packing checklist page for a trip -->
 <template>
-    <div v-if="trip" class="trip-packing-page flex flex-column gap-4">
+    <SubPageAppHeader v-if="trip">
+        <template #navigation>
+            <div
+                :class="[
+                    'text-base font-semibold text-color truncate px-1 transition-all duration-200',
+                    isPastTitle
+                        ? 'opacity-100 translate-y-0'
+                        : 'opacity-0 translate-y-1 pointer-events-none',
+                ]"
+                :aria-hidden="!isPastTitle"
+            >
+                {{ trip.title }}
+            </div>
+        </template>
+    </SubPageAppHeader>
+    <div v-if="trip" class="trip-packing-page flex flex-col gap-6">
         <!-- header -->
-        <div class="flex flex-column gap-1 pt-2">
-            <div class="flex align-items-center gap-2 text-color-light text-sm">
-                <span class="material-symbols-outlined">checklist</span>
+        <div class="flex flex-col gap-1.5 pt-2">
+            <div class="flex items-center gap-1.5 text-color-light text-sm">
+                <UIcon
+                    name="i-material-symbols-light-checklist-rounded"
+                    class="size-4 shrink-0"
+                />
                 <span>{{ $t('LABEL_PACKING_CHECKLIST') }}</span>
             </div>
-            <h1 class="text-2xl lg:text-3xl">{{ trip.title }}</h1>
+            <h1 ref="titleRef" class="text-2xl font-semibold text-color">
+                {{ trip.title }}
+            </h1>
             <TripDate :trip="trip" class="mt-1" />
         </div>
 
@@ -16,14 +36,13 @@
             v-if="summary.isEmpty"
             :title="$t('INFO_PACKING_EMPTY_TITLE')"
             :description="$t('INFO_PACKING_EMPTY_DESC')"
-            image-src="/image/illustration/illu-camping.svg"
+            image-src="/image/empty-camping.png"
         >
             <template #actions>
                 <NuxtLink :to="`/trip/${trip.id}`">
-                    <PrimeButton
+                    <UButton
                         :label="$t('ACTION_BACK_TO_TRIP')"
-                        rounded
-                        severity="secondary"
+                        color="secondary"
                     />
                 </NuxtLink>
             </template>
@@ -32,22 +51,23 @@
         <template v-else>
             <!-- sticky progress & filter bar -->
             <div
-                class="trip-packing-page__toolbar surface-glass sticky z-2 p-3 lg:border-round-md border-bottom-1 lg:border-1 border-200 flex flex-column gap-3"
+                class="trip-packing-page__toolbar surface-glass sticky z-20 p-3 lg:p-4 rounded-xl flex flex-col gap-4"
             >
                 <!-- progress row -->
-                <div class="flex flex-column gap-2">
-                    <div
-                        class="flex align-items-center justify-content-between gap-2"
-                    >
-                        <div class="flex align-items-center gap-2">
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
                             <span
                                 v-if="summary.isComplete"
-                                class="flex align-items-center gap-1 font-bold text-green-600"
+                                class="flex items-center gap-1.5 font-semibold text-success"
                             >
-                                <i class="pi pi-check-circle" />
+                                <UIcon
+                                    name="i-material-symbols-light-check-circle-outline-rounded"
+                                    class="size-6 shrink-0"
+                                />
                                 {{ $t('INFO_PACKING_ALL_PACKED') }}
                             </span>
-                            <span v-else class="font-bold">
+                            <span v-else class="font-semibold text-color">
                                 {{
                                     $t(
                                         'INFO_PACKING_REMAINING',
@@ -58,7 +78,7 @@
                             </span>
                         </div>
                         <span
-                            class="text-sm text-color-light white-space-nowrap"
+                            class="text-sm text-color-light tabular-nums whitespace-nowrap"
                         >
                             {{ summary.packedCount }} /
                             {{ summary.totalCount }} ({{ summary.percentage }}%)
@@ -85,25 +105,20 @@
                 </div>
 
                 <!-- controls row -->
-                <div
-                    class="flex align-items-center justify-content-between gap-2 flex-wrap"
-                >
-                    <PrimeSelectButton
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <SegmentedSelect
                         v-model="filterMode"
                         :options="filterOptions"
-                        option-label="label"
-                        option-value="value"
-                        :allow-empty="false"
-                        class="trip-packing-page__filter"
+                        compact-mobile
                     />
-                    <PrimeButton
+                    <UButton
                         v-if="summary.packedCount > 0"
                         :label="$t('ACTION_RESET_PACKING')"
-                        icon="pi pi-refresh"
-                        severity="secondary"
-                        text
-                        rounded
-                        size="small"
+                        color="neutral"
+                        variant="ghost"
+                        size="sm"
+                        class="lg:h-10 lg:px-3.5 lg:text-base"
+                        icon="i-material-symbols-light-refresh-rounded"
                         @click="confirmResetAll"
                     />
                 </div>
@@ -111,61 +126,61 @@
 
             <!-- completion banner when all items are packed -->
             <div
-                v-if="summary.isComplete"
-                class="trip-packing-page__complete-card bg-white lg:border-round-md p-4 flex flex-column align-items-center text-center gap-3 border-1 border-green-200"
+                v-if="showUnpackedOnly && summary.isComplete"
+                class="trip-packing-page__complete-card bg-surface-card rounded-xl p-4 lg:p-6 flex flex-col items-center text-center gap-4"
             >
-                <i class="pi pi-check-circle text-green-600 text-4xl" />
-                <div class="flex flex-column gap-1">
-                    <div class="font-bold text-lg">
+                <UIcon
+                    name="i-material-symbols-light-check-circle-outline-rounded"
+                    class="size-10 text-success"
+                />
+                <div class="flex flex-col gap-1">
+                    <div class="font-semibold text-lg text-color">
                         {{ $t('INFO_PACKING_COMPLETED_TITLE') }}
                     </div>
                     <div class="text-sm text-color-light">
                         {{ $t('INFO_PACKING_COMPLETED_DESC') }}
                     </div>
                 </div>
-                <div class="flex gap-2 flex-wrap justify-content-center">
-                    <PrimeButton
+                <div class="flex gap-2.5 flex-wrap justify-center">
+                    <UButton
                         v-if="showUnpackedOnly"
                         :label="$t('ACTION_SHOW_ALL_ITEMS')"
-                        severity="secondary"
-                        outlined
-                        rounded
-                        size="small"
+                        color="neutral"
+                        variant="outline"
                         @click="filterMode = 'all'"
                     />
                     <NuxtLink :to="`/trip/${trip.id}`">
-                        <PrimeButton
+                        <UButton
                             :label="$t('ACTION_BACK_TO_TRIP')"
-                            severity="secondary"
-                            rounded
-                            size="small"
+                            color="secondary"
                         />
                     </NuxtLink>
                 </div>
             </div>
 
             <!-- checklist sections -->
-            <TripPackingGearSection
-                :title="$t('LABEL_BASE')"
+            <TripPackingSection
+                :title="$t('LABEL_GEARS')"
                 section="gears"
-                :gears="gearsInTrip"
+                :items="gearsInTrip"
                 :is-packed="isPacked"
                 :show-unpacked-only="showUnpackedOnly"
                 @toggle="toggleItem"
             />
 
-            <TripPackingConsumableSection
+            <TripPackingSection
                 :title="$t('LABEL_CONSUMABLES')"
-                :consumables="consumablesInTrip"
+                section="consumables"
+                :items="consumablesInTrip"
                 :is-packed="isPacked"
                 :show-unpacked-only="showUnpackedOnly"
                 @toggle="toggleItem"
             />
 
-            <TripPackingGearSection
+            <TripPackingSection
                 :title="$t('LABEL_WORN_GEARS')"
                 section="wornGears"
-                :gears="wornGearsInTrip"
+                :items="wornGearsInTrip"
                 :is-packed="isPacked"
                 :show-unpacked-only="showUnpackedOnly"
                 @toggle="toggleItem"
@@ -179,12 +194,12 @@
         v-else
         :title="$t('INFO_TRIP_NOT_FOUND')"
         :description="$t('INFO_TRIP_NOT_FOUND_DESC')"
-        image-src="/image/illustration/illu-camping.svg"
+        image-src="/image/empty-camping.png"
     >
         <template #actions>
-            <PrimeButton
+            <UButton
+                color="secondary"
                 :label="$t('ACTION_BACK_TO_TRIPS')"
-                rounded
                 @click="$router.push('/trips')"
             />
         </template>
@@ -192,8 +207,6 @@
 </template>
 
 <script setup lang="ts">
-import { map as _map, values as _values } from 'lodash-es';
-
 definePageMeta({
     middleware: ['auth-guard'],
     layout: 'sub-page',
@@ -205,35 +218,17 @@ const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 const i18n = useI18n();
 const route = useRoute();
+const titleRef = ref<HTMLElement | null>(null);
+const { isPast: isPastTitle } = useScrollPastElement(titleRef);
 
 const tripId = computed(() => route.params.id as string);
 const trip = computed(() =>
     trips.value.find((item: Trip) => item.id === tripId.value),
 );
 
-const gearsInTrip = computed<GearWithQuantity[]>(() =>
-    trip.value
-        ? _map(dataUtils.getGearsInTrip(trip.value, gearMap.value), (gear) => ({
-              ...gear,
-              quantity: trip.value?.gears[gear.id]?.quantity || 0,
-          }))
-        : [],
-);
-
-const wornGearsInTrip = computed<GearWithQuantity[]>(() =>
-    trip.value
-        ? _map(
-              dataUtils.getWornGearsInTrip(trip.value, gearMap.value),
-              (gear) => ({
-                  ...gear,
-                  quantity: trip.value?.wornGears[gear.id]?.quantity || 0,
-              }),
-          )
-        : [],
-);
-
-const consumablesInTrip = computed<Consumable[]>(() =>
-    trip.value ? _values(trip.value.consumables) : [],
+const { gearsInTrip, wornGearsInTrip, consumablesInTrip } = useTripItems(
+    trip,
+    gearMap,
 );
 
 const { summary, isPacked, toggleItem, confirmResetAll } = useTripPacking(
@@ -248,9 +243,7 @@ const showUnpackedOnly = computed(() => filterMode.value === 'unpacked');
 const filterOptions = computed(() => [
     { label: i18n.t('LABEL_FILTER_ALL'), value: 'all' },
     {
-        label: i18n.t('LABEL_FILTER_UNPACKED', {
-            count: summary.value.remainingCount,
-        }),
+        label: i18n.t('LABEL_FILTER_UNPACKED'),
         value: 'unpacked',
     },
 ]);
@@ -272,7 +265,7 @@ useHead({
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/primeflex/core/_variables.scss';
+@import '~/assets/theme/_breakpoints.scss';
 @import '~/assets/theme/_eg-colors.scss';
 
 .trip-packing-page {
@@ -280,18 +273,8 @@ useHead({
     margin: 0 auto;
 
     &__toolbar {
-        top: var(--app-header-height);
-        margin: 0 calc(-1 * var(--page-container-padding));
-        @media (min-width: $lg) {
-            margin: 0;
-        }
-    }
-
-    &__complete-card {
-        margin: 0 calc(-1 * var(--page-container-padding));
-        @media (min-width: $lg) {
-            margin: 0;
-        }
+        top: var(--sticky-header-offset, var(--app-header-height));
+        transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
     }
 
     &__bar-track {
@@ -305,19 +288,18 @@ useHead({
     &__bar-fill {
         height: 100%;
         border-radius: 999px;
-        background-color: $eg-c-primary;
+        background-color: var(--primary-color);
         transition:
             width 0.2s ease,
             background-color 0.2s ease;
 
         &--complete {
-            background-color: var(--green-600);
+            background-color: var(--ui-success);
         }
     }
+}
 
-    &__filter .p-button {
-        padding: 0.4rem 0.85rem;
-        font-size: 0.875rem;
-    }
+.dark .trip-packing-page__bar-track {
+    background-color: var(--surface-hover);
 }
 </style>

@@ -1,36 +1,43 @@
 <template>
-    <p v-if="!months.length" class="m-0 text-color-secondary">沒有資料</p>
-    <div v-else class="h-15rem" role="img" :aria-label="description">
-        <PrimeChart
+    <p v-if="!months.length" class="m-0 text-muted-color">沒有資料</p>
+    <div v-else class="h-60" role="img" :aria-label="description">
+        <AdminBaseChart
             type="line"
             :data="chartData"
-            :options="CHART_OPTIONS"
+            :options="chartOptions"
             class="h-full"
         />
     </div>
 </template>
 
 <script setup lang="ts">
-// $eg-c-primary, canvas cannot read SCSS variables
-const LINE_COLOR = '#7e6e58';
+const colorMode = useColorMode();
+const isDark = computed(() => colorMode.value === 'dark');
 
-// must not change, PrimeVue re-creates the chart when the options change
-const CHART_OPTIONS = {
+const lineColor = computed(() => (isDark.value ? '#c4b299' : '#7e6e58'));
+
+const chartOptions = computed(() => ({
     maintainAspectRatio: false,
-    animation: false,
+    animation: false as const,
     // show the value of the nearest month without hitting the point
-    interaction: { mode: 'index', intersect: false },
+    interaction: { mode: 'index' as const, intersect: false },
     plugins: { legend: { display: false } },
     scales: {
-        x: { grid: { display: false } },
+        x: {
+            grid: { display: false },
+            ticks: { color: isDark.value ? '#c2bbb2' : '#665f58' },
+        },
         y: {
             beginAtZero: true,
-            ticks: { precision: 0 },
-            grid: { color: '#ededed' },
+            ticks: {
+                precision: 0,
+                color: isDark.value ? '#c2bbb2' : '#665f58',
+            },
+            grid: { color: isDark.value ? '#3e3934' : '#ededed' },
             border: { display: false },
         },
     },
-};
+}));
 
 // a `null` value is a month without data, shown as a gap
 const props = defineProps<{
@@ -54,8 +61,8 @@ const chartData = computed(() => ({
         {
             label: props.label,
             data: props.values,
-            borderColor: LINE_COLOR,
-            backgroundColor: LINE_COLOR,
+            borderColor: lineColor.value,
+            backgroundColor: lineColor.value,
             borderWidth: 2,
             pointRadius: 4,
             pointHoverRadius: 6,

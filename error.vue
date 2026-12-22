@@ -1,19 +1,18 @@
 <template>
     <PublicPage>
-        <div class="grid">
-            <div class="col-12 lg:col-offset-2 lg:col-8">
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-12 lg:col-start-3 lg:col-span-8">
                 <div
-                    class="error-container flex flex-column py-8 align-items-center justify-content-center"
+                    class="error-container flex flex-col py-20 items-center justify-center"
                 >
-                    <h1 class="error-container__title text-8xl mb-5">
+                    <h1 class="error-container__title text-8xl mb-8">
                         {{ error?.statusCode }}
                     </h1>
-                    <PrimeButton
+                    <UButton
                         :label="$t('ACTION_BACK_TO_HOME')"
-                        :icon="`pi pi-arrow-left`"
-                        icon-pos="left"
-                        severity="secondary"
-                        rounded
+                        icon="i-material-symbols-light-arrow-back-rounded"
+                        color="secondary"
+                        class="rounded-full"
                         @click="clearError({ redirect: '/' })"
                     />
                 </div>
@@ -41,21 +40,15 @@ useSeoMeta({
 });
 </script>
 
-<style scoped lang="scss">
-@import '~/assets/theme/themes/mytheme/_variables.scss';
-@import '~/assets/theme/primeflex/core/_variables.scss';
-
+<style scoped>
 .error-container {
     aspect-ratio: 1;
     background-size: cover;
     background-repeat: no-repeat;
-    background-image: url(/image/error-bg-1x.jpg);
-    @media (min-width: $lg) {
-        background-image: url(/image/error-bg-2x.jpg);
-    }
+    background-image: url(/image/error-bg.png);
+}
 
-    &__title {
-        letter-spacing: 1.25rem;
-    }
+.error-container__title {
+    letter-spacing: 1.25rem;
 }
 </style>

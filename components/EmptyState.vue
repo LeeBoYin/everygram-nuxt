@@ -1,23 +1,24 @@
 <template>
     <div
         :class="[
-            'flex flex-column align-items-center w-full py-4',
+            'flex flex-col items-center w-full py-6',
             {
-                'pb-4': $slots.actions,
+                'pb-6': $slots.actions,
             },
         ]"
     >
-        <PrimeImage
+        <img
             :src="imageSrc"
-            class="w-full max-w-20rem mb-3 text-center"
+            :alt="title"
+            class="w-full max-w-80 mb-4 object-contain mix-blend-multiply dark:mix-blend-screen dark:invert dark:hue-rotate-180 dark:opacity-80"
             width="240"
             height="240"
         />
         <div
             :class="[
-                'flex flex-column gap-2 text-center',
+                'flex flex-col gap-2 text-center',
                 {
-                    'mb-5': $slots.actions,
+                    'mb-8': $slots.actions,
                 },
             ]"
         >
@@ -25,7 +26,7 @@
             <p v-if="description">{{ description }}</p>
         </div>
         <div
-            class="flex flex-column lg:flex-row-reverse align-items-stretch lg:align-items-center gap-2"
+            class="flex flex-col lg:flex-row-reverse items-stretch lg:items-center gap-2"
         >
             <slot name="actions" />
         </div>

@@ -1,10 +1,11 @@
 <template>
     <div
         :class="[
-            'image-upload-box  border-round-md text-color-lightest flex align-items-center justify-content-center cursor-pointer relative',
+            'image-upload-box rounded-lg text-color-lighter bg-surface-subtle/50 flex items-center justify-center cursor-pointer relative transition-colors',
             {
-                'border-dashed border-2 border-400': !displayImageUrl,
-                'border-solid border-1 border-300': displayImageUrl,
+                'border-dashed border border-surface-border-strong':
+                    !displayImageUrl,
+                'border-solid border border-surface-border': displayImageUrl,
                 'opacity-80': isHovering,
             },
         ]"
@@ -30,18 +31,20 @@
         "
     >
         <div v-if="!displayImageUrl">
-            <i class="pi pi-camera text-2xl"></i>
+            <UIcon
+                name="i-material-symbols-light-photo-camera-outline-rounded"
+                class="size-7"
+            />
         </div>
         <div
-            v-else-if="!isLoading && selectedFile"
-            class="absolute top-0 right-0 p-1 cursor-pointer"
-            @click.stop="
-                () => {
-                    !isLoading && onRemoveFile();
-                }
-            "
+            v-else-if="!isLoading && displayImageUrl"
+            class="absolute top-1 right-1 p-1 rounded-md bg-surface-card/90 text-color-light hover:text-color border border-surface-border/70 cursor-pointer transition-colors"
+            @click.stop="handleRemove"
         >
-            <i class="pi pi-times"></i>
+            <UIcon
+                name="i-material-symbols-light-close-rounded"
+                class="size-4"
+            />
         </div>
         <input
             type="file"
@@ -66,6 +69,15 @@ const emit = defineEmits<{
     'file-compressed': [file: Blob];
     'file-removed': [];
 }>();
+const isRemoved = ref(false);
+
+watch(
+    () => props.imageUrl,
+    () => {
+        isRemoved.value = false;
+    },
+);
+
 const {
     fileInput,
     selectedFile,
@@ -80,6 +92,7 @@ const {
 } = useImageUpload({
     ...props.compressorOptions,
     onFileCompressed: (file) => {
+        isRemoved.value = false;
         emit('file-compressed', file);
     },
     onFileRemoved: () => {
@@ -87,8 +100,18 @@ const {
     },
 });
 
-const displayImageUrl = computed(
-    () => selectedFilePath.value || props.imageUrl,
+const handleRemove = () => {
+    if (props.isLoading) return;
+    if (selectedFile.value) {
+        onRemoveFile();
+    } else {
+        isRemoved.value = true;
+        emit('file-removed');
+    }
+};
+
+const displayImageUrl = computed(() =>
+    isRemoved.value ? '' : selectedFilePath.value || props.imageUrl,
 );
 </script>
 

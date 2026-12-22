@@ -1,32 +1,32 @@
 <template>
-    <h1 class="text-2xl mt-0">使用者</h1>
+    <h1 class="text-2xl font-semibold text-color mt-0 mb-4">使用者</h1>
     <AdminStatsState v-slot="{ stats }">
-        <div class="grid">
-            <div class="col-3">
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-3">
                 <AdminKpiCard
                     label="DAU（1 天內活躍）"
                     :value="formatAdminNumber(stats.users.dau)"
                 />
             </div>
-            <div class="col-3">
+            <div class="col-span-3">
                 <AdminKpiCard
                     label="WAU（7 天內活躍）"
                     :value="formatAdminNumber(stats.users.wau)"
                 />
             </div>
-            <div class="col-3">
+            <div class="col-span-3">
                 <AdminKpiCard
                     label="MAU（30 天內活躍）"
                     :value="formatAdminNumber(stats.users.mau)"
                 />
             </div>
-            <div class="col-3">
+            <div class="col-span-3">
                 <AdminKpiCard
                     label="沉睡（超過 90 天沒活躍）"
                     :value="formatAdminNumber(stats.users.dormant90d)"
                 />
             </div>
-            <div class="col-4">
+            <div class="col-span-4">
                 <AdminCard title="登入方式" class="h-full">
                     <AdminBarChart
                         :items="
@@ -38,7 +38,7 @@
                     />
                 </AdminCard>
             </div>
-            <div class="col-4">
+            <div class="col-span-4">
                 <AdminCard title="語言" class="h-full">
                     <AdminBarChart
                         :items="
@@ -47,7 +47,7 @@
                     />
                 </AdminCard>
             </div>
-            <div class="col-4">
+            <div class="col-span-4">
                 <AdminCard title="幣別" class="h-full">
                     <AdminBarChart
                         :items="
@@ -62,72 +62,169 @@
         </div>
     </AdminStatsState>
 
-    <AdminCard title="使用者列表（即時資料）" class="mt-3">
-        <div class="flex justify-content-between align-items-center mb-3">
-            <PrimeInputText
-                v-model="filters.global.value"
+    <AdminCard title="使用者列表（即時資料）" class="mt-4">
+        <div class="flex justify-between items-center mb-4">
+            <UInput
+                v-model="searchQuery"
                 type="search"
+                size="lg"
                 placeholder="搜尋 email、名字"
                 aria-label="搜尋使用者"
-                class="w-20rem"
+                class="w-80"
             />
-            <span class="text-sm text-color-secondary">
-                共 {{ rows.length }} 位
+            <span class="text-sm text-muted-color">
+                共 {{ filteredRows.length }} 位
             </span>
         </div>
-        <PrimeDataTable
-            v-model:filters="filters"
-            :value="rows"
-            :loading="isLoadingRows"
-            :globalFilterFields="['email', 'displayName']"
-            dataKey="uid"
-            sortField="created"
-            :sortOrder="-1"
-            paginator
-            :rows="50"
-            size="small"
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-surface-border text-color-light">
+                        <th
+                            v-for="col in userColumns"
+                            :key="col.field"
+                            class="py-2 px-3 font-semibold cursor-pointer select-none whitespace-nowrap"
+                            @click="toggleSort(col.field)"
+                        >
+                            <span class="inline-flex items-center gap-1">
+                                {{ col.header }}
+                                <UIcon
+                                    v-if="sortField === col.field"
+                                    :name="
+                                        sortOrder === 1
+                                            ? 'i-material-symbols-light-arrow-upward-rounded'
+                                            : 'i-material-symbols-light-arrow-downward-rounded'
+                                    "
+                                    class="size-4"
+                                />
+                            </span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-if="isLoadingRows">
+                        <td
+                            :colspan="userColumns.length"
+                            class="py-6 px-3 text-center text-muted-color"
+                        >
+                            載入中...
+                        </td>
+                    </tr>
+                    <tr v-else-if="!paginatedRows.length">
+                        <td
+                            :colspan="userColumns.length"
+                            class="py-6 px-3 text-center text-muted-color"
+                        >
+                            沒有資料
+                        </td>
+                    </tr>
+                    <tr
+                        v-else
+                        v-for="row in paginatedRows"
+                        :key="row.uid"
+                        class="border-b border-surface-border hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors"
+                    >
+                        <td class="py-2 px-3">{{ row.email }}</td>
+                        <td class="py-2 px-3">{{ row.displayName }}</td>
+                        <td class="py-2 px-3">
+                            {{ formatAdminDate(row.created) }}
+                        </td>
+                        <td class="py-2 px-3">
+                            {{ formatAdminDate(row.lastActive) }}
+                        </td>
+                        <td class="py-2 px-3">{{ row.gearCount }}</td>
+                        <td class="py-2 px-3">{{ row.tripCount }}</td>
+                        <td class="py-2 px-3">{{ row.tripShareCount }}</td>
+                        <td class="py-2 px-3">
+                            {{ formatAdminLocale(row.locale) }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div
+            v-if="sortedRows.length > PAGE_SIZE"
+            class="flex justify-center mt-4"
         >
-            <template #empty>沒有資料</template>
-            <PrimeColumn field="email" header="email" sortable />
-            <PrimeColumn field="displayName" header="名字" sortable />
-            <PrimeColumn field="created" header="註冊日" sortable>
-                <template #body="{ data }">
-                    {{ formatAdminDate(data.created) }}
-                </template>
-            </PrimeColumn>
-            <PrimeColumn field="lastActive" header="最後活躍" sortable>
-                <template #body="{ data }">
-                    {{ formatAdminDate(data.lastActive) }}
-                </template>
-            </PrimeColumn>
-            <PrimeColumn field="gearCount" header="裝備數" sortable />
-            <PrimeColumn field="tripCount" header="行程數" sortable />
-            <PrimeColumn field="tripShareCount" header="公開行程數" sortable />
-            <PrimeColumn field="locale" header="語言" sortable>
-                <template #body="{ data }">
-                    {{ formatAdminLocale(data.locale) }}
-                </template>
-            </PrimeColumn>
-        </PrimeDataTable>
+            <UPagination
+                v-model:page="currentPage"
+                :total="sortedRows.length"
+                :items-per-page="PAGE_SIZE"
+            />
+        </div>
     </AdminCard>
 </template>
 
 <script setup lang="ts">
-import { FilterMatchMode } from 'primevue/api';
-
 definePageMeta({
     layout: 'admin',
     middleware: ['admin-guard'],
 });
 useSeoMeta({ title: '使用者｜管理後台' });
 
+const PAGE_SIZE = 50;
+const userColumns = [
+    { field: 'email', header: 'email' },
+    { field: 'displayName', header: '名字' },
+    { field: 'created', header: '註冊日' },
+    { field: 'lastActive', header: '最後活躍' },
+    { field: 'gearCount', header: '裝備數' },
+    { field: 'tripCount', header: '行程數' },
+    { field: 'tripShareCount', header: '公開行程數' },
+    { field: 'locale', header: '語言' },
+] as const;
+
+type SortField = (typeof userColumns)[number]['field'];
+
 const { fetchAdminUserRows } = useAdminStats();
 const { errorToast } = useErrorToast();
 
 const rows = ref<AdminUserRow[]>([]);
 const isLoadingRows = ref(true);
-const filters = ref({
-    global: { value: null, matchMode: FilterMatchMode.CONTAINS },
+const searchQuery = ref('');
+const sortField = ref<SortField>('created');
+const sortOrder = ref<1 | -1>(-1);
+const currentPage = ref(1);
+
+watch(searchQuery, () => {
+    currentPage.value = 1;
+});
+
+const toggleSort = (field: SortField) => {
+    if (sortField.value === field) {
+        sortOrder.value = sortOrder.value === 1 ? -1 : 1;
+    } else {
+        sortField.value = field;
+        sortOrder.value = -1;
+    }
+    currentPage.value = 1;
+};
+
+const filteredRows = computed(() => {
+    const q = searchQuery.value.trim().toLowerCase();
+    if (!q) return rows.value;
+    return rows.value.filter(
+        (r) =>
+            r.email?.toLowerCase().includes(q) ||
+            r.displayName?.toLowerCase().includes(q),
+    );
+});
+
+const sortedRows = computed(() => {
+    const field = sortField.value;
+    const order = sortOrder.value;
+    return [...filteredRows.value].sort((a, b) => {
+        const av = a[field] ?? '';
+        const bv = b[field] ?? '';
+        if (av < bv) return -1 * order;
+        if (av > bv) return 1 * order;
+        return 0;
+    });
+});
+
+const paginatedRows = computed(() => {
+    const start = (currentPage.value - 1) * PAGE_SIZE;
+    return sortedRows.value.slice(start, start + PAGE_SIZE);
 });
 
 onMounted(async () => {
