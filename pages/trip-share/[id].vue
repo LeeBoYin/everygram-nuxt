@@ -203,8 +203,8 @@ if (import.meta.server) {
     } else {
         setResponseHeaders(event, {
             'Cache-Control': 'public, max-age=0, must-revalidate',
-            'Netlify-CDN-Cache-Control':
-                'public, s-maxage=60, stale-while-revalidate=300, durable',
+            'Netlify-CDN-Cache-Control': 'public, s-maxage=60, durable',
+            'Netlify-Cache-Tag': `trip-share-${tripId}`,
             'Netlify-Vary': 'query=lang,cookie=i18n_redirected,language',
             Vary: 'Accept-Language',
         });
