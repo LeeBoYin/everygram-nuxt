@@ -350,6 +350,9 @@
     "FEEDBACK_LINK_COPIED": "已複製",
     "INFO_CREATE_YOUR_OWN_CTA_TITLE": "也想整理自己的登山裝備清單？",
     "INFO_CREATE_YOUR_OWN_CTA_DESC": "用 Everygram 計算背包重量，輕鬆分享給山友。",
+    "LABEL_WEIGHT_TIER_TITLE": "輕量化分級標準",
+    "INFO_WEIGHT_TIER_DESC": "依據過夜行程的基本重量（不含消耗品與身上穿著）分類：",
+    "INFO_WEIGHT_TIER_THRESHOLD": "{weight} 以下",
     "VALIDATION": {
         "required": "{label}為必填",
         "minLength": "{label}需至少 {min} 個字",

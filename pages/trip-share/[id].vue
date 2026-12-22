@@ -80,9 +80,16 @@
                                 {{ $t('LABEL_BASE_WEIGHT') }}
                             </div>
                             <div
-                                class="text-sm font-semibold text-color tabular-nums"
+                                class="flex items-center gap-1.5 text-sm font-semibold text-color tabular-nums"
                             >
-                                {{ formatWeight(sections.gears.weight) }}
+                                <span>{{
+                                    formatWeight(sections.gears.weight)
+                                }}</span>
+                                <WeightTierTag
+                                    :base-weight="sections.gears.weight"
+                                    :trip-days="tripDays"
+                                    size="xs"
+                                />
                             </div>
                         </div>
                         <div class="w-px h-7 bg-surface-border" />

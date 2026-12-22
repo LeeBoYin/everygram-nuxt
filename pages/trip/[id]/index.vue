@@ -70,7 +70,10 @@
             </div>
         </template>
         <template #side>
-            <TripWeightInfo :sections="sections" />
+            <TripWeightInfo
+                :sections="sections"
+                :trip-days="dataUtils.getTripDays(trip)"
+            />
             <TripPackingCard :trip="trip" :gear-map="gearMap" />
         </template>
         <template #main>

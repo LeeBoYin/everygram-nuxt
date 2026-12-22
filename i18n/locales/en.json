@@ -350,6 +350,9 @@
     "FEEDBACK_LINK_COPIED": "Copied",
     "INFO_CREATE_YOUR_OWN_CTA_TITLE": "Want to organize your own gear list?",
     "INFO_CREATE_YOUR_OWN_CTA_DESC": "Calculate pack weight and share your setup easily with Everygram.",
+    "LABEL_WEIGHT_TIER_TITLE": "Base Weight Tiers",
+    "INFO_WEIGHT_TIER_DESC": "Based on multi-day trip base weight (excluding consumables and worn items):",
+    "INFO_WEIGHT_TIER_THRESHOLD": "≤ {weight}",
     "VALIDATION": {
         "required": "{label} is a required field",
         "minLength": "{label} must have a min length of {min}",

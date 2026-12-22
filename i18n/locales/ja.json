@@ -350,6 +350,9 @@
     "FEEDBACK_LINK_COPIED": "コピーしました",
     "INFO_CREATE_YOUR_OWN_CTA_TITLE": "自分の登山ギアリストを作ってみませんか？",
     "INFO_CREATE_YOUR_OWN_CTA_DESC": "Everygram でパッキング重量を計算し、仲間と簡単に共有しましょう。",
+    "LABEL_WEIGHT_TIER_TITLE": "ベースウェイト基準",
+    "INFO_WEIGHT_TIER_DESC": "泊まり掛けトリップのベースウェイト（消耗品・着用ギアを除く）による分類：",
+    "INFO_WEIGHT_TIER_THRESHOLD": "{weight} 以下",
     "VALIDATION": {
         "required": "{label}は必須項目です",
         "minLength": "{label}は最低{min}文字必要です",
