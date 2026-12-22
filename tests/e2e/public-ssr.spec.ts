@@ -32,14 +32,20 @@ test.describe('Public SSR routes & locale switching', () => {
         expect(pageErrors).toEqual([]);
     });
 
-    test('release notes and privacy pages render via SSR', async ({ page }) => {
+    test('release notes, privacy and terms pages render via SSR', async ({
+        page,
+    }) => {
         const pageErrors: string[] = [];
         page.on('pageerror', (err) => pageErrors.push(err.message));
 
         for (const path of [
             '/release-notes',
+            '/privacy',
             '/privacy/en',
             '/privacy/zh-tw',
+            '/terms',
+            '/terms/en',
+            '/terms/zh-tw',
         ]) {
             const response = await page.goto(path);
             expect(response?.status(), `SSR status for ${path}`).toBe(200);

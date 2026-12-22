@@ -138,11 +138,18 @@
             {{ $t('PAGE_RELEASE_NOTES') }}
         </NuxtLink>
         <NuxtLink
-            :to="`/privacy/${$i18n.locale}`"
+            to="/privacy"
             class="flex items-center w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors"
             @click="emit('close')"
         >
             {{ $t('PAGE_PRIVACY_POLICY') }}
+        </NuxtLink>
+        <NuxtLink
+            to="/terms"
+            class="flex items-center w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors"
+            @click="emit('close')"
+        >
+            {{ $t('PAGE_TERMS_OF_SERVICE') }}
         </NuxtLink>
         <NuxtLink
             to="https://docs.google.com/forms/d/e/1FAIpQLSdYyYfy1i7yfBjf-KrqlpD97UVxxtMrAqEyBlRoqWb3INEgeg/viewform"

@@ -35,11 +35,6 @@
 
 ## 2025
 
-### 8/22
-
-- **Everygram を GitHub で公開**
-  Everygram のソースコードを [GitHub](https://github.com/LeeBoYin/everygram-nuxt) で公開しました。ご参加をお待ちしています！
-
 ### 7/1
 
 - **ギアのプライベートメモを追加**

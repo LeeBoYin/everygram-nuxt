@@ -6,8 +6,8 @@
 
 | 範圍               |  數量 | 判讀                                                                                                    |
 | ------------------ | ----: | ------------------------------------------------------------------------------------------------------- |
-| Vue 檔案           |   147 | 2 個入口、5 個版型、23 個頁面、117 個自訂元件                                                           |
-| 產品頁面           |    14 | 會員 8 頁、首頁與公開內容 6 頁                                                                          |
+| Vue 檔案           |   148 | 2 個入口、5 個版型、24 個頁面、117 個自訂元件                                                           |
+| 產品頁面           |    15 | 會員 8 頁、首頁與公開內容 7 頁                                                                          |
 | 其他頁面           |     9 | 後台 7 頁、設計預覽 2 頁，分開看待                                                                      |
 | 可由入口追到的元件 |   117 | 108 個出現在產品路徑，其中 35 個只出現在一個產品路由。另有 9 個後台專用。沒有只供設計預覽使用的自訂元件 |
 | 未找到入口         |     0 | 已移除 5 個沒有入口的舊元件                                                                             |
@@ -22,12 +22,12 @@ flowchart TD
   A["app.vue · UApp"] --> N["NuxtLayout / NuxtPage"]
   A --> O["離線提示、確認視窗、裝備詳情"]
   N --> M["會員 · 8 頁"]
-  N --> P["公開內容與預覽 · 8 頁"]
+  N --> P["公開內容與預覽 · 9 頁"]
   N --> B["admin · 7 頁"]
   M --> U["user-page · 3 頁"]
   M --> S["sub-page · 5 頁"]
   P --> L["public-page · 4 頁"]
-  P --> D["doc-page · 2 頁"]
+  P --> D["doc-page · 3 頁"]
   P --> I["自行排版 · 2 頁"]
   E["error.vue"] --> L
 ```
@@ -37,7 +37,7 @@ flowchart TD
 | [user-page](../layouts/user-page.vue)     | 桌面導覽、手機大標題與浮動底部導覽、鍵盤狀態、分頁捲動位置、離線畫面            |
 | [sub-page](../layouts/sub-page.vue)       | 返回上一層的規則、頁首操作區、離線畫面                                          |
 | [public-page](../layouts/public-page.vue) | 手機版 `UserMobileMenuV2`、公開內容與預覽共用容器                               |
-| [doc-page](../layouts/doc-page.vue)       | 兩個文件頁主動呼叫 `NuxtLayout`，傳入標題、內容卡片設定                         |
+| [doc-page](../layouts/doc-page.vue)       | 三個文件頁主動呼叫 `NuxtLayout`，傳入標題、內容卡片設定                         |
 | [admin](../layouts/admin.vue)             | 獨立桌面側欄與管理區內容，頁面採 `admin-guard`                                  |
 | 自行排版                                  | 首頁自己組裝導覽與反白首屏。OG 圖只需要固定構圖。專案沒有 `layouts/default.vue` |
 
@@ -61,8 +61,9 @@ flowchart TD
 | [/trip/:id/packing](../pages/trip/[id]/packing.vue)                          | 打包清單            | sub-page    | SPA      |    6 |     16 |
 | [/public-trips](../pages/public-trips.vue)                                   | 公開行程列表        | public-page | SPA      |    3 |      7 |
 | [/trip-share/:id](../pages/trip-share/[id].vue)                              | 公開分享頁          | public-page | SSR      |    9 |     30 |
-| [/privacy/:locale](../pages/privacy/[locale].vue)                            | 隱私權政策          | doc-page    | SSR      |    1 |      1 |
+| [/privacy/:locale?](../pages/privacy/[[locale]].vue)                         | 隱私權政策          | doc-page    | SSR      |    1 |      1 |
 | [/release-notes](../pages/release-notes.vue)                                 | 版本紀錄            | doc-page    | SSR      |    1 |      1 |
+| [/terms/:locale?](../pages/terms/[[locale]].vue)                             | 服務條款            | doc-page    | SSR      |    1 |      1 |
 | [/](../pages/index.vue)                                                      | 品牌首頁            | 自行排版    | SSR      |   13 |     27 |
 | [/trip-og-image/:id](../pages/trip-og-image/[id].vue)                        | 分享預覽圖          | 自行排版    | SSR      |    2 |      4 |
 

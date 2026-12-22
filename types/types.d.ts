@@ -131,7 +131,7 @@ declare global {
         locale: Locale | null;
     };
 
-    type Locale = 'en' | 'zh-tw' | 'ja';
+    type Locale = 'en' | 'zh-tw' | 'ja' | 'ko';
 
     type CategoryData = { icon: string; color: string };
 

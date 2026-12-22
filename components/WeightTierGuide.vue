@@ -21,7 +21,7 @@
                 <span class="inline-flex items-center gap-1.5">
                     <span
                         :class="[
-                            'inline-flex items-center justify-center rounded-[4px] border px-1 py-[2px] text-[9px] font-bold tracking-[0.06em] leading-none w-7 shrink-0',
+                            'inline-flex items-center justify-center rounded-[4px] border px-1 py-[2px] text-[9px] font-bold tracking-[0.06em] leading-none whitespace-nowrap w-7 shrink-0',
                             weightTierColorClass[item.key],
                         ]"
                     >

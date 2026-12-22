@@ -103,6 +103,7 @@ export default defineNuxtConfig({
         '/trip-og-image/**': { ssr: true },
         '/privacy/**': { ssr: true },
         '/release-notes': { ssr: true },
+        '/terms/**': { ssr: true },
         '/public-trips': { ssr: false },
 
         // pages that require authentication
@@ -154,6 +155,12 @@ export default defineNuxtConfig({
                 name: '日本語',
                 language: 'ja-JP',
                 file: 'ja.json',
+            },
+            {
+                code: 'ko',
+                name: '한국어',
+                language: 'ko-KR',
+                file: 'ko.json',
             },
         ],
         defaultLocale: 'en',
