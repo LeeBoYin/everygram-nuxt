@@ -35,7 +35,7 @@
     "ACTION_EDIT_CONSUMABLE": "消耗品を編集",
     "ACTION_EDIT_GEAR": "ギアを編集",
     "ACTION_EDIT_QUANTITY": "数量を編集",
-    "ACTION_EDIT_TRIP": "トリップを編集",
+    "ACTION_EDIT_TRIP": "トリップ情報を編集",
     "ACTION_EDIT": "編集",
     "ACTION_FEEDBACK": "フィードバック",
     "ACTION_IMPORT_FROM_CSV_FILE": "CSVファイルからインポート",
