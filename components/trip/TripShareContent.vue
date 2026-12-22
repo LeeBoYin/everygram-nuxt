@@ -24,13 +24,8 @@
                     :to="
                         isPublishing || isUnpublishing
                             ? undefined
-                            : isStandalone
-                              ? tripShareLink
-                              : `/trip-share/${trip.id}`
+                            : `/trip-share/${trip.id}`
                     "
-                    :external="isStandalone"
-                    :target="isStandalone ? '_blank' : undefined"
-                    :rel="isStandalone ? 'noopener noreferrer' : undefined"
                     color="secondary"
                     :loading="isPublishing"
                     :disabled="isPublishing || isUnpublishing"
@@ -78,7 +73,6 @@ const tripShareLink = computed(() => {
 
 const { publishTrip, unpublishTrip, isPublishingTrip, isUnpublishingTrip } =
     useShareTrip();
-const { isStandalone } = usePwaInstall();
 
 const isPublishing = computed(() => isPublishingTrip(props.trip.id));
 const isUnpublishing = computed(() => isUnpublishingTrip(props.trip.id));

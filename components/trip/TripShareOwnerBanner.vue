@@ -13,17 +13,9 @@
                         class="size-4"
                     />
                 </span>
-                <div class="flex flex-wrap items-baseline gap-x-2 min-w-0">
-                    <span class="font-medium">
-                        {{ $t('INFO_VIEWING_PUBLIC_PAGE') }}
-                    </span>
-                    <span
-                        v-if="isStandalone"
-                        class="text-xs text-white/75 hidden sm:inline"
-                    >
-                        {{ $t('INFO_VIEWING_PUBLIC_PAGE_PWA_HINT') }}
-                    </span>
-                </div>
+                <span class="font-medium">
+                    {{ $t('INFO_VIEWING_PUBLIC_PAGE') }}
+                </span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <button
@@ -41,7 +33,6 @@
                     </span>
                 </button>
                 <NuxtLink
-                    v-if="!isStandalone"
                     :to="`/trip/${tripId}`"
                     class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white text-eg-brown-800 hover:bg-eg-brown-100 transition text-xs font-semibold"
                 >
@@ -60,8 +51,6 @@
 const props = defineProps<{
     tripId: string;
 }>();
-
-const { isStandalone } = usePwaInstall();
 
 const copied = ref(false);
 const copyIcon = computed(() =>
