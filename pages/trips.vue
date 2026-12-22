@@ -53,6 +53,7 @@
             <TripList
                 :trips="sortedTrips"
                 :isFetching="isFetchingTrips"
+                compact
                 v-slot="{ trip }"
             >
                 <NuxtLink :to="`/trip/${trip.id}`">
@@ -60,6 +61,7 @@
                         :key="trip.id"
                         :trip="trip"
                         :is-public="trip.isPublished"
+                        compact
                         :pack-weight="
                             dataUtils.getTripPackWeight(trip, gearMap)
                         "

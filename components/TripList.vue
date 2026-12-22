@@ -15,7 +15,7 @@
             class="col-span-12 md:col-span-6 lg:col-span-3"
             :key="i"
         >
-            <TripCardSkeleton />
+            <TripCardSkeleton :compact="compact" />
         </div>
     </div>
     <div ref="loadMoreRef"></div>
@@ -30,6 +30,7 @@ const emit = defineEmits<{
 
 const props = defineProps<{
     isFetching?: boolean;
+    compact?: boolean;
     trips: Trip[] | TripShare[];
 }>();
 
