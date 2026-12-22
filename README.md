@@ -175,3 +175,7 @@ To run the automated tests (Firestore rules and Cloud Functions, on fresh emulat
 ```bash
 npm test
 ```
+
+## Deploying Cloud Functions
+
+Cloud Functions are deployed automatically when `master` changes. See [docs/deploy-functions.md](docs/deploy-functions.md) for the one-time GCP and GitHub setup.
