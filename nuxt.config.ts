@@ -103,6 +103,7 @@ export default defineNuxtConfig({
         '/trip-og-image/**': { ssr: true },
         '/privacy/**': { ssr: true },
         '/release-notes': { ssr: true },
+        '/terms/**': { ssr: true },
         '/public-trips': { ssr: false },
 
         // pages that require authentication

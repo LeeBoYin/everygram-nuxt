@@ -75,6 +75,15 @@
                             {{ $t('PAGE_PRIVACY_POLICY') }}
                         </UButton>
                     </NuxtLink>
+                    <!-- terms -->
+                    <NuxtLink
+                        to="/terms"
+                        :aria-label="$t('PAGE_TERMS_OF_SERVICE')"
+                    >
+                        <UButton variant="ghost" class="rounded-lg">
+                            {{ $t('PAGE_TERMS_OF_SERVICE') }}
+                        </UButton>
+                    </NuxtLink>
                     <!-- feedback form -->
                     <NuxtLink
                         to="https://docs.google.com/forms/d/e/1FAIpQLSdYyYfy1i7yfBjf-KrqlpD97UVxxtMrAqEyBlRoqWb3INEgeg/viewform"
