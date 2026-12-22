@@ -160,7 +160,7 @@
 
             <!-- checklist sections -->
             <TripPackingSection
-                :title="$t('LABEL_BASE')"
+                :title="$t('LABEL_GEARS')"
                 section="gears"
                 :items="gearsInTrip"
                 :is-packed="isPacked"

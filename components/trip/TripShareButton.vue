@@ -17,7 +17,7 @@
                     :size="
                         size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'lg'
                     "
-                    icon="i-material-symbols-light-ios-share-rounded"
+                    :icon="shareIcon"
                     :label="$t('ACTION_SHARE')"
                 />
                 <template #content>
@@ -39,8 +39,9 @@
                             : 'secondary'
                 "
                 :size="size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'lg'"
-                icon="i-material-symbols-light-ios-share-rounded"
+                :icon="shareIcon"
                 square
+                :aria-label="$t('ACTION_SHARE')"
                 aria-haspopup="true"
                 @click="isOpenBottomMenu = true"
             />
@@ -55,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
     trip: Trip;
     text?: boolean;
     outlined?: boolean;
@@ -63,6 +64,12 @@ defineProps<{
     severity?: string;
     size?: 'small' | 'large';
 }>();
+
+const shareIcon = computed(() =>
+    props.trip.isPublished
+        ? 'i-material-symbols-light-link-2-rounded'
+        : 'i-material-symbols-light-ios-share-rounded',
+);
 
 const { isLargeScreen } = useDeviceMeta();
 

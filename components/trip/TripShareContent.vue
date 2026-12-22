@@ -21,10 +21,14 @@
             </UFieldGroup>
             <div class="flex flex-col lg:flex-row-reverse gap-2.5">
                 <UButton
-                    :to="tripShareLink"
-                    external
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    :to="
+                        isStandalone
+                            ? tripShareLink
+                            : `/trip-share/${trip.id}`
+                    "
+                    :external="isStandalone"
+                    :target="isStandalone ? '_blank' : undefined"
+                    :rel="isStandalone ? 'noopener noreferrer' : undefined"
                     color="secondary"
                     :label="$t('ACTION_VIEW_SHARED_TRIP_PAGE')"
                     class="w-full justify-center"
@@ -65,6 +69,7 @@ const tripShareLink = computed(() => {
 });
 
 const { publishTrip, unpublishTrip } = useShareTrip();
+const { isStandalone } = usePwaInstall();
 
 const onCopyLink = () => {
     utils.copyToClipboard(tripShareLink.value);
