@@ -1,0 +1,89 @@
+name: Deploy Cloud Functions
+
+# Deploys `functions/` to the production Firebase project (`everygram`) when
+# master changes. Setup guide: docs/deploy-functions.md
+on:
+    push:
+        branches: [master]
+        paths:
+            - 'functions/**'
+            - 'types/types.d.ts'
+            - 'utils/constants/gear-brands.ts'
+            - 'utils/constants/gear-categories.ts'
+            # read by functions/scripts/sync-shared-constants.mjs (OG card text and logo)
+            - 'i18n/locales/**'
+            - 'public/image/logo-horizontal.svg'
+            - 'firebase.json'
+            - '.github/workflows/deploy-functions.yml'
+    workflow_dispatch:
+
+# Never run two deploys at once, and never cancel one halfway.
+concurrency:
+    group: deploy-functions
+    cancel-in-progress: false
+
+permissions:
+    contents: read
+
+jobs:
+    deploy:
+        name: Deploy functions to production
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        # Secrets live in this environment, which only allows the `master` branch.
+        environment: production
+        steps:
+            # `secrets.*` can't be used in a job-level `if`, so check here and
+            # let the later steps read the output.
+            - name: Check deploy secrets
+              id: secrets
+              env:
+                  GCP_DEPLOY_SA_KEY: ${{ secrets.GCP_DEPLOY_SA_KEY }}
+                  FIREBASE_ADMINSDK_JSON: ${{ secrets.FIREBASE_ADMINSDK_JSON }}
+              run: |
+                  if [ -n "$GCP_DEPLOY_SA_KEY" ] && [ -n "$FIREBASE_ADMINSDK_JSON" ]; then
+                      echo "ready=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "ready=false" >> "$GITHUB_OUTPUT"
+                      echo "::warning::GCP_DEPLOY_SA_KEY or FIREBASE_ADMINSDK_JSON is not set in the 'production' environment. Skipping deploy. See docs/deploy-functions.md"
+                  fi
+
+            - uses: actions/checkout@v7
+              if: steps.secrets.outputs.ready == 'true'
+
+            - uses: actions/setup-node@v7
+              if: steps.secrets.outputs.ready == 'true'
+              with:
+                  node-version: 24
+                  cache: npm
+                  cache-dependency-path: functions/package-lock.json
+
+            # Only `functions/` dependencies are needed: the build just copies
+            # shared files from the repo root and runs `tsc` from functions/.
+            # (Root `npm ci` is skipped on purpose; its postinstall runs `nuxt prepare`.)
+            - name: Install functions dependencies
+              if: steps.secrets.outputs.ready == 'true'
+              run: npm ci --prefix functions
+
+            # `index.ts` imports this file and `tsc` copies it into `lib/`.
+            # Do NOT run scripts/emulators.mjs here: it would overwrite it with a fake key.
+            - name: Write admin SDK key
+              if: steps.secrets.outputs.ready == 'true'
+              env:
+                  FIREBASE_ADMINSDK_JSON: ${{ secrets.FIREBASE_ADMINSDK_JSON }}
+              run: |
+                  printf '%s' "$FIREBASE_ADMINSDK_JSON" > functions/src/everygram-firebase-adminsdk.json
+                  node -e "const k=require('./functions/src/everygram-firebase-adminsdk.json'); if(k.type!=='service_account'||!k.private_key) process.exit(1)" \
+                      || { echo "::error::FIREBASE_ADMINSDK_JSON is not a valid service account key"; exit 1; }
+
+            - id: auth
+              if: steps.secrets.outputs.ready == 'true'
+              uses: google-github-actions/auth@v3
+              with:
+                  credentials_json: ${{ secrets.GCP_DEPLOY_SA_KEY }}
+
+            # No `--force`: deleting a function has to be done by hand
+            # (`firebase functions:delete`). `firebase.json` predeploy runs the build.
+            - name: Deploy
+              if: steps.secrets.outputs.ready == 'true'
+              run: npx --yes firebase-tools@15.37.0 deploy --only functions --project everygram --non-interactive
