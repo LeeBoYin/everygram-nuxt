@@ -1,9 +1,10 @@
+<!-- z-60: always above other panels and dialogs, whichever was mounted first -->
 <template>
     <UModal
         v-model:open="isOpen"
         :title="options?.header"
         :dismissible="!isAccepting"
-        :ui="{ content: 'sm:max-w-md' }"
+        :ui="{ overlay: 'z-60', content: 'z-60 sm:max-w-md' }"
     >
         <template #body>
             <div class="flex items-start gap-3">
