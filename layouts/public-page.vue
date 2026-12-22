@@ -129,6 +129,6 @@ body.public-trip-share-body {
 }
 
 .dark .public-page--grid-bg::before {
-    opacity: 0.22;
+    opacity: 0.1;
 }
 </style>

@@ -116,7 +116,7 @@
                                 {{ $t('LABEL_CONSUMABLES') }}
                             </div>
                             <div
-                                class="text-sm font-semibold text-eg-blue-600 dark:text-eg-blue-300 tabular-nums"
+                                class="text-sm font-semibold text-color tabular-nums"
                             >
                                 {{ formatWeight(sections.consumables.weight) }}
                             </div>
@@ -131,7 +131,7 @@
                                 {{ $t('LABEL_PACK_WEIGHT') }}
                             </div>
                             <div
-                                class="text-lg sm:text-sm font-bold text-color tabular-nums"
+                                class="text-lg sm:text-sm font-bold sm:font-semibold text-color tabular-nums"
                             >
                                 {{ formatWeight(sections.packWeight) }}
                             </div>
