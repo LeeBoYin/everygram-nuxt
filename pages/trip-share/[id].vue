@@ -73,11 +73,11 @@
                         :displayName="isOwnerViewing ? $t('LABEL_YOU') : ''"
                     />
                     <div
-                        class="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4 text-xs bg-surface-subtle/80 rounded-xl px-3.5 py-2"
+                        class="grid w-full gap-y-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4 text-xs bg-surface-subtle/80 rounded-xl px-3.5 py-2"
                         :class="
                             sections.wornGears.weight > 0
-                                ? 'grid-cols-[repeat(3,auto)] justify-between'
-                                : 'grid-cols-[repeat(2,auto)] justify-between'
+                                ? 'grid-cols-[repeat(3,auto)] justify-between gap-x-2'
+                                : 'grid-cols-[auto_1fr] gap-x-8'
                         "
                     >
                         <div>
