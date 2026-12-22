@@ -9,10 +9,13 @@
         </div>
         <!-- name -->
         <div
-            class="gear-name-with-brand__name text-base font-medium text-color group-hover:text-eg-blue-700 dark:group-hover:text-[#9eb2c9] line-clamp-1 leading-snug transition-colors"
+            class="gear-name-with-brand__name text-base font-medium text-color group-hover:text-eg-blue-700 dark:group-hover:text-[#9eb2c9] flex items-center gap-2 min-w-0 leading-snug transition-colors"
         >
-            {{ gear.name }}
-            <slot name="extra-info" />
+            <!-- only the name is truncated, so the ellipsis stays before the tags -->
+            <span class="min-w-0 line-clamp-1">{{ gear.name }}</span>
+            <span class="flex shrink-0 items-center gap-2 empty:hidden">
+                <slot name="extra-info" />
+            </span>
         </div>
         <!-- description -->
         <div
@@ -38,12 +41,3 @@ defineProps<{
 }>();
 const { formatBrand } = useLangUtils();
 </script>
-
-<style lang="scss">
-.gear-name-with-brand {
-    // add a gap between name and extra-info
-    &__name > :last-child {
-        margin-left: 0.5rem;
-    }
-}
-</style>
