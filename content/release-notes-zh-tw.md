@@ -35,11 +35,6 @@
 
 ## 2025
 
-### 8/22
-
-- **Everygram 發布為公開的 GitHub 專案**
-  現在 Everygram 的原始碼已經公開在 [GitHub](https://github.com/LeeBoYin/everygram-nuxt)，歡迎大家一起參與貢獻！
-
 ### 7/1
 
 - **新增裝備私人筆記欄位**  

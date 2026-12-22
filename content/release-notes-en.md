@@ -35,11 +35,6 @@
 
 ## 2025
 
-### 8/22
-
-- **Everygram is now a public GitHub project**
-  Everygram's source code is available on [GitHub](https://github.com/LeeBoYin/everygram-nuxt). Contributions are welcome!
-
 ### 7/1
 
 - **Private gear notes**
