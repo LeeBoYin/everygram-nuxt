@@ -3,7 +3,9 @@
         <!-- Editorial Hero Showcase Card -->
         <div class="bg-surface-card rounded-2xl overflow-hidden">
             <!-- Hero Banner Image with Title Overlay -->
-            <div class="relative aspect-[2/1] sm:aspect-[12/5] w-full overflow-hidden">
+            <div
+                class="relative aspect-[2/1] sm:aspect-[12/5] w-full overflow-hidden"
+            >
                 <picture class="block w-full h-full">
                     <template v-if="tripShare.bannerImage">
                         <source
@@ -65,19 +67,31 @@
 
             <!-- Author, Weight Summary Strip & Description -->
             <div class="p-4 sm:p-5 flex flex-col gap-4">
-                <div
-                    class="flex flex-wrap items-center justify-between gap-3"
-                >
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <TripShareOwnerLabel
                         :tripShare="tripShare"
                         :displayName="isOwnerViewing ? $t('LABEL_YOU') : ''"
                     />
                     <div
-                        class="flex flex-wrap items-center gap-3 sm:gap-4 text-xs bg-surface-subtle/80 rounded-xl px-3.5 py-2"
+                        class="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4 text-xs bg-surface-subtle/80 rounded-xl px-3.5 py-2"
+                        :class="
+                            sections.wornGears.weight > 0
+                                ? 'grid-cols-[repeat(3,auto)] justify-between'
+                                : 'grid-cols-[repeat(2,auto)] justify-between'
+                        "
                     >
                         <div>
-                            <div class="text-[11px] text-color-lighter">
+                            <div
+                                class="flex items-center gap-1 h-4 text-[11px] text-color-lighter whitespace-nowrap"
+                            >
                                 {{ $t('LABEL_BASE_WEIGHT') }}
+                                <span class="inline-flex sm:hidden">
+                                    <WeightTierTag
+                                        :base-weight="sections.gears.weight"
+                                        :trip-days="tripDays"
+                                        size="xs"
+                                    />
+                                </span>
                             </div>
                             <div
                                 class="flex items-center gap-1.5 text-sm font-semibold text-color tabular-nums"
@@ -85,16 +99,20 @@
                                 <span>{{
                                     formatWeight(sections.gears.weight)
                                 }}</span>
-                                <WeightTierTag
-                                    :base-weight="sections.gears.weight"
-                                    :trip-days="tripDays"
-                                    size="xs"
-                                />
+                                <span class="hidden sm:inline-flex">
+                                    <WeightTierTag
+                                        :base-weight="sections.gears.weight"
+                                        :trip-days="tripDays"
+                                        size="xs"
+                                    />
+                                </span>
                             </div>
                         </div>
-                        <div class="w-px h-7 bg-surface-border" />
+                        <div
+                            class="hidden sm:block w-px h-7 bg-surface-border"
+                        />
                         <div>
-                            <div class="text-[11px] text-color-lighter">
+                            <div class="h-4 text-[11px] text-color-lighter">
                                 {{ $t('LABEL_CONSUMABLES') }}
                             </div>
                             <div
@@ -103,21 +121,27 @@
                                 {{ formatWeight(sections.consumables.weight) }}
                             </div>
                         </div>
-                        <div class="w-px h-7 bg-surface-border" />
-                        <div>
-                            <div class="text-[11px] text-color-lighter">
+                        <div
+                            class="hidden sm:block w-px h-7 bg-surface-border"
+                        />
+                        <div
+                            class="order-first col-span-full flex items-baseline justify-between border-b border-surface-border pb-2 sm:order-none sm:block sm:border-b-0 sm:pb-0"
+                        >
+                            <div class="h-4 text-[11px] text-color-lighter">
                                 {{ $t('LABEL_PACK_WEIGHT') }}
                             </div>
                             <div
-                                class="text-sm font-bold text-color tabular-nums"
+                                class="text-lg sm:text-sm font-bold text-color tabular-nums"
                             >
                                 {{ formatWeight(sections.packWeight) }}
                             </div>
                         </div>
                         <template v-if="sections.wornGears.weight > 0">
-                            <div class="w-px h-7 bg-surface-border" />
+                            <div
+                                class="hidden sm:block w-px h-7 bg-surface-border"
+                            />
                             <div>
-                                <div class="text-[11px] text-color-lighter">
+                                <div class="h-4 text-[11px] text-color-lighter">
                                     {{ $t('LABEL_WORN_GEARS') }}
                                 </div>
                                 <div
@@ -147,6 +171,7 @@
         <!-- Gear & Consumable Sections -->
         <div class="flex flex-col gap-6">
             <TripItemSection
+                compact-title
                 :title="$t('LABEL_GEARS')"
                 :summary="sections.gears"
             >
@@ -155,6 +180,7 @@
                 </template>
             </TripItemSection>
             <TripItemSection
+                compact-title
                 :title="$t('LABEL_CONSUMABLES')"
                 :summary="sections.consumables"
             >
@@ -163,6 +189,7 @@
                 </template>
             </TripItemSection>
             <TripItemSection
+                compact-title
                 v-if="sections.wornGears.categories.length"
                 :title="$t('LABEL_WORN_GEARS')"
                 :summary="sections.wornGears"
