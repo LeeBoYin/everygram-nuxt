@@ -82,7 +82,7 @@
                     class="py-3 w-8 sm:w-12 text-right px-0 lg:pl-2 align-top sm:align-middle"
                 >
                     <GearActionsMenuButton
-                        :actions="actions"
+                        :actions="actions ?? []"
                         :gear="data"
                         :has-quantity="hasQuantity"
                         @gear-edit="(gear) => emit('gear-edit', gear)"
