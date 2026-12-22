@@ -1779,7 +1779,7 @@ useHead({
     title: 'Design System — Everygram',
 });
 
-const toast = useToast();
+const { successToast, errorToast } = useAppToast();
 
 const demoSearch = ref('');
 const demoQuickAdd = ref('');
@@ -1826,20 +1826,14 @@ const demoDropdownItems = [
 ];
 
 const showSuccessToast = () => {
-    toast.add({
-        title: '裝備已儲存',
+    successToast('裝備已儲存', {
         description: 'Down Hugger 800 #3 已更新至睡眠系統。',
-        icon: 'i-material-symbols-light-check-circle-outline-rounded',
-        color: 'success',
     });
 };
 
 const showErrorToast = () => {
-    toast.add({
-        title: '儲存失敗',
+    errorToast('儲存失敗', {
         description: '請檢查網路連線後再試一次。',
-        icon: 'i-material-symbols-light-error-outline-rounded',
-        color: 'error',
     });
 };
 

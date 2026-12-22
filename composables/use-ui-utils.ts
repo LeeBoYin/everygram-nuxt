@@ -1,7 +1,7 @@
 export default function () {
     const i18n = useI18n();
     const confirm = useConfirmDialog();
-    const toast = useToast();
+    const { successToast } = useAppToast();
 
     return {
         confirmDeleteDialog: ({
@@ -25,11 +25,7 @@ export default function () {
                 acceptLabel: i18n.t('ACTION_DELETE'),
                 accept: async () => {
                     await onAccept();
-                    toast.add({
-                        color: 'neutral',
-                        title: toastSummary,
-                        duration: constants.TOAST_TTL,
-                    });
+                    successToast(toastSummary);
                 },
             });
         },

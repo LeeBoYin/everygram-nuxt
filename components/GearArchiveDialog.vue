@@ -87,7 +87,7 @@ const {
 const userGearsStore = useUserGearsStore();
 const isSaving = ref(false);
 const i18n = useI18n();
-const toast = useToast();
+const { successToast } = useAppToast();
 
 const initialFormState = {
     archiveReason: null,
@@ -165,13 +165,11 @@ const onSubmit = async () => {
             emit('complete-archive', archivedGear);
         }
 
-        toast.add({
-            color: 'neutral',
-            title: i18n.t('FEEDBACK_GEAR_ARCHIVED', {
+        successToast(
+            i18n.t('FEEDBACK_GEAR_ARCHIVED', {
                 gearName: archivingGear.value.name,
             }),
-            duration: constants.TOAST_TTL,
-        });
+        );
 
         onCompleteArchiveGear();
     } catch (e) {
