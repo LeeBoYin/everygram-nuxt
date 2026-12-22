@@ -40,65 +40,87 @@ function waitForTripShareSync(
     });
 }
 
-function syncAndPurgeTripShareCache(tripId: string, expectedExists: boolean) {
+async function syncAndPurgeTripShareCache(
+    tripId: string,
+    expectedExists: boolean,
+) {
     const cacheKey = `trip-share-${tripId}`;
     clearNuxtData(cacheKey);
 
-    waitForTripShareSync(tripId, expectedExists)
-        .then(() => {
-            clearNuxtData(cacheKey);
-            return $fetch(`/api/trip-share/${encodeURIComponent(tripId)}/purge`, {
-                method: 'POST',
-            });
-        })
-        .catch(() => {
-            // Best-effort CDN purge; TTL fallback handles any transient failure.
+    try {
+        await waitForTripShareSync(tripId, expectedExists);
+        clearNuxtData(cacheKey);
+        await $fetch(`/api/trip-share/${encodeURIComponent(tripId)}/purge`, {
+            method: 'POST',
         });
+    } catch {
+        // Best-effort CDN purge; TTL fallback handles any transient failure.
+    }
 }
 
 export default function () {
     const userTripsStore = useUserTripsStore();
-    const toast = useToast();
+    const { successToast } = useAppToast();
     const i18n = useI18n();
 
+    const publishingMap = useState<Record<string, boolean>>(
+        'trip-share-publishing-map',
+        () => ({}),
+    );
+    const unpublishingMap = useState<Record<string, boolean>>(
+        'trip-share-unpublishing-map',
+        () => ({}),
+    );
+
+    const isPublishingTrip = (tripId: string) =>
+        Boolean(publishingMap.value[tripId]);
+    const isUnpublishingTrip = (tripId: string) =>
+        Boolean(unpublishingMap.value[tripId]);
+
     const publishTrip = async (trip: Trip) => {
-        await userTripsStore.updateTrip({
-            id: trip.id,
-            tripData: {
-                isPublished: true,
-            },
-        });
-        syncAndPurgeTripShareCache(trip.id, true);
-        toast.add({
-            color: 'neutral',
-            title: i18n.t('INFO_TRIP_PUBLISHED'),
-            duration: constants.TOAST_TTL,
-        });
-        analyticsUtils.log(constants.ANALYTICS_EVENTS.PUBLISH_TRIP, {
-            trip_id: trip.id,
-        });
+        if (publishingMap.value[trip.id]) return;
+        publishingMap.value[trip.id] = true;
+        try {
+            await userTripsStore.updateTrip({
+                id: trip.id,
+                tripData: {
+                    isPublished: true,
+                },
+            });
+            await syncAndPurgeTripShareCache(trip.id, true);
+            successToast(i18n.t('INFO_TRIP_PUBLISHED'));
+            analyticsUtils.log(constants.ANALYTICS_EVENTS.PUBLISH_TRIP, {
+                trip_id: trip.id,
+            });
+        } finally {
+            delete publishingMap.value[trip.id];
+        }
     };
 
     const unpublishTrip = async (trip: Trip) => {
-        await userTripsStore.updateTrip({
-            id: trip.id,
-            tripData: {
-                isPublished: false,
-            },
-        });
-        syncAndPurgeTripShareCache(trip.id, false);
-        toast.add({
-            color: 'neutral',
-            title: i18n.t('INFO_TRIP_UNPUBLISHED'),
-            duration: constants.TOAST_TTL,
-        });
-        analyticsUtils.log(constants.ANALYTICS_EVENTS.UNPUBLISH_TRIP, {
-            trip_id: trip.id,
-        });
+        if (unpublishingMap.value[trip.id]) return;
+        unpublishingMap.value[trip.id] = true;
+        try {
+            await userTripsStore.updateTrip({
+                id: trip.id,
+                tripData: {
+                    isPublished: false,
+                },
+            });
+            await syncAndPurgeTripShareCache(trip.id, false);
+            successToast(i18n.t('INFO_TRIP_UNPUBLISHED'));
+            analyticsUtils.log(constants.ANALYTICS_EVENTS.UNPUBLISH_TRIP, {
+                trip_id: trip.id,
+            });
+        } finally {
+            delete unpublishingMap.value[trip.id];
+        }
     };
 
     return {
         publishTrip,
         unpublishTrip,
+        isPublishingTrip,
+        isUnpublishingTrip,
     };
 }
