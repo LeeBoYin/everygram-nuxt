@@ -1,5 +1,19 @@
 <template>
+    <div
+        v-if="!isAuthReady"
+        class="-mr-2.5 size-10 inline-flex items-center justify-center"
+        aria-busy="true"
+    >
+        <UIcon
+            name="i-material-symbols-light-progress-activity"
+            :class="[
+                'size-5 animate-spin',
+                colorReverse ? 'text-white/75' : 'text-color-lighter',
+            ]"
+        />
+    </div>
     <UPopover
+        v-else
         v-model:open="isOpen"
         :content="{ align: 'end', sideOffset: 6 }"
         :ui="{ content: 'p-1.5 min-w-60' }"
