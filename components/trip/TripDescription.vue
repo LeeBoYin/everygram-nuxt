@@ -17,7 +17,14 @@
                 class="pointer-events-none absolute bottom-0 left-0 right-0 h-10 trip-description__bottom-gradient"
             />
         </div>
-        <div v-if="isShowReadMore" class="flex justify-start mt-1">
+        <!-- collapsed: the button sits slightly over the fade -->
+        <div
+            v-if="isShowReadMore"
+            :class="[
+                'flex justify-start',
+                isExpanded ? 'mt-1' : 'relative -mt-4',
+            ]"
+        >
             <UButton
                 v-if="!isExpanded"
                 :label="$t('ACTION_READ_MORE')"
@@ -87,7 +94,7 @@ watch(
         background: linear-gradient(
             to bottom,
             transparent 0%,
-            var(--app-background-color) 70%
+            var(--trip-description-fade, var(--app-background-color)) 70%
         );
     }
 }

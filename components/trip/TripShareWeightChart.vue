@@ -1,7 +1,5 @@
 <template>
-    <div
-        class="bg-surface-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4"
-    >
+    <div class="bg-surface-card rounded-2xl p-3 lg:p-5 flex flex-col gap-4">
         <!-- Header & Mode Switcher -->
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
@@ -41,15 +39,6 @@
                         class="flex items-center justify-between gap-2 text-sm mb-1.5"
                     >
                         <div class="flex items-center gap-2 min-w-0">
-                            <span
-                                class="size-2.5 rounded-full shrink-0"
-                                :style="{
-                                    backgroundColor: item.color,
-                                    outline: item.addBorder
-                                        ? '1px solid var(--surface-border-strong)'
-                                        : undefined,
-                                }"
-                            />
                             <span class="font-medium text-color truncate">
                                 {{ item.label }}
                             </span>
@@ -100,7 +89,9 @@
                         class="flex items-center justify-between gap-2"
                     >
                         <span class="truncate">{{ sub.label }}</span>
-                        <div class="flex items-center gap-2.5 shrink-0 tabular-nums">
+                        <div
+                            class="flex items-center gap-2.5 shrink-0 tabular-nums"
+                        >
                             <span>{{ formatWeight(sub.weight) }}</span>
                             <span class="w-8 text-right">
                                 {{ getPercent(sub.weight) }}%
@@ -362,9 +353,7 @@ function computeTreemap(items: ChartCategoryItem[]): TreemapTile[] {
 
         while (remaining.length > 0) {
             const candidate = [...row, remaining[0]!];
-            if (
-                worstAspect(candidate, sideLen) <= worstAspect(row, sideLen)
-            ) {
+            if (worstAspect(candidate, sideLen) <= worstAspect(row, sideLen)) {
                 row.push(remaining.shift()!);
             } else {
                 break;

@@ -73,9 +73,7 @@ const { user, isAuthReady } = storeToRefs(userStore);
 const userTripsStore = useUserTripsStore();
 const { tripMap, isFetchingTrips } = storeToRefs(userTripsStore);
 
-const isTripShareRoute = computed(() =>
-    route.path.startsWith('/trip-share/'),
-);
+const isTripShareRoute = computed(() => route.path.startsWith('/trip-share/'));
 const tripShareId = computed(() =>
     isTripShareRoute.value ? String(route.params.id || '') : '',
 );
@@ -120,6 +118,13 @@ body.public-trip-share-body {
         background-position: top left;
         background-size: 64px 64px;
         opacity: 1;
+    }
+}
+
+// phones: cards fill the width, so the grid only adds noise
+@media (max-width: 639.98px) {
+    .public-page--grid-bg::before {
+        display: none;
     }
 }
 

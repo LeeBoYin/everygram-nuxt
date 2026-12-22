@@ -9,7 +9,7 @@
             :class="[
                 'trip-card-skeleton__image rounded-none w-full animate-none bg-surface-subtle',
                 {
-                    'max-md:size-20 max-md:shrink-0 max-md:self-center max-md:m-2.5 max-md:rounded-lg':
+                    'max-md:size-20 max-md:shrink-0 max-md:self-center max-md:m-2 max-md:rounded-lg':
                         compact,
                 },
             ]"
@@ -17,7 +17,7 @@
         <div
             :class="[
                 'p-4 lg:p-5 flex-1 min-w-0 flex flex-col gap-3',
-                { 'max-md:py-3 max-md:pl-0 max-md:gap-1': compact },
+                { 'max-md:py-2 max-md:pr-2 max-md:pl-0 max-md:gap-1': compact },
             ]"
         >
             <div class="flex flex-col gap-2">

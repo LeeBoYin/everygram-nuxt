@@ -150,7 +150,7 @@
     "INFO_CLONE_SKIP_ONE_TRIP_GEARS": "マイギアに登録されていない{num}件のギアは複製されません",
     "INFO_CLONE_TRIP_FROM": "「{tripName}」から複製",
     "INFO_CLONE_TRIP_TITLE_SUFFIX": " (コピー)",
-    "INFO_CREATED_THIS_TRIP": "のトリップギアリスト",
+    "INFO_CREATED_THIS_TRIP": "{name}のトリップギアリスト",
     "INFO_DAYS": "{num}日",
     "INFO_DOWNLOAD_GEARS_TEMPLATE_DESC": "Excel、Numbers、またはCSVエディタでファイルを開きます。; 指定のフォーマットでギアの名前、重量、カテゴリを入力します。; 1ファイルあたり最大{max}件まで。",
     "INFO_DOWNLOAD_GEARS_TEMPLATE": "ギアテンプレートをダウンロード",
@@ -355,5 +355,6 @@
         "minValue": "{label}は{min}以上でなければなりません",
         "maxValue": "{label}は{max}以下でなければなりません",
         "integer": "{label}は整数でなければなりません"
-    }
+    },
+    "INFO_YOUR_TRIP_GEAR_LIST": "あなたのトリップギアリスト"
 }

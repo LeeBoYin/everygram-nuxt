@@ -20,9 +20,14 @@
 
 <script lang="ts" setup>
 const i18n = useI18n();
-const pageTitle = i18n.t('META_RELEASE_NOTES_TITLE');
-const content = ref<string>(
-    (await import('~/content/release-notes.md?raw')).default,
+const pageTitle = computed(() => i18n.t('META_RELEASE_NOTES_TITLE'));
+const contents: Record<Locale, string> = {
+    en: (await import('~/content/release-notes-en.md?raw')).default,
+    'zh-tw': (await import('~/content/release-notes-zh-tw.md?raw')).default,
+    ja: (await import('~/content/release-notes-ja.md?raw')).default,
+};
+const content = computed(
+    () => contents[i18n.locale.value as Locale] ?? contents.en,
 );
 
 const yearSections = computed(() =>
@@ -44,8 +49,8 @@ const yearSections = computed(() =>
 useSeoMeta({
     title: pageTitle,
     ogTitle: pageTitle,
-    description: i18n.t('META_RELEASE_NOTES_DESCRIPTION'),
-    ogDescription: i18n.t('META_RELEASE_NOTES_DESCRIPTION'),
+    description: () => i18n.t('META_RELEASE_NOTES_DESCRIPTION'),
+    ogDescription: () => i18n.t('META_RELEASE_NOTES_DESCRIPTION'),
     ogImage: constants.SITE_DOMAIN + '/image/home-og-image.jpg',
     robots: 'index, follow',
 });

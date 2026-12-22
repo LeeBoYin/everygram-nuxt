@@ -7,23 +7,31 @@
                 class="border-b border-surface-border last:border-b-0"
             >
                 <!-- name -->
-                <td class="py-3 px-2 text-base text-color">{{ data.name }}</td>
+                <td class="py-3 pl-0 pr-2 text-base text-color">
+                    {{ data.name }}
+                </td>
 
                 <!-- weight -->
-                <td class="py-3 px-2 text-right whitespace-nowrap tabular-nums">
-                    <div class="inline-flex flex-col items-end gap-1 lg:gap-1.5">
-                        <GearWeightTag
-                            v-if="data.weight"
-                            :weight="data.weight"
-                            size="sm"
-                        />
-                        <span v-else class="text-color-lighter">-</span>
-                        <div
+                <td
+                    :class="[
+                        'py-3 pl-2 text-right whitespace-nowrap tabular-nums',
+                        editable ? 'pr-2' : 'pr-0',
+                    ]"
+                >
+                    <!-- the tag is the row total, quantity included -->
+                    <div class="inline-flex items-center gap-2">
+                        <span
                             v-if="data.quantity && data.quantity > 1"
-                            class="text-xs text-color-light"
+                            class="text-xs text-color-light tabular-nums"
                         >
                             × {{ data.quantity }}
-                        </div>
+                        </span>
+                        <GearWeightTag
+                            v-if="data.weight"
+                            :weight="dataUtils.getTotalWeight(data)"
+                            size="responsive"
+                        />
+                        <span v-else class="text-color-lighter">-</span>
                     </div>
                 </td>
 
@@ -63,7 +71,7 @@ const props = defineProps<{
 }>();
 
 const sortedConsumables = computed(() =>
-    dataUtils.getWeightSortedItems<Consumable>(props.consumables || []),
+    dataUtils.getTotalWeightSortedItems<Consumable>(props.consumables || []),
 );
 
 const emit = defineEmits<{

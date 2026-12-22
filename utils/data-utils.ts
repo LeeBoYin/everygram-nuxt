@@ -158,6 +158,20 @@ const getTripDays = (trip: Trip | TripShare): number => {
     return 0;
 };
 
+/** Weight of a list row, counting its quantity. */
+const getTotalWeight = (item: { weight: number; quantity?: number }) =>
+    (item.weight || 0) * (item.quantity || 1);
+
+/** Heaviest row first; equal totals keep the unit-weight order. */
+const getTotalWeightSortedItems = <
+    T extends { id: string; name: string; weight: number; quantity?: number },
+>(
+    items: T[],
+): T[] =>
+    getWeightSortedItems(items).sort(
+        (a, b) => getTotalWeight(b) - getTotalWeight(a),
+    );
+
 const getWeightSortedItems = <
     T extends { id: string; name: string; weight: number },
 >(
@@ -325,6 +339,8 @@ export default {
     getGearPhotoUrl,
     getTripDays,
     getWeightSortedItems,
+    getTotalWeight,
+    getTotalWeightSortedItems,
     formatFormStateToEditingGear,
     convertedEditingGearToTempGear,
 };

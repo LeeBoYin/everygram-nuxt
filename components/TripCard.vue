@@ -12,7 +12,7 @@
             :class="[
                 'trip-card__image relative bg-surface-subtle',
                 {
-                    'max-md:size-20 max-md:shrink-0 max-md:self-center max-md:m-2.5 max-md:rounded-lg max-md:overflow-hidden':
+                    'max-md:size-20 max-md:shrink-0 max-md:self-center max-md:m-2 max-md:rounded-lg max-md:overflow-hidden':
                         compact,
                 },
             ]"
@@ -52,14 +52,17 @@
         <!-- card actions -->
         <div
             v-if="$slots.actions"
-            class="trip-card__actions absolute top-2 right-2"
+            :class="[
+                'trip-card__actions absolute top-2 right-2',
+                { 'max-md:top-1 max-md:right-1': compact },
+            ]"
         >
             <slot name="actions" />
         </div>
         <div
             :class="[
                 'p-3 lg:p-5 flex-1 min-w-0 flex flex-col justify-between gap-3',
-                { 'max-md:pl-0 max-md:gap-1': compact },
+                { 'max-md:pl-0 max-md:py-2 max-md:pr-2 max-md:gap-1': compact },
             ]"
         >
             <div

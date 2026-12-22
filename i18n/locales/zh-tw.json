@@ -150,7 +150,7 @@
     "INFO_CLONE_SKIP_ONE_TRIP_GEARS": "{num} 件不在裝備庫中的裝備將不會被複製",
     "INFO_CLONE_TRIP_FROM": "複製自「{tripName}」",
     "INFO_CLONE_TRIP_TITLE_SUFFIX": " (複製)",
-    "INFO_CREATED_THIS_TRIP": "的行程裝備清單",
+    "INFO_CREATED_THIS_TRIP": "{name}的行程裝備清單",
     "INFO_DAYS": "{num} 天",
     "INFO_DOWNLOAD_GEARS_TEMPLATE_DESC": "使用 Excel、Numbers 或是其他 CSV 編輯器開啟檔案; 依照檔案提供的格式輸入裝備名稱、重量及分類; 每次最多匯入 {max} 項裝備資料",
     "INFO_DOWNLOAD_GEARS_TEMPLATE": "下載裝備資料模板",
@@ -355,5 +355,6 @@
         "minValue": "{label}最小值為 {min}",
         "maxValue": "{label}最大值為 {max}",
         "integer": "{label}必須為整數"
-    }
+    },
+    "INFO_YOUR_TRIP_GEAR_LIST": "你的行程裝備清單"
 }

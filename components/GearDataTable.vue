@@ -7,7 +7,7 @@
                 class="border-b border-surface-border last:border-b-0"
             >
                 <!-- photo -->
-                <td class="py-3 pl-0 pr-2 w-12 align-top sm:align-middle">
+                <td :class="['py-3 pl-0 pr-2 w-12', rowAlignClass]">
                     <GearPhoto
                         :gear="data"
                         :readonly="!editable"
@@ -17,7 +17,7 @@
                 </td>
 
                 <!-- name, brand, description, extra info -->
-                <td class="py-3 px-2 align-top sm:align-middle">
+                <td :class="['py-3 px-2', rowAlignClass]">
                     <GearNameWithBrand
                         :gear="data"
                         :size="isLargeScreen ? 'lg' : 'md'"
@@ -36,43 +36,42 @@
                         v-if="hasMenu"
                         class="flex items-center gap-2 mt-1.5 sm:hidden"
                     >
-                        <GearWeightTag
-                            v-if="data.weight"
-                            :weight="data.weight"
-                            size="sm"
-                        />
-                        <span v-else class="text-sm text-color-lighter">-</span>
                         <span
                             v-if="hasQuantity && (data.quantity ?? 0) > 1"
                             class="text-xs text-color-light tabular-nums"
                         >
                             × {{ data.quantity }}
                         </span>
+                        <GearWeightTag
+                            v-if="data.weight"
+                            :weight="getRowWeight(data)"
+                            size="responsive"
+                        />
+                        <span v-else class="text-sm text-color-lighter">-</span>
                     </div>
                 </td>
 
                 <!-- weight & quantity -->
                 <td
                     :class="[
-                        'py-3 px-2 text-right whitespace-nowrap text-sm lg:text-base',
-                        { 'hidden sm:table-cell': hasMenu },
+                        'py-3 pl-2 text-right whitespace-nowrap text-sm lg:text-base',
+                        hasMenu ? 'pr-2 hidden sm:table-cell' : 'pr-0',
                     ]"
                 >
-                    <div
-                        class="inline-flex flex-col items-end gap-1 lg:gap-1.5"
-                    >
-                        <GearWeightTag
-                            v-if="data.weight"
-                            :weight="data.weight"
-                            size="sm"
-                        />
-                        <span v-else class="text-color-lighter">-</span>
-                        <div
+                    <!-- the tag is the row total, quantity included -->
+                    <div class="inline-flex items-center gap-2">
+                        <span
                             v-if="hasQuantity && (data.quantity ?? 0) > 1"
                             class="text-xs text-color-light tabular-nums"
                         >
                             × {{ data.quantity }}
-                        </div>
+                        </span>
+                        <GearWeightTag
+                            v-if="data.weight"
+                            :weight="getRowWeight(data)"
+                            size="responsive"
+                        />
+                        <span v-else class="text-color-lighter">-</span>
                     </div>
                 </td>
 
@@ -119,11 +118,20 @@ const props = defineProps<{
 // Rows with a menu button are too narrow on phones for a weight column.
 const hasMenu = computed(() => Boolean(props.editable && props.actions));
 
-const sortedGears = computed(() =>
-    dataUtils.getWeightSortedItems<Gear & { quantity?: number }>(
-        props.gears || [],
-    ),
+// only menu rows stack the weight under the name on phones
+const rowAlignClass = computed(() =>
+    hasMenu.value ? 'align-top sm:align-middle' : 'align-middle',
 );
+
+const getRowWeight = (gear: Gear & { quantity?: number }) =>
+    props.hasQuantity ? dataUtils.getTotalWeight(gear) : gear.weight;
+
+const sortedGears = computed(() => {
+    const gears: (Gear & { quantity?: number })[] = props.gears || [];
+    return props.hasQuantity
+        ? dataUtils.getTotalWeightSortedItems(gears)
+        : dataUtils.getWeightSortedItems(gears);
+});
 
 const emit = defineEmits<{
     'gear-edit': [gear: Gear];

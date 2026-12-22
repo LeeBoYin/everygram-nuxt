@@ -20,8 +20,8 @@
                                 : '',
                         }"
                     ></div>
-                    <div class="text-ellipsis shrink flex items-center gap-0.5">
-                        {{ item.label }}
+                    <div class="min-w-0 flex items-center gap-0.5">
+                        <span class="truncate">{{ item.label }}</span>
                         <UIcon
                             v-if="item.subItems"
                             :name="
@@ -29,7 +29,7 @@
                                     ? 'i-material-symbols-light-keyboard-arrow-up-rounded'
                                     : 'i-material-symbols-light-keyboard-arrow-down-rounded'
                             "
-                            class="size-4 text-color-light"
+                            class="size-4 text-color-light shrink-0"
                         />
                     </div>
                     <DashedLine />
@@ -111,12 +111,14 @@ const getBarWidth = (weight: number) => {
     ) {
         return '';
     }
-    return `${(weight / maxItemWeight.value) * 140}px`;
+    // bars shrink with the card so long labels still fit on one line
+    return `calc(clamp(40px, 100cqw - 220px, 140px) * ${weight / maxItemWeight.value})`;
 };
 </script>
 
 <style lang="scss">
 .weight-bar-chart {
+    container-type: inline-size;
     &__section {
         flex: 1 1 auto;
         transition: all 0.3s;
