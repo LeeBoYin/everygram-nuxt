@@ -115,7 +115,7 @@
                     <div class="flex flex-col gap-2">
                         <div
                             v-for="bar in sampleWeightBars"
-                            :key="bar.label"
+                            :key="bar.category"
                             class="flex items-center gap-2 text-xs text-color"
                         >
                             <span
@@ -126,7 +126,7 @@
                                 }"
                             />
                             <span class="truncate text-color-light">{{
-                                bar.label
+                                gearCategoryToLabel(bar.category)
                             }}</span>
                             <DashedLine />
                             <span class="tabular-nums whitespace-nowrap">{{
@@ -217,7 +217,9 @@
                             <div class="text-xs text-color-light">
                                 {{ item.brand }}
                             </div>
-                            <div class="text-sm font-medium text-color truncate">
+                            <div
+                                class="text-sm font-medium text-color truncate"
+                            >
                                 {{ item.name }}
                             </div>
                         </div>
@@ -238,7 +240,9 @@
                 class="bg-surface-card rounded-xl border border-surface-border p-4 flex flex-col gap-3"
             >
                 <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 text-sm font-semibold text-color">
+                    <div
+                        class="flex items-center gap-2 text-sm font-semibold text-color"
+                    >
                         <UIcon
                             name="i-material-symbols-light-language"
                             class="size-6 text-eg-blue-600 dark:text-[#9eb2c9]"
@@ -279,7 +283,9 @@
                     :key="trip.title"
                     class="rounded-xl overflow-hidden bg-surface-card border border-surface-border flex flex-col"
                 >
-                    <div class="relative aspect-16/10 bg-surface-subtle overflow-hidden">
+                    <div
+                        class="relative aspect-16/10 bg-surface-subtle overflow-hidden"
+                    >
                         <template
                             v-if="
                                 trip.image ===
@@ -318,7 +324,9 @@
                             {{ $t('LABEL_PUBLIC') }}
                         </span>
                     </div>
-                    <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+                    <div
+                        class="p-3.5 flex-1 flex flex-col justify-between gap-2.5"
+                    >
                         <div class="flex flex-col gap-1">
                             <div
                                 class="text-base font-semibold text-color line-clamp-1"
@@ -326,10 +334,19 @@
                                 {{ trip.title }}
                             </div>
                             <div class="text-xs text-color-light tabular-nums">
-                                {{ trip.date }}
+                                {{ trip.date }} ·
+                                {{
+                                    $t(
+                                        'INFO_DAYS',
+                                        { num: trip.days },
+                                        trip.days,
+                                    )
+                                }}
                             </div>
                         </div>
-                        <div class="flex items-center justify-between gap-2 pt-1">
+                        <div
+                            class="flex items-center justify-between gap-2 pt-1"
+                        >
                             <GearWeightTag :weight="trip.weight" size="sm" />
                         </div>
                     </div>
@@ -392,7 +409,11 @@ const sampleTripGroups: {
         items: [
             { brand: 'Montbell', name: 'Down Hugger 800 #3', weight: 531 },
             { brand: 'Therm-a-Rest', name: 'NeoAir XLite NXT', weight: 319 },
-            { brand: 'Sea to Summit', name: 'Aeros Ultralight Pillow', weight: 60 },
+            {
+                brand: 'Sea to Summit',
+                name: 'Aeros Ultralight Pillow',
+                weight: 60,
+            },
         ],
     },
     {
@@ -405,25 +426,57 @@ const sampleTripGroups: {
     },
 ];
 
-const sampleWeightBars = [
-    { label: '衣著', barWidth: '42px', color: '#c48f5a', weight: '1.62 kg' },
-    { label: '睡眠系統', barWidth: '28px', color: '#6b7b9c', weight: '1.06 kg' },
-    { label: '遮蔽系統', barWidth: '22px', color: '#9d8b73', weight: '680 g' },
-    { label: '包包', barWidth: '18px', color: '#7a8a99', weight: '617 g' },
-    { label: '炊事系統', barWidth: '14px', color: '#b07d7d', weight: '380 g' },
-    { label: '電子產品', barWidth: '10px', color: '#d4be74', weight: '265 g' },
+const sampleWeightBars: {
+    category: GearCategory;
+    barWidth: string;
+    color: string;
+    weight: string;
+}[] = [
+    {
+        category: 'clothing',
+        barWidth: '42px',
+        color: '#c48f5a',
+        weight: '1.62 kg',
+    },
+    {
+        category: 'sleeping',
+        barWidth: '28px',
+        color: '#6b7b9c',
+        weight: '1.06 kg',
+    },
+    {
+        category: 'shelter',
+        barWidth: '22px',
+        color: '#9d8b73',
+        weight: '680 g',
+    },
+    { category: 'packs', barWidth: '18px', color: '#7a8a99', weight: '617 g' },
+    {
+        category: 'cooking',
+        barWidth: '14px',
+        color: '#b07d7d',
+        weight: '380 g',
+    },
+    {
+        category: 'electronics',
+        barWidth: '10px',
+        color: '#d4be74',
+        weight: '265 g',
+    },
 ];
 
 const sampleTripCards = [
     {
         title: 'Kungsleden Ultralight',
-        date: '2026/09/08 ~ 2026/09/12 · 5 天',
+        date: '2026/09/08 ~ 2026/09/12',
+        days: 5,
         weight: 6480,
         image: constants.DEFAULT_TRIP_BANNER_IMAGE_PATH,
     },
     {
         title: '聖稜線 O 聖四日重裝',
-        date: '2026/10/16 ~ 2026/10/19 · 4 天',
+        date: '2026/10/16 ~ 2026/10/19',
+        days: 4,
         weight: 8120,
         image: '/image/home-hero-1x.jpg',
     },
