@@ -816,6 +816,37 @@
                             </div>
                         </div>
 
+                        <!-- Segmented Select / Tabs -->
+                        <div
+                            class="pt-5 border-t border-surface-border flex flex-col gap-3"
+                        >
+                            <div
+                                class="text-xs font-semibold uppercase tracking-wider text-color-lighter"
+                            >
+                                Segmented Select 分段切換
+                            </div>
+                            <p class="text-sm text-color-light">
+                                使用
+                                <code
+                                    class="text-xs bg-surface-subtle px-1.5 py-0.5 rounded"
+                                    >SegmentedSelect</code
+                                >
+                                進行視圖切換與篩選（如重量分布圖切換、打包清單篩選、行程日期模式），採凹槽底色與無陰影白色選中態。
+                            </p>
+                            <div class="flex flex-wrap items-center gap-4">
+                                <SegmentedSelect
+                                    v-model="demoSegmentedView"
+                                    :options="demoSegmentedViewOptions"
+                                    size="sm"
+                                />
+                                <SegmentedSelect
+                                    v-model="demoSegmentedFilter"
+                                    :options="demoSegmentedFilterOptions"
+                                    size="md"
+                                />
+                            </div>
+                        </div>
+
                         <!-- Button States: Disabled & Loading -->
                         <div
                             class="pt-5 border-t border-surface-border flex flex-col gap-3"
@@ -2078,6 +2109,26 @@ const sampleGears: Gear[] = [
         description: '薄蛋殼墊，防刺穿與休息坐墊',
         privateNote: '使用 6 次 · NT$ 850',
     },
+];
+
+const demoSegmentedView = ref<'bar' | 'treemap'>('bar');
+const demoSegmentedViewOptions = [
+    {
+        label: '長條圖',
+        value: 'bar' as const,
+        icon: 'i-material-symbols-light-align-horizontal-left-rounded',
+    },
+    {
+        label: '區塊圖',
+        value: 'treemap' as const,
+        icon: 'i-material-symbols-light-grid-view-outline-rounded',
+    },
+];
+const demoSegmentedFilter = ref<'all' | 'unpacked' | 'packed'>('all');
+const demoSegmentedFilterOptions = [
+    { label: '全部', value: 'all' as const },
+    { label: '未打包', value: 'unpacked' as const },
+    { label: '已打包', value: 'packed' as const },
 ];
 
 const sampleTrip: Trip = {
