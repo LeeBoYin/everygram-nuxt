@@ -1,4 +1,4 @@
-# 自動部署 Cloud Functions
+# 自動部署 Cloud Functions 與 Rules
 
 `master` 更新後，GitHub Actions 會自動把 `functions/` 部署到正式環境（Firebase project `everygram`）。Workflow：[`.github/workflows/deploy-functions.yml`](../.github/workflows/deploy-functions.yml)。
 
@@ -15,6 +15,25 @@
 | 不跑根目錄 `npm ci`                  | functions build 只複製根目錄的檔案再跑 `tsc`，不需要 root 套件；省掉 `nuxt prepare`                                                                                                                                                                                                |
 
 新增 secret（`defineSecret`）或新的 trigger 類型（例如第一次用 Eventarc 事件）時，部署可能需要額外權限或互動確認。遇到時先在本機 `firebase deploy --only functions` 部署一次，之後再交給 CI。
+
+## 自動部署 Firestore / Storage rules
+
+另一個 workflow：[`.github/workflows/deploy-rules.yml`](../.github/workflows/deploy-rules.yml)，和 functions 分開，只改 rules 時不用重部署 functions，兩邊失敗也互不影響。
+
+| 項目       | 說明                                                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 觸發       | push 到 `master`，且動到 `firestore.rules`、`storage.rules`、`firebase.json` 或 workflow 本身；也可手動 `workflow_dispatch` |
+| 使用的金鑰 | 只用 `GCP_DEPLOY_SA_KEY`（沿用同一個 `production` environment），不需要 adminsdk 金鑰                                       |
+| 部署前測試 | 先跑 `npm run test:rules`（需要 Java 和 firebase-tools），失敗就不會登入、不會部署                                          |
+| 部署內容   | `firebase deploy --only firestore:rules,storage`。Firestore indexes 不在範圍內                                              |
+| 額外權限   | 部署 SA 要加 `roles/firebaserules.admin`（見下）                                                                            |
+| 風險       | rules 部署後立刻對正式環境生效，回復只能再部署舊版                                                                          |
+
+```bash
+gcloud projects add-iam-policy-binding everygram --member serviceAccount:github-deployer@everygram.iam.gserviceaccount.com --role roles/firebaserules.admin --condition=None
+```
+
+> **未驗證**：`roles/firebaserules.admin` 是依印象列出，官方文件沒有確認。第一次部署若出現 `PERMISSION_DENIED`，依訊息補角色，並回頭更新這份文件。
 
 ## 一次性設定：GCP
 
