@@ -8,13 +8,14 @@
             }}
         </h3>
         <template v-if="trip.isPublished">
-            <UFieldGroup class="w-full">
+            <UFieldGroup size="lg" class="w-full">
                 <UInput :model-value="tripShareLink" readonly class="w-full" />
                 <UButton
                     color="neutral"
                     variant="outline"
                     :icon="copyIcon"
                     square
+                    class="shrink-0"
                     aria-label="Copy share link"
                     @click="onCopyLink"
                 />
