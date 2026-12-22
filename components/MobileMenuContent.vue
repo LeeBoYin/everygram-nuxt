@@ -138,7 +138,7 @@
             {{ $t('PAGE_RELEASE_NOTES') }}
         </NuxtLink>
         <NuxtLink
-            :to="`/privacy/${$i18n.locale}`"
+            to="/privacy"
             class="flex items-center w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors"
             @click="emit('close')"
         >

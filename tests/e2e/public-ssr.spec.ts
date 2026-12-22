@@ -38,6 +38,7 @@ test.describe('Public SSR routes & locale switching', () => {
 
         for (const path of [
             '/release-notes',
+            '/privacy',
             '/privacy/en',
             '/privacy/zh-tw',
         ]) {

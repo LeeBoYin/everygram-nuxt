@@ -61,7 +61,7 @@ flowchart TD
 | [/trip/:id/packing](../pages/trip/[id]/packing.vue)                          | 打包清單            | sub-page    | SPA      |    6 |     16 |
 | [/public-trips](../pages/public-trips.vue)                                   | 公開行程列表        | public-page | SPA      |    3 |      7 |
 | [/trip-share/:id](../pages/trip-share/[id].vue)                              | 公開分享頁          | public-page | SSR      |    9 |     30 |
-| [/privacy/:locale](../pages/privacy/[locale].vue)                            | 隱私權政策          | doc-page    | SSR      |    1 |      1 |
+| [/privacy/:locale?](../pages/privacy/[[locale]].vue)                         | 隱私權政策          | doc-page    | SSR      |    1 |      1 |
 | [/release-notes](../pages/release-notes.vue)                                 | 版本紀錄            | doc-page    | SSR      |    1 |      1 |
 | [/](../pages/index.vue)                                                      | 品牌首頁            | 自行排版    | SSR      |   13 |     27 |
 | [/trip-og-image/:id](../pages/trip-og-image/[id].vue)                        | 分享預覽圖          | 自行排版    | SSR      |    2 |      4 |
