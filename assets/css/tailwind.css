@@ -111,6 +111,12 @@
     --weight-empty-color: #cccccc;
 }
 
+/* Korean wraps between words, not between syllables */
+html:lang(ko) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+}
+
 .dark {
     color-scheme: dark;
     /* Warm high-contrast text hierarchy */

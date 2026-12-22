@@ -155,6 +155,12 @@ export default defineNuxtConfig({
                 language: 'ja-JP',
                 file: 'ja.json',
             },
+            {
+                code: 'ko',
+                name: '한국어',
+                language: 'ko-KR',
+                file: 'ko.json',
+            },
         ],
         defaultLocale: 'en',
         strategy: 'no_prefix',

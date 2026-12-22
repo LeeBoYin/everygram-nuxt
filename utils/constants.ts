@@ -42,7 +42,7 @@ const EMPTY_TRIP_DATA: Omit<Trip, 'id'> = {
     consumables: {},
 };
 
-const LOCALES: Locale[] = ['en', 'zh-tw', 'ja'];
+const LOCALES: Locale[] = ['en', 'zh-tw', 'ja', 'ko'];
 
 const LIMIT = {
     minWeight: 0,

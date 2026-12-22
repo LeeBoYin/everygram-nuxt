@@ -38,7 +38,7 @@ const LABELS = {
         'google.com': 'Google',
         password: 'email／密碼',
     },
-    locale: { en: 'English', 'zh-tw': '繁體中文', ja: '日本語' },
+    locale: { en: 'English', 'zh-tw': '繁體中文', ja: '日本語', ko: '한국어' },
     category: {
         accessories: '配件',
         packs: '包包',

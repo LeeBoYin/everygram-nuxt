@@ -26,6 +26,7 @@ const contents: Record<Locale, string> = {
     en: (await import('~/content/privacy-en.md?raw')).default,
     'zh-tw': (await import('~/content/privacy-zh-tw.md?raw')).default,
     ja: (await import('~/content/privacy-ja.md?raw')).default,
+    ko: (await import('~/content/privacy-ko.md?raw')).default,
 };
 const content = computed(
     () => contents[i18n.locale.value as Locale] ?? contents.en,

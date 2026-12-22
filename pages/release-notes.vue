@@ -25,6 +25,7 @@ const contents: Record<Locale, string> = {
     en: (await import('~/content/release-notes-en.md?raw')).default,
     'zh-tw': (await import('~/content/release-notes-zh-tw.md?raw')).default,
     ja: (await import('~/content/release-notes-ja.md?raw')).default,
+    ko: (await import('~/content/release-notes-ko.md?raw')).default,
 };
 const content = computed(
     () => contents[i18n.locale.value as Locale] ?? contents.en,

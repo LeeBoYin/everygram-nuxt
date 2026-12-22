@@ -253,6 +253,7 @@
     "LABEL_LOCALE_CURRENT": "語言 - {locale}",
     "LABEL_LOCALE_EN": "English",
     "LABEL_LOCALE_JA": "日本語",
+    "LABEL_LOCALE_KO": "한국어",
     "LABEL_LOCALE_ZH_TW": "繁體中文",
     "LABEL_THEME_CURRENT": "外觀 - {theme}",
     "LABEL_THEME_SYSTEM": "跟隨系統",

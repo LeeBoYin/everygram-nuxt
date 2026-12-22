@@ -118,7 +118,12 @@ const loadCjkSubsetFonts = async (
         return [];
     }
 
-    const family = locale === 'ja' ? 'Noto Sans JP' : 'Noto Sans TC';
+    const family =
+        locale === 'ja'
+            ? 'Noto Sans JP'
+            : locale === 'ko'
+              ? 'Noto Sans KR'
+              : 'Noto Sans TC';
     const cacheKey = `${family}:${uniqueNonAscii}`;
     const cached = subsetFontCache.get(cacheKey);
     if (cached) {
@@ -194,7 +199,12 @@ const loadCjkSubsetFonts = async (
 };
 
 const resolveLocale = (locale: unknown): OgCardLocale => {
-    if (locale === 'zh-tw' || locale === 'ja' || locale === 'en') {
+    if (
+        locale === 'zh-tw' ||
+        locale === 'ja' ||
+        locale === 'ko' ||
+        locale === 'en'
+    ) {
         return locale;
     }
     return 'en';
