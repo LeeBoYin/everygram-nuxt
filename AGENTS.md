@@ -29,7 +29,7 @@ Run the lightest relevant checks after edits:
 
 Key SSR routes that must stay healthy on build / Netlify Deploy Preview:
 
-- `/`, `/trip-share/**`, `/trip-og-image/**`, `/privacy/**`, `/release-notes`
+- `/`, `/trip-share/**`, `/trip-og-image/**`, `/privacy/**`, `/terms/**`, `/release-notes`
 
 ## Git & Netlify Quota Rules
 

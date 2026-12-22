@@ -227,7 +227,7 @@
     <header>
         <b>Everygram　/　UI 元件地圖</b
         ><small
-            >2026-12-21 · UI 重構後　｜　23 頁面　5 版型　117 元件　2
+            >2026-12-21 · UI 重構後　｜　24 頁面　5 版型　117 元件　2
             入口</small
         >
     </header>
@@ -241,8 +241,8 @@
                     type="search"
                 />
                 <select id="scope" aria-label="檔案類型">
-                    <option value="all">所有 Vue 檔案（147）</option>
-                    <option value="routes">頁面（23）</option>
+                    <option value="all">所有 Vue 檔案（148）</option>
+                    <option value="routes">頁面（24）</option>
                     <option value="layouts">版型與入口（7）</option>
                     <option value="components">自訂元件（117）</option>
                 </select>
@@ -278,6 +278,7 @@
                     'pages/privacy/[[locale]]',
                     'pages/public-trips',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                     'pages/trip-og-image/[id]',
                     'pages/trip-share/[id]',
                     'pages/trip/[id]/index',
@@ -364,7 +365,11 @@
                 ],
                 lib: ['UButton'],
                 parents: [],
-                pages: ['pages/privacy/[[locale]]', 'pages/release-notes'],
+                pages: [
+                    'pages/privacy/[[locale]]',
+                    'pages/release-notes',
+                    'pages/terms/[[locale]]',
+                ],
                 note: '文件頁用 NuxtLayout 手動傳入標題與卡片設定。',
             },
             'layouts/admin': {
@@ -668,6 +673,18 @@
                 route: '/release-notes',
                 mode: 'SSR',
             },
+            'pages/terms/[[locale]]': {
+                f: 'pages/terms/[[locale]].vue',
+                lines: 43,
+                deps: ['MarkdownRenderer'],
+                lib: [],
+                layout: 'doc-page',
+                parents: [],
+                pages: ['pages/terms/[[locale]]'],
+                title: '服務條款',
+                route: '/terms/:locale?',
+                mode: 'SSR',
+            },
             'pages/index': {
                 f: 'pages/index.vue',
                 lines: 309,
@@ -832,6 +849,7 @@
                     'pages/privacy/[[locale]]',
                     'pages/public-trips',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                     'pages/trip-share/[id]',
                     'pages/trip/[id]/index',
                     'pages/trip/[id]/packing',
@@ -842,7 +860,7 @@
             },
             AppFooter: {
                 f: 'components/AppFooter.vue',
-                lines: 175,
+                lines: 184,
                 deps: [],
                 lib: ['UButton'],
                 parents: [
@@ -864,6 +882,7 @@
                     'pages/privacy/[[locale]]',
                     'pages/public-trips',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                     'pages/trip-share/[id]',
                     'pages/trip/[id]/index',
                     'pages/trip/[id]/packing',
@@ -905,6 +924,7 @@
                     'pages/privacy/[[locale]]',
                     'pages/public-trips',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                     'pages/trip-share/[id]',
                     'pages/trip/[id]/index',
                     'pages/trip/[id]/packing',
@@ -938,7 +958,7 @@
             },
             MobileMenuContent: {
                 f: 'components/MobileMenuContent.vue',
-                lines: 254,
+                lines: 261,
                 deps: ['UserLabel'],
                 lib: ['UIcon', 'UButton'],
                 parents: ['UserMobileMenuV2', 'pages/menu'],
@@ -1003,6 +1023,7 @@
                     'pages/privacy/[[locale]]',
                     'pages/public-trips',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                     'pages/trip-og-image/[id]',
                     'pages/trip-share/[id]',
                     'pages/trip/[id]/index',
@@ -1035,6 +1056,7 @@
                     'pages/privacy/[[locale]]',
                     'pages/public-trips',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                     'pages/trip-share/[id]',
                     'pages/trip/[id]/index',
                     'pages/trip/[id]/packing',
@@ -1067,6 +1089,7 @@
                     'pages/privacy/[[locale]]',
                     'pages/public-trips',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                     'pages/trip-share/[id]',
                     'pages/trip/[id]/index',
                     'pages/trip/[id]/packing',
@@ -1152,6 +1175,7 @@
                     'pages/privacy/[[locale]]',
                     'pages/public-trips',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                     'pages/trip-og-image/[id]',
                     'pages/trip-share/[id]',
                     'pages/trip/[id]/index',
@@ -1265,6 +1289,7 @@
                     'pages/privacy/[[locale]]',
                     'pages/public-trips',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                     'pages/trip-og-image/[id]',
                     'pages/trip-share/[id]',
                     'pages/trip/[id]/index',
@@ -1501,10 +1526,12 @@
                     'TripDescription',
                     'pages/privacy/[[locale]]',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                 ],
                 pages: [
                     'pages/privacy/[[locale]]',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                     'pages/trip-share/[id]',
                     'pages/trip/[id]/index',
                 ],
@@ -1538,6 +1565,7 @@
                     'pages/privacy/[[locale]]',
                     'pages/public-trips',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                     'pages/trip-share/[id]',
                     'pages/trip/[id]/index',
                     'pages/trip/[id]/packing',
@@ -1626,6 +1654,7 @@
                     'pages/privacy/[[locale]]',
                     'pages/public-trips',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                     'pages/trip-share/[id]',
                     'pages/trip/[id]/index',
                     'pages/trip/[id]/packing',
@@ -1925,6 +1954,7 @@
                     'pages/privacy/[[locale]]',
                     'pages/public-trips',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                     'pages/trip-og-image/[id]',
                     'pages/trip-share/[id]',
                     'pages/trip/[id]/index',
@@ -2025,6 +2055,7 @@
                     'pages/privacy/[[locale]]',
                     'pages/public-trips',
                     'pages/release-notes',
+                    'pages/terms/[[locale]]',
                     'pages/trip-og-image/[id]',
                     'pages/trip-share/[id]',
                     'pages/trip/[id]/index',
