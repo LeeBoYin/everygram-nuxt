@@ -16,6 +16,9 @@ export default function validators() {
     return {
         required: withI18nMessage(vuelidateValidators.required),
         integer: withI18nMessage(vuelidateValidators.integer),
+        productUrl: withI18nMessage(
+            (value: unknown) => !value || !!normalizeProductUrl(value),
+        ),
         minLength: withI18nMessage(vuelidateValidators.minLength, {
             withArguments: true,
         }),

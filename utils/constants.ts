@@ -54,6 +54,8 @@ const LIMIT = {
     // gear
     maxGearDescriptionLength: 200,
     maxGearArchiveNoteLength: 50,
+    maxPurchasedFromLength: 100,
+    maxProductUrlLength: 2048,
     // square
     gearPhotoWidth: 1280,
     gearPhotoHeight: 1280,

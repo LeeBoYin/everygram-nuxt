@@ -248,6 +248,19 @@ const formatFormStateToEditingGear = (formState: any): EditingGear => {
                 : undefined;
     }
 
+    // purchasedFrom (optional)
+    if ('purchasedFrom' in formState) {
+        gearData.purchasedFrom =
+            (typeof formState?.purchasedFrom === 'string' &&
+                formState.purchasedFrom.trim()) ||
+            undefined;
+    }
+
+    // productUrl (optional)
+    if ('productUrl' in formState) {
+        gearData.productUrl = normalizeProductUrl(formState.productUrl);
+    }
+
     // currency and price (optional)
     if ('price' in formState && 'currency' in formState) {
         const parsedPrice =

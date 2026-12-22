@@ -200,6 +200,8 @@ declare global {
         price?: number;
         currency?: CurrencyCode;
         acquiredDate?: string; // ISO string or Date
+        purchasedFrom?: string; // shop, gift, second-hand..., for owner only
+        productUrl?: string; // http(s) only, for owner only
         imgUrl?: {
             sm: string;
             lg: string;
