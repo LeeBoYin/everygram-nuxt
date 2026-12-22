@@ -38,8 +38,23 @@
                 <h1 class="text-2xl font-semibold text-color">
                     {{ trip.title }}
                 </h1>
-                <!-- trip date -->
-                <TripDate :trip="trip" class="mt-2" />
+                <!-- public tag & trip date -->
+                <div
+                    v-if="isPublishedTrip || hasDate"
+                    class="flex flex-wrap items-center gap-2 mt-2"
+                >
+                    <span
+                        v-if="isPublishedTrip"
+                        class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-sm font-normal bg-surface-card text-color-light border border-surface-border"
+                    >
+                        <UIcon
+                            name="i-material-symbols-light-language"
+                            class="size-4 shrink-0"
+                        />
+                        <span>{{ $t('LABEL_PUBLIC') }}</span>
+                    </span>
+                    <TripDate :trip="trip" />
+                </div>
                 <!-- trip description -->
                 <TripDescription
                     v-if="trip.description"
@@ -66,6 +81,10 @@ const mobileBannerImage = computed(() =>
 const desktopBannerImage = computed(() =>
     dataUtils.getTripBannerImageUrl(props.trip),
 );
+const isPublishedTrip = computed(
+    () => 'isPublished' in props.trip && Boolean(props.trip.isPublished),
+);
+const hasDate = computed(() => Boolean(dataUtils.formatTripDate(props.trip)));
 </script>
 
 <style lang="scss">

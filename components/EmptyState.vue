@@ -10,7 +10,7 @@
         <img
             :src="imageSrc"
             :alt="title"
-            class="w-full max-w-80 mb-4 object-contain"
+            class="w-full max-w-80 mb-4 object-contain mix-blend-multiply dark:mix-blend-screen dark:invert dark:hue-rotate-180 dark:opacity-80"
             width="240"
             height="240"
         />

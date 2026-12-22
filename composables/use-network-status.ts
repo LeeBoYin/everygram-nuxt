@@ -4,7 +4,7 @@ let initialized = false;
 
 export function useNetworkStatus() {
     const router = useRouter();
-    const toast = useToast();
+    const { offlineToast } = useAppToast();
 
     onMounted(() => {
         if (initialized || !import.meta.client) return;
@@ -36,13 +36,7 @@ export function useNetworkStatus() {
             navigatedWhileOffline.value = false;
             return;
         }
-        const { $i18n } = useNuxtApp();
-        toast.add({
-            color: 'error',
-            icon: 'i-material-symbols-light-wifi-off-rounded',
-            title: $i18n.t('INFO_OFFLINE_BANNER'),
-            duration: constants.TOAST_TTL_ERROR,
-        });
+        offlineToast();
     };
 
     return {

@@ -85,7 +85,7 @@
             v-else
             :title="$t('INFO_NO_GEARS_FROM_LIGHTERPACK')"
             :description="$t('INFO_NO_GEARS_FROM_LIGHTERPACK_DESC')"
-            image-src="/image/empty-gear-fade.jpg"
+            image-src="/image/empty-gear-fade.png"
         />
     </div>
 </template>
@@ -103,7 +103,7 @@ const emit = defineEmits<{
 }>();
 
 const i18n = useI18n();
-const toast = useToast();
+const { successToast } = useAppToast();
 const userGearsStore = useUserGearsStore();
 const { errorToast } = useErrorToast();
 
@@ -136,17 +136,15 @@ const onImport = async () => {
     try {
         isImporting.value = true;
         await userGearsStore.createGears(selectedGears);
-        toast.add({
-            color: 'neutral',
-            title: i18n.t(
+        successToast(
+            i18n.t(
                 'FEEDBACK_GEARS_IMPORTED',
                 {
                     num: selectedGears.length,
                 },
                 selectedGears.length,
             ),
-            duration: constants.TOAST_TTL,
-        });
+        );
         emit('complete');
     } catch (error) {
         errorToast('Failed to import gears', error);

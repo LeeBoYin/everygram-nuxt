@@ -318,6 +318,14 @@ export default defineAppConfig({
                     'bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border overflow-hidden data-[state=open]:animate-[scale-in_100ms_var(--ease-out)] data-[state=closed]:animate-[scale-out_100ms_var(--ease-out)] origin-(--reka-popover-content-transform-origin) focus:outline-none pointer-events-auto',
             },
         },
+        toast: {
+            slots: {
+                root: 'relative group overflow-hidden bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border p-4 flex gap-2.5',
+                title: 'text-sm font-medium text-color',
+                description: 'text-sm text-color-light',
+                icon: 'shrink-0 size-6',
+            },
+        },
         checkbox: {
             slots: {
                 root: 'relative flex items-center',

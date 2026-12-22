@@ -1,6 +1,6 @@
 <template>
     <slot name="header" />
-    <div class="grid grid-cols-12 gap-4 gap-y-8">
+    <div class="grid grid-cols-12 gap-4 lg:gap-y-8">
         <!-- side -->
         <div class="col-span-12 lg:block lg:col-span-4 lg:order-2">
             <div

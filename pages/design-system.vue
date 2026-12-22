@@ -816,6 +816,37 @@
                             </div>
                         </div>
 
+                        <!-- Segmented Select / Tabs -->
+                        <div
+                            class="pt-5 border-t border-surface-border flex flex-col gap-3"
+                        >
+                            <div
+                                class="text-xs font-semibold uppercase tracking-wider text-color-lighter"
+                            >
+                                Segmented Select 分段切換
+                            </div>
+                            <p class="text-sm text-color-light">
+                                使用
+                                <code
+                                    class="text-xs bg-surface-subtle px-1.5 py-0.5 rounded"
+                                    >SegmentedSelect</code
+                                >
+                                進行視圖切換與篩選（如重量分布圖切換、打包清單篩選、行程日期模式），採凹槽底色與無陰影白色選中態。
+                            </p>
+                            <div class="flex flex-wrap items-center gap-4">
+                                <SegmentedSelect
+                                    v-model="demoSegmentedView"
+                                    :options="demoSegmentedViewOptions"
+                                    size="sm"
+                                />
+                                <SegmentedSelect
+                                    v-model="demoSegmentedFilter"
+                                    :options="demoSegmentedFilterOptions"
+                                    size="md"
+                                />
+                            </div>
+                        </div>
+
                         <!-- Button States: Disabled & Loading -->
                         <div
                             class="pt-5 border-t border-surface-border flex flex-col gap-3"
@@ -1617,6 +1648,123 @@
                         </div>
                     </div>
                 </section>
+
+                <!-- 10. Empty States -->
+                <section
+                    id="empty-states"
+                    class="flex flex-col gap-4"
+                    style="
+                        scroll-margin-top: calc(
+                            var(--app-header-height) + 1rem
+                        );
+                    "
+                >
+                    <div class="flex flex-col gap-1">
+                        <h2 class="text-lg font-semibold text-color">
+                            空白狀態（Empty States）
+                        </h2>
+                        <p class="text-sm text-color-light">
+                            裝備庫、行程列表、已封存裝備與行程頁在無資料時的真實空白狀態預覽，可直接切換淺色／深色外觀確認插圖表現。
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div
+                            class="bg-surface-ground rounded-xl border border-surface-border p-4"
+                        >
+                            <div
+                                class="text-xs font-semibold uppercase tracking-wider text-color-lighter mb-2"
+                            >
+                                裝備庫（/gears）
+                            </div>
+                            <EmptyState
+                                :title="$t('INFO_NO_USER_GEARS')"
+                                :description="$t('INFO_NO_USER_GEARS_DESC')"
+                                image-src="/image/empty-gear.png"
+                            >
+                                <template #actions>
+                                    <UButton
+                                        color="secondary"
+                                        size="lg"
+                                        icon="i-material-symbols-light-add-rounded"
+                                        :label="$t('ACTION_CREATE_GEAR')"
+                                    />
+                                </template>
+                            </EmptyState>
+                        </div>
+
+                        <div
+                            class="bg-surface-ground rounded-xl border border-surface-border p-4"
+                        >
+                            <div
+                                class="text-xs font-semibold uppercase tracking-wider text-color-lighter mb-2"
+                            >
+                                行程列表（/trips）
+                            </div>
+                            <EmptyState
+                                :title="$t('INFO_NO_USER_TRIPS')"
+                                :description="$t('INFO_NO_USER_TRIPS_DESC')"
+                                image-src="/image/empty-camping.png"
+                            >
+                                <template #actions>
+                                    <UButton
+                                        color="neutral"
+                                        variant="outline"
+                                        size="lg"
+                                        trailing
+                                        icon="i-material-symbols-light-arrow-forward-rounded"
+                                        :label="
+                                            $t('ACTION_CREATE_GEAR_IN_GEARS')
+                                        "
+                                    />
+                                    <UButton
+                                        color="secondary"
+                                        size="lg"
+                                        icon="i-material-symbols-light-add-rounded"
+                                        :label="$t('ACTION_CREATE_TRIP')"
+                                    />
+                                </template>
+                            </EmptyState>
+                        </div>
+
+                        <div
+                            class="bg-surface-ground rounded-xl border border-surface-border p-4"
+                        >
+                            <div
+                                class="text-xs font-semibold uppercase tracking-wider text-color-lighter mb-2"
+                            >
+                                已封存裝備（/archived-gears）
+                            </div>
+                            <EmptyState
+                                :title="$t('INFO_NO_ARCHIVED_GEARS')"
+                                :description="$t('INFO_NO_ARCHIVED_GEARS_DESC')"
+                                image-src="/image/empty-gear-fade.png"
+                            />
+                        </div>
+
+                        <div
+                            class="bg-surface-ground rounded-xl border border-surface-border p-4"
+                        >
+                            <div
+                                class="text-xs font-semibold uppercase tracking-wider text-color-lighter mb-2"
+                            >
+                                行程／打包清單空白（/trip/:id）
+                            </div>
+                            <EmptyState
+                                :title="$t('INFO_PACKING_EMPTY_TITLE')"
+                                :description="$t('INFO_PACKING_EMPTY_DESC')"
+                                image-src="/image/empty-camping.png"
+                            >
+                                <template #actions>
+                                    <UButton
+                                        color="secondary"
+                                        :label="$t('ACTION_BACK_TO_TRIP')"
+                                    />
+                                </template>
+                            </EmptyState>
+                        </div>
+                    </div>
+                </section>
             </main>
         </div>
     </div>
@@ -1631,7 +1779,7 @@ useHead({
     title: 'Design System — Everygram',
 });
 
-const toast = useToast();
+const { successToast, errorToast } = useAppToast();
 
 const demoSearch = ref('');
 const demoQuickAdd = ref('');
@@ -1678,20 +1826,14 @@ const demoDropdownItems = [
 ];
 
 const showSuccessToast = () => {
-    toast.add({
-        title: '裝備已儲存',
+    successToast('裝備已儲存', {
         description: 'Down Hugger 800 #3 已更新至睡眠系統。',
-        icon: 'i-material-symbols-light-check-circle-outline-rounded',
-        color: 'success',
     });
 };
 
 const showErrorToast = () => {
-    toast.add({
-        title: '儲存失敗',
+    errorToast('儲存失敗', {
         description: '請檢查網路連線後再試一次。',
-        icon: 'i-material-symbols-light-error-outline-rounded',
-        color: 'error',
     });
 };
 
@@ -1803,6 +1945,11 @@ const tocSections = [
         id: 'feedback',
         label: '狀態、載入與分頁',
         icon: 'i-material-symbols-light-notifications-outline-rounded',
+    },
+    {
+        id: 'empty-states',
+        label: '空白狀態',
+        icon: 'i-material-symbols-light-inbox-outline-rounded',
     },
 ];
 
@@ -1956,6 +2103,26 @@ const sampleGears: Gear[] = [
         description: '薄蛋殼墊，防刺穿與休息坐墊',
         privateNote: '使用 6 次 · NT$ 850',
     },
+];
+
+const demoSegmentedView = ref<'bar' | 'treemap'>('bar');
+const demoSegmentedViewOptions = [
+    {
+        label: '長條圖',
+        value: 'bar' as const,
+        icon: 'i-material-symbols-light-align-horizontal-left-rounded',
+    },
+    {
+        label: '區塊圖',
+        value: 'treemap' as const,
+        icon: 'i-material-symbols-light-grid-view-outline-rounded',
+    },
+];
+const demoSegmentedFilter = ref<'all' | 'unpacked' | 'packed'>('all');
+const demoSegmentedFilterOptions = [
+    { label: '全部', value: 'all' as const },
+    { label: '未打包', value: 'unpacked' as const },
+    { label: '已打包', value: 'packed' as const },
 ];
 
 const sampleTrip: Trip = {

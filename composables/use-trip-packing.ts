@@ -13,7 +13,7 @@ export function useTripPacking(
     const userTripsStore = useUserTripsStore();
     const { errorToast } = useErrorToast();
     const confirm = useConfirmDialog();
-    const toast = useToast();
+    const { successToast } = useAppToast();
     const i18n = useI18n();
 
     const pendingChanges = ref<Record<string, PendingChange>>({});
@@ -144,11 +144,7 @@ export function useTripPacking(
             analyticsUtils.log(constants.ANALYTICS_EVENTS.RESET_TRIP_PACKING, {
                 trip_id: tripId,
             });
-            toast.add({
-                color: 'neutral',
-                title: i18n.t('FEEDBACK_PACKING_RESET'),
-                duration: constants.TOAST_TTL,
-            });
+            successToast(i18n.t('FEEDBACK_PACKING_RESET'));
         } catch (error) {
             errorToast('Failed to reset packing checklist', error);
         } finally {

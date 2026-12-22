@@ -10,7 +10,7 @@ export default function useTripGearActions(
     const userTripsStore = useUserTripsStore();
     const userGearsStore = useUserGearsStore();
     const i18n = useI18n();
-    const toast = useToast();
+    const { successToast } = useAppToast();
     const { errorToast } = useErrorToast();
     const { confirmDeleteDialog } = useUiUtils();
     const { onCreateGear, onEditGear } = useEditGear();
@@ -98,13 +98,11 @@ export default function useTripGearActions(
                 isForOneTrip: false,
             },
         });
-        toast.add({
-            color: 'neutral',
-            title: i18n.t('INFO_GEAR_ADDED_TO_GEARS', {
+        successToast(
+            i18n.t('INFO_GEAR_ADDED_TO_GEARS', {
                 gearName: gear.name,
             }),
-            duration: constants.TOAST_TTL,
-        });
+        );
     };
 
     const onRemoveGear = async (gear: Gear, type: TripGearType) => {
@@ -146,16 +144,14 @@ export default function useTripGearActions(
                 from,
                 to,
             );
-            toast.add({
-                color: 'neutral',
-                title: i18n.t(
+            successToast(
+                i18n.t(
                     to === 'gears'
                         ? 'FEEDBACK_GEAR_MOVED_TO_GEARS'
                         : 'FEEDBACK_GEAR_MOVED_TO_WORN',
                     { gearName: gear.name },
                 ),
-                duration: constants.TOAST_TTL,
-            });
+            );
         } catch (error) {
             errorToast('Failed to move gear in trip', error);
         }

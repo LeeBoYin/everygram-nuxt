@@ -82,7 +82,7 @@
             v-else
             :title="$t('INFO_NO_USER_TRIPS')"
             :description="$t('INFO_NO_USER_TRIPS_DESC')"
-            image-src="/image/empty-trip.png"
+            image-src="/image/empty-camping.png"
         >
             <template #actions>
                 <NuxtLink to="/gears">
@@ -107,6 +107,13 @@
     </div>
     <TripInfoEditorDialog />
     <TripCloneDialog />
+    <input
+        ref="bannerFileInput"
+        type="file"
+        class="hidden"
+        accept="image/*"
+        @change="onBannerFileChange"
+    />
 </template>
 
 <script setup lang="ts">
@@ -129,8 +136,60 @@ const { trips, isFetchingTrips } = storeToRefs(userTripsStore);
 const { onCreateTrip, onEditTrip } = useEditTrip();
 const { onCloneTrip } = useCloneTrip();
 const { confirmDeleteTrip } = useDeleteTrip();
-const { isLargeScreen } = useDeviceMeta();
+const { errorToast } = useErrorToast();
+const { isUploading, uploadFile } = useStorage();
 const i18n = useI18n();
+
+const targetBannerTripId = ref<string | null>(null);
+const {
+    fileInput: bannerFileInput,
+    isCompressing: isCompressingBanner,
+    openFilePicker: openBannerFilePicker,
+    onFileChange: onBannerFileChange,
+} = useImageUpload({
+    width: constants.LIMIT.tripBannerImageWidth,
+    height: constants.LIMIT.tripBannerImageHeight,
+    resize: 'cover',
+    onFileCompressed: async (file) => {
+        const tripId = targetBannerTripId.value;
+        if (!tripId) return;
+        try {
+            isUploading.value = true;
+            const result = await uploadFile({
+                path: `${constants.STORAGE_PATH.TRIP}/${tripId}`,
+                file,
+            });
+            if (result) {
+                await userTripsStore.updateTrip({
+                    id: tripId,
+                    tripData: {
+                        bannerImage: {
+                            url: result.downloadUrl,
+                            fileName: result.fileName,
+                        },
+                    },
+                });
+                analyticsUtils.log(
+                    constants.ANALYTICS_EVENTS.UPLOAD_TRIP_BANNER_IMAGE,
+                    {
+                        trip_id: tripId,
+                    },
+                );
+            }
+        } catch (error) {
+            errorToast('Failed to upload image', error);
+        } finally {
+            isUploading.value = false;
+            targetBannerTripId.value = null;
+        }
+    },
+});
+
+const onChangeTripCoverPhoto = (trip: Trip) => {
+    if (isUploading.value || isCompressingBanner.value) return;
+    targetBannerTripId.value = trip.id;
+    openBannerFilePicker();
+};
 
 const getTripMenuItems = (trip: Trip): AppMenuItem[] => [
     ...(!tripPacking.getTripPackingSummary(trip, gearMap.value).isEmpty
@@ -143,14 +202,19 @@ const getTripMenuItems = (trip: Trip): AppMenuItem[] => [
           ]
         : []),
     {
-        icon: 'i-material-symbols-light-content-copy-outline-rounded',
-        label: i18n.t('ACTION_CLONE_TRIP'),
-        command: () => onCloneTrip(trip),
+        icon: 'i-material-symbols-light-image-outline-rounded',
+        label: i18n.t('ACTION_CHANGE_COVER_PHOTO'),
+        command: () => onChangeTripCoverPhoto(trip),
     },
     {
         icon: 'i-material-symbols-light-edit-outline-rounded',
         label: i18n.t('ACTION_EDIT_TRIP'),
         command: () => onEditTrip(trip),
+    },
+    {
+        icon: 'i-material-symbols-light-content-copy-outline-rounded',
+        label: i18n.t('ACTION_CLONE_TRIP'),
+        command: () => onCloneTrip(trip),
     },
     {
         icon: 'i-material-symbols-light-delete-outline-rounded',

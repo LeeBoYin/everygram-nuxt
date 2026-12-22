@@ -99,7 +99,7 @@
         v-else
         :title="$t('INFO_NO_ARCHIVED_GEARS')"
         :description="$t('INFO_NO_ARCHIVED_GEARS_DESC')"
-        image-src="/image/empty-gear-fade.jpg"
+        image-src="/image/empty-gear-fade.png"
     />
     <GearEditorDialog />
     <GearArchiveDialog />
@@ -119,7 +119,7 @@ const { isPast: isPastTitle } = useScrollPastElement(titleRef);
 const { unarchiveGear } = useArchiveGear();
 const { confirmDeleteGear } = useDeleteGear();
 const i18n = useI18n();
-const toast = useToast();
+const { successToast } = useAppToast();
 
 // for GearEditor
 const { onEditGear } = useEditGear();
@@ -154,11 +154,7 @@ const archivedGearsByYear = computed(() => {
 
 const onUnarchiveGear = async (gear: Gear) => {
     await unarchiveGear(gear);
-    toast.add({
-        color: 'neutral',
-        title: i18n.t('FEEDBACK_GEAR_UNARCHIVED', { gearName: gear.name }),
-        duration: constants.TOAST_TTL,
-    });
+    successToast(i18n.t('FEEDBACK_GEAR_UNARCHIVED', { gearName: gear.name }));
 };
 
 useHead({
