@@ -150,7 +150,7 @@
     "INFO_CLONE_SKIP_ONE_TRIP_GEARS": "{num} gear not in your Gears will not be copied | {num} gear not in your Gears will not be copied | {num} gears not in your Gears will not be copied",
     "INFO_CLONE_TRIP_FROM": "Duplicating from {tripName}",
     "INFO_CLONE_TRIP_TITLE_SUFFIX": " (Copy)",
-    "INFO_CREATED_THIS_TRIP": "'s trip gear list",
+    "INFO_CREATED_THIS_TRIP": "{name}'s trip gear list",
     "INFO_DAYS": "{num} day | {num} days",
     "INFO_DOWNLOAD_GEARS_TEMPLATE_DESC": "Open the file with Excel, Numbers or any CSV editor.; Fill in the name, weight, and category of your gears in the format provided.; Max {max} gears per file.",
     "INFO_DOWNLOAD_GEARS_TEMPLATE": "Download Gears Template",
@@ -355,5 +355,6 @@
         "minValue": "{label} must be at least {min}",
         "maxValue": "{label} shouldn't be more than {max}",
         "integer": "{label} must be an integer"
-    }
+    },
+    "INFO_YOUR_TRIP_GEAR_LIST": "Your trip gear list"
 }

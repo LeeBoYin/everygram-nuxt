@@ -35,7 +35,7 @@
                     class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"
                 />
                 <div
-                    class="absolute inset-0 p-4 sm:p-5 flex flex-col justify-end"
+                    class="absolute inset-0 p-3 lg:p-5 flex flex-col justify-end"
                 >
                     <div
                         class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1"
@@ -66,11 +66,11 @@
             </div>
 
             <!-- Author, Weight Summary Strip & Description -->
-            <div class="p-4 sm:p-5 flex flex-col gap-4">
+            <div class="p-3 lg:p-5 flex flex-col gap-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <TripShareOwnerLabel
                         :tripShare="tripShare"
-                        :displayName="isOwnerViewing ? $t('LABEL_YOU') : ''"
+                        :is-self="isOwnerViewing"
                     />
                     <div
                         class="grid w-full gap-y-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4 text-xs bg-surface-subtle/80 rounded-xl px-3.5 py-2"
@@ -158,6 +158,7 @@
                 <TripDescription
                     v-if="tripShare.description"
                     :trip="tripShare"
+                    class="[--trip-description-fade:var(--surface-card)]"
                 />
             </div>
         </div>
