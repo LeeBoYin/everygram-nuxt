@@ -1,38 +1,46 @@
 <template>
     <div class="w-full bg-primary dark:bg-eg-brown-700 text-white">
-        <div
-            class="max-w-3xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 text-sm"
-            style="min-height: var(--app-header-height)"
-        >
-            <div class="flex items-center gap-2 min-w-0">
-                <span
-                    class="inline-flex items-center justify-center size-6 rounded-full bg-white/15 shrink-0"
+        <!-- same side padding and width as the page content below -->
+        <div style="padding: 0 var(--page-container-padding)">
+            <div
+                class="max-w-3xl mx-auto py-2 grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 text-sm"
+                style="min-height: var(--app-header-height)"
+            >
+                <NuxtLink
+                    :to="`/trip/${tripId}`"
+                    :aria-label="$t('ACTION_BACK_TO_EDIT')"
+                    class="justify-self-start inline-flex items-center gap-1 h-9 pr-2 text-xs font-semibold text-white hover:text-white/75 transition"
                 >
+                    <!-- negative margin trims the icon's built-in whitespace -->
                     <UIcon
-                        name="i-material-symbols-light-visibility-outline-rounded"
-                        class="size-4"
+                        name="i-material-symbols-light-arrow-back-rounded"
+                        class="size-6 -ml-[5px]"
                     />
-                </span>
-                <div class="flex flex-wrap items-baseline gap-x-2 min-w-0">
-                    <span class="font-medium">
+                    <span class="hidden sm:inline">
+                        {{ $t('ACTION_BACK_TO_EDIT') }}
+                    </span>
+                </NuxtLink>
+                <div class="flex items-center gap-2 min-w-0">
+                    <span
+                        class="inline-flex items-center justify-center size-6 rounded-full bg-white/15 shrink-0"
+                    >
+                        <UIcon
+                            name="i-material-symbols-light-visibility-outline-rounded"
+                            class="size-4"
+                        />
+                    </span>
+                    <span class="font-medium truncate">
                         {{ $t('INFO_VIEWING_PUBLIC_PAGE') }}
                     </span>
-                    <span
-                        v-if="isStandalone"
-                        class="text-xs text-white/75 hidden sm:inline"
-                    >
-                        {{ $t('INFO_VIEWING_PUBLIC_PAGE_PWA_HINT') }}
-                    </span>
                 </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
                 <button
                     type="button"
-                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition text-xs font-medium text-white cursor-pointer"
+                    class="justify-self-end inline-flex items-center justify-center gap-1.5 h-9 min-w-9 px-2.5 rounded-lg bg-white/15 hover:bg-white/25 transition text-xs font-medium text-white cursor-pointer"
+                    :aria-label="$t('ACTION_COPY_LINK')"
                     @click="onCopyLink"
                 >
                     <UIcon :name="copyIcon" class="size-4" />
-                    <span>
+                    <span class="hidden sm:inline">
                         {{
                             copied
                                 ? $t('FEEDBACK_LINK_COPIED')
@@ -40,17 +48,6 @@
                         }}
                     </span>
                 </button>
-                <NuxtLink
-                    v-if="!isStandalone"
-                    :to="`/trip/${tripId}`"
-                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white text-eg-brown-800 hover:bg-eg-brown-100 transition text-xs font-semibold"
-                >
-                    <UIcon
-                        name="i-material-symbols-light-arrow-back-rounded"
-                        class="size-4"
-                    />
-                    <span>{{ $t('ACTION_BACK_TO_EDIT') }}</span>
-                </NuxtLink>
             </div>
         </div>
     </div>
@@ -60,8 +57,6 @@
 const props = defineProps<{
     tripId: string;
 }>();
-
-const { isStandalone } = usePwaInstall();
 
 const copied = ref(false);
 const copyIcon = computed(() =>

@@ -8,13 +8,14 @@
             }}
         </h3>
         <template v-if="trip.isPublished">
-            <UFieldGroup class="w-full">
+            <UFieldGroup size="lg" class="w-full">
                 <UInput :model-value="tripShareLink" readonly class="w-full" />
                 <UButton
                     color="neutral"
                     variant="outline"
                     :icon="copyIcon"
                     square
+                    class="shrink-0"
                     aria-label="Copy share link"
                     @click="onCopyLink"
                 />
@@ -24,13 +25,8 @@
                     :to="
                         isPublishing || isUnpublishing
                             ? undefined
-                            : isStandalone
-                              ? tripShareLink
-                              : `/trip-share/${trip.id}`
+                            : `/trip-share/${trip.id}`
                     "
-                    :external="isStandalone"
-                    :target="isStandalone ? '_blank' : undefined"
-                    :rel="isStandalone ? 'noopener noreferrer' : undefined"
                     color="secondary"
                     :loading="isPublishing"
                     :disabled="isPublishing || isUnpublishing"
@@ -78,7 +74,6 @@ const tripShareLink = computed(() => {
 
 const { publishTrip, unpublishTrip, isPublishingTrip, isUnpublishingTrip } =
     useShareTrip();
-const { isStandalone } = usePwaInstall();
 
 const isPublishing = computed(() => isPublishingTrip(props.trip.id));
 const isUnpublishing = computed(() => isUnpublishingTrip(props.trip.id));

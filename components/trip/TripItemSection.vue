@@ -1,10 +1,25 @@
 <template>
     <SectionPanel>
         <template #header>
-            <SectionTitleBar class="px-3 lg:px-4 py-2 lg:py-4 rounded-t-xl" sticky>
-                <h2 class="text-xl font-semibold text-color">{{ title }}</h2>
+            <SectionTitleBar
+                class="px-3 lg:px-4 py-2 lg:py-4 rounded-t-xl"
+                sticky
+            >
+                <h2
+                    :class="[
+                        'font-semibold text-color',
+                        compactTitle ? 'text-base' : 'text-xl',
+                    ]"
+                >
+                    {{ title }}
+                </h2>
                 <slot name="header-actions">
-                    <div class="text-lg font-bold">
+                    <div
+                        :class="[
+                            'font-bold',
+                            compactTitle ? 'text-base' : 'text-lg',
+                        ]"
+                    >
                         {{ formatWeight(summary.weight) }}
                     </div>
                 </slot>
@@ -40,6 +55,7 @@ import type { TripSection } from '~/composables/use-trip-sections';
 defineProps<{
     title: string;
     summary: TripSection<T>;
+    compactTitle?: boolean;
 }>();
 
 const { formatWeight } = useLangUtils();

@@ -1,5 +1,6 @@
 <template>
-    <div class="grid grid-cols-12 gap-4">
+    <!-- compact lists use the same phone gap as the gear cards -->
+    <div :class="['grid grid-cols-12', compact ? 'gap-3 lg:gap-4' : 'gap-4']">
         <!-- trip cards -->
         <div
             v-for="trip in trips"
@@ -15,7 +16,7 @@
             class="col-span-12 md:col-span-6 lg:col-span-3"
             :key="i"
         >
-            <TripCardSkeleton />
+            <TripCardSkeleton :compact="compact" />
         </div>
     </div>
     <div ref="loadMoreRef"></div>
@@ -30,6 +31,7 @@ const emit = defineEmits<{
 
 const props = defineProps<{
     isFetching?: boolean;
+    compact?: boolean;
     trips: Trip[] | TripShare[];
 }>();
 

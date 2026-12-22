@@ -10,6 +10,7 @@
 
 - **Do not modify** Firestore data schemas, `firestore.rules`, `storage.rules`, Cloud Functions (`functions/**`), Pinia store contracts, or i18n keys during UI/dependency upgrades unless explicitly requested.
 - **Keep technical upgrades separate from visual redesigns**: during upgrade stages, preserve existing layout and behavior; do not restyle pages unless the task asks for design updates.
+- **No unrequested extended changes without confirmation**: limit edits strictly to the scope the user asked for. If a related UI, state, or design adjustment seems worthwhile, explain the proposed change and its impact and ask for confirmation before editing. When finished, list every file and behavior changed.
 - **Never commit secrets** or real Firebase Admin SDK keys (`functions/src/everygram-firebase-adminsdk.json` is git-ignored; emulators generate a throwaway key via `scripts/emulators.mjs`).
 - **All PrimeVue components** use the `Prime*` prefix registered centrally in `plugins/primevue.ts` (or `@primevue/nuxt-module` with `prefix: 'Prime'` after migration).
 

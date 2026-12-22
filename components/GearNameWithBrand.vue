@@ -17,7 +17,12 @@
         <!-- description -->
         <div
             v-if="!hideDescription && gear.description"
-            class="text-sm text-color-light line-clamp-2 leading-relaxed"
+            class="text-sm text-color-light leading-relaxed"
+            :class="
+                compactDescription
+                    ? 'line-clamp-1 sm:line-clamp-2'
+                    : 'line-clamp-2'
+            "
         >
             {{ gear.description }}
         </div>
@@ -29,6 +34,7 @@ defineProps<{
     gear: Gear;
     size?: 'md' | 'lg';
     hideDescription?: boolean;
+    compactDescription?: boolean;
 }>();
 const { formatBrand } = useLangUtils();
 </script>

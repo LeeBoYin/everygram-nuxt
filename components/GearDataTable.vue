@@ -7,7 +7,7 @@
                 class="border-b border-surface-border last:border-b-0"
             >
                 <!-- photo -->
-                <td class="py-3 pl-0 pr-2 w-12">
+                <td class="py-3 pl-0 pr-2 w-12 align-top sm:align-middle">
                     <GearPhoto
                         :gear="data"
                         :readonly="!editable"
@@ -17,10 +17,11 @@
                 </td>
 
                 <!-- name, brand, description, extra info -->
-                <td class="py-3 px-2">
+                <td class="py-3 px-2 align-top sm:align-middle">
                     <GearNameWithBrand
                         :gear="data"
                         :size="isLargeScreen ? 'lg' : 'md'"
+                        compact-description
                     >
                         <template v-if="editable" #extra-info>
                             <NotInGearsIcon v-if="data.isForOneTrip" />
@@ -30,13 +31,36 @@
                             />
                         </template>
                     </GearNameWithBrand>
+                    <!-- weight & quantity (phones) -->
+                    <div
+                        v-if="hasMenu"
+                        class="flex items-center gap-2 mt-1.5 sm:hidden"
+                    >
+                        <GearWeightTag
+                            v-if="data.weight"
+                            :weight="data.weight"
+                            size="sm"
+                        />
+                        <span v-else class="text-sm text-color-lighter">-</span>
+                        <span
+                            v-if="hasQuantity && (data.quantity ?? 0) > 1"
+                            class="text-xs text-color-light tabular-nums"
+                        >
+                            × {{ data.quantity }}
+                        </span>
+                    </div>
                 </td>
 
                 <!-- weight & quantity -->
                 <td
-                    class="py-3 px-2 text-right whitespace-nowrap text-sm lg:text-base"
+                    :class="[
+                        'py-3 px-2 text-right whitespace-nowrap text-sm lg:text-base',
+                        { 'hidden sm:table-cell': hasMenu },
+                    ]"
                 >
-                    <div class="inline-flex flex-col items-end gap-1 lg:gap-1.5">
+                    <div
+                        class="inline-flex flex-col items-end gap-1 lg:gap-1.5"
+                    >
                         <GearWeightTag
                             v-if="data.weight"
                             :weight="data.weight"
@@ -54,11 +78,11 @@
 
                 <!-- actions -->
                 <td
-                    v-if="editable && actions"
-                    class="py-3 w-12 text-right px-0 lg:pl-2"
+                    v-if="hasMenu"
+                    class="py-3 w-8 sm:w-12 text-right px-0 lg:pl-2 align-top sm:align-middle"
                 >
                     <GearActionsMenuButton
-                        :actions="actions"
+                        :actions="actions ?? []"
                         :gear="data"
                         :has-quantity="hasQuantity"
                         @gear-edit="(gear) => emit('gear-edit', gear)"
@@ -91,6 +115,9 @@ const props = defineProps<{
     actions?: GearAction[];
     editable?: boolean;
 }>();
+
+// Rows with a menu button are too narrow on phones for a weight column.
+const hasMenu = computed(() => Boolean(props.editable && props.actions));
 
 const sortedGears = computed(() =>
     dataUtils.getWeightSortedItems<Gear & { quantity?: number }>(
