@@ -94,7 +94,10 @@
                             {
                                 icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_CREATE'),
-                                onClick: () => onCreateConsumable(),
+                                onClick: () =>
+                                    closeGearPanelThen(() =>
+                                        onCreateConsumable(),
+                                    ),
                             },
                         ]"
                         :size="isLargeScreen ? 'medium' : 'small'"
@@ -103,7 +106,12 @@
                 <template #category-body="{ items }">
                     <ConsumableDataTable
                         :consumables="items"
-                        @consumable-edit="onEditConsumable"
+                        @consumable-edit="
+                            (consumable: Consumable) =>
+                                closeGearPanelThen(() =>
+                                    onEditConsumable(consumable),
+                                )
+                        "
                         @consumable-delete="onDeleteConsumable"
                         editable
                     />
@@ -140,10 +148,8 @@
         @complete="onCompleteSelectGears"
         @cancel="isSelectingGears = false"
     />
-    <GearEditorDialog
-        :is-in-trip-page="true"
-        @complete-create="onCompleteCreateGearInTrip"
-    />
+    <GearPanel v-if="trip" ref="gearPanel" :trip-id="trip.id" />
+    <GearEditorDialog :is-in-trip-page="true" />
     <GearQuantityEditorDialog @complete-edit="onCompleteEditQuantity" />
     <TripInfoEditorDialog />
     <TripCloneDialog />
@@ -176,14 +182,17 @@ const sections = useTripSections(
     wornGearsInTrip,
     consumablesInTrip,
 );
+const gearPanel = useTemplateRef('gearPanel');
+/** Every dialog of this page opens through it: never on top of the panel */
+const closeGearPanelThen = (next: () => void) =>
+    gearPanel.value ? gearPanel.value.closeThen(next) : next();
 const {
     gearActions,
     isSelectingGears,
     selectorProps,
     onCompleteSelectGears,
-    onCompleteCreateGearInTrip,
     onCompleteEditQuantity,
-} = useTripGearActions(trip, tripId);
+} = useTripGearActions(trip, tripId, closeGearPanelThen);
 
 // for TripInfoEditor & TripCloneDialog
 const { onEditTrip } = useEditTrip();
@@ -244,12 +253,14 @@ const moreActionsMenuItems = computed<AppMenuItem[]>(() => [
     {
         icon: 'i-material-symbols-light-edit-outline-rounded',
         label: i18n.t('ACTION_EDIT_TRIP'),
-        command: () => trip.value && onEditTrip(trip.value),
+        command: () =>
+            closeGearPanelThen(() => trip.value && onEditTrip(trip.value)),
     },
     {
         icon: 'i-material-symbols-light-content-copy-outline-rounded',
         label: i18n.t('ACTION_CLONE_TRIP'),
-        command: () => trip.value && onCloneTrip(trip.value),
+        command: () =>
+            closeGearPanelThen(() => trip.value && onCloneTrip(trip.value)),
     },
     {
         icon: 'i-material-symbols-light-delete-outline-rounded',

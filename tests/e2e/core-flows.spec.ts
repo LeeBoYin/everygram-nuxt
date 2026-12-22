@@ -1,39 +1,9 @@
-import { devices, test, expect, type Page } from '@playwright/test';
-
-const AUTH_EMULATOR_URL = 'http://127.0.0.1:9099';
-
-async function isEmulatorRunning(): Promise<boolean> {
-    try {
-        const res = await fetch(AUTH_EMULATOR_URL);
-        return res.ok;
-    } catch {
-        return false;
-    }
-}
-
-async function signInWithEmulator(page: Page) {
-    await page.goto('/');
-
-    const signInButton = page
-        .getByRole('button', { name: /Sign in with Google/i })
-        .first();
-    await expect(signInButton).toBeVisible();
-
-    const popupPromise = page.waitForEvent('popup');
-    await signInButton.click();
-    const popup = await popupPromise;
-    await popup.waitForLoadState('domcontentloaded');
-
-    await popup.getByRole('button', { name: /Add new account/i }).click();
-    await popup
-        .getByRole('button', { name: /Auto-generate user information/i })
-        .click();
-    await popup
-        .getByRole('button', { name: /Sign in with Google\.com/i })
-        .click();
-
-    await expect(page).toHaveURL(/\/trips/, { timeout: 20_000 });
-}
+import { devices, test, expect } from '@playwright/test';
+import {
+    AUTH_EMULATOR_URL,
+    isEmulatorRunning,
+    signInWithEmulator,
+} from './emulator';
 
 test.describe('Core authenticated flows (Firebase Emulators)', () => {
     test.beforeAll(async () => {
@@ -84,7 +54,7 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
             .first()
             .fill('850');
 
-        await gearDialog.getByRole('button', { name: /^Create$/ }).click();
+        await gearDialog.getByRole('button', { name: /^Save$/ }).click();
 
         await expect(gearDialog).toBeHidden();
         await expect(page.getByText('E2E Ultralight Tent')).toBeVisible();
@@ -129,6 +99,10 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
             .click();
 
         await expect(selectDialog).toBeHidden();
+        // its closing animation still shows the same gear
+        await expect(page.locator('[role="dialog"][data-state]')).toHaveCount(
+            0,
+        );
         await expect(page.getByText('E2E Ultralight Tent')).toBeVisible();
         await expect(page.getByText('850 g').first()).toBeVisible();
 
@@ -196,7 +170,7 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
         await expect(packingItem).toHaveAttribute('aria-checked', 'true');
         await expect(progressBar).toHaveAttribute('aria-valuenow', '100');
 
-        await page.getByRole('button', { name: 'Unpacked (0)' }).click();
+        await page.getByRole('tab', { name: /^Unpacked/ }).click();
         await expect(packingItem).toHaveCount(0);
         await page.getByRole('button', { name: 'Show All Items' }).click();
         await expect(packingItem).toHaveAttribute('aria-checked', 'true');

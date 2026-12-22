@@ -4,7 +4,8 @@ export default defineNuxtPlugin(() => {
 
     let lastRoute = null;
     router.beforeEach((to, from, next) => {
-        if (from.name) {
+        // query changes (e.g. the gear panel) stay on the same page
+        if (from.name && from.path !== to.path) {
             navigation.setPreviousRoute(from);
         }
         next();

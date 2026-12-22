@@ -6,6 +6,8 @@ const otherSection = (type: TripGearType): TripGearType =>
 export default function useTripGearActions(
     trip: Ref<Trip | undefined>,
     tripId: Ref<string>,
+    /** Closes the gear panel first, so no dialog opens on top of it */
+    closeGearPanelThen: (next: () => void) => void,
 ) {
     const userTripsStore = useUserTripsStore();
     const userGearsStore = useUserGearsStore();
@@ -13,12 +15,12 @@ export default function useTripGearActions(
     const { successToast } = useAppToast();
     const { errorToast } = useErrorToast();
     const { confirmDeleteDialog } = useUiUtils();
-    const { onCreateGear, onEditGear } = useEditGear();
+    const { onEditGear } = useEditGear();
+    const { openCreate } = useGearPanel();
     const { onEditQuantity, editingGearWithQuantity } = useEditQuantity();
 
     const isSelectingGears = ref(false);
     const selectingGearType = ref<TripGearType>('gears');
-    const creatingGearType = ref<TripGearType>('gears');
     const editingQuantityGearType = ref<TripGearType>('gears');
 
     watch(tripId, () => {
@@ -62,14 +64,6 @@ export default function useTripGearActions(
             selectingGearType.value,
         );
         isSelectingGears.value = false;
-    };
-
-    const onCompleteCreateGearInTrip = (gear: Gear) => {
-        userTripsStore.setGearsToTrip(
-            tripId.value,
-            [{ id: gear.id, quantity: 1 }],
-            creatingGearType.value,
-        );
     };
 
     const onCompleteEditQuantity = (quantity: number) => {
@@ -159,21 +153,18 @@ export default function useTripGearActions(
 
     const gearActions = {
         select(section: TripGearType) {
-            selectingGearType.value = section;
-            isSelectingGears.value = true;
+            closeGearPanelThen(() => {
+                selectingGearType.value = section;
+                isSelectingGears.value = true;
+            });
         },
-        create(section: TripGearType) {
-            creatingGearType.value = section;
-            onCreateGear(
-                section === 'wornGears'
-                    ? { categories: constants.WEARABLE_GEAR_CATEGORY_KEYS }
-                    : undefined,
-            );
-        },
-        edit: onEditGear,
+        create: (section: TripGearType) => openCreate({ section }),
+        edit: (gear: Gear) => closeGearPanelThen(() => onEditGear(gear)),
         editQuantity(gear: GearWithQuantity, section: TripGearType) {
-            editingQuantityGearType.value = section;
-            onEditQuantity(gear);
+            closeGearPanelThen(() => {
+                editingQuantityGearType.value = section;
+                onEditQuantity(gear);
+            });
         },
         addToGears: onAddGearToGears,
         remove: onRemoveGear,
@@ -185,7 +176,6 @@ export default function useTripGearActions(
         isSelectingGears,
         selectorProps,
         onCompleteSelectGears,
-        onCompleteCreateGearInTrip,
         onCompleteEditQuantity,
     };
 }
