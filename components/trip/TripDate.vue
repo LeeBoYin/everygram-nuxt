@@ -1,7 +1,7 @@
 <template>
     <div
         v-if="formattedDate"
-        class="trip-date inline-flex w-fit self-start items-center gap-1.5 text-sm text-color-light bg-surface-subtle rounded-md px-2.5 py-1 tabular-nums"
+        class="trip-date inline-flex w-fit self-start items-center gap-1.5 text-sm text-color-light bg-surface-subtle rounded-md px-1.5 py-0.5 tabular-nums"
     >
         <UIcon
             name="i-material-symbols-light-calendar-today-outline-rounded"

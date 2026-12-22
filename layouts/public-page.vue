@@ -1,11 +1,35 @@
 <template>
-    <div :class="{ 'public-page--header-hidden': !isNavVisible }">
-        <AppHeader class="sticky public-page__header">
+    <div :class="{ 'page--header-hidden': !isNavVisible }">
+        <AppHeader class="page-sticky-header">
+            <template v-if="user" #left>
+                <NuxtLink to="/gears">
+                    <UButton
+                        class="-ml-4"
+                        color="neutral"
+                        variant="ghost"
+                        size="lg"
+                        icon="i-material-symbols-light-arrow-back-rounded"
+                        :label="$t('ACTION_BACK_TO_MY_EVERYGRAM')"
+                    />
+                </NuxtLink>
+            </template>
             <template #actions>
-                <UserMenu />
+                <div class="flex items-center gap-3">
+                    <div
+                        id="public-page-desktop-actions-slot"
+                        class="flex items-center gap-2"
+                    />
+                    <UserMenu />
+                </div>
             </template>
             <template #mobile-actions>
-                <UserMobileMenuV2 />
+                <div class="flex items-center gap-1.5 -mr-2.5">
+                    <div
+                        id="public-page-mobile-actions-slot"
+                        class="flex items-center gap-1.5"
+                    />
+                    <UserMobileMenuV2 />
+                </div>
             </template>
         </AppHeader>
         <div class="page-container">
@@ -17,20 +41,7 @@
 </template>
 
 <script setup lang="ts">
-const { isNavVisible } = useScrollDirection();
+const { isNavVisible } = provideLayoutScrollDirection();
+const userStore = useUserStore();
+const { user } = storeToRefs(userStore);
 </script>
-
-<style scoped>
-.public-page__header {
-    top: calc(
-        var(--sticky-header-offset, var(--app-header-height)) -
-            var(--app-header-height)
-    );
-    transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
-}
-@media (max-width: 1023px) {
-    .public-page--header-hidden {
-        --sticky-header-offset: 0px;
-    }
-}
-</style>

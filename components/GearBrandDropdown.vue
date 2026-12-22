@@ -57,10 +57,10 @@
                     :class="[
                         'flex items-center justify-between gap-2 w-full px-3 py-2.5 rounded-lg text-left text-base transition-colors cursor-pointer',
                         highlightedIndex === index
-                            ? 'bg-eg-brown-200/55 text-color'
+                            ? 'bg-eg-brown-200/55 dark:bg-surface-hover text-color'
                             : value === option.value
-                              ? 'bg-eg-brown-100 text-color font-medium'
-                              : 'text-color hover:bg-eg-brown-200/55',
+                              ? 'bg-eg-brown-100 dark:bg-surface-subtle text-color font-medium'
+                              : 'text-color hover:bg-eg-brown-200/55 dark:hover:bg-surface-hover',
                     ]"
                     @mousedown.prevent="selectOption(option)"
                     @mouseenter="highlightedIndex = index"
@@ -76,7 +76,7 @@
                         <UIcon
                             v-if="value === option.value"
                             name="i-material-symbols-light-check-rounded"
-                            class="size-5 text-eg-brown-600"
+                            class="size-6 text-eg-brown-600 dark:text-[#c4b299]"
                         />
                     </span>
                 </button>

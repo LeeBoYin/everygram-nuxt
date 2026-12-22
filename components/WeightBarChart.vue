@@ -1,7 +1,7 @@
 <template>
     <div class="weight-bar-chart flex flex-col gap-4">
         <!-- labels -->
-        <div v-if="showLabel" class="flex flex-col gap-1">
+        <div v-if="showLabel" class="flex flex-col gap-1 text-sm">
             <div v-for="(item, index) in sortedItems" :key="item.label">
                 <div
                     :class="[

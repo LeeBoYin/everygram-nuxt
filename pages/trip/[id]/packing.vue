@@ -1,5 +1,20 @@
 <!-- A dedicated packing checklist page for a trip -->
 <template>
+    <SubPageAppHeader v-if="trip">
+        <template #navigation>
+            <div
+                :class="[
+                    'text-base font-semibold text-color truncate px-1 transition-all duration-200',
+                    isPastTitle
+                        ? 'opacity-100 translate-y-0'
+                        : 'opacity-0 translate-y-1 pointer-events-none',
+                ]"
+                :aria-hidden="!isPastTitle"
+            >
+                {{ trip.title }}
+            </div>
+        </template>
+    </SubPageAppHeader>
     <div v-if="trip" class="trip-packing-page flex flex-col gap-6">
         <!-- header -->
         <div class="flex flex-col gap-1.5 pt-2">
@@ -10,7 +25,7 @@
                 />
                 <span>{{ $t('LABEL_PACKING_CHECKLIST') }}</span>
             </div>
-            <h1 class="text-2xl font-semibold text-color">
+            <h1 ref="titleRef" class="text-2xl font-semibold text-color">
                 {{ trip.title }}
             </h1>
             <TripDate :trip="trip" class="mt-1" />
@@ -36,7 +51,7 @@
         <template v-else>
             <!-- sticky progress & filter bar -->
             <div
-                class="trip-packing-page__toolbar bg-surface-ground sticky z-20 p-4 lg:rounded-xl flex flex-col gap-4"
+                class="trip-packing-page__toolbar surface-glass sticky z-20 p-3 lg:p-4 rounded-xl flex flex-col gap-4"
             >
                 <!-- progress row -->
                 <div class="flex flex-col gap-2">
@@ -44,11 +59,11 @@
                         <div class="flex items-center gap-2">
                             <span
                                 v-if="summary.isComplete"
-                                class="flex items-center gap-1.5 font-semibold text-[#4a7c59]"
+                                class="flex items-center gap-1.5 font-semibold text-success"
                             >
                                 <UIcon
                                     name="i-material-symbols-light-check-circle-outline-rounded"
-                                    class="size-5 shrink-0"
+                                    class="size-6 shrink-0"
                                 />
                                 {{ $t('INFO_PACKING_ALL_PACKED') }}
                             </span>
@@ -94,14 +109,15 @@
                     <SegmentedSelect
                         v-model="filterMode"
                         :options="filterOptions"
-                        class="trip-packing-page__filter"
+                        compact-mobile
                     />
                     <UButton
                         v-if="summary.packedCount > 0"
                         :label="$t('ACTION_RESET_PACKING')"
                         color="neutral"
                         variant="ghost"
-                        size="md"
+                        size="sm"
+                        class="lg:h-10 lg:px-3.5 lg:text-base"
                         icon="i-material-symbols-light-refresh-rounded"
                         @click="confirmResetAll"
                     />
@@ -111,11 +127,11 @@
             <!-- completion banner when all items are packed -->
             <div
                 v-if="showUnpackedOnly && summary.isComplete"
-                class="trip-packing-page__complete-card bg-surface-card lg:rounded-xl p-6 flex flex-col items-center text-center gap-4"
+                class="trip-packing-page__complete-card bg-surface-card rounded-xl p-4 lg:p-6 flex flex-col items-center text-center gap-4"
             >
                 <UIcon
                     name="i-material-symbols-light-check-circle-outline-rounded"
-                    class="size-10 text-[#4a7c59]"
+                    class="size-10 text-success"
                 />
                 <div class="flex flex-col gap-1">
                     <div class="font-semibold text-lg text-color">
@@ -143,27 +159,28 @@
             </div>
 
             <!-- checklist sections -->
-            <TripPackingGearSection
+            <TripPackingSection
                 :title="$t('LABEL_BASE')"
                 section="gears"
-                :gears="gearsInTrip"
+                :items="gearsInTrip"
                 :is-packed="isPacked"
                 :show-unpacked-only="showUnpackedOnly"
                 @toggle="toggleItem"
             />
 
-            <TripPackingConsumableSection
+            <TripPackingSection
                 :title="$t('LABEL_CONSUMABLES')"
-                :consumables="consumablesInTrip"
+                section="consumables"
+                :items="consumablesInTrip"
                 :is-packed="isPacked"
                 :show-unpacked-only="showUnpackedOnly"
                 @toggle="toggleItem"
             />
 
-            <TripPackingGearSection
+            <TripPackingSection
                 :title="$t('LABEL_WORN_GEARS')"
                 section="wornGears"
-                :gears="wornGearsInTrip"
+                :items="wornGearsInTrip"
                 :is-packed="isPacked"
                 :show-unpacked-only="showUnpackedOnly"
                 @toggle="toggleItem"
@@ -190,8 +207,6 @@
 </template>
 
 <script setup lang="ts">
-import { map as _map, values as _values } from 'lodash-es';
-
 definePageMeta({
     middleware: ['auth-guard'],
     layout: 'sub-page',
@@ -203,35 +218,17 @@ const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 const i18n = useI18n();
 const route = useRoute();
+const titleRef = ref<HTMLElement | null>(null);
+const { isPast: isPastTitle } = useScrollPastElement(titleRef);
 
 const tripId = computed(() => route.params.id as string);
 const trip = computed(() =>
     trips.value.find((item: Trip) => item.id === tripId.value),
 );
 
-const gearsInTrip = computed<GearWithQuantity[]>(() =>
-    trip.value
-        ? _map(dataUtils.getGearsInTrip(trip.value, gearMap.value), (gear) => ({
-              ...gear,
-              quantity: trip.value?.gears[gear.id]?.quantity || 0,
-          }))
-        : [],
-);
-
-const wornGearsInTrip = computed<GearWithQuantity[]>(() =>
-    trip.value
-        ? _map(
-              dataUtils.getWornGearsInTrip(trip.value, gearMap.value),
-              (gear) => ({
-                  ...gear,
-                  quantity: trip.value?.wornGears[gear.id]?.quantity || 0,
-              }),
-          )
-        : [],
-);
-
-const consumablesInTrip = computed<Consumable[]>(() =>
-    trip.value ? _values(trip.value.consumables) : [],
+const { gearsInTrip, wornGearsInTrip, consumablesInTrip } = useTripItems(
+    trip,
+    gearMap,
 );
 
 const { summary, isPacked, toggleItem, confirmResetAll } = useTripPacking(
@@ -246,9 +243,7 @@ const showUnpackedOnly = computed(() => filterMode.value === 'unpacked');
 const filterOptions = computed(() => [
     { label: i18n.t('LABEL_FILTER_ALL'), value: 'all' },
     {
-        label: i18n.t('LABEL_FILTER_UNPACKED', {
-            count: summary.value.remainingCount,
-        }),
+        label: i18n.t('LABEL_FILTER_UNPACKED'),
         value: 'unpacked',
     },
 ]);
@@ -280,17 +275,6 @@ useHead({
     &__toolbar {
         top: var(--sticky-header-offset, var(--app-header-height));
         transition: top 0.3s cubic-bezier(0, 0, 0.2, 1);
-        margin: 0 calc(-1 * var(--page-container-padding));
-        @media (min-width: $lg) {
-            margin: 0;
-        }
-    }
-
-    &__complete-card {
-        margin: 0 calc(-1 * var(--page-container-padding));
-        @media (min-width: $lg) {
-            margin: 0;
-        }
     }
 
     &__bar-track {
@@ -304,19 +288,18 @@ useHead({
     &__bar-fill {
         height: 100%;
         border-radius: 999px;
-        background-color: $eg-c-primary;
+        background-color: var(--primary-color);
         transition:
             width 0.2s ease,
             background-color 0.2s ease;
 
         &--complete {
-            background-color: #4a7c59;
+            background-color: var(--ui-success);
         }
     }
+}
 
-    &__filter .p-button {
-        padding: 0.4rem 0.85rem;
-        font-size: 0.875rem;
-    }
+.dark .trip-packing-page__bar-track {
+    background-color: var(--surface-hover);
 }
 </style>

@@ -36,18 +36,18 @@ export default defineAppConfig({
                 size: {
                     sm: {
                         base: 'h-9 px-3 text-sm leading-5 gap-1.5',
-                        leadingIcon: 'size-5',
-                        trailingIcon: 'size-5',
+                        leadingIcon: 'size-6',
+                        trailingIcon: 'size-6',
                     },
                     md: {
                         base: 'h-10 px-3.5 text-base leading-6 gap-2',
-                        leadingIcon: 'size-5',
-                        trailingIcon: 'size-5',
+                        leadingIcon: 'size-6',
+                        trailingIcon: 'size-6',
                     },
                     lg: {
                         base: 'h-11 px-4 text-base leading-6 gap-2',
-                        leadingIcon: 'size-5',
-                        trailingIcon: 'size-5',
+                        leadingIcon: 'size-6',
+                        trailingIcon: 'size-6',
                     },
                     xl: {
                         base: 'h-12 px-6 text-lg leading-7 gap-2.5',
@@ -58,6 +58,16 @@ export default defineAppConfig({
             },
             compoundVariants: [
                 {
+                    color: 'primary',
+                    variant: 'solid',
+                    class: 'dark:bg-[#c4b299] dark:text-[#141210] dark:hover:bg-[#d1c1ab] dark:active:bg-[#d1c1ab] dark:disabled:bg-[#c4b299] dark:aria-disabled:bg-[#c4b299]',
+                },
+                {
+                    color: 'secondary',
+                    variant: 'solid',
+                    class: 'dark:bg-[#9eb2c9] dark:text-[#141210] dark:hover:bg-[#afc1d6] dark:active:bg-[#afc1d6] dark:disabled:bg-[#9eb2c9] dark:aria-disabled:bg-[#9eb2c9]',
+                },
+                {
                     color: 'neutral',
                     variant: 'outline',
                     class: 'ring ring-inset ring-surface-border text-color bg-surface-card hover:bg-surface-hover hover:ring-surface-border-strong disabled:bg-surface-card aria-disabled:bg-surface-card disabled:hover:bg-surface-card disabled:hover:ring-surface-border',
@@ -65,27 +75,27 @@ export default defineAppConfig({
                 {
                     color: 'neutral',
                     variant: 'ghost',
-                    class: 'text-color-light hover:text-color hover:bg-eg-brown-200/60 active:bg-eg-brown-200/80 disabled:bg-transparent aria-disabled:bg-transparent disabled:hover:bg-transparent disabled:hover:text-color-light aria-disabled:hover:text-color-light',
+                    class: 'text-color-light hover:text-color hover:bg-eg-brown-200/60 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle disabled:bg-transparent aria-disabled:bg-transparent disabled:hover:bg-transparent disabled:hover:text-color-light aria-disabled:hover:text-color-light',
                 },
                 {
                     color: 'primary',
                     variant: 'ghost',
-                    class: 'text-eg-brown-600 hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 disabled:bg-transparent aria-disabled:bg-transparent disabled:hover:bg-transparent disabled:hover:text-eg-brown-600',
+                    class: 'text-eg-brown-600 dark:text-[#c4b299] hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-[#c4b299]/14 dark:active:bg-[#c4b299]/20 disabled:bg-transparent aria-disabled:bg-transparent disabled:hover:bg-transparent disabled:hover:text-eg-brown-600 dark:disabled:hover:text-[#c4b299]',
                 },
                 {
                     color: 'secondary',
                     variant: 'ghost',
-                    class: 'text-eg-blue-600 hover:bg-eg-blue-100 active:bg-eg-blue-200/70 disabled:bg-transparent aria-disabled:bg-transparent disabled:hover:bg-transparent disabled:hover:text-eg-blue-600',
+                    class: 'text-eg-blue-600 dark:text-[#9eb2c9] hover:bg-eg-blue-100 active:bg-eg-blue-200/70 dark:hover:bg-[#9eb2c9]/14 dark:active:bg-[#9eb2c9]/20 disabled:bg-transparent aria-disabled:bg-transparent disabled:hover:bg-transparent disabled:hover:text-eg-blue-600 dark:disabled:hover:text-[#9eb2c9]',
                 },
                 {
                     color: 'error',
                     variant: 'soft',
-                    class: 'bg-[#fdf4f3] text-[#a8524d] hover:bg-[#fae8e6] disabled:bg-[#fdf4f3] aria-disabled:bg-[#fdf4f3] disabled:hover:bg-[#fdf4f3]',
+                    class: 'bg-[#fdf4f3] text-[#a8524d] hover:bg-[#fae8e6] disabled:bg-[#fdf4f3] aria-disabled:bg-[#fdf4f3] disabled:hover:bg-[#fdf4f3] dark:bg-[#e5928c]/15 dark:text-[#e5928c] dark:hover:bg-[#e5928c]/22 dark:disabled:bg-[#e5928c]/15 dark:aria-disabled:bg-[#e5928c]/15',
                 },
                 {
                     color: 'error',
                     variant: 'ghost',
-                    class: 'text-[#a8524d] hover:bg-[#fdf4f3] disabled:bg-transparent aria-disabled:bg-transparent disabled:hover:bg-transparent',
+                    class: 'text-[#a8524d] hover:bg-[#fdf4f3] dark:text-[#e5928c] dark:hover:bg-[#e5928c]/15 disabled:bg-transparent aria-disabled:bg-transparent disabled:hover:bg-transparent',
                 },
                 {
                     size: 'sm',
@@ -110,7 +120,7 @@ export default defineAppConfig({
                 {
                     color: 'error',
                     variant: 'solid',
-                    class: 'bg-[#a8524d] text-white hover:bg-[#934540]',
+                    class: 'bg-[#a8524d] text-white hover:bg-[#934540] dark:bg-[#e5928c] dark:text-[#141210] dark:hover:bg-[#eda6a1]',
                 },
                 {
                     size: 'md',
@@ -142,15 +152,15 @@ export default defineAppConfig({
                         base: 'h-10 px-3.5 text-base leading-6 gap-2',
                         leading: 'ps-3.5',
                         trailing: 'pe-3.5',
-                        leadingIcon: 'size-5',
-                        trailingIcon: 'size-5',
+                        leadingIcon: 'size-6',
+                        trailingIcon: 'size-6',
                     },
                     lg: {
                         base: 'h-11 px-3.5 text-base leading-6 gap-2',
                         leading: 'ps-3.5',
                         trailing: 'pe-3.5',
-                        leadingIcon: 'size-5',
-                        trailingIcon: 'size-5',
+                        leadingIcon: 'size-6',
+                        trailingIcon: 'size-6',
                     },
                 },
             },
@@ -178,7 +188,7 @@ export default defineAppConfig({
                 content:
                     'max-h-[min(15rem,var(--reka-select-content-available-height,15rem))] min-w-(--reka-select-trigger-width) w-auto bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border overflow-hidden origin-(--reka-select-content-transform-origin) pointer-events-auto data-[state=closed]:pointer-events-none! flex flex-col',
                 group: 'p-1.5 isolate',
-                item: 'group relative w-full flex items-center select-none outline-none cursor-pointer before:absolute before:z-[-1] before:inset-px before:rounded-lg data-disabled:cursor-not-allowed data-disabled:opacity-75 text-color data-highlighted:not-data-disabled:text-color data-highlighted:not-data-disabled:before:bg-eg-brown-200/55 hover:before:bg-eg-brown-200/55 transition-colors before:transition-colors',
+                item: 'group relative w-full flex items-center select-none outline-none cursor-pointer before:absolute before:z-[-1] before:inset-px before:rounded-lg data-disabled:cursor-not-allowed data-disabled:opacity-75 text-color data-highlighted:not-data-disabled:text-color data-highlighted:not-data-disabled:before:bg-eg-brown-200/55 hover:before:bg-eg-brown-200/55 dark:data-highlighted:not-data-disabled:before:bg-surface-hover dark:hover:before:bg-surface-hover transition-colors before:transition-colors',
                 itemLeadingIcon:
                     'shrink-0 text-color-lighter group-data-highlighted:not-group-data-disabled:text-color-light transition-colors',
             },
@@ -190,12 +200,12 @@ export default defineAppConfig({
                     md: {
                         base: 'h-10 px-3.5 text-base leading-6 gap-2',
                         item: 'px-3 py-2.5 text-base gap-2.5',
-                        itemLeadingIcon: 'size-5',
+                        itemLeadingIcon: 'size-6',
                     },
                     lg: {
                         base: 'h-11 px-3.5 text-base leading-6 gap-2',
                         item: 'px-3 py-2.5 text-base gap-2.5',
-                        itemLeadingIcon: 'size-5',
+                        itemLeadingIcon: 'size-6',
                     },
                 },
             },
@@ -228,7 +238,7 @@ export default defineAppConfig({
             variants: {
                 active: {
                     false: {
-                        item: 'text-color data-highlighted:text-color data-[state=open]:text-color data-highlighted:before:bg-eg-brown-200/55 hover:before:bg-eg-brown-200/55 data-[state=open]:before:bg-eg-brown-200/55 transition-colors before:transition-colors',
+                        item: 'text-color data-highlighted:text-color data-[state=open]:text-color data-highlighted:before:bg-eg-brown-200/55 hover:before:bg-eg-brown-200/55 data-[state=open]:before:bg-eg-brown-200/55 dark:data-highlighted:before:bg-surface-hover dark:hover:before:bg-surface-hover dark:data-[state=open]:before:bg-surface-hover transition-colors before:transition-colors',
                         itemLeadingIcon:
                             'text-color-lighter group-data-highlighted:text-color-light group-data-[state=open]:text-color-light transition-colors',
                     },
@@ -236,13 +246,13 @@ export default defineAppConfig({
                 size: {
                     md: {
                         item: 'px-3 py-2.5 text-base gap-3',
-                        itemLeadingIcon: 'size-5',
-                        itemTrailingIcon: 'size-5',
+                        itemLeadingIcon: 'size-6',
+                        itemTrailingIcon: 'size-6',
                     },
                     lg: {
                         item: 'px-3.5 py-2.5 text-base gap-3',
-                        itemLeadingIcon: 'size-5',
-                        itemTrailingIcon: 'size-5',
+                        itemLeadingIcon: 'size-6',
+                        itemTrailingIcon: 'size-6',
                     },
                 },
             },
@@ -250,15 +260,16 @@ export default defineAppConfig({
                 {
                     color: 'error',
                     class: {
-                        item: 'text-[#a8524d] data-highlighted:text-[#a8524d] data-highlighted:before:bg-[#fdf4f3] hover:before:bg-[#fdf4f3]',
+                        item: 'text-[#a8524d] data-highlighted:text-[#a8524d] data-highlighted:before:bg-[#fdf4f3] hover:before:bg-[#fdf4f3] dark:text-[#e5928c] dark:data-highlighted:text-[#e5928c] dark:data-highlighted:before:bg-[#e5928c]/15 dark:hover:before:bg-[#e5928c]/15',
                         itemLeadingIcon:
-                            'text-[#a8524d]/80 group-data-highlighted:text-[#a8524d]',
+                            'text-[#a8524d]/80 group-data-highlighted:text-[#a8524d] dark:text-[#e5928c]/80 dark:group-data-highlighted:text-[#e5928c]',
                     },
                 },
             ],
         },
         modal: {
             slots: {
+                content: 'bg-surface-overlay',
                 header: 'relative flex items-start gap-2 p-5 sm:px-6',
                 title: 'text-xl font-semibold text-color leading-7 pr-10',
                 description: 'mt-1 text-sm text-color-light',
@@ -268,7 +279,7 @@ export default defineAppConfig({
             variants: {
                 overlay: {
                     true: {
-                        overlay: 'bg-black/45',
+                        overlay: 'bg-black/45 dark:bg-black/65',
                     },
                 },
                 fullscreen: {
@@ -281,7 +292,7 @@ export default defineAppConfig({
         },
         drawer: {
             slots: {
-                overlay: 'fixed inset-0 bg-black/45',
+                overlay: 'fixed inset-0 bg-black/45 dark:bg-black/65',
             },
         },
         slideover: {
@@ -311,7 +322,7 @@ export default defineAppConfig({
             slots: {
                 root: 'relative flex items-center',
                 container: 'flex items-center justify-center',
-                base: 'cursor-pointer',
+                base: 'cursor-pointer ring-surface-border-strong',
                 label: 'cursor-pointer text-base leading-none text-color',
             },
         },
@@ -321,7 +332,7 @@ export default defineAppConfig({
                 content:
                     'max-h-[min(16rem,var(--reka-combobox-content-available-height,16rem))] min-w-(--reka-combobox-trigger-width) w-auto bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border overflow-hidden data-[state=open]:animate-[scale-in_100ms_var(--ease-out)] data-[state=closed]:animate-[scale-out_100ms_var(--ease-out)] origin-(--reka-combobox-content-transform-origin) pointer-events-auto flex flex-col',
                 group: 'p-1.5 isolate flex flex-col gap-0.5',
-                item: 'group relative w-full flex items-center select-none outline-none cursor-pointer before:absolute before:z-[-1] before:inset-px before:rounded-lg data-disabled:cursor-not-allowed data-disabled:opacity-60 text-color data-highlighted:not-data-disabled:text-color data-highlighted:not-data-disabled:before:bg-eg-brown-200/55 hover:before:bg-eg-brown-200/55 transition-colors before:transition-colors',
+                item: 'group relative w-full flex items-center select-none outline-none cursor-pointer before:absolute before:z-[-1] before:inset-px before:rounded-lg data-disabled:cursor-not-allowed data-disabled:opacity-60 text-color data-highlighted:not-data-disabled:text-color data-highlighted:not-data-disabled:before:bg-eg-brown-200/55 hover:before:bg-eg-brown-200/55 dark:data-highlighted:not-data-disabled:before:bg-surface-hover dark:hover:before:bg-surface-hover transition-colors before:transition-colors',
                 itemLeadingIcon:
                     'shrink-0 text-color-lighter group-data-highlighted:not-group-data-disabled:text-color-light transition-colors',
             },
@@ -333,12 +344,12 @@ export default defineAppConfig({
                     md: {
                         base: 'h-10 px-3.5 text-base leading-6 gap-2',
                         item: 'px-3 py-2.5 text-base gap-3',
-                        itemLeadingIcon: 'size-5',
+                        itemLeadingIcon: 'size-6',
                     },
                     lg: {
                         base: 'h-11 px-3.5 text-base leading-6 gap-2',
                         item: 'px-3 py-2.5 text-base gap-3',
-                        itemLeadingIcon: 'size-5',
+                        itemLeadingIcon: 'size-6',
                     },
                 },
             },

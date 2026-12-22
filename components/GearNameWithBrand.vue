@@ -9,7 +9,7 @@
         </div>
         <!-- name -->
         <div
-            class="gear-name-with-brand__name text-base font-medium text-color group-hover:text-eg-blue-700 line-clamp-1 leading-snug transition-colors"
+            class="gear-name-with-brand__name text-base font-medium text-color group-hover:text-eg-blue-700 dark:group-hover:text-[#9eb2c9] line-clamp-1 leading-snug transition-colors"
         >
             {{ gear.name }}
             <slot name="extra-info" />

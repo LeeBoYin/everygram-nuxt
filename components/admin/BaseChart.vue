@@ -45,6 +45,13 @@ watch(
     },
 );
 
+watch(
+    () => props.options,
+    () => {
+        renderChart();
+    },
+);
+
 onBeforeUnmount(() => {
     chartInstance?.destroy();
     chartInstance = null;

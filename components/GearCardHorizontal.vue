@@ -5,8 +5,8 @@
             { 'cursor-pointer': photoClickable },
             'flex flex-col justify-between h-full',
             'bg-surface-card rounded-xl border border-surface-border',
-            'hover:border-surface-border-strong hover:bg-eg-brown-50 transition-colors duration-300 ease-out',
-            'p-3.5 lg:p-4 gap-3',
+            'hover:border-surface-border-strong hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors duration-300 ease-out',
+            'p-2 lg:p-4 gap-2.5 lg:gap-3',
         ]"
         :role="photoClickable ? 'button' : undefined"
         @click="photoClickable && openGearCardDialog(gear)"

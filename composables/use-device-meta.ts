@@ -1,44 +1,49 @@
 import { UAParser } from 'ua-parser-js';
 
-// Singleton state
-const isLargeScreen = ref<boolean>(false);
-const isTouchDevice = ref<boolean>(false);
-let serverInitialized = false;
-let clientInitialized = false;
+function getBrowserDeviceMeta() {
+    return {
+        isLargeScreen: window.innerWidth >= constants.BREAK_POINTS.lg,
+        isTouchDevice: 'ontouchstart' in window || navigator.maxTouchPoints > 0,
+    };
+}
 
-function initializeDeviceMeta() {
-    if (process.server && !serverInitialized) {
-        serverInitialized = true;
-        const headers = useRequestHeaders();
-        const ua = new UAParser(headers['user-agent']);
-        const deviceInfo = ua.getResult();
-        isLargeScreen.value = !(
-            deviceInfo.device.type === 'mobile' ||
-            deviceInfo.device.type === 'tablet'
-        );
-        isTouchDevice.value =
-            deviceInfo.device.type === 'mobile' ||
-            deviceInfo.device.type === 'tablet';
-    }
+function getInitialDeviceMeta() {
+    if (import.meta.client) return getBrowserDeviceMeta();
 
-    if (process.client && !clientInitialized) {
-        clientInitialized = true;
-        const screenSizeListener = () => {
-            isLargeScreen.value =
-                window.innerWidth >= constants.BREAK_POINTS.lg;
-        };
-        screenSizeListener();
-        window.addEventListener('resize', screenSizeListener);
-        isTouchDevice.value =
-            'ontouchstart' in window || navigator.maxTouchPoints > 0;
-    }
+    const userAgent = useRequestHeader('user-agent') ?? '';
+    const { type } = new UAParser(userAgent).getDevice();
+    const isTouchDevice = type === 'mobile' || type === 'tablet';
+    return { isLargeScreen: !isTouchDevice, isTouchDevice };
 }
 
 export default function useDeviceMeta() {
-    initializeDeviceMeta();
+    // Nuxt serializes this request's result for the first client render.
+    const meta = useState('device-meta', getInitialDeviceMeta);
 
-    return {
-        isLargeScreen,
-        isTouchDevice,
-    };
+    if (import.meta.client) {
+        const tracking = useState<boolean>('device-meta-tracking');
+        if (!tracking.value) {
+            tracking.value = true;
+            const nuxtApp = useNuxtApp();
+            const trackViewport = () => {
+                const update = () => {
+                    Object.assign(meta.value, getBrowserDeviceMeta());
+                };
+                update();
+                window.addEventListener('resize', update);
+                nuxtApp.vueApp.onUnmount(() => {
+                    window.removeEventListener('resize', update);
+                });
+            };
+
+            // A cached SSR response or a narrow desktop can differ from the UA.
+            if (nuxtApp.isHydrating) {
+                nuxtApp.hooks.hookOnce('app:suspense:resolve', trackViewport);
+            } else {
+                trackViewport();
+            }
+        }
+    }
+
+    return toRefs(meta.value);
 }

@@ -2,8 +2,8 @@
     <div class="flex flex-col gap-4 w-full">
         <div
             :class="[
-                'file-upload-drop-zone flex flex-col gap-5 items-center justify-center text-center text-color-light cursor-pointer w-full h-44 border border-dashed border-surface-border-strong bg-surface-card hover:bg-eg-brown-50 transition-colors rounded-xl p-8',
-                { 'bg-eg-brown-50 border-eg-brown-400': isHovering },
+                'file-upload-drop-zone flex flex-col gap-5 items-center justify-center text-center text-color-light cursor-pointer w-full h-44 border border-dashed border-surface-border-strong bg-surface-card hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors rounded-xl p-8',
+                { 'bg-eg-brown-50 border-eg-brown-400 dark:bg-surface-hover dark:border-[#c4b299]': isHovering },
             ]"
             @dragover.prevent="onDragOver"
             @dragleave.prevent="onDragLeave"

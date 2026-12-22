@@ -42,12 +42,11 @@ type GearInfo =
 const props = defineProps<{
     gear: Gear;
     infos: GearInfo[];
+    usedCount?: number;
 }>();
 
 const { formatPrice } = useLangUtils();
 const { isLargeScreen } = useDeviceMeta();
-const userTripsStore = useUserTripsStore();
-const { trips } = storeToRefs(userTripsStore);
 
 function getInfoComponent(
     gear: Gear,
@@ -110,11 +109,10 @@ function getInfoComponent(
                   }
                 : null;
         case 'usedCount':
-            const usedCount = dataUtils.getGearUsedCount(gear, trips.value);
             return {
                 component: GearUsedCountInfo,
                 props: {
-                    count: usedCount,
+                    count: props.usedCount ?? 0,
                     class: 'text-sm',
                 },
             };

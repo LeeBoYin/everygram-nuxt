@@ -12,20 +12,11 @@
                 :variant="buttonVariant"
                 :size="size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'md'"
                 :label="type === 'text' ? action.label : undefined"
-                :icon="
-                    action.icon?.startsWith('i-') ? action.icon : undefined
-                "
+                :icon="action.icon"
                 :aria-label="action.label"
                 :square="type === 'icon'"
                 @click="action.onClick"
-            >
-                <template
-                    v-if="action.icon && !action.icon.startsWith('i-')"
-                    #leading
-                >
-                    <i :class="action.icon" />
-                </template>
-            </UButton>
+            />
         </UTooltip>
     </div>
 </template>

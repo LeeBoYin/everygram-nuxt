@@ -67,8 +67,8 @@
                         data.isDisabled
                             ? 'gear-select-data-row--disabled'
                             : selectedSet.has(data._index)
-                              ? 'cursor-pointer bg-eg-brown-50 hover:bg-eg-brown-100/70'
-                              : 'cursor-pointer hover:bg-eg-brown-50',
+                              ? 'cursor-pointer bg-eg-brown-50 hover:bg-eg-brown-100/70 dark:bg-surface-subtle dark:hover:bg-surface-hover'
+                              : 'cursor-pointer hover:bg-eg-brown-50 dark:hover:bg-surface-hover',
                     ]"
                     @click="!data.isDisabled && toggleRow(data._index)"
                 >

@@ -1,28 +1,32 @@
 <template>
     <div
+        v-sticky-near-top="sticky"
         :class="[
             'category-header flex items-center gap-4',
             { 'sticky z-10': sticky },
-            { 'bg-surface-ground': sticky && stickyTheme === 'surface-glass' },
+            { 'surface-glass': sticky && stickyTheme === 'surface-glass' },
             {
                 'category-header--app-background':
                     sticky && stickyTheme === 'app-background',
             },
         ]"
     >
-        <div class="flex-1 flex items-center gap-4">
+        <div class="flex-1 flex items-center gap-2 lg:gap-4">
             <template v-if="isGearCategory">
-                <GearCategoryAvatar :category="gearCategory" size="medium" />
-                <h3 class="text-lg font-semibold text-color">
+                <GearCategoryAvatar
+                    :category="gearCategory"
+                    :size="isLargeScreen ? 'medium' : 'small'"
+                />
+                <h3 class="text-base lg:text-lg font-semibold text-color">
                     {{ gearCategoryToLabel(category as GearCategory) }}
                 </h3>
             </template>
             <template v-else>
                 <ConsumableCategoryAvatar
                     :category="consumableCategory"
-                    size="medium"
+                    :size="isLargeScreen ? 'medium' : 'small'"
                 />
-                <h3 class="text-lg font-semibold text-color">
+                <h3 class="text-base lg:text-lg font-semibold text-color">
                     {{
                         consumableCategoryToLabel(
                             category as ConsumableCategory,
@@ -53,6 +57,7 @@ const props = defineProps<{
 
 const { gearCategoryToLabel, consumableCategoryToLabel, formatWeight } =
     useLangUtils();
+const { isLargeScreen } = useDeviceMeta();
 
 const isGearCategory = computed(() =>
     constants.GEAR_CATEGORY_KEYS.includes(props.category as GearCategory),

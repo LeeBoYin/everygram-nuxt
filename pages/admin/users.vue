@@ -122,7 +122,7 @@
                         v-else
                         v-for="row in paginatedRows"
                         :key="row.uid"
-                        class="border-b border-surface-border hover:bg-eg-brown-50 transition-colors"
+                        class="border-b border-surface-border hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors"
                     >
                         <td class="py-2 px-3">{{ row.email }}</td>
                         <td class="py-2 px-3">{{ row.displayName }}</td>

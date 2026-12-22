@@ -8,14 +8,9 @@
         <template #body>
             <div class="flex items-start gap-3">
                 <UIcon
-                    v-if="options?.icon && options.icon.startsWith('i-')"
+                    v-if="options?.icon"
                     :name="options.icon"
                     class="size-6 mt-0.5 shrink-0 text-color-light"
-                />
-                <i
-                    v-else-if="options?.icon"
-                    :class="options.icon"
-                    class="text-xl mt-0.5 shrink-0 text-color-light"
                 />
                 <p class="text-base text-color leading-relaxed">
                     {{ options?.message }}

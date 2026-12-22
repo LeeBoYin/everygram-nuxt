@@ -1,14 +1,36 @@
 <template>
+    <SubPageAppHeader>
+        <template #navigation>
+            <div
+                :class="[
+                    'text-base font-semibold text-color truncate px-1 transition-all duration-200',
+                    isPastTitle
+                        ? 'opacity-100 translate-y-0'
+                        : 'opacity-0 translate-y-1 pointer-events-none',
+                ]"
+                :aria-hidden="!isPastTitle"
+            >
+                {{ $t('PAGE_ARCHIVED_GEARS') }}
+            </div>
+        </template>
+    </SubPageAppHeader>
     <PageLoading v-if="isFetchingGears" />
     <div v-else-if="archivedGears.length" class="grid grid-cols-12 gap-4">
         <div class="col-span-12 lg:col-span-10 lg:col-start-2">
             <div class="flex flex-col gap-2 lg:gap-4">
                 <!-- header -->
-                <div class="py-3">
+                <div
+                    class="pt-1 pb-3 flex items-baseline justify-between gap-3"
+                >
+                    <h1
+                        ref="titleRef"
+                        class="text-2xl font-bold text-color tracking-tight"
+                    >
+                        {{ $t('PAGE_ARCHIVED_GEARS') }}
+                    </h1>
                     <GearNum
                         :num="archivedGears.length"
-                        :lang-key="'INFO_ARCHIVED_GEAR_NUM'"
-                        class="text-base tabular-nums"
+                        class="text-sm lg:text-base tabular-nums shrink-0"
                     />
                 </div>
                 <!-- archived gears list -->
@@ -54,6 +76,9 @@
                                     <template #info-right>
                                         <GearInfos
                                             :gear="gear"
+                                            :used-count="
+                                                usageCounts.get(gear.id)
+                                            "
                                             :infos="[
                                                 'usedCount',
                                                 'price',
@@ -87,7 +112,10 @@ definePageMeta({
 });
 
 const userGearsStore = useUserGearsStore();
+const usageCounts = useGearUsageCounts();
 const { isFetchingGears, archivedGears } = storeToRefs(userGearsStore);
+const titleRef = ref<HTMLElement | null>(null);
+const { isPast: isPastTitle } = useScrollPastElement(titleRef);
 const { unarchiveGear } = useArchiveGear();
 const { confirmDeleteGear } = useDeleteGear();
 const i18n = useI18n();

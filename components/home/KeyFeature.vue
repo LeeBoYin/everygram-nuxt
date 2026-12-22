@@ -12,7 +12,7 @@
                     class="h-full flex flex-col justify-center items-start p-4 lg:p-0"
                 >
                     <div
-                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-eg-brown-200 text-eg-brown-700 mb-4"
+                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-eg-brown-200 text-eg-brown-700 dark:bg-[#c4b299]/16 dark:text-[#c4b299] mb-4"
                     >
                         <img
                             src="/image/key-feature-stars.svg"

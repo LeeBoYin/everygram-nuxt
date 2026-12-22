@@ -4,6 +4,7 @@
             <UDropdownMenu
                 :items="dropdownItems"
                 :content="{ align: props.align || 'end' }"
+                :modal="false"
             >
                 <UButton
                     type="button"
@@ -20,16 +21,11 @@
                         v-if="item.icon"
                         :name="item.icon"
                         :class="[
-                            'shrink-0 size-5 transition-colors',
+                            'shrink-0 size-6 transition-colors',
                             item.color === 'error'
                                 ? 'text-danger opacity-80'
                                 : 'text-color-lighter group-data-highlighted:text-color-light',
                         ]"
-                    />
-                    <i
-                        v-else-if="item.piIcon"
-                        :class="item.piIcon"
-                        class="shrink-0 size-4 flex items-center justify-center text-color-lighter"
                     />
                 </template>
             </UDropdownMenu>
@@ -44,9 +40,10 @@
                 :class="buttonClass"
                 square
                 aria-haspopup="true"
-                @click="isOpenBottomMenu = true"
+                @click="openBottomMenu"
             />
             <BottomSheetMenu
+                v-if="hasOpenedBottomMenu"
                 :menuItems="items"
                 :isOpen="isOpenBottomMenu"
                 @close="isOpenBottomMenu = false"
@@ -56,6 +53,8 @@
 </template>
 
 <script setup lang="ts">
+import { groupMenuItems } from '~/utils/group-menu-items';
+
 const props = defineProps<{
     items: AppMenuItem[];
     icon?: string;
@@ -81,31 +80,31 @@ const buttonSize = computed(() =>
     props.size === 'large' ? 'lg' : props.size === 'small' ? 'sm' : 'md',
 );
 
-const triggerIconName = computed(() => {
-    if (props.icon && props.icon.startsWith('i-')) return props.icon;
-    return 'i-material-symbols-light-more-vert';
-});
+const triggerIconName = computed(
+    () => props.icon || 'i-material-symbols-light-more-vert',
+);
 
 const dropdownItems = computed(() => {
-    const mapItem = (item: AppMenuItem) => ({
-        label: item.label,
-        icon: item.icon?.startsWith('i-') ? item.icon : undefined,
-        piIcon:
-            item.icon && !item.icon.startsWith('i-') ? item.icon : undefined,
-        color: item.color,
-        onSelect: () => item.command?.(),
-    });
-    const normal = props.items
-        .filter((i) => i.color !== 'error' && !i.separated)
-        .map(mapItem);
-    const separated = props.items
-        .filter((i) => i.color !== 'error' && i.separated)
-        .map(mapItem);
-    const danger = props.items.filter((i) => i.color === 'error').map(mapItem);
-    const groups = [normal, separated, danger].filter((g) => g.length > 0);
+    const groups = groupMenuItems(props.items).map(({ items }) =>
+        items.map((item) => ({
+            label: item.label,
+            icon: item.icon,
+            color: item.color,
+            onSelect: () => item.command?.(),
+        })),
+    );
     return groups.length > 1 ? groups : groups[0] || [];
 });
 
-// mobile menu
+const hasOpenedBottomMenu = ref(false);
 const isOpenBottomMenu = ref(false);
+
+const openBottomMenu = async () => {
+    if (!hasOpenedBottomMenu.value) {
+        hasOpenedBottomMenu.value = true;
+        // Mount the drawer closed so its first open follows the usual transition.
+        await nextTick();
+    }
+    isOpenBottomMenu.value = true;
+};
 </script>

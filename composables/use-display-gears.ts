@@ -1,12 +1,9 @@
 import { debounce as _debounce } from 'lodash-es';
-export default function () {
-    const userGearsStore = useUserGearsStore();
-    const { formatBrand } = useLangUtils();
-    const { visibleGears, isFetchingGears } = storeToRefs(userGearsStore);
 
-    const displayGears = computed(() =>
-        isFiltered.value ? filteredGears.value : visibleGears.value,
-    );
+export function useGearCategories<T extends Gear>(
+    displayGears: Ref<T[]>,
+    isFiltered: Ref<boolean>,
+) {
     const gearsGroupByCategory = computed(() =>
         dataUtils.groupGearsByCategory(displayGears.value),
     );
@@ -28,10 +25,26 @@ export default function () {
             : [...nonEmptyGearCategories.value, ...emptyGearCategories.value],
     );
 
+    return { gearsGroupByCategory, displayGearCategories };
+}
+
+export default function () {
+    const userGearsStore = useUserGearsStore();
+    const { formatBrand } = useLangUtils();
+    const { visibleGears, isFetchingGears } = storeToRefs(userGearsStore);
+
     // filter
     const filterValue = ref<string>('');
     const filteredGears = ref<Gear[]>([]);
     const isFiltered = ref<boolean>(false);
+    const displayGears = computed(() =>
+        isFiltered.value ? filteredGears.value : visibleGears.value,
+    );
+    const { gearsGroupByCategory, displayGearCategories } = useGearCategories(
+        displayGears,
+        isFiltered,
+    );
+
     const debouncedUpdateFilteredGears = _debounce(() => {
         const searchText = filterValue.value.toLocaleLowerCase();
         if (!searchText) {

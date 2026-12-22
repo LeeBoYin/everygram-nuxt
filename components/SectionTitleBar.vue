@@ -1,8 +1,9 @@
 <template>
     <div
+        v-sticky-near-top="sticky"
         :class="[
             'section-title-bar flex justify-between items-center',
-            { 'bg-surface-ground sticky z-10': sticky },
+            { 'surface-glass sticky z-10': sticky },
         ]"
     >
         <slot />

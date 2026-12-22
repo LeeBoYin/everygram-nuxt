@@ -1,24 +1,102 @@
 <template>
     <div v-if="displayMode !== 'hidden'" class="trip-packing-card mt-4">
-        <!-- Lightweight button: 0% not started or past trip -->
+        <!-- Entry card: 0% not started or past trip -->
         <NuxtLink
             v-if="displayMode === 'button'"
             :to="packingRoute"
-            class="block w-full"
+            class="flex items-center justify-between gap-3 p-3 lg:p-4 rounded-xl bg-surface-card border border-surface-border hover:border-surface-border-strong hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors"
         >
-            <UButton
-                :label="$t('ACTION_PACKING_CHECKLIST')"
-                color="neutral"
-                variant="outline"
-                icon="i-material-symbols-light-checklist-rounded"
-                class="w-full justify-center"
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Complete: green bg + white check -->
+                <div
+                    v-if="summary.isComplete"
+                    class="size-10 rounded-xl bg-[#4a7c59] text-white flex items-center justify-center shrink-0"
+                >
+                    <UIcon
+                        name="i-material-symbols-light-check-rounded"
+                        class="size-6"
+                    />
+                </div>
+                <!-- Partial: tinted blue bg + circular progress ring -->
+                <div
+                    v-else-if="summary.packedCount > 0"
+                    class="size-10 rounded-xl bg-eg-blue-500/12 text-eg-blue-600 dark:bg-[#9eb2c9]/15 dark:text-[#9eb2c9] flex items-center justify-center shrink-0 relative"
+                >
+                    <svg
+                        class="size-7 -rotate-90"
+                        viewBox="0 0 28 28"
+                        aria-hidden="true"
+                    >
+                        <circle
+                            cx="14"
+                            cy="14"
+                            r="11"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.25"
+                            class="opacity-20"
+                        />
+                        <circle
+                            cx="14"
+                            cy="14"
+                            r="11"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.25"
+                            stroke-linecap="round"
+                            :stroke-dasharray="ringCircumference"
+                            :stroke-dashoffset="ringDashOffset"
+                        />
+                    </svg>
+                    <UIcon
+                        name="i-material-symbols-light-check-rounded"
+                        class="size-4 absolute"
+                    />
+                </div>
+                <!-- 0 packed: neutral gray bg + gray check -->
+                <div
+                    v-else
+                    class="size-10 rounded-xl bg-surface-subtle text-color-lighter flex items-center justify-center shrink-0"
+                >
+                    <UIcon
+                        name="i-material-symbols-light-check-rounded"
+                        class="size-6"
+                    />
+                </div>
+                <div class="flex flex-col min-w-0">
+                    <span class="font-semibold text-base text-color truncate">
+                        {{ $t('ACTION_PACKING_CHECKLIST') }}
+                    </span>
+                    <span
+                        class="text-sm text-color-light tabular-nums truncate"
+                    >
+                        <template v-if="summary.isComplete">
+                            {{ $t('INFO_PACKING_ALL_COMPLETED') }}
+                        </template>
+                        <template v-else-if="summary.packedCount > 0">
+                            {{
+                                $t('INFO_PACKING_PACKED_SUMMARY', {
+                                    packed: summary.packedCount,
+                                    total: summary.totalCount,
+                                })
+                            }}
+                        </template>
+                        <template v-else>
+                            {{ $t('INFO_PACKING_NOT_STARTED') }}
+                        </template>
+                    </span>
+                </div>
+            </div>
+            <UIcon
+                name="i-material-symbols-light-chevron-right-rounded"
+                class="size-6 text-color-lighter shrink-0"
             />
         </NuxtLink>
 
         <!-- In-progress card (1%-99%, upcoming/ongoing/dateless) -->
         <div
             v-else-if="displayMode === 'progress'"
-            class="trip-packing-card__panel p-4 lg:p-5 bg-surface-card lg:rounded-xl flex flex-col gap-4"
+            class="trip-packing-card__panel p-3 lg:p-5 bg-surface-card rounded-xl flex flex-col gap-4"
         >
             <div class="flex items-center justify-between gap-2">
                 <NuxtLink
@@ -27,12 +105,14 @@
                 >
                     <UIcon
                         name="i-material-symbols-light-checklist-rounded"
-                        class="size-5 text-color-light shrink-0"
+                        class="size-6 text-color-light shrink-0"
                     />
                     <span class="font-semibold text-base">
                         {{ $t('LABEL_PACKING_PROGRESS') }}
                     </span>
-                    <span class="text-sm text-color-light tabular-nums whitespace-nowrap">
+                    <span
+                        class="text-sm text-color-light tabular-nums whitespace-nowrap"
+                    >
                         {{ summary.packedCount }} / {{ summary.totalCount }}
                     </span>
                 </NuxtLink>
@@ -69,7 +149,9 @@
                             :style="{ width: `${summary.percentage}%` }"
                         />
                     </div>
-                    <div class="flex justify-between text-sm text-color-light tabular-nums">
+                    <div
+                        class="flex justify-between text-sm text-color-light tabular-nums"
+                    >
                         <span>
                             {{
                                 $t(
@@ -98,12 +180,12 @@
         <!-- Completed card (100%, upcoming/ongoing/dateless) -->
         <div
             v-else-if="displayMode === 'complete'"
-            class="trip-packing-card__panel p-4 lg:p-5 bg-surface-card lg:rounded-xl flex items-center justify-between gap-2"
+            class="trip-packing-card__panel p-3 lg:p-5 bg-surface-card rounded-xl flex items-center justify-between gap-2"
         >
             <div class="flex items-center gap-2.5 min-w-0">
                 <UIcon
                     name="i-material-symbols-light-check-circle-outline-rounded"
-                    class="size-6 text-[#4a7c59] shrink-0"
+                    class="size-6 text-success shrink-0"
                 />
                 <div class="flex flex-col min-w-0">
                     <span class="font-semibold text-base">
@@ -137,6 +219,10 @@ const packingRoute = computed(() => `/trip/${props.trip.id}/packing`);
 
 const summary = computed(() =>
     tripPacking.getTripPackingSummary(props.trip, props.gearMap),
+);
+const ringCircumference = 2 * Math.PI * 11;
+const ringDashOffset = computed(
+    () => ringCircumference * (1 - summary.value.percentage / 100),
 );
 const isPast = computed(() => tripPacking.isTripPast(props.trip));
 const displayMode = computed(() =>
@@ -185,17 +271,9 @@ watch(() => props.trip.id, syncCollapsedState);
 </script>
 
 <style lang="scss">
-@import '~/assets/theme/_breakpoints.scss';
 @import '~/assets/theme/_eg-colors.scss';
 
 .trip-packing-card {
-    &__panel {
-        margin: 0 calc(-1 * var(--page-container-padding));
-        @media (min-width: $lg) {
-            margin: 0;
-        }
-    }
-
     &__bar-track {
         width: 100%;
         height: 8px;
@@ -207,8 +285,12 @@ watch(() => props.trip.id, syncCollapsedState);
     &__bar-fill {
         height: 100%;
         border-radius: 999px;
-        background-color: $eg-c-primary;
+        background-color: var(--primary-color);
         transition: width 0.2s ease;
     }
+}
+
+.dark .trip-packing-card__bar-track {
+    background-color: var(--surface-hover);
 }
 </style>

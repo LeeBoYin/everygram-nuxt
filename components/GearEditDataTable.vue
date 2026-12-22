@@ -16,7 +16,7 @@
 
                 <!-- name -->
                 <td
-                    class="py-3 px-2 cursor-pointer hover:bg-eg-brown-50 transition-colors"
+                    class="py-3 px-2 cursor-pointer hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors"
                     @click="startEdit(data, 'name')"
                 >
                     <UInput
@@ -44,7 +44,7 @@
 
                 <!-- weight -->
                 <td
-                    class="py-3 px-2 text-right whitespace-nowrap w-32 cursor-pointer hover:bg-eg-brown-50 transition-colors"
+                    class="py-3 px-2 text-right whitespace-nowrap w-32 cursor-pointer hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors"
                     @click="startEdit(data, 'weight')"
                 >
                     <UFieldGroup

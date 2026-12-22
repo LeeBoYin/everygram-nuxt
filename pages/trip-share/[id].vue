@@ -1,108 +1,88 @@
 <template>
-    <div v-if="tripShare" class="pb-24 lg:pb-0">
+    <div v-if="tripShare">
         <TripPageLayout>
-        <template #header>
-            <TripHeader :trip="tripShare">
-                <template #actions>
-                    <div class="flex items-center gap-2">
-                        <TripShareOwnerLabel
-                            :tripShare="tripShare"
-                            :displayName="isOwnerViewing ? $t('LABEL_YOU') : ''"
-                        />
-                        <template v-if="isOwnerViewing">
-                            <VerticalSeparatorLine class="text-color-lighter" />
-                            <NuxtLink
-                                :to="`/trip/${tripId}`"
-                                class="inline-flex items-center gap-1 text-eg-blue-700 hover:underline"
-                                target="_blank"
-                            >
-                                <span>{{ $t('ACTION_EDIT') }}</span>
-                                <UIcon
-                                    name="i-material-symbols-light-open-in-new-rounded"
-                                    class="size-4"
+            <template #header>
+                <TripHeader :trip="tripShare">
+                    <template #actions>
+                        <div class="flex items-center gap-2">
+                            <TripShareOwnerLabel
+                                :tripShare="tripShare"
+                                :displayName="
+                                    isOwnerViewing ? $t('LABEL_YOU') : ''
+                                "
+                            />
+                            <template v-if="isOwnerViewing">
+                                <VerticalSeparatorLine
+                                    class="text-color-lighter"
                                 />
-                            </NuxtLink>
-                        </template>
-                    </div>
-                </template>
-            </TripHeader>
-        </template>
-        <template #side>
-            <TripWeightInfo
-                :gears="gearsInTrip"
-                :wornGears="wornGearsInTrip"
-                :consumables="consumablesInTrip"
-            />
-            <NuxtLink
-                to="/"
-                class="hidden lg:block w-full mt-4"
-                @click="
-                    () =>
-                        analyticsUtils.log(
-                            constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
-                            { trip_id: tripShare?.id, page_name: 'trip-share' },
-                        )
-                "
-            >
-                <UButton
-                    color="secondary"
-                    trailing
-                    icon="i-material-symbols-light-arrow-forward-rounded"
-                    :label="$t('ACTION_CREATE_YOUR_GEAR_LIST')"
-                    class="w-full justify-center"
-                />
-            </NuxtLink>
-        </template>
-        <template #main>
-            <!-- base gears -->
-            <TripGearSection :title="$t('LABEL_BASE')" :gears="gearsInTrip">
-                <template #header-actions>
-                    <div class="text-lg font-bold">
-                        {{ formatWeight(gearsWeight) }}
-                    </div>
-                </template>
-                <template #category-body="{ gears }">
-                    <div class="lg:pl-12">
-                        <GearDataTable :gears="gears" :hasQuantity="true" />
-                    </div>
-                </template>
-            </TripGearSection>
-
-            <!-- comsumables -->
-            <TripConsumableSection
-                :title="$t('LABEL_CONSUMABLES')"
-                :consumables="consumablesInTrip"
-            >
-                <template #header-actions>
-                    <div class="text-lg font-bold">
-                        {{ formatWeight(consumablesWeight) }}
-                    </div>
-                </template>
-                <template #category-body="{ consumables }">
-                    <div class="lg:pl-12">
-                        <ConsumableDataTable :consumables="consumables" />
-                    </div>
-                </template>
-            </TripConsumableSection>
-
-            <!-- worn gears -->
-            <TripGearSection
-                v-if="wornGearsInTrip.length > 0"
-                :title="$t('LABEL_WORN_GEARS')"
-                :gears="wornGearsInTrip"
-            >
-                <template #header-actions>
-                    <div class="text-lg font-bold">
-                        {{ formatWeight(wornGearsWeight) }}
-                    </div>
-                </template>
-                <template #category-body="{ gears }">
-                    <div class="lg:pl-12">
-                        <GearDataTable :gears="gears" :hasQuantity="true" />
-                    </div>
-                </template>
-            </TripGearSection>
-        </template>
+                                <NuxtLink
+                                    :to="`/trip/${tripId}`"
+                                    class="inline-flex items-center gap-1 text-eg-blue-700 dark:text-[#9eb2c9] hover:underline"
+                                    target="_blank"
+                                >
+                                    <span>{{ $t('ACTION_EDIT') }}</span>
+                                    <UIcon
+                                        name="i-material-symbols-light-open-in-new-rounded"
+                                        class="size-4"
+                                    />
+                                </NuxtLink>
+                            </template>
+                        </div>
+                    </template>
+                </TripHeader>
+            </template>
+            <template #side>
+                <TripWeightInfo :sections="sections" />
+                <NuxtLink
+                    to="/"
+                    class="hidden lg:block w-full mt-4"
+                    @click="
+                        () =>
+                            analyticsUtils.log(
+                                constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
+                                {
+                                    trip_id: tripShare?.id,
+                                    page_name: 'trip-share',
+                                },
+                            )
+                    "
+                >
+                    <UButton
+                        color="secondary"
+                        trailing
+                        icon="i-material-symbols-light-arrow-forward-rounded"
+                        :label="$t('ACTION_CREATE_YOUR_GEAR_LIST')"
+                        class="w-full justify-center"
+                    />
+                </NuxtLink>
+            </template>
+            <template #main>
+                <TripItemSection
+                    :title="$t('LABEL_BASE')"
+                    :summary="sections.gears"
+                >
+                    <template #category-body="{ items }">
+                        <GearDataTable :gears="items" has-quantity />
+                    </template>
+                </TripItemSection>
+                <TripItemSection
+                    :title="$t('LABEL_CONSUMABLES')"
+                    :summary="sections.consumables"
+                >
+                    <template #category-body="{ items }">
+                        <ConsumableDataTable :consumables="items" />
+                    </template>
+                </TripItemSection>
+                <TripItemSection
+                    v-if="sections.wornGears.categories.length"
+                    :title="$t('LABEL_WORN_GEARS')"
+                    :summary="sections.wornGears"
+                >
+                    <template #category-body="{ items }">
+                        <GearDataTable :gears="items" has-quantity />
+                    </template>
+                </TripItemSection>
+            </template>
         </TripPageLayout>
     </div>
     <EmptyState
@@ -114,48 +94,63 @@
         <template #actions>
             <!-- back to home -->
             <NuxtLink to="/">
-                <UButton
-                    color="secondary"
-                    :label="$t('ACTION_BACK_TO_HOME')"
-                />
+                <UButton color="secondary" :label="$t('ACTION_BACK_TO_HOME')" />
             </NuxtLink>
         </template>
     </EmptyState>
-    <div
-        v-if="tripShare"
-        :class="[
-            'lg:hidden fixed bottom-4 left-4 right-4 z-40 transition-all duration-300 ease-out',
-            isNavVisible
-                ? 'translate-y-0 opacity-100'
-                : 'translate-y-24 opacity-0 pointer-events-none',
-        ]"
-        style="margin-bottom: env(safe-area-inset-bottom, 0px)"
-    >
-        <NuxtLink
-            to="/"
-            class="block w-full"
-            @click="
-                () =>
-                    analyticsUtils.log(
-                        constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
-                        { trip_id: tripShare?.id, page_name: 'trip-share' },
-                    )
-            "
+    <ClientOnly>
+        <Teleport
+            v-if="tripShare && isAuthReady && !user"
+            to="#public-page-mobile-actions-slot"
         >
-            <UButton
-                color="secondary"
-                size="lg"
-                trailing
-                icon="i-material-symbols-light-arrow-forward-rounded"
-                :label="$t('ACTION_CREATE_YOUR_GEAR_LIST')"
-                class="w-full justify-center shadow-lg"
-            />
-        </NuxtLink>
-    </div>
+            <NuxtLink
+                to="/"
+                @click="
+                    () =>
+                        analyticsUtils.log(
+                            constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
+                            {
+                                trip_id: tripShare?.id,
+                                page_name: 'trip-share',
+                            },
+                        )
+                "
+            >
+                <UButton
+                    color="secondary"
+                    size="sm"
+                    :label="$t('ACTION_JOIN_EVERYGRAM')"
+                />
+            </NuxtLink>
+        </Teleport>
+        <Teleport
+            v-if="tripShare && isAuthReady && !user"
+            to="#public-page-desktop-actions-slot"
+        >
+            <NuxtLink
+                to="/"
+                @click="
+                    () =>
+                        analyticsUtils.log(
+                            constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
+                            {
+                                trip_id: tripShare?.id,
+                                page_name: 'trip-share',
+                            },
+                        )
+                "
+            >
+                <UButton
+                    color="secondary"
+                    size="md"
+                    :label="$t('ACTION_JOIN_EVERYGRAM')"
+                />
+            </NuxtLink>
+        </Teleport>
+    </ClientOnly>
 </template>
 
 <script setup lang="ts">
-import { sumBy as _sumBy, values as _values } from 'lodash-es';
 import { getApp } from 'firebase/app';
 import { getFirestore, doc, getDoc } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
@@ -164,7 +159,7 @@ definePageMeta({
     layout: 'public-page',
 });
 
-const { isNavVisible } = useScrollDirection();
+const { isNavVisible } = useLayoutScrollDirection();
 
 // ! the values below are non-reactive //
 const app = getApp();
@@ -192,21 +187,7 @@ const { data: shareData } = await useAsyncData(
 );
 const tripShare: TripShare | null = shareData.value?.tripShare ?? null;
 const tripMeta: TripMeta | null = shareData.value?.tripMeta ?? null;
-const gearsInTrip: GearWithQuantity[] = _values(tripShare?.gears || []);
-const wornGearsInTrip: GearWithQuantity[] = _values(tripShare?.wornGears || []);
-const consumablesInTrip: Consumable[] = _values(tripShare?.consumables || []);
-const gearsWeight = _sumBy(
-    gearsInTrip,
-    (gear) => (+gear.weight || 0) * gear.quantity,
-);
-const consumablesWeight = _sumBy(
-    consumablesInTrip,
-    dataUtils.getConsumableWeight,
-);
-const wornGearsWeight = _sumBy(
-    wornGearsInTrip,
-    (gear) => (+gear.weight || 0) * gear.quantity,
-);
+const sections = useTripShareSections(tripShare);
 
 if (import.meta.server) {
     const event = useRequestEvent()!;
@@ -260,9 +241,11 @@ const metaDescription = tripShare
           {
               title: tripShare.title,
               owner: tripShare.owner.displayName,
-              packWeight: formatWeight(gearsWeight + consumablesWeight),
-              baseWeight: formatWeight(gearsWeight),
-              consumablesWeight: formatWeight(consumablesWeight),
+              packWeight: formatWeight(sections.value.packWeight),
+              baseWeight: formatWeight(sections.value.gears.weight),
+              consumablesWeight: formatWeight(
+                  sections.value.consumables.weight,
+              ),
               date: dataUtils.formatTripDate(tripShare),
           },
           {
@@ -271,7 +254,7 @@ const metaDescription = tripShare
       )
     : i18n.t('META_TRIP_SHARE_NOT_FOUND_DESCRIPTION');
 const defaultBannerImageUrl =
-    constants.SITE_DOMAIN + constants.DEFAULT_TRIP_BANNER_IMAGE_PATH;
+    constants.SITE_DOMAIN + '/image/home-og-image.jpg';
 
 useHead({
     link: [
@@ -348,7 +331,7 @@ function incrementTripShareViewIfFirstVisit(tripId: string) {
 
 // for showing trip owner actions
 const userStore = useUserStore();
-const { user } = storeToRefs(userStore);
+const { user, isAuthReady } = storeToRefs(userStore);
 const userTripsStore = useUserTripsStore();
 const { tripMap } = storeToRefs(userTripsStore);
 const isOwnerViewing = computed(() => {

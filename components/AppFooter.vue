@@ -19,7 +19,7 @@
         </div>
         <div class="app-footer__content">
             <div class="text-base text-color-light">
-                Copyright &copy; {{ currentYear }} {{ $t('APP_NAME') }}
+                &copy; 2023&ndash;{{ currentYear }} {{ $t('APP_NAME') }}
             </div>
             <div class="flex flex-col md:flex-row flex-wrap gap-2 items-center">
                 <div class="flex items-center justify-center gap-2">
@@ -53,22 +53,6 @@
                         square
                         icon="i-lucide-instagram"
                         :aria-label="$t('PAGE_INSTAGRAM')"
-                    />
-                </NuxtLink>
-                <!-- github page -->
-                <NuxtLink
-                    to="https://github.com/LeeBoYin/everygram-nuxt"
-                    target="_blank"
-                    rel="noopener"
-                    :aria-label="$t('PAGE_GITHUB')"
-                >
-                    <UButton
-                        variant="ghost"
-                        size="lg"
-                        class="rounded-full"
-                        square
-                        icon="i-lucide-github"
-                        :aria-label="$t('PAGE_GITHUB')"
                     />
                 </NuxtLink>
                 </div>

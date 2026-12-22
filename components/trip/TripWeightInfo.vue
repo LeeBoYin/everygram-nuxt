@@ -2,13 +2,17 @@
     <div class="trip-weight-info">
         <div
             :class="[
-                'flex flex-col gap-4 p-4 lg:p-5 bg-surface-card lg:rounded-t-xl',
-                { 'lg:rounded-b-xl': !wornGears.length },
+                'flex flex-col gap-4 p-3 lg:p-5 bg-surface-card rounded-t-xl',
+                { 'rounded-b-xl': !sections.wornGears.categories.length },
             ]"
         >
-            <h3 class="flex justify-between items-baseline text-xl font-semibold text-color">
+            <h3
+                class="flex justify-between items-baseline text-xl font-semibold text-color"
+            >
                 <span>{{ $t('LABEL_PACK_WEIGHT') }}</span>
-                <span class="tabular-nums">{{ formatWeight(backpackWeight) }}</span>
+                <span class="tabular-nums">{{
+                    formatWeight(sections.packWeight)
+                }}</span>
             </h3>
             <WeightBarChart :items="backpackWeightItems" :showLabel="true" />
             <div class="flex flex-col gap-1">
@@ -18,7 +22,7 @@
                             {{ $t('LABEL_BASE_WEIGHT') }}
                         </span>
                         <span class="tabular-nums font-medium text-color">
-                            {{ formatWeight(gearsWeight) }}
+                            {{ formatWeight(sections.gears.weight) }}
                         </span>
                     </div>
                 </div>
@@ -28,15 +32,15 @@
                             {{ $t('LABEL_CONSUMABLES') }}
                         </span>
                         <span class="tabular-nums font-medium text-color">
-                            {{ formatWeight(consumablesWeight) }}
+                            {{ formatWeight(sections.consumables.weight) }}
                         </span>
                     </div>
                 </div>
             </div>
         </div>
         <div
-            v-if="wornGears.length"
-            class="flex flex-col gap-4 p-4 lg:p-5 bg-surface-card lg:rounded-b-xl border-t border-surface-border"
+            v-if="sections.wornGears.categories.length"
+            class="flex flex-col gap-4 p-3 lg:p-5 bg-surface-card rounded-b-xl border-t border-surface-border"
         >
             <div class="bg-surface-subtle/70 px-4 py-2.5 rounded-lg">
                 <div class="flex justify-between items-center text-base">
@@ -44,7 +48,7 @@
                         {{ $t('LABEL_WORN_GEARS') }}
                     </span>
                     <span class="tabular-nums font-medium text-color">
-                        {{ formatWeight(wornGearsWeight) }}
+                        {{ formatWeight(sections.wornGears.weight) }}
                     </span>
                 </div>
             </div>
@@ -53,85 +57,36 @@
 </template>
 
 <script setup lang="ts">
-import { mapValues as _mapValues, sumBy as _sumBy } from 'lodash-es';
-const props = defineProps<{
-    gears: GearWithQuantity[];
-    wornGears: GearWithQuantity[];
-    consumables: Consumable[];
-}>();
+import type { TripSections } from '~/composables/use-trip-sections';
+
+const props = defineProps<{ sections: TripSections }>();
 const i18n = useI18n();
 const { formatWeight, gearCategoryToLabel, consumableCategoryToLabel } =
     useLangUtils();
 
-// consumables
-const consumablesByCategory = computed(() =>
-    dataUtils.groupConsumablesByCategory(props.consumables),
-);
-const consumableWeightByCategory = computed(() =>
-    _mapValues(consumablesByCategory.value, (consumables) =>
-        _sumBy(consumables, dataUtils.getConsumableWeight),
-    ),
-);
-const consumablesWeightItems = computed<WeightBarChartSubItem[]>(() =>
-    Object.entries(consumableWeightByCategory.value)
-        .map(([category, weight]) => ({
-            label: consumableCategoryToLabel(category as ConsumableCategory),
+const backpackWeightItems = computed<WeightBarChartItem[]>(() => {
+    const { gears, consumables } = props.sections;
+    const items: WeightBarChartItem[] = gears.chartCategories.map(
+        ({ category, weight }) => ({
+            label: gearCategoryToLabel(category),
             weight,
-        }))
-        .sort((a, b) => b.weight - a.weight),
-);
-const consumablesWeight = computed(() =>
-    _sumBy(props.consumables, dataUtils.getConsumableWeight),
-);
-
-// gears
-const gearsByCategory = computed(() =>
-    dataUtils.groupGearsByCategory(props.gears),
-);
-const gearWeightByCategory = computed(() =>
-    _mapValues(gearsByCategory.value, (gears) =>
-        _sumBy(gears, (gear) => (+gear.weight || 0) * gear.quantity),
-    ),
-);
-const gearsWeight = computed(() =>
-    _sumBy(props.gears, (gear) => (+gear.weight || 0) * gear.quantity),
-);
-
-// backpack weight
-const backpackWeight = computed(
-    () => gearsWeight.value + consumablesWeight.value,
-);
-const backpackWeightItems = computed<WeightBarChartItem[]>(() => [
-    ...Object.entries(gearWeightByCategory.value).map(([category, weight]) => ({
-        label: gearCategoryToLabel(category as GearCategory),
-        weight,
-        color: constants.GEAR_CATEGORIES[category as GearCategory].color,
-    })),
-    ...(consumablesWeight.value
-        ? [
-              {
-                  label: i18n.t('LABEL_CONSUMABLES'),
-                  weight: consumablesWeight.value,
-                  color: constants.COLORS.CONSUMABLES_WEIGHT,
-                  addBorder: true,
-                  subItems: consumablesWeightItems.value,
-              },
-          ]
-        : []),
-]);
-
-// worn gears
-const wornGearsWeight = computed(() =>
-    _sumBy(props.wornGears, (gear) => (+gear.weight || 0) * gear.quantity),
-);
-</script>
-
-<style lang="scss">
-@import '~/assets/theme/_breakpoints.scss';
-.trip-weight-info {
-    margin: 0 calc(-1 * var(--page-container-padding));
-    @media (min-width: $lg) {
-        margin: 0;
+            color: constants.GEAR_CATEGORIES[category].color,
+        }),
+    );
+    if (consumables.weight) {
+        items.push({
+            label: i18n.t('LABEL_CONSUMABLES'),
+            weight: consumables.weight,
+            color: constants.COLORS.CONSUMABLES_WEIGHT,
+            addBorder: true,
+            subItems: consumables.chartCategories
+                .map(({ category, weight }) => ({
+                    label: consumableCategoryToLabel(category),
+                    weight,
+                }))
+                .sort((a, b) => b.weight - a.weight),
+        });
     }
-}
-</style>
+    return items;
+});
+</script>

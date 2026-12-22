@@ -20,7 +20,11 @@
             :label="option.label"
             :color="modelValue === option.value ? 'primary' : 'neutral'"
             :variant="modelValue === option.value ? 'solid' : 'ghost'"
-            class="rounded-none justify-center"
+            :size="size"
+            :class="[
+                'rounded-none justify-center',
+                compactMobile && 'h-8 px-2.5 text-sm lg:h-10 lg:px-3.5 lg:text-base',
+            ]"
             @click="$emit('update:modelValue', option.value)"
         />
     </div>
@@ -31,6 +35,8 @@ defineProps<{
     modelValue: T | undefined;
     options: { label: string; value: T }[];
     stretch?: boolean;
+    size?: 'sm' | 'md' | 'lg';
+    compactMobile?: boolean;
 }>();
 
 defineEmits<{

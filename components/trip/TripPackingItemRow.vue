@@ -40,7 +40,7 @@
 
         <div
             v-if="quantity && quantity > 1"
-            class="trip-packing-item-row__qty shrink-0 text-sm font-medium bg-surface-subtle text-color-light rounded-md px-2 py-0.5 whitespace-nowrap"
+            class="trip-packing-item-row__qty shrink-0 text-sm font-medium bg-surface-subtle text-color-light rounded-md px-1.5 py-0.5 whitespace-nowrap"
         >
             x {{ quantity }}
         </div>
@@ -65,7 +65,7 @@ const emit = defineEmits<{
 
 .trip-packing-item-row {
     min-height: 3.5rem;
-    border-bottom: 1px solid $eg-c-gray-200;
+    border-bottom: 1px solid var(--surface-border);
     transition:
         opacity 0.15s ease,
         background-color 0.15s ease;
@@ -75,11 +75,11 @@ const emit = defineEmits<{
     }
 
     &:hover {
-        background-color: $eg-c-primary-lightest;
+        background-color: var(--surface-hover);
     }
 
     &:focus-visible {
-        outline: 2px solid $eg-c-primary;
+        outline: 2px solid var(--primary-color);
         outline-offset: -2px;
     }
 

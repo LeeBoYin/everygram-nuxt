@@ -6,7 +6,7 @@ export default function () {
         });
         const result = await signInWithGoogle();
         if (result === 'signed_in') {
-            navigateTo('/trips');
+            navigateTo('/gears');
         }
     };
 

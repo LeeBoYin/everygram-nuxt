@@ -3,18 +3,29 @@
         <div class="trip-header__banner relative">
             <!-- banner image -->
             <picture class="trip-header__banner-image">
-                <source
-                    :media="`(min-width: ${constants.BREAK_POINTS.lg}px)`"
-                    :srcset="desktopBannerImage"
-                />
-                <img
-                    :src="mobileBannerImage"
-                    alt="Trip Banner Image"
-                    class="lg:rounded-xl"
-                    :style="{
-                        viewTransitionName: `trip-image-${trip.id}`,
-                    }"
-                />
+                <template v-if="trip.bannerImage">
+                    <source
+                        :media="`(min-width: ${constants.BREAK_POINTS.lg}px)`"
+                        :srcset="desktopBannerImage"
+                    />
+                    <img
+                        :src="mobileBannerImage"
+                        alt="Trip Banner Image"
+                        class="rounded-xl"
+                    />
+                </template>
+                <template v-else>
+                    <img
+                        :src="constants.DEFAULT_TRIP_BANNER_IMAGE_PATH"
+                        alt="Trip Banner Image"
+                        class="rounded-xl dark:hidden"
+                    />
+                    <img
+                        :src="constants.DEFAULT_TRIP_BANNER_IMAGE_DARK_PATH"
+                        alt="Trip Banner Image"
+                        class="rounded-xl hidden dark:block"
+                    />
+                </template>
             </picture>
             <!-- banner actions -->
             <div class="absolute bottom-0 right-0 p-4">
@@ -24,12 +35,7 @@
         <div class="grid grid-cols-12 gap-4 gap-y-4 lg:gap-y-8 py-6">
             <div class="col-span-12 lg:col-span-8">
                 <!-- title -->
-                <h1
-                    class="text-2xl font-semibold text-color"
-                    :style="{
-                        viewTransitionName: `trip-title-${trip.id}`,
-                    }"
-                >
+                <h1 class="text-2xl font-semibold text-color">
                     {{ trip.title }}
                 </h1>
                 <!-- trip date -->
@@ -54,8 +60,6 @@
 const props = defineProps<{
     trip: Trip | TripShare;
 }>();
-const formattedDate = computed(() => dataUtils.formatTripDate(props.trip));
-const days = computed(() => dataUtils.getTripDays(props.trip));
 const mobileBannerImage = computed(() =>
     dataUtils.getTripBannerImageUrl(props.trip, 'sm'),
 );
@@ -70,10 +74,9 @@ const desktopBannerImage = computed(() =>
 
 .trip-header {
     &__banner {
-        margin: calc(-1 * var(--page-container-padding));
-        margin-bottom: 0;
+        margin-top: calc(-1 * var(--page-container-padding));
         @media (min-width: $lg) {
-            margin: 0;
+            margin-top: 0;
         }
     }
     &__banner-image {
