@@ -14,53 +14,6 @@ export type TripPackingSummary = {
     sections: Record<TripPackingSection, TripPackingSectionSummary>;
 };
 
-export type PackingCardDisplayMode =
-    'hidden' | 'button' | 'progress' | 'complete';
-
-const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
-
-/**
- * Formats a Date into local YYYY-MM-DD so trip date comparisons use the
- * user's local calendar day.
- */
-export function formatLocalDateString(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
-
-function isValidDateString(value: string | undefined): value is string {
-    return typeof value === 'string' && DATE_REGEX.test(value);
-}
-
-/**
- * A trip is considered past starting the day after its end date (multi-day)
- * or start date (single-day). Ongoing trips and dateless trips are not past.
- */
-export function isTripPast(
-    trip: Pick<Trip, 'dateMode' | 'startDate' | 'endDate'>,
-    today: Date = new Date(),
-): boolean {
-    const todayStr = formatLocalDateString(today);
-
-    if (trip.dateMode === 'multi') {
-        if (isValidDateString(trip.endDate)) {
-            return todayStr > trip.endDate;
-        }
-        if (isValidDateString(trip.startDate)) {
-            return todayStr > trip.startDate;
-        }
-        return false;
-    }
-
-    if (isValidDateString(trip.startDate)) {
-        return todayStr > trip.startDate;
-    }
-
-    return false;
-}
-
 export function isItemPacked(
     packing: TripPacking | undefined,
     section: TripPackingSection,
@@ -161,33 +114,7 @@ export function getTripPackingSummary(
     };
 }
 
-/**
- * Determines how the packing entry card should render on the trip page:
- * - hidden: trip has 0 items
- * - button: not started yet (0%), or trip is already in the past
- * - complete: ongoing/upcoming/dateless trip with 100% packed
- * - progress: ongoing/upcoming/dateless trip with 1%-99% packed
- */
-export function getPackingCardDisplayMode(
-    summary: TripPackingSummary,
-    isPast: boolean,
-): PackingCardDisplayMode {
-    if (summary.isEmpty) {
-        return 'hidden';
-    }
-    if (!summary.isStarted || isPast) {
-        return 'button';
-    }
-    if (summary.isComplete) {
-        return 'complete';
-    }
-    return 'progress';
-}
-
 export default {
-    formatLocalDateString,
-    isTripPast,
     isItemPacked,
     getTripPackingSummary,
-    getPackingCardDisplayMode,
 };
