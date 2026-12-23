@@ -17,11 +17,9 @@ export default function useTripGearActions(
     const { confirmDeleteDialog } = useUiUtils();
     const { openCreate, openGear, toggleGear } = useGearPanel();
     const { addToGears } = useAddToGears();
-    const { onEditQuantity, editingGearWithQuantity } = useEditQuantity();
 
     const isSelectingGears = ref(false);
     const selectingGearType = ref<TripGearType>('gears');
-    const editingQuantityGearType = ref<TripGearType>('gears');
 
     watch(tripId, () => {
         isSelectingGears.value = false;
@@ -64,22 +62,6 @@ export default function useTripGearActions(
             selectingGearType.value,
         );
         isSelectingGears.value = false;
-    };
-
-    const onCompleteEditQuantity = (quantity: number) => {
-        if (!editingGearWithQuantity.value) {
-            return;
-        }
-        userTripsStore.setGearsToTrip(
-            tripId.value,
-            [
-                {
-                    id: editingGearWithQuantity.value.id,
-                    quantity,
-                },
-            ],
-            editingQuantityGearType.value,
-        );
     };
 
     const onRemoveGear = async (gear: Gear, type: TripGearType) => {
@@ -134,14 +116,6 @@ export default function useTripGearActions(
         }
     };
 
-    const openQuantityEditor = (
-        gear: GearWithQuantity,
-        section: TripGearType,
-    ) => {
-        editingQuantityGearType.value = section;
-        onEditQuantity(gear);
-    };
-
     const gearActions = {
         select(section: TripGearType) {
             closeGearPanelThen(() => {
@@ -153,9 +127,6 @@ export default function useTripGearActions(
             closeGearPanelThen(() => openCreate({ section })),
         open: (gear: Gear) => toggleGear(gear),
         edit: (gear: Gear) => openGear(gear, { edit: true }),
-        editQuantity(gear: GearWithQuantity, section: TripGearType) {
-            closeGearPanelThen(() => openQuantityEditor(gear, section));
-        },
         addToGears,
         remove: onRemoveGear,
         move: onMoveGear,
@@ -163,11 +134,9 @@ export default function useTripGearActions(
 
     return {
         gearActions,
-        openQuantityEditor,
         isSelectingGears,
         selectorProps,
         onCompleteSelectGears,
-        onCompleteEditQuantity,
     };
 }
 

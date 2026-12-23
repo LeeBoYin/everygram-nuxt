@@ -168,7 +168,6 @@ declare global {
 
     type GearAction =
         | 'edit'
-        | 'edit-qty'
         | 'add-to-gears'
         | 'archive'
         | 'unarchive'

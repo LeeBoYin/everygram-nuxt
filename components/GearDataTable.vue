@@ -102,11 +102,7 @@
                     <GearActionsMenuButton
                         :actions="actions ?? []"
                         :gear="data"
-                        :has-quantity="hasQuantity"
                         @gear-edit="(gear) => emit('gear-edit', gear)"
-                        @gear-edit-quantity="
-                            (gear) => emit('gear-edit-quantity', gear)
-                        "
                         @gear-add-to-gears="
                             (gear) => emit('gear-add-to-gears', gear)
                         "
@@ -158,7 +154,6 @@ const emit = defineEmits<{
     /** Only when `editable`: elsewhere a photo opens the gear card */
     'gear-click': [gear: Gear];
     'gear-edit': [gear: Gear];
-    'gear-edit-quantity': [gear: GearWithQuantity];
     'gear-add-to-gears': [gear: Gear];
     'gear-archive': [gear: Gear];
     'gear-delete': [gear: Gear];

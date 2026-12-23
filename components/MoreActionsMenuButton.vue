@@ -65,6 +65,8 @@ const props = defineProps<{
     severity?: string;
     size?: 'small' | 'large';
     buttonClass?: string;
+    /** Without separators */
+    isFlat?: boolean;
 }>();
 
 const { isLargeScreen } = useDeviceMeta();
@@ -93,7 +95,7 @@ const dropdownItems = computed(() => {
             onSelect: () => item.command?.(),
         })),
     );
-    return groups.length > 1 ? groups : groups[0] || [];
+    return groups.length > 1 && !props.isFlat ? groups : groups.flat();
 });
 
 const hasOpenedBottomMenu = ref(false);

@@ -50,14 +50,10 @@
                     @click="startEditing"
                 />
                 <GearActionsMenuButton
-                    :gear="{ ...gear, quantity: tripQuantity }"
+                    :gear="gear"
                     :actions="menuActions"
                     size="large"
-                    :has-quantity="!!tripSection"
-                    @gear-edit-quantity="
-                        tripSection &&
-                        $emit('edit-quantity', $event, tripSection)
-                    "
+                    :is-flat="!!tripSection"
                     @gear-remove="
                         tripSection && $emit('remove', $event, tripSection)
                     "
@@ -207,7 +203,7 @@
                         <GearFieldValue
                             v-else
                             :field="field"
-                            :gear="shownGear ?? gear"
+                            :gear="shownGear ?? gearInTrip ?? gear"
                             :editable="isLargeScreen"
                             @edit="openField(field, { isExpanded: true })"
                             :data-panel-title="
@@ -266,26 +262,24 @@
             />
         </div>
 
-        <template v-if="notes.length" #note>
-            <div class="flex flex-col gap-1.5">
-                <p
-                    v-for="note in notes"
-                    :key="note.text"
-                    class="flex items-start gap-1.5"
-                >
-                    <UIcon
-                        :name="note.icon"
-                        class="size-4.5 mt-px shrink-0 text-color-lighter"
-                    />
-                    {{ $t(note.text) }}
-                </p>
-            </div>
+        <template v-if="note" #note>
+            <p class="flex items-start gap-1.5">
+                <UIcon
+                    name="i-material-symbols-light-info-outline-rounded"
+                    class="size-4.5 mt-px shrink-0 text-color-lighter"
+                />
+                {{ $t(note) }}
+            </p>
         </template>
     </FormPanel>
 </template>
 
 <script setup lang="ts">
-import type { GearFormField } from '~/composables/use-gear-form';
+import type {
+    GearChanges,
+    GearFormField,
+    ShownGear,
+} from '~/composables/use-gear-form';
 
 const props = defineProps<{
     /** The trip of the page, if it is one */
@@ -295,7 +289,6 @@ const props = defineProps<{
 }>();
 
 defineEmits<{
-    'edit-quantity': [gear: GearWithQuantity, section: TripGearType];
     remove: [gear: Gear, section: TripGearType];
 }>();
 
@@ -320,7 +313,8 @@ const { t } = useI18n();
 const { isLargeScreen } = useDeviceMeta();
 const { gearId, editRequestId, close } = useGearPanel();
 const { gearMap, isFetchingGears } = storeToRefs(useUserGearsStore());
-const { trips } = storeToRefs(useUserTripsStore());
+const userTripsStore = useUserTripsStore();
+const { trips } = storeToRefs(userTripsStore);
 const { addToGears } = useAddToGears();
 const { showStatus, hideStatus, isInPanel: isStatusInPanel } = useStatusChip();
 const { onArchiveGear, unarchiveGear } = useArchiveGear();
@@ -358,6 +352,48 @@ watch(
     },
     { immediate: true },
 );
+// where it is in the trip of the page
+const trip = computed(() => trips.value.find(({ id }) => id === props.tripId));
+const getTripSection = (id?: string): TripGearType | undefined => {
+    if (!id) return undefined;
+    if (trip.value?.gears?.[id]) return 'gears';
+    return trip.value?.wornGears?.[id] ? 'wornGears' : undefined;
+};
+const tripSection = computed(() => getTripSection(gear.value?.id));
+const tripQuantity = computed(
+    () =>
+        (tripSection.value &&
+            trip.value?.[tripSection.value]?.[gear.value!.id]?.quantity) ||
+        1,
+);
+const gearInTrip = computed<ShownGear | undefined>(
+    () =>
+        gear.value && {
+            ...gear.value,
+            ...(tripSection.value && { quantity: tripQuantity.value }),
+        },
+);
+/** Saves the quantity in the trip, and everything else in the gear. */
+const saveGear = async (
+    savedGear: Gear,
+    { quantity, ...gearData }: GearChanges,
+    photo: Omit<Parameters<typeof updateGear>[1], 'gearData'> = {},
+) => {
+    // writes would wait for the connection instead of failing
+    if (!navigator.onLine) throw new Error('Offline');
+    const { id } = savedGear;
+    const section = getTripSection(id);
+    if (props.tripId && section && quantity !== undefined) {
+        await userTripsStore.setGearsToTrip(
+            props.tripId,
+            [{ id, quantity }],
+            section,
+        );
+        if (!Object.keys(gearData).length) return;
+    }
+    await updateGear(savedGear, { gearData, ...photo });
+};
+
 const {
     shownGear,
     openFields,
@@ -371,11 +407,12 @@ const {
     hasUnsaved: hasUnsavedFields,
     isSaving: isSavingFields,
 } = useGearAutosave({
-    gear,
+    gear: gearInTrip,
     form,
     formRef,
     getFields: () => fields.value,
     focusField,
+    saveGear,
 });
 watch(
     [gearId, editRequestId, () => gear.value?.id],
@@ -418,7 +455,14 @@ const fieldGroups = computed(() => [
     {
         key: 'main',
         isPrivate: false,
-        boxes: [{ title: '', fields: MAIN_FIELDS }],
+        boxes: [
+            {
+                title: '',
+                fields: tripSection.value
+                    ? [...MAIN_FIELDS, 'quantity' as const]
+                    : MAIN_FIELDS,
+            },
+        ],
     },
     {
         key: 'private',
@@ -437,47 +481,16 @@ const fields = computed(() =>
     ),
 );
 
-const notes = computed(() => {
-    if (!gear.value) return [];
+const note = computed(() => {
     // on desktop, every field can be edited while viewing
     const canEdit = isEditing.value || isLargeScreen.value;
-    return [
-        ...(props.tripId && !isEditing.value
-            ? [
-                  {
-                      icon: 'i-material-symbols-light-lock-outline',
-                      text: 'INFO_GEAR_DETAIL_ONLY_FOR_YOU',
-                  },
-              ]
-            : []),
-        // a gear of one trip isn't anywhere else
-        ...(canEdit && !gear.value.isForOneTrip
-            ? [
-                  {
-                      icon: 'i-material-symbols-light-info-outline-rounded',
-                      text: props.tripId
-                          ? 'INFO_EDIT_GEAR_SYNC_TO_GEARS'
-                          : 'INFO_EDIT_GEAR_SYNC_TO_TRIPS',
-                  },
-              ]
-            : []),
-    ];
+    // a gear of one trip isn't anywhere else
+    if (!gear.value || !canEdit || gear.value.isForOneTrip) return undefined;
+    return props.tripId
+        ? 'INFO_EDIT_GEAR_SYNC_TO_GEARS'
+        : 'INFO_EDIT_GEAR_SYNC_TO_TRIPS';
 });
 
-// where it is in the trip of the page
-const trip = computed(() => trips.value.find(({ id }) => id === props.tripId));
-const tripSection = computed<TripGearType | undefined>(() => {
-    const id = gear.value?.id;
-    if (!id) return undefined;
-    if (trip.value?.gears?.[id]) return 'gears';
-    return trip.value?.wornGears?.[id] ? 'wornGears' : undefined;
-});
-const tripQuantity = computed(
-    () =>
-        (tripSection.value &&
-            trip.value?.[tripSection.value]?.[gear.value!.id]?.quantity) ||
-        1,
-);
 watch(
     () => [gear.value?.id, !!tripSection.value] as const,
     ([id, isInTrip], [previousId, wasInTrip]) => {
@@ -488,9 +501,7 @@ watch(
 );
 
 const menuActions = computed<GearAction[]>(() => {
-    const tripActions: GearAction[] = tripSection.value
-        ? ['edit-qty', 'remove']
-        : [];
+    const tripActions: GearAction[] = tripSection.value ? ['remove'] : [];
     if (gear.value?.isArchived) return [...tripActions, 'unarchive', 'delete'];
     // removing it from its only trip deletes it
     if (gear.value?.isForOneTrip) {
@@ -530,7 +541,7 @@ const startEditing = () => {
         return;
     }
     discardFields();
-    form.reset(gearToFormValues(gear.value));
+    form.reset(gearToFormValues(gearInTrip.value!));
     hasSaveError.value = false;
     isEditing.value = true;
 };
@@ -582,7 +593,13 @@ const waitForUpdate = (savedGear: Gear) =>
         const stop = watch(gear, done);
     });
 
-const save = async (getChanges: () => Parameters<typeof updateGear>[1]) => {
+const save = async (
+    getChanges: () => {
+        gearData?: GearChanges;
+        photoFile?: Blob | null;
+        isPhotoRemoved?: boolean;
+    },
+) => {
     if (!gear.value || isSaving.value) return false;
     isSaving.value = true;
     hasSaveError.value = false;
@@ -590,7 +607,8 @@ const save = async (getChanges: () => Parameters<typeof updateGear>[1]) => {
     try {
         const savingGear = gear.value;
         await form.waitForPhoto();
-        await updateGear(savingGear, getChanges());
+        const { gearData = {}, ...photo } = getChanges();
+        await saveGear(savingGear, gearData, photo);
         await waitForUpdate(savingGear);
         if (gearId.value === id) {
             showStatus(t('FEEDBACK_SAVED'), { isInPanel: true });
@@ -618,7 +636,10 @@ const saveChanges = async () => {
     }
     const id = gear.value?.id;
     const isSaved = await save(() => ({
-        gearData: form.toGearData(),
+        gearData: {
+            ...form.toGearData(),
+            ...(tripSection.value && { quantity: form.getQuantity() }),
+        },
         photoFile: form.photoFile.value,
         isPhotoRemoved: form.isPhotoRemoved.value,
     }));

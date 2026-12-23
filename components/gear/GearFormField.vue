@@ -194,6 +194,26 @@
             @keypress.enter="$emit('enter')"
         />
 
+        <!-- mousedown.prevent: its buttons leave the focus where it is -->
+        <div
+            v-else-if="field === 'quantity'"
+            @mousedown="
+                ($event.target as HTMLElement).closest('button') &&
+                $event.preventDefault()
+            "
+        >
+            <UInputNumber
+                v-model="state.quantity"
+                :min="constants.LIMIT.minQuantity"
+                :max="constants.LIMIT.maxQuantity"
+                class="w-full"
+                :ui="{ base: 'text-center' }"
+                :highlight="hasError"
+                :color="color"
+                @keypress.enter="$emit('enter')"
+            />
+        </div>
+
         <UTextarea
             v-else
             v-model="state[field]"

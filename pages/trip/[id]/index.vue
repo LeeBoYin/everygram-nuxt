@@ -152,11 +152,9 @@
         v-if="trip"
         ref="gearPanel"
         :trip-id="trip.id"
-        @edit-quantity="openQuantityEditor"
         @remove="gearActions.remove"
     />
     <GearArchiveDialog />
-    <GearQuantityEditorDialog @complete-edit="onCompleteEditQuantity" />
     <TripInfoEditorDialog />
     <TripCloneDialog />
     <ConsumablePanel :trip-id="tripId" />
@@ -192,14 +190,8 @@ const gearPanel = useTemplateRef('gearPanel');
 /** Every dialog of this page opens through it: never on top of the panel */
 const closeGearPanelThen = (next: () => void) =>
     gearPanel.value ? gearPanel.value.closeThen(next) : next();
-const {
-    gearActions,
-    openQuantityEditor,
-    isSelectingGears,
-    selectorProps,
-    onCompleteSelectGears,
-    onCompleteEditQuantity,
-} = useTripGearActions(trip, tripId, closeGearPanelThen);
+const { gearActions, isSelectingGears, selectorProps, onCompleteSelectGears } =
+    useTripGearActions(trip, tripId, closeGearPanelThen);
 
 // for TripInfoEditor & TripCloneDialog
 const { onEditTrip } = useEditTrip();

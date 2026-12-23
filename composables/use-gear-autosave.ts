@@ -1,5 +1,10 @@
 import { pick as _pick } from 'lodash-es';
-import type { GearForm, GearFormField } from './use-gear-form';
+import type {
+    GearChanges,
+    GearForm,
+    GearFormField,
+    ShownGear,
+} from './use-gear-form';
 
 type Field = Exclude<GearFormField, 'photo'>;
 
@@ -20,20 +25,21 @@ export default function useGearAutosave({
     formRef,
     getFields,
     focusField,
+    saveGear,
 }: {
-    gear: Ref<Gear | undefined>;
+    gear: Ref<ShownGear | undefined>;
     form: GearForm;
     formRef: Ref<HTMLElement | null>;
     /** In display order, to go through them with Tab */
     getFields: () => Field[];
     focusField: (field: Field) => void;
+    saveGear: (gear: Gear, data: GearChanges) => Promise<unknown>;
 }) {
     const { t } = useI18n();
     const { gearId } = useGearPanel();
     const { gearMap } = storeToRefs(useUserGearsStore());
     const { showStatus, hideStatus } = useStatusChip();
     const { errorToast } = useErrorToast();
-    const updateGear = useUpdateGear();
 
     const openFields = ref<Field[]>([]);
     const failedFields = ref<Field[]>([]);
@@ -43,14 +49,14 @@ export default function useGearAutosave({
     const initialValues = new Map<Field, string>();
 
     // shown before they are saved, so a left field doesn't jump back
-    const saving = shallowRef<{ gearId: string; data: EditingGear }[]>([]);
-    const shownGear = computed<Gear | undefined>(() => {
+    const saving = shallowRef<{ gearId: string; data: GearChanges }[]>([]);
+    const shownGear = computed<ShownGear | undefined>(() => {
         if (!gear.value) return undefined;
         const { id } = gear.value;
         return saving.value
             .filter(({ gearId }) => gearId === id)
             .reduce((result, { data }) => {
-                return { ...result, ...data } as Gear;
+                return { ...result, ...data } as ShownGear;
             }, gear.value);
     });
 
@@ -59,7 +65,7 @@ export default function useGearAutosave({
     const isChanged = (field: Field) =>
         JSON.stringify(getState(field)) !== initialValues.get(field);
 
-    const resetField = (field: Field, values: Gear) => {
+    const resetField = (field: Field, values: ShownGear) => {
         form.resetField(field, values);
         initialValues.set(field, JSON.stringify(getState(field)));
     };
@@ -100,13 +106,11 @@ export default function useGearAutosave({
 
     // one after another, as all of them write to the same documents
     let queue: Promise<unknown> = Promise.resolve();
-    const save = async (savedGear: Gear, data: EditingGear) => {
+    const save = async (savedGear: Gear, data: GearChanges) => {
         const entry = { gearId: savedGear.id, data };
         saving.value = [...saving.value, entry];
         const previous = gearMap.value[savedGear.id];
-        const update = queue.then(() =>
-            updateGear(savedGear, { gearData: data }),
-        );
+        const update = queue.then(() => saveGear(savedGear, data));
         queue = update.catch(() => {});
         const finish = () => {
             saving.value = saving.value.filter((other) => other !== entry);
@@ -135,7 +139,7 @@ export default function useGearAutosave({
 
     // `gear` is kept while the panel closes
     const isShown = (id: string) => gearId.value === id;
-    const undo = async (savedGear: Gear, field: Field, data: EditingGear) => {
+    const undo = async (savedGear: Gear, field: Field, data: GearChanges) => {
         const saved = save(savedGear, data);
         if (isShown(savedGear.id) && isOpen(field)) {
             resetField(field, shownGear.value!);
@@ -145,7 +149,14 @@ export default function useGearAutosave({
             showStatus(t('FEEDBACK_UNDONE'), { isInPanel: true });
         }
     };
+    const getFormData = (keys: ReturnType<typeof getDataKeys>) =>
+        _pick<GearChanges>(
+            { ...form.toGearData(), quantity: form.getQuantity() },
+            keys,
+        ) as GearChanges;
+    let lastSaveId = 0;
     const saveField = async (field: Field) => {
+        const saveId = ++lastSaveId;
         hideStatus(); // its undo button belongs to the previous change
         const savedGear = shownGear.value!;
         const { id } = savedGear;
@@ -153,10 +164,11 @@ export default function useGearAutosave({
         const draft = getState(field);
         const previousData = Object.fromEntries(
             keys.map((key) => [key, savedGear[key]]),
-        ) as EditingGear;
+        ) as GearChanges;
 
-        if (await save(savedGear, _pick(form.toGearData(), keys))) {
-            if (!isShown(id)) return;
+        if (await save(savedGear, getFormData(keys))) {
+            // only the last of several quick changes can be undone
+            if (!isShown(id) || saveId !== lastSaveId) return;
             showStatus(t('FEEDBACK_SAVED'), {
                 undo: () => undo(savedGear, field, previousData),
                 isInPanel: true,

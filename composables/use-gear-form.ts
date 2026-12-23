@@ -14,7 +14,8 @@ export type GearFormField =
     | 'productUrl'
     | 'privateNote'
     | 'archiveReason'
-    | 'archiveNote';
+    | 'archiveNote'
+    | 'quantity';
 
 export const GEAR_FIELD_LABELS: Record<GearFormField, string> = {
     name: 'LABEL_NAME',
@@ -30,6 +31,7 @@ export const GEAR_FIELD_LABELS: Record<GearFormField, string> = {
     privateNote: 'LABEL_PRIVATE_NOTE',
     archiveReason: 'LABEL_ARCHIVE_REASON',
     archiveNote: 'LABEL_ARCHIVE_NOTE',
+    quantity: 'LABEL_QUANTITY',
 };
 
 const getEmptyState = () => ({
@@ -49,12 +51,18 @@ const getEmptyState = () => ({
     archiveReason: undefined as GearArchiveReason | undefined,
     archiveNote: '',
     addToGears: true,
+    // only for a gear of a trip, and saved there
+    quantity: undefined as number | undefined,
 });
 
 export type GearFormState = ReturnType<typeof getEmptyState>;
 
+/** `quantity`: only when shown as part of a trip */
+export type ShownGear = Gear & { quantity?: number };
+export type GearChanges = EditingGear & { quantity?: number };
+
 /** How the form looks when editing this gear */
-export const gearToFormValues = (gear: Gear): Partial<GearFormState> => ({
+export const gearToFormValues = (gear: ShownGear): Partial<GearFormState> => ({
     name: gear.name,
     weight: gear.weight || undefined, // 0: not filled in
     category: gear.category,
@@ -72,6 +80,7 @@ export const gearToFormValues = (gear: Gear): Partial<GearFormState> => ({
     isArchived: !!gear.isArchived,
     archiveReason: gear.archiveReason,
     archiveNote: gear.archiveNote ?? '',
+    quantity: gear.quantity,
 });
 
 /** State, validation and photo of a gear being filled in. Doesn't save it. */
@@ -117,6 +126,10 @@ export default function useGearForm() {
         privateNote: {
             maxLength: validators.maxLength(LIMIT.maxGearDescriptionLength),
         },
+        quantity: {
+            minValue: validators.minValue(LIMIT.minQuantity),
+            maxValue: validators.maxValue(LIMIT.maxQuantity),
+        },
         archiveNote: {
             maxLength: validators.maxLength(LIMIT.maxGearArchiveNoteLength),
         },
@@ -133,7 +146,10 @@ export default function useGearForm() {
     // One field on its own, with what belongs to it
     const getFieldState = (field: Exclude<GearFormField, 'photo'>) =>
         _pick(state, field === 'price' ? ['price', 'currency'] : [field]);
-    const resetField = (field: Exclude<GearFormField, 'photo'>, gear: Gear) => {
+    const resetField = (
+        field: Exclude<GearFormField, 'photo'>,
+        gear: ShownGear,
+    ) => {
         const values: GearFormState = {
             ...getEmptyState(),
             currency: userMeta.value?.currency || state.currency,
@@ -210,6 +226,8 @@ export default function useGearForm() {
         resetField,
         validateField,
         validate: () => vuelidate.value.$validate(),
+        /** An emptied one means a single one */
+        getQuantity: () => state.quantity || constants.LIMIT.minQuantity,
         toGearData: (): EditingGear => ({
             ...dataUtils.formatFormStateToEditingGear(state),
             ...(state.isArchived && {

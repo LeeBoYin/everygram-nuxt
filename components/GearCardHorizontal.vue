@@ -34,9 +34,6 @@
                         :gear="gear"
                         :actions="actionItems"
                         @gear-edit="$emit('gear-edit', $event)"
-                        @gear-edit-quantity="
-                            $emit('gear-edit-quantity', $event)
-                        "
                         @gear-add-to-gears="$emit('gear-add-to-gears', $event)"
                         @gear-archive="$emit('gear-archive', $event)"
                         @gear-unarchive="$emit('gear-unarchive', $event)"
@@ -69,7 +66,6 @@ defineProps<{
 defineEmits<{
     'gear-click': [gear: Gear];
     'gear-edit': [gear: Gear];
-    'gear-edit-quantity': [gear: GearWithQuantity];
     'gear-add-to-gears': [gear: Gear];
     'gear-archive': [gear: Gear];
     'gear-unarchive': [gear: Gear];

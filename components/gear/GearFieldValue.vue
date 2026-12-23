@@ -49,11 +49,12 @@
 import {
     GEAR_FIELD_LABELS,
     type GearFormField,
+    type ShownGear,
 } from '~/composables/use-gear-form';
 
 const props = defineProps<{
     field: Exclude<GearFormField, 'photo'>;
-    gear: Gear;
+    gear: ShownGear;
     /** Clicking it edits it */
     editable?: boolean;
 }>();
@@ -92,6 +93,8 @@ const text = computed(() => {
             return gear.currency && gear.price !== undefined
                 ? formatPrice(gear.currency, gear.price, { hasCode: true })
                 : '';
+        case 'quantity':
+            return String(gear.quantity ?? '');
         case 'acquiredDate':
             return formatDateString(gear.acquiredDate ?? '', '/');
         case 'archiveReason':

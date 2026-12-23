@@ -8,9 +8,6 @@
         ref="detailPanel"
         :trip-id="tripId"
         :docked="docked"
-        @edit-quantity="
-            (gear, section) => $emit('edit-quantity', gear, section)
-        "
         @remove="(gear, section) => $emit('remove', gear, section)"
     />
 </template>
@@ -25,7 +22,6 @@ defineProps<{
 
 defineEmits<{
     /** Only on the page of a trip */
-    'edit-quantity': [gear: GearWithQuantity, section: TripGearType];
     remove: [gear: Gear, section: TripGearType];
 }>();
 
