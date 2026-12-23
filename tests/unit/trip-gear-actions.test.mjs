@@ -14,6 +14,7 @@ test('gear selection, creation, quantity edits and moves target the active secti
     const writes = [];
     const moves = [];
     const createOptions = [];
+    const opened = [];
     const imports = {
         constants: { WEARABLE_GEAR_CATEGORY_KEYS },
         useUserTripsStore: () => ({
@@ -21,9 +22,10 @@ test('gear selection, creation, quantity edits and moves target the active secti
             moveGearsInTrip: (...args) => moves.push(args),
         }),
         useUserGearsStore: () => ({}),
-        useEditGear: () => ({}),
+        useAddToGears: () => ({}),
         useGearPanel: () => ({
             openCreate: (options) => createOptions.push(options),
+            openGear: (...args) => opened.push(args),
         }),
         useEditQuantity: () => ({
             editingGearWithQuantity,
@@ -87,6 +89,11 @@ test('gear selection, creation, quantity edits and moves target the active secti
         await gearActions.move(both, section);
         assert.deepEqual(moves.pop(), ['trip-1', ['both'], section, other]);
     }
+
+    // viewing and editing use the same panel, which asks by itself
+    gearActions.open(both);
+    gearActions.edit(both);
+    assert.deepEqual(opened, [[both], [both, { edit: true }]]);
 
     gearActions.select('wornGears');
     tripId.value = 'trip-2';

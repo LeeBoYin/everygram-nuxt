@@ -45,6 +45,30 @@ const createTrip = async (page: Page) => {
     return page.url();
 };
 
+const createGear = async (page: Page, name: string, query = '') => {
+    await page.goto(`/gears?gear=new${query}`);
+    await getInput(page, 'name').fill(name);
+    await clickButton(page, 'Save');
+    await expect(getPanel(page)).toHaveCount(0);
+};
+const getCard = (page: Page, name: string) =>
+    page.locator('.gear-card-horizontal', { hasText: name });
+const getChip = (page: Page) => page.locator('.status-chip');
+const getValue = (page: Page, name: string) =>
+    getPanel(page).locator(`[data-value="${name}"]`);
+/** On desktop: turns a field into an input. */
+const editField = async (page: Page, name: string) => {
+    await getValue(page, name).click();
+    await expect(getField(page, name)).toBeVisible();
+};
+/** Menus and prompts still take taps and keys while they fade out. */
+const waitForOnlyPanel = (page: Page) =>
+    expect(page.locator('[role="dialog"][data-state]')).toHaveCount(1);
+const openMenu = (row: Locator) =>
+    row.locator('button[aria-haspopup="true"]').last().click();
+const clickMenuItem = (page: Page, name: string) =>
+    page.getByRole('menuitem', { name, exact: true }).click();
+
 /** Drags one finger, as `page.mouse` doesn't send touch events. */
 const swipe = async (
     page: Page,
@@ -197,7 +221,8 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await page.keyboard.press('Enter');
         await expect(getPanel(page)).toHaveCount(0);
         await expect(page).toHaveURL(/\/gears$/);
-        await expect(page.getByText('Rain Jacket')).toBeVisible();
+        await expect(getChip(page)).toHaveText('Rain Jacket added');
+        await expect(getCard(page, 'Rain Jacket')).toBeVisible();
 
         // the page behind the drawer stays usable
         await page
@@ -216,6 +241,58 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await getInput(page, 'name').fill('');
         await clickButton(page, 'Cancel');
         await expect(getPanel(page)).toHaveCount(0);
+    });
+
+    test('desktop: create a gear with only the keyboard', async ({ page }) => {
+        await signInWithEmulator(page);
+        await page.goto('/gears?gear=new');
+        await getInput(page, 'name').fill('Tent');
+        await page.keyboard.press('Tab');
+        await page.keyboard.type('900');
+
+        // the list opens, and another Tab goes on or back without a choice
+        const options = page.getByRole('option');
+        const category = getField(page, 'category').getByRole('combobox');
+        await page.keyboard.press('Tab');
+        await expect(options.first()).toBeVisible();
+        await page.keyboard.press('Shift+Tab');
+        await expect(getInput(page, 'weight')).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(options.first()).toBeVisible();
+        await page.keyboard.press('Tab');
+        await expect(getInput(page, 'brand')).toBeFocused();
+        await expect(category).toContainText('Select a Category', {
+            ignoreCase: true,
+        });
+        await page.keyboard.press('Shift+Tab');
+        await options.first().waitFor();
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('Enter');
+        await expect(options).toHaveCount(0);
+        await expect(category).toBeFocused();
+        await expect(category).not.toContainText('Select', {
+            ignoreCase: true,
+        });
+        // the chosen one is checked; a click opens it as before
+        await category.click();
+        await expect(
+            page.getByRole('option', { selected: true }).locator('svg').last(),
+        ).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(getPanel(page)).toHaveCount(1);
+
+        // the calendar
+        await getPanel(page).getByRole('button', { name: /More/ }).click();
+        await getInput(page, 'price').focus();
+        await page.keyboard.press('Tab');
+        await page.locator('[data-reka-calendar-cell-trigger]:focus').waitFor();
+        await page.keyboard.press('Enter');
+        await expect(getInput(page, 'acquiredDate')).toHaveValue(/^\d{4}-/);
+        await expect(
+            page.locator('[data-reka-calendar-cell-trigger]'),
+        ).toHaveCount(0);
+        await clickButton(page, 'Save');
+        await expect(getCard(page, 'Tent')).toHaveCount(1);
     });
 
     test('desktop: selecting gears in a trip closes the panel first', async ({
@@ -297,7 +374,6 @@ test.describe('Gear panel (Firebase Emulators)', () => {
                 'xpath=ancestor-or-self::div[.//button[@aria-haspopup]][1]',
             );
         const dialogs: [string, () => Promise<unknown>][] = [
-            ['Edit Gear', () => clickMenu(getRow('Tarp'), 'Edit')],
             ['Edit Quantity', () => clickMenu(getRow('Tarp'), 'Edit Quantity')],
             ['Edit Consumable', () => clickMenu(getRow('Water'), 'Edit')],
             [
@@ -369,7 +445,7 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await page.route(/:9199\//, (route) =>
             route.fulfill({ status: 403, body: '{}' }),
         );
-        await page.waitForTimeout(500); // compression
+        // saved before the photo is ready: waits for it
         await clickButton(page, 'Save & Add Next');
         await expect(getPanel(page).getByRole('alert')).toBeVisible();
         await expect(getInput(page, 'name')).toHaveValue('Sun Hoody');
@@ -586,6 +662,671 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await expect(getPanel(page)).toHaveCount(0);
         await expect(page).toHaveURL(/\/gears$/);
         await expect.poll(getScroll).toBe(scrollBefore);
+        await context.close();
+    });
+
+    test('desktop: view and edit the fields of a gear', async ({ page }) => {
+        const pageErrors: string[] = [];
+        page.on('pageerror', ({ message }) => pageErrors.push(message));
+        await signInWithEmulator(page);
+        await createGear(page, 'Old Tent', '&category=shelter');
+        await createGear(page, 'Quilt', '&category=sleeping');
+
+        // a link to a gear that doesn't exist
+        await page.goto('/gears?gear=missing');
+        await expect(page).toHaveURL(/\/gears$/);
+        await expect(getPanel(page)).toHaveCount(0);
+
+        // every field is listed, and one browser back closes the panel
+        await getCard(page, 'Old Tent').click();
+        await expect(getValue(page, 'name')).toHaveText('Old Tent');
+        await expect(getValue(page, 'weight')).toHaveText('Not filled in');
+        await expect(getPanel(page).locator('[data-value]')).toHaveCount(10);
+        await expect(getPanel(page)).toContainText('Not used in any trips');
+        const tentUrl = page.url();
+        expect(tentUrl).toMatch(/\/gears\?gear=[^&]+$/);
+        await getCard(page, 'Quilt').click();
+        await expect(getValue(page, 'name')).toHaveText('Quilt');
+        expect(page.url()).not.toBe(tentUrl);
+        await page.goBack();
+        await expect(getPanel(page)).toHaveCount(0);
+        await expect(page).toHaveURL(/\/gears$/);
+
+        // a clicked field is edited in the same place: texts don't move
+        await getCard(page, 'Old Tent').click();
+        const getLeft = (locator: Locator) =>
+            locator.evaluate((element) => {
+                const { x, y, height } = element.getBoundingClientRect();
+                const { paddingLeft, borderLeftWidth } =
+                    getComputedStyle(element);
+                return [
+                    x + parseFloat(paddingLeft) + parseFloat(borderLeftWidth),
+                    y + height / 2,
+                ].map(Math.round);
+            });
+        await page.waitForTimeout(500); // slides in
+        const before = await getLeft(getValue(page, 'name'));
+        await editField(page, 'name');
+        await expect(getInput(page, 'name')).toBeFocused();
+        expect(await getLeft(getInput(page, 'name'))).toEqual(before);
+        expect(page.url()).toBe(tentUrl);
+        await expect(getPanel(page)).toContainText('will sync to all trips');
+        await expect(
+            getPanel(page).getByRole('button', {
+                name: /^(Edit|Save|Cancel)$/,
+            }),
+        ).toHaveCount(0);
+
+        // unchanged: closes without saving. Escape keeps the panel open.
+        await page.keyboard.press('Escape');
+        await expect(getValue(page, 'name')).toHaveText('Old Tent');
+        await expect(getPanel(page)).toHaveCount(1);
+        await expect(getChip(page)).toHaveCount(0);
+
+        // Escape saves too, and it can be undone
+        await editField(page, 'name');
+        await getInput(page, 'name').fill('Wrong Tent');
+        await page.keyboard.press('Escape');
+        await expect(getValue(page, 'name')).toHaveText('Wrong Tent');
+        await expect(getCard(page, 'Wrong Tent')).toHaveCount(1);
+        await expect(getChip(page)).toContainText('Saved');
+        // centered in the panel
+        const getCenter = async (locator: Locator) => {
+            const { x, width } = (await locator.boundingBox())!;
+            return Math.round(x + width / 2);
+        };
+        await expect
+            .poll(async () =>
+                Math.abs(
+                    (await getCenter(getChip(page))) -
+                        (await getCenter(getPanel(page))),
+                ),
+            )
+            .toBeLessThanOrEqual(1); // the border of the panel
+        await getChip(page).getByRole('button', { name: 'Undo' }).click();
+        await expect(getValue(page, 'name')).toHaveText('Old Tent');
+        await expect(getCard(page, 'Old Tent')).toHaveCount(1);
+        await expect(getChip(page)).toHaveText('Change undone');
+
+        // Tab saves and goes on to the next field
+        await editField(page, 'name');
+        await page.keyboard.press('Tab');
+        await expect(getInput(page, 'weight')).toBeFocused();
+        await page.keyboard.type('1450');
+        await page.keyboard.press('Tab');
+        await expect(getValue(page, 'weight')).toHaveText('1.45 kg');
+        // a list opens by itself, and Tab still goes on
+        await expect(
+            page.getByRole('option', { selected: true }).locator('svg').last(),
+        ).toBeVisible(); // the check
+        await page.keyboard.press('Shift+Tab');
+        await expect(page.getByRole('option')).toHaveCount(0);
+        await expect(getInput(page, 'weight')).toBeFocused();
+        await page.keyboard.press('Escape');
+
+        // a select opens right away, and picking saves
+        await editField(page, 'category');
+        await page.getByRole('option', { name: 'Sleeping' }).click();
+        await expect(getValue(page, 'category')).toContainText('Sleeping');
+        await expect(getField(page, 'category')).toHaveCount(0);
+        await getChip(page).getByRole('button', { name: 'Undo' }).click();
+        await expect(getValue(page, 'category')).toContainText('Shelter');
+        // the brand and the calendar
+        await editField(page, 'brand');
+        await getInput(page, 'brand').fill('nemo');
+        await getPanel(page).getByRole('option').first().click();
+        await expect(getValue(page, 'brand')).toHaveText(/nemo/i);
+        await editField(page, 'acquiredDate');
+        await page.locator('[data-today]').first().click();
+        await expect(getValue(page, 'acquiredDate')).toHaveText(
+            /^\d{4}\/\d{2}\/\d{2}/,
+        );
+
+        // Tab goes through all fields, to the last one
+        await editField(page, 'name');
+        for (let i = 0; i < 9; i++) {
+            await page.keyboard.press('Tab');
+            await page.waitForTimeout(50);
+        }
+        await expect(getInput(page, 'privateNote')).toBeFocused();
+        for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+Tab');
+        // the calendar too, on the chosen day
+        await page.locator('[data-reka-calendar-cell-trigger]:focus').waitFor();
+        const dateBefore = await getInput(page, 'acquiredDate').inputValue();
+        await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('Enter');
+        await expect(getValue(page, 'acquiredDate')).not.toContainText(
+            dateBefore.replaceAll('-', '/'),
+        );
+        await page.keyboard.press('Tab');
+        await expect(getInput(page, 'purchasedFrom')).toBeFocused();
+        await page.keyboard.press('Escape');
+
+        // suggestions of another gear, chosen with the arrow keys
+        await editField(page, 'purchasedFrom');
+        await getInput(page, 'purchasedFrom').fill('Samplus');
+        await page.keyboard.press('Enter');
+        await getCard(page, 'Quilt').click();
+        await editField(page, 'purchasedFrom');
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('Enter');
+        await expect(getValue(page, 'purchasedFrom')).toHaveText('Samplus');
+        await editField(page, 'purchasedFrom');
+        await expect(
+            getPanel(page)
+                .getByRole('option', { name: 'Samplus', selected: true })
+                .locator('svg'),
+        ).toBeVisible();
+        await page.keyboard.press('Escape');
+        await getCard(page, 'Old Tent').click();
+
+        // the chip goes away with the gear it belongs to
+        for (const leave of [
+            () => getCard(page, 'Quilt').click(),
+            () => clickButton(page, 'Collapse'),
+        ]) {
+            await editField(page, 'description');
+            await getInput(page, 'description').fill(`Note ${Date.now()}`);
+            await page.keyboard.press('Escape');
+            await expect(getChip(page)).toContainText('Saved');
+            await leave();
+            await expect(getChip(page)).toHaveCount(0, { timeout: 1500 });
+        }
+        await getCard(page, 'Old Tent').click();
+
+        // invalid: stays open, and leaving asks first
+        await editField(page, 'productUrl');
+        await getInput(page, 'productUrl').fill('nope');
+        // also when the list of another field takes the focus
+        await getValue(page, 'category').click();
+        await page.keyboard.press('Escape');
+        await expect(getField(page, 'productUrl')).toContainText(
+            'valid web address',
+        );
+        await getCard(page, 'Quilt').click();
+        await getConfirm(page)
+            .getByRole('button', { name: 'Keep Editing' })
+            .click();
+        await expect(getInput(page, 'productUrl')).toHaveValue('nope');
+        await getInput(page, 'productUrl').fill('www.example.com/tents/1');
+        await page.keyboard.press('Enter');
+        const link = getValue(page, 'productUrl').getByRole('link');
+        await expect(link).toHaveText('example.com/...');
+        await expect(link).toHaveAttribute(
+            'href',
+            'https://www.example.com/tents/1',
+        );
+        await expect(link).toHaveAttribute('target', '_blank');
+
+        // a failure keeps what was typed
+        await page.context().setOffline(true);
+        await editField(page, 'privateNote');
+        await getInput(page, 'privateNote').fill('Patched floor');
+        await page.keyboard.press('Escape');
+        await expect(getField(page, 'privateNote')).toContainText(
+            "Couldn't save",
+        );
+        await expect(getInput(page, 'privateNote')).toHaveValue(
+            'Patched floor',
+        );
+        await page.context().setOffline(false);
+        await getInput(page, 'privateNote').press('Escape');
+        await expect(getValue(page, 'privateNote')).toHaveText('Patched floor');
+
+        // switching right after typing saves without asking
+        await editField(page, 'price');
+        await getInput(page, 'price').fill('1200');
+        await getCard(page, 'Quilt').click();
+        await expect(getValue(page, 'name')).toHaveText('Quilt');
+        await expect(getConfirm(page)).toHaveCount(0);
+        await getCard(page, 'Old Tent').click();
+        await expect(getValue(page, 'price')).toHaveText(/^[A-Z]{3}\s1,200$/);
+        await page.waitForTimeout(500);
+        await page.reload();
+        await expect(getValue(page, 'price')).toHaveText(/^[A-Z]{3}\s1,200$/);
+        await expect(getValue(page, 'privateNote')).toHaveText('Patched floor');
+        // clearing removes the value
+        await editField(page, 'price');
+        await getInput(page, 'price').fill('');
+        await page.keyboard.press('Enter');
+        await expect(getValue(page, 'price')).toHaveText('Not filled in');
+
+        // the photo: buttons on hover, and removing asks first
+        const photo = getPanel(page).locator('.gear-detail-photo');
+        await photo
+            .locator('input[type="file"]')
+            .setInputFiles('public/favicon-96x96.png');
+        const removePhoto = photo.getByRole('button', { name: 'Remove Photo' });
+        await photo.hover();
+        await expect(getCard(page, 'Old Tent').locator('img')).toHaveCount(1);
+        await removePhoto.click();
+        await page
+            .getByRole('dialog', { name: 'Remove Photo' })
+            .getByRole('button', { name: 'Remove Photo' })
+            .click();
+        await expect(
+            photo.getByRole('button', { name: 'Choose Photo' }),
+        ).toBeVisible();
+        await expect(getCard(page, 'Old Tent').locator('img')).toHaveCount(0);
+
+        // the menu of the list starts with the name
+        await openMenu(getCard(page, 'Quilt'));
+        await clickMenuItem(page, 'Edit');
+        await expect(getInput(page, 'name')).toHaveValue('Quilt');
+        await expect(getInput(page, 'name')).toBeFocused();
+        await expect(page.getByRole('menu')).toHaveCount(0); // fades out
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape');
+        await expect(getPanel(page)).toHaveCount(0);
+
+        expect(pageErrors).toEqual([]);
+
+        // from viewing to creating, and back to the list
+        await getCard(page, 'Quilt').click();
+        await expect(getValue(page, 'name')).toHaveText('Quilt');
+        await page.evaluate(() =>
+            document
+                .querySelector<HTMLElement>(
+                    '#category-section-packs button[aria-label="Create Gear"]',
+                )!
+                .click(),
+        );
+        await expect(getInput(page, 'name')).toHaveValue('');
+        await expect(getPanel(page)).toHaveCount(1);
+        await expect(page).toHaveURL(/gear=new&category=packs/);
+        await clickButton(page, 'Cancel');
+        await expect(getPanel(page)).toHaveCount(0);
+        await expect(page).toHaveURL(/\/gears$/);
+    });
+
+    test('desktop: the panel next to the list, and the arrow keys', async ({
+        page,
+    }) => {
+        await signInWithEmulator(page);
+        for (const name of ['Tent', 'Tarp', 'Pegs']) {
+            await createGear(page, name, '&category=shelter');
+        }
+        const getActive = () =>
+            page.locator('[data-gear-id][aria-pressed="true"]');
+        const cards = page.locator('[data-gear-id]');
+
+        // below the app header, and the list makes room for it
+        await cards.nth(0).click();
+        await expect(getActive()).toHaveCount(1);
+        await expect
+            .poll(async () => (await getPanel(page).boundingBox())!.x)
+            .toBe(800);
+        const header = (await page.locator('.app-header').boundingBox())!;
+        expect((await getPanel(page).boundingBox())!.y).toBe(
+            header.y + header.height,
+        );
+        await expect
+            .poll(async () => {
+                const boxes = await Promise.all(
+                    [0, 1].map((index) => cards.nth(index).boundingBox()),
+                );
+                return (
+                    boxes[0]!.y === boxes[1]!.y &&
+                    boxes[1]!.x + boxes[1]!.width <= 800
+                );
+            })
+            .toBe(true);
+
+        // the arrow keys move through the list, and stop at its ends
+        const expectActive = async (index: number) => {
+            await expect(cards.nth(index)).toHaveAttribute(
+                'aria-pressed',
+                'true',
+            );
+            await expect(getActive()).toHaveCount(1);
+        };
+        await page.keyboard.press('ArrowUp');
+        await expectActive(0);
+        await page.keyboard.press('ArrowDown');
+        await expectActive(1);
+        await page.keyboard.press('ArrowDown');
+        await expectActive(2);
+        await page.keyboard.press('ArrowUp');
+        await expectActive(1);
+
+        // a low window: the open gear is never below the sticky headers
+        await page.setViewportSize({ width: 1280, height: 480 });
+        for (const key of ['ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowDown']) {
+            await page.keyboard.press(key);
+            await expect
+                .poll(async () => {
+                    const { y, height } = (await getActive().boundingBox())!;
+                    return y >= 180 && y + height <= 480;
+                })
+                .toBe(true);
+        }
+        // also when pressing the keys quickly
+        for (const key of ['ArrowDown', 'ArrowUp', 'ArrowDown', 'ArrowUp']) {
+            await page.keyboard.press(key);
+        }
+        await page.waitForTimeout(600);
+        await expectActive(1);
+        expect((await getActive().boundingBox())!.y).toBeGreaterThan(180);
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await expectActive(1);
+
+        // in a field they move the cursor, not the list
+        await editField(page, 'privateNote');
+        await page.keyboard.type('300');
+        await editField(page, 'name');
+        await page.keyboard.press('ArrowLeft');
+        await expectActive(1);
+        await page.keyboard.press('Enter');
+        await expect(getValue(page, 'privateNote')).toHaveText('300');
+        // after that they do again
+        await page.keyboard.press('ArrowDown');
+        await expectActive(2);
+        await expect(getValue(page, 'privateNote')).toHaveText('Not filled in');
+
+        // clicking the open gear closes it; the next one is viewed again
+        await getActive().click();
+        await expect(getPanel(page)).toHaveCount(0);
+        await expect(page).toHaveURL(/\/gears$/);
+        await cards.nth(0).click();
+        await expect(getValue(page, 'name')).toBeVisible();
+    });
+
+    test('desktop: archive, unarchive and delete a viewed gear', async ({
+        page,
+    }) => {
+        await signInWithEmulator(page);
+        await createGear(page, 'Old Tent');
+        await createGear(page, 'Quilt');
+
+        await getCard(page, 'Old Tent').click();
+        await openMenu(getPanel(page));
+        await clickMenuItem(page, 'Archive');
+        const dialog = page.getByRole('dialog', { name: 'Archive Gear' });
+        await dialog.getByRole('button', { name: 'Cancel' }).click();
+        await expect(dialog).toHaveCount(0);
+        await expect(getValue(page, 'name')).toHaveText('Old Tent');
+        await openMenu(getPanel(page));
+        await clickMenuItem(page, 'Archive');
+        await dialog.getByRole('combobox').click();
+        await page.getByRole('option', { name: 'Sold' }).click();
+        await dialog.getByRole('button', { name: 'Archive' }).click();
+        await expect(getPanel(page)).toHaveCount(0);
+        await expect(getCard(page, 'Old Tent')).toHaveCount(0);
+
+        // archived gears can be viewed and edited too
+        await page.goto('/archived-gears');
+        await getCard(page, 'Old Tent').click();
+        await expect(page).toHaveURL(/\/archived-gears\?gear=/);
+        await expect(getValue(page, 'archiveReason')).toHaveText('Sold');
+        await editField(page, 'archiveReason');
+        await page.getByRole('option', { name: 'Given Away' }).click();
+        await editField(page, 'archiveNote');
+        await getInput(page, 'archiveNote').fill('To a friend');
+        await page.keyboard.press('Enter');
+        await editField(page, 'name');
+        await getInput(page, 'name').fill('Older Tent');
+        await page.keyboard.press('Enter');
+        await expect(getValue(page, 'archiveReason')).toHaveText('Given Away');
+        await expect(getValue(page, 'archiveNote')).toHaveText('To a friend');
+        await expect(getValue(page, 'name')).toHaveText('Older Tent');
+        await openMenu(getPanel(page));
+        await clickMenuItem(page, 'Unarchive');
+        await expect(getPanel(page)).toHaveCount(0);
+        await expect(getCard(page, 'Older Tent')).toHaveCount(0);
+
+        await page.goto('/gears');
+        await getCard(page, 'Older Tent').click();
+        await openMenu(getPanel(page));
+        await clickMenuItem(page, 'Delete');
+        await page
+            .getByRole('dialog', { name: 'Delete Gear' })
+            .getByRole('button', { name: 'Delete' })
+            .click();
+        await expect(getPanel(page)).toHaveCount(0);
+        await expect(page).toHaveURL(/\/gears$/);
+        await expect(getCard(page, 'Older Tent')).toHaveCount(0);
+        await expect(getCard(page, 'Quilt')).toHaveCount(1);
+    });
+
+    test('desktop: view and edit gears of a trip', async ({ page }) => {
+        // wide enough for the panel not to cover the list
+        await page.setViewportSize({ width: 2800, height: 1000 });
+        await signInWithEmulator(page);
+        const tripUrl = await createTrip(page);
+        const getRow = (name: string) =>
+            page.locator('#__nuxt').getByRole('row').filter({ hasText: name });
+
+        await page.goto(`${tripUrl}?gear=new&section=gears`);
+        await getInput(page, 'name').fill('Tarp');
+        await clickButton(page, 'Save & Add Next');
+        await expect(getPanel(page)).toContainText('1 saved: Tarp');
+        await getPanel(page).getByRole('checkbox').click();
+        await getInput(page, 'name').fill('Borrowed Stove');
+
+        // creating: asks first, then shows the clicked gear
+        await getRow('Tarp').click();
+        await getConfirm(page).getByRole('button', { name: 'Discard' }).click();
+        await expect(getValue(page, 'name')).toHaveText('Tarp');
+        await expect(getPanel(page)).toHaveCount(1);
+        await expect(getPanel(page)).toContainText(
+            'Only you can see these gear details',
+        );
+        await page.goBack();
+        await expect(getPanel(page)).toHaveCount(0);
+
+        // the trip it was used in: this one, so it only closes the panel
+        await getRow('Tarp').click();
+        await getPanel(page).getByRole('link', { name: 'Panel Trip' }).click();
+        await expect(getPanel(page)).toHaveCount(0);
+        expect(page.url()).toBe(tripUrl);
+
+        // for one trip only: can still be added to the library
+        await page.goto(`${tripUrl}?gear=new&section=gears`);
+        await getInput(page, 'name').fill('Borrowed Stove');
+        await getPanel(page).getByRole('checkbox').click();
+        await clickButton(page, 'Save');
+        await expect(getPanel(page)).toHaveCount(0);
+        await getRow('Borrowed Stove').click();
+        await expect(getPanel(page)).toContainText('Not in your Gears');
+        // removing it from its only trip deletes it
+        for (const element of [getRow('Borrowed Stove'), getPanel(page)]) {
+            await openMenu(element);
+            await expect(
+                page.getByRole('menuitem', { name: 'Delete' }),
+            ).toHaveCount(1);
+            await expect(
+                page.getByRole('menuitem', { name: 'Remove From Trip' }),
+            ).toHaveCount(0);
+            await page.keyboard.press('Escape');
+            await expect(page.getByRole('menu')).toHaveCount(0);
+        }
+        await clickButton(page, 'Add To Gears');
+        await expect(getPanel(page)).not.toContainText('Not in your Gears');
+        await openMenu(getPanel(page));
+        await expect(
+            page.getByRole('menuitem', { name: 'Archive' }),
+        ).toBeVisible();
+        await page.keyboard.press('Escape');
+
+        // the menu of the list edits, and the row shows the new name
+        await openMenu(getRow('Tarp'));
+        await clickMenuItem(page, 'Edit');
+        await expect(getPanel(page)).toContainText('will sync to your Gears');
+        await getInput(page, 'name').fill('Big Tarp');
+        await page.keyboard.press('Enter');
+        await expect(getValue(page, 'name')).toHaveText('Big Tarp');
+        await expect(getRow('Big Tarp')).toHaveCount(1);
+
+        // the arrow keys and the actions of the trip work with the panel open
+        await expect(getValue(page, 'name')).toHaveText('Big Tarp');
+        const index = await getRow('Big Tarp').evaluate(
+            (row) => (row as HTMLTableRowElement).rowIndex,
+        );
+        await page.keyboard.press(index ? 'ArrowUp' : 'ArrowDown');
+        await expect(getValue(page, 'name')).toHaveText('Borrowed Stove');
+        await expect(getRow('Borrowed Stove')).toHaveAttribute(
+            'aria-current',
+            'true',
+        );
+        await openMenu(getPanel(page));
+        await clickMenuItem(page, 'Edit Quantity');
+        const quantity = page.getByRole('dialog', { name: 'Edit Quantity' });
+        await quantity.locator('input').fill('3');
+        await quantity.locator('input').press('Tab');
+        await quantity.getByRole('button', { name: 'Save' }).click();
+        await expect(getRow('Borrowed Stove')).toContainText('× 3');
+        await expect(getValue(page, 'name')).toHaveText('Borrowed Stove');
+        await openMenu(getPanel(page));
+        await clickMenuItem(page, 'Remove From Trip');
+        await expect(getPanel(page)).toHaveCount(0);
+        await expect(getRow('Borrowed Stove')).toHaveCount(0);
+
+        // from the library to the trip, in a new tab
+        await page.goto('/gears');
+        await getCard(page, 'Big Tarp').click();
+        await expect(getPanel(page)).not.toContainText(
+            'Only you can see these gear details',
+        );
+        const [tripTab] = await Promise.all([
+            page.waitForEvent('popup'),
+            getPanel(page).getByRole('link', { name: 'Panel Trip' }).click(),
+        ]);
+        await expect(tripTab).toHaveURL(tripUrl);
+        await tripTab.close();
+        await expect(getValue(page, 'name')).toHaveText('Big Tarp');
+    });
+
+    test('iPhone: view, photo, edit and swipe back', async ({ browser }) => {
+        const { userAgent, viewport } = devices['iPhone 13']!;
+        const context = await browser.newContext({
+            userAgent,
+            viewport,
+            hasTouch: true,
+        });
+        const page = await context.newPage();
+        await signInWithEmulator(page);
+        await createGear(page, 'Rain Jacket');
+        const { width, height } = viewport;
+        const getLeft = async () => (await getPanel(page).boundingBox())!.x;
+        const swipeBack = () =>
+            swipe(page, [5, height / 2], [width * 0.7, height / 2]);
+
+        // slides in from the right, and a swipe moves it back there
+        await getCard(page, 'Rain Jacket').tap();
+        await expect(getPanel(page)).toHaveClass(/form-panel--mobile-right/);
+        await expect.poll(getLeft).toBe(0);
+        await swipe(page, [5, height / 2], [30, height / 2]);
+        await expect.poll(getLeft).toBe(0);
+        await swipeBack();
+        await expect(getPanel(page)).toHaveCount(0);
+        await expect(page).toHaveURL(/\/gears$/);
+
+        // without a photo, one can be chosen without editing. It is saved
+        // right away; a failure shows the placeholder again.
+        await getCard(page, 'Rain Jacket').tap();
+        const chooseFile = () =>
+            getPanel(page)
+                .locator('input[type="file"]')
+                .setInputFiles('public/favicon-96x96.png');
+        const placeholder = getPanel(page).getByRole('button', {
+            name: 'Choose Photo',
+        });
+        await expect(placeholder).toBeVisible();
+        await page.route(/:9199\//, (route) =>
+            route.fulfill({ status: 403, body: '{}' }),
+        );
+        await chooseFile();
+        await expect(getPanel(page).getByRole('alert')).toBeVisible();
+        await expect(placeholder).toBeVisible();
+        await page.unroute(/:9199\//);
+        await chooseFile();
+        await expect(getPanel(page).getByRole('alert')).toHaveCount(0);
+        await expect(getCard(page, 'Rain Jacket').locator('img')).toHaveCount(
+            1,
+        );
+        await expect(placeholder).toHaveCount(0);
+        await expect(
+            getPanel(page).getByRole('button', { name: 'Change Photo' }),
+        ).toHaveCount(0);
+
+        // editing: no keyboard yet, Enter moves on, unchanged goes to the list
+        await getPanel(page).getByRole('button', { name: 'Edit' }).tap();
+        await expect(getInput(page, 'name')).toHaveValue('Rain Jacket');
+        expect(await getFocusedField(page)).toBeUndefined();
+        await swipeBack();
+        await expect(getPanel(page)).toHaveCount(0);
+
+        // from the menu of the list, straight into editing
+        await openMenu(getCard(page, 'Rain Jacket'));
+        await page
+            .locator('[role="dialog"]')
+            .getByText('Edit', { exact: true })
+            .tap();
+        await getInput(page, 'name').fill('Wind Jacket');
+        await page.keyboard.press('Enter');
+        await expect(getInput(page, 'weight')).toBeFocused();
+        await waitForOnlyPanel(page);
+        await swipeBack();
+        await getConfirm(page)
+            .getByRole('button', { name: 'Keep Editing' })
+            .tap();
+        await expect.poll(getLeft).toBe(0);
+
+        // replacing the photo and saving right away: waits until it is ready
+        const getPhoto = () =>
+            getPanel(page)
+                .locator('.gear-detail-photo img')
+                .getAttribute('src');
+        const oldPhoto = await getPhoto();
+        await chooseFile();
+        await getPanel(page).getByRole('button', { name: 'Save' }).tap();
+        await expect(getValue(page, 'name')).toHaveText('Wind Jacket');
+        // on top of the full screen page
+        expect(
+            await getChip(page).evaluate((chip) => {
+                (chip as HTMLElement).style.pointerEvents = 'auto';
+                const { x, y, width, height } = chip.getBoundingClientRect();
+                return chip.contains(
+                    document.elementFromPoint(x + width / 2, y + height / 2),
+                );
+            }),
+        ).toBe(true);
+        const newPhoto = await getPhoto();
+        expect(newPhoto).toMatch(/^http/);
+        expect(newPhoto).not.toBe(oldPhoto);
+        await getPanel(page).getByRole('button', { name: 'Edit' }).tap();
+
+        // removing the photo, and cancelling it
+        const removePhoto = getPanel(page).getByRole('button', {
+            name: 'Remove Photo',
+        });
+        await removePhoto.tap();
+        await expect(placeholder).toBeVisible();
+        await getPanel(page).getByRole('button', { name: 'Cancel' }).tap();
+        await getConfirm(page).getByRole('button', { name: 'Discard' }).tap();
+        await expect(getValue(page, 'name')).toHaveText('Wind Jacket');
+        await expect(placeholder).toHaveCount(0);
+        await getPanel(page).getByRole('button', { name: 'Edit' }).tap();
+        await removePhoto.tap();
+        await getPanel(page).getByRole('button', { name: 'Save' }).tap();
+        await expect(getValue(page, 'name')).toHaveText('Wind Jacket');
+        await expect(placeholder).toBeVisible();
+        await expect(getCard(page, 'Wind Jacket').locator('img')).toHaveCount(
+            0,
+        );
+
+        // the menu opens above the full screen page
+        await openMenu(getPanel(page));
+        await page
+            .locator('[role="dialog"]')
+            .getByText('Delete', { exact: true })
+            .tap();
+        await page
+            .getByRole('dialog', { name: 'Delete Gear' })
+            .getByRole('button', { name: 'Delete' })
+            .tap();
+        await expect(getPanel(page)).toHaveCount(0);
+        await expect(getCard(page, 'Wind Jacket')).toHaveCount(0);
         await context.close();
     });
 });
