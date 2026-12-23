@@ -3,6 +3,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         const userStore = useUserStore();
         const userMetaStore = useUserMetaStore();
         const userGearsStore = useUserGearsStore();
+        const userGearCategoriesStore = useUserGearCategoriesStore();
         const userTripsStore = useUserTripsStore();
         const { user } = storeToRefs(userStore);
 
@@ -27,10 +28,12 @@ export default defineNuxtPlugin((nuxtApp) => {
                 if (newUser) {
                     userMetaStore.initialize();
                     userGearsStore.initialize();
+                    userGearCategoriesStore.initialize();
                     userTripsStore.initialize();
                 } else {
                     userMetaStore.destroy();
                     userGearsStore.destroy();
+                    userGearCategoriesStore.destroy();
                     userTripsStore.destroy();
                 }
             },

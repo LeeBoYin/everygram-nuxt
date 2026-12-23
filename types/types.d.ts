@@ -154,7 +154,7 @@ declare global {
     };
 
     type GearRole = 'owner' | 'co-owner';
-    type GearCategory =
+    type DefaultGearCategory =
         | 'accessories'
         | 'packs'
         | 'clothing'
@@ -168,11 +168,12 @@ declare global {
         | 'others';
     // id of a category created by the user: `c_` + 20 letters or digits
     type CustomGearCategoryId = `c_${string}`;
+    type GearCategory = DefaultGearCategory | CustomGearCategoryId;
     // `name` is missing for a default category which was not renamed, so it is
     // still translated. `icon` is a key of GEAR_CATEGORY_ICONS and `color` one of
     // GEAR_CATEGORY_COLORS.
     type GearCategoryConfig = {
-        id: Exclude<GearCategory, 'others'> | CustomGearCategoryId;
+        id: Exclude<DefaultGearCategory, 'others'> | CustomGearCategoryId;
         name?: string;
         icon: string;
         color: string;
