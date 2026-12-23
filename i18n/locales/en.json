@@ -303,6 +303,7 @@
     "LABEL_WEIGHT": "Weight",
     "LABEL_WORN_GEARS": "Worn Gears",
     "LABEL_YOU": "You",
+    "MESSAGE_CONFIRM_ADD_TO_GEARS": "Once “{gearName}” is in your Gears, it can’t be changed back to a gear for this trip only. Add it?",
     "MESSAGE_CONFIRM_DELETE_CONSUMABLE": "Are you sure you want to delete {consumableName}?",
     "MESSAGE_CONFIRM_DELETE_GEAR_FROM_TRIP": "“{gearName}” is not in your Gears, so removing it from this trip deletes it. Are you sure you want to delete it?",
     "MESSAGE_CONFIRM_REMOVE_PHOTO": "The photo can’t be restored once it’s removed. Remove it?",

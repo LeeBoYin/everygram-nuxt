@@ -303,6 +303,7 @@
     "LABEL_WEIGHT": "무게",
     "LABEL_WORN_GEARS": "착용 장비",
     "LABEL_YOU": "나",
+    "MESSAGE_CONFIRM_ADD_TO_GEARS": "‘{gearName}’ 장비를 ‘내 장비’에 추가하면 이 일정 전용 장비로 되돌릴 수 없습니다. 추가할까요?",
     "MESSAGE_CONFIRM_DELETE_CONSUMABLE": "‘{consumableName}’ 항목을 삭제할까요?",
     "MESSAGE_CONFIRM_DELETE_GEAR_FROM_TRIP": "‘{gearName}’ 장비는 ‘내 장비’에 없어서 일정에서 빼면 삭제됩니다. 삭제할까요?",
     "MESSAGE_CONFIRM_REMOVE_PHOTO": "삭제한 사진은 되돌릴 수 없습니다. 삭제할까요?",

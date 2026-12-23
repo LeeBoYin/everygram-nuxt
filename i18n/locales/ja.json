@@ -303,6 +303,7 @@
     "LABEL_WEIGHT": "重量",
     "LABEL_WORN_GEARS": "着用ギア",
     "LABEL_YOU": "あなた",
+    "MESSAGE_CONFIRM_ADD_TO_GEARS": "{gearName}をマイギアに追加すると、このトリップ専用のギアには戻せません。追加しますか？",
     "MESSAGE_CONFIRM_DELETE_CONSUMABLE": "{consumableName}を削除してもよろしいですか？",
     "MESSAGE_CONFIRM_DELETE_GEAR_FROM_TRIP": "{gearName}はギア一覧にないため、トリップから外すと削除されます。本当に削除しますか？",
     "MESSAGE_CONFIRM_REMOVE_PHOTO": "削除した写真は元に戻せません。削除しますか？",

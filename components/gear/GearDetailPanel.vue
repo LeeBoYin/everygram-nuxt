@@ -145,8 +145,7 @@
                     size="sm"
                     class="shrink-0 -mr-3 font-semibold"
                     :label="$t('ACTION_ADD_TO_GEARS')"
-                    :loading="isAddingToGears"
-                    @click="onAddToGears"
+                    @click="gear && addToGears(gear)"
                 />
             </div>
 
@@ -505,18 +504,6 @@ const menuActions = computed<GearAction[]>(() => {
     }
     return [...tripActions, 'archive', 'delete'];
 });
-const isAddingToGears = ref(false);
-const onAddToGears = async () => {
-    if (!gear.value || isAddingToGears.value) return;
-    isAddingToGears.value = true;
-    try {
-        await addToGears(gear.value);
-    } catch (error) {
-        errorToast('Failed to add gear to gears', error);
-    } finally {
-        isAddingToGears.value = false;
-    }
-};
 const unarchive = async (archivedGear: Gear) => {
     try {
         await unarchiveGear(archivedGear);

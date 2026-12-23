@@ -303,6 +303,7 @@
     "LABEL_WEIGHT": "重量",
     "LABEL_WORN_GEARS": "身上穿著",
     "LABEL_YOU": "你",
+    "MESSAGE_CONFIRM_ADD_TO_GEARS": "「{gearName}」加入裝備庫後，就無法再改回這趟行程專屬的裝備。確定要加入嗎？",
     "MESSAGE_CONFIRM_DELETE_CONSUMABLE": "你確定要刪除「{consumableName}」嗎？",
     "MESSAGE_CONFIRM_DELETE_GEAR_FROM_TRIP": "「{gearName}」不在裝備庫中，從行程移除後就會被刪除。確定要刪除嗎？",
     "MESSAGE_CONFIRM_REMOVE_PHOTO": "移除照片後無法還原，確定要移除嗎？",
