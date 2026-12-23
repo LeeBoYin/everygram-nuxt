@@ -57,7 +57,9 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
         await gearDialog.getByRole('button', { name: /^Save$/ }).click();
 
         await expect(gearDialog).toBeHidden();
-        await expect(page.getByText('E2E Ultralight Tent')).toBeVisible();
+        await expect(
+            page.getByText('E2E Ultralight Tent', { exact: true }),
+        ).toBeVisible();
         await expect(page.getByText('850 g')).toBeVisible();
 
         // 3. Create a trip on /trips

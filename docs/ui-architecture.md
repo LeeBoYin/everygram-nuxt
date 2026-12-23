@@ -15,7 +15,7 @@
 
 ## 1. 從入口到畫面
 
-[app.vue](../app.vue) 以 `UApp` 提供全站通知與提示設定，內層由 `NuxtLayout` 和 `NuxtPage` 切換當前畫面。`OfflineBanner`、`AppConfirmDialog`、`GearCardDialog` 是版型外的同層元件。網站進入 SPA 前另有 [載入畫面](../spa-loading-template.html)。[error.vue](../error.vue) 單獨匯入 `public-page`。
+[app.vue](../app.vue) 以 `UApp` 提供全站通知與提示設定，內層由 `NuxtLayout` 和 `NuxtPage` 切換當前畫面。`OfflineBanner`、`AppStatusChip`、`AppConfirmDialog`、`GearCardDialog` 是版型外的同層元件。網站進入 SPA 前另有 [載入畫面](../spa-loading-template.html)。[error.vue](../error.vue) 單獨匯入 `public-page`。
 
 ```mermaid
 flowchart TD
@@ -153,7 +153,7 @@ flowchart TD
 
 ### 選單與狀態（9）
 
-[AppConfirmDialog](../components/AppConfirmDialog.vue)、[BottomSheet](../components/BottomSheet.vue)、[BottomSheetMenu](../components/BottomSheetMenu.vue)、[MoreActionsMenuButton](../components/MoreActionsMenuButton.vue)、[OfflineBanner](../components/OfflineBanner.vue)、[OfflineEmptyState](../components/OfflineEmptyState.vue)、[PageLoading](../components/PageLoading.vue)、[EmptyState](../components/EmptyState.vue)、[HintInfo](../components/HintInfo.vue)
+[AppConfirmDialog](../components/AppConfirmDialog.vue)、[BottomSheet](../components/BottomSheet.vue)、[BottomSheetMenu](../components/BottomSheetMenu.vue)、[MoreActionsMenuButton](../components/MoreActionsMenuButton.vue)、[OfflineBanner](../components/OfflineBanner.vue)、[StatusChip](../components/StatusChip.vue)、[AppStatusChip](../components/AppStatusChip.vue)、[OfflineEmptyState](../components/OfflineEmptyState.vue)、[PageLoading](../components/PageLoading.vue)、[EmptyState](../components/EmptyState.vue)、[HintInfo](../components/HintInfo.vue)
 
 ### 版面與文字（10）
 
@@ -173,7 +173,7 @@ flowchart TD
 
 ### 裝備與消耗品操作（12）
 
-[GearActionsMenuButton](../components/GearActionsMenuButton.vue)、[GearDataTable](../components/GearDataTable.vue)、[GearEditDataTable](../components/GearEditDataTable.vue)、[GearSelectDataTable](../components/GearSelectDataTable.vue)、[GearsSelectorDialog](../components/GearsSelectorDialog.vue)、[GearPhotoEditable](../components/GearPhotoEditable.vue)、[GearBrandDropdown](../components/GearBrandDropdown.vue)、[GearEditorDialog](../components/GearEditorDialog.vue)、[GearArchiveDialog](../components/GearArchiveDialog.vue)、[GearQuantityEditorDialog](../components/GearQuantityEditorDialog.vue)、[ConsumableDataTable](../components/ConsumableDataTable.vue)、[ConsumableEditorDialog](../components/ConsumableEditorDialog.vue)
+[GearActionsMenuButton](../components/GearActionsMenuButton.vue)、[GearDataTable](../components/GearDataTable.vue)、[GearEditDataTable](../components/GearEditDataTable.vue)、[GearSelectDataTable](../components/GearSelectDataTable.vue)、[GearsSelectorDialog](../components/GearsSelectorDialog.vue)、[GearPhotoEditable](../components/GearPhotoEditable.vue)、[GearBrandDropdown](../components/GearBrandDropdown.vue)、[GearPanel](../components/gear/GearPanel.vue)、[GearArchiveDialog](../components/GearArchiveDialog.vue)、[ConsumableDataTable](../components/ConsumableDataTable.vue)、[ConsumablePanel](../components/ConsumablePanel.vue)
 
 ### 匯入（3）
 

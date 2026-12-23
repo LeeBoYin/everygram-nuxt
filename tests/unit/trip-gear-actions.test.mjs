@@ -4,16 +4,16 @@ import { nextTick, ref } from 'vue';
 import useTripGearActions from '../../composables/use-trip-gear-actions.ts';
 import { WEARABLE_GEAR_CATEGORY_KEYS } from '../../utils/constants/gear-categories.ts';
 
-test('gear selection, creation, quantity edits and moves target the active section', async (t) => {
+test('gear selection, creation and moves target the active section', async (t) => {
     const tripId = ref('trip-1');
     const trip = ref({
         gears: { both: { id: 'both' }, base: { id: 'base' } },
         wornGears: { both: { id: 'both' }, worn: { id: 'worn' } },
     });
-    const editingGearWithQuantity = ref(null);
     const writes = [];
     const moves = [];
     const createOptions = [];
+    const opened = [];
     const imports = {
         constants: { WEARABLE_GEAR_CATEGORY_KEYS },
         useUserTripsStore: () => ({
@@ -21,15 +21,11 @@ test('gear selection, creation, quantity edits and moves target the active secti
             moveGearsInTrip: (...args) => moves.push(args),
         }),
         useUserGearsStore: () => ({}),
-        useEditGear: () => ({}),
+        useAddToGears: () => ({}),
         useGearPanel: () => ({
             openCreate: (options) => createOptions.push(options),
-        }),
-        useEditQuantity: () => ({
-            editingGearWithQuantity,
-            onEditQuantity: (gear) => {
-                editingGearWithQuantity.value = gear;
-            },
+            openGear: (...args) => opened.push(args),
+            toggleGear: (...args) => opened.push(args),
         }),
         useUiUtils: () => ({}),
         useI18n: () => ({ t: (key) => key }),
@@ -47,7 +43,6 @@ test('gear selection, creation, quantity edits and moves target the active secti
         selectorProps,
         isSelectingGears,
         onCompleteSelectGears,
-        onCompleteEditQuantity,
     } = useTripGearActions(trip, tripId, (next) => closePanelThen(next));
     const both = { id: 'both', quantity: 1 };
     for (const [section, other] of [
@@ -77,16 +72,14 @@ test('gear selection, creation, quantity edits and moves target the active secti
         assert.equal(isSelectingGears.value, false);
         gearActions.create(section);
         assert.deepEqual(createOptions.pop(), { section });
-        gearActions.editQuantity(both, section);
-        onCompleteEditQuantity(4);
-        assert.deepEqual(writes.pop(), [
-            'trip-1',
-            [{ id: 'both', quantity: 4 }],
-            section,
-        ]);
         await gearActions.move(both, section);
         assert.deepEqual(moves.pop(), ['trip-1', ['both'], section, other]);
     }
+
+    // viewing and editing use the same panel, which asks by itself
+    gearActions.open(both);
+    gearActions.edit(both);
+    assert.deepEqual(opened, [[both], [both, { edit: true }]]);
 
     gearActions.select('wornGears');
     tripId.value = 'trip-2';
@@ -97,7 +90,4 @@ test('gear selection, creation, quantity edits and moves target the active secti
     closePanelThen = () => {};
     gearActions.select('gears');
     assert.equal(isSelectingGears.value, false);
-    editingGearWithQuantity.value = null;
-    gearActions.editQuantity(both, 'gears');
-    assert.equal(editingGearWithQuantity.value, null);
 });

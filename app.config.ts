@@ -191,6 +191,8 @@ export default defineAppConfig({
                 item: 'group relative w-full flex items-center select-none outline-none cursor-pointer before:absolute before:z-[-1] before:inset-px before:rounded-lg data-disabled:cursor-not-allowed data-disabled:opacity-75 text-color data-highlighted:not-data-disabled:text-color data-highlighted:not-data-disabled:before:bg-eg-brown-200/55 hover:before:bg-eg-brown-200/55 dark:data-highlighted:not-data-disabled:before:bg-surface-hover dark:hover:before:bg-surface-hover transition-colors before:transition-colors',
                 itemLeadingIcon:
                     'shrink-0 text-color-lighter group-data-highlighted:not-group-data-disabled:text-color-light transition-colors',
+                itemTrailingIcon:
+                    'shrink-0 text-eg-brown-600 dark:text-[#c4b299]',
             },
             variants: {
                 variant: {
@@ -201,11 +203,13 @@ export default defineAppConfig({
                         base: 'h-10 px-3.5 text-base leading-6 gap-2',
                         item: 'px-3 py-2.5 text-base gap-2.5',
                         itemLeadingIcon: 'size-6',
+                        itemTrailingIcon: 'size-6',
                     },
                     lg: {
                         base: 'h-11 px-3.5 text-base leading-6 gap-2',
                         item: 'px-3 py-2.5 text-base gap-2.5',
                         itemLeadingIcon: 'size-6',
+                        itemTrailingIcon: 'size-6',
                     },
                 },
             },

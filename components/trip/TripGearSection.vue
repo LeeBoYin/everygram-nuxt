@@ -23,15 +23,15 @@
                 :gears="items"
                 has-quantity
                 editable
+                :active-gear-id="isLargeScreen ? gearId : undefined"
                 :actions="[
                     'edit',
-                    'edit-qty',
                     isWorn ? 'move-to-gears' : 'move-to-worn',
                     'add-to-gears',
                     'remove',
                 ]"
+                @gear-click="actions.open"
                 @gear-edit="actions.edit"
-                @gear-edit-quantity="actions.editQuantity($event, section)"
                 @gear-add-to-gears="actions.addToGears"
                 @gear-remove="actions.remove($event, section)"
                 @gear-move-to-worn="actions.move($event, section)"
@@ -63,6 +63,7 @@ const props = defineProps<{
 }>();
 
 const { isLargeScreen } = useDeviceMeta();
+const { gearId } = useGearPanel();
 const { t } = useI18n();
 const isWorn = computed(() => props.section === 'wornGears');
 const addActions = computed(() => [

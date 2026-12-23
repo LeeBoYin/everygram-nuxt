@@ -37,6 +37,7 @@
             <div
                 ref="listRef"
                 role="listbox"
+                tabindex="-1"
                 :class="[
                     'overflow-y-auto flex flex-col gap-0.5',
                     sheet
@@ -60,6 +61,7 @@
                         v-else
                         type="button"
                         role="option"
+                        tabindex="-1"
                         :aria-selected="value === option.value"
                         :data-brand-index="index"
                         :class="[
@@ -112,6 +114,7 @@ const props = defineProps<{
     /** Shows the list in the sheet of a mobile `FormPanel` */
     sheet?: boolean;
 }>();
+const emit = defineEmits<{ pick: [] }>();
 const userGearsStore = useUserGearsStore();
 const { gears } = storeToRefs(userGearsStore);
 const i18n = useI18n();
@@ -284,6 +287,7 @@ const selectOption = (option: BrandOption) => {
     value.value = option.value;
     isOpen.value = false;
     highlightedIndex.value = -1;
+    emit('pick');
 };
 
 const clearSelection = () => {

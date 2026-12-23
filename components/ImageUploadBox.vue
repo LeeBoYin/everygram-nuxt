@@ -68,6 +68,8 @@ const props = defineProps<{
 const emit = defineEmits<{
     'file-compressed': [file: Blob];
     'file-removed': [];
+    /** The chosen file isn't ready yet: `file-compressed` comes later */
+    compressing: [isCompressing: boolean];
 }>();
 const isRemoved = ref(false);
 
@@ -89,6 +91,7 @@ const {
     onDragLeave,
     onDrop,
     isHovering,
+    isCompressing,
 } = useImageUpload({
     ...props.compressorOptions,
     onFileCompressed: (file) => {
@@ -99,6 +102,8 @@ const {
         emit('file-removed');
     },
 });
+
+watch(isCompressing, (value) => emit('compressing', value));
 
 const handleRemove = () => {
     if (props.isLoading) return;

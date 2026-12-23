@@ -9,7 +9,7 @@
                 'field-sheet flex flex-col min-h-0 px-3 pt-3 bg-surface-overlay rounded-t-3xl ring-1 ring-surface-border shadow-[0_-8px_24px_rgb(0_0_0/0.08)]',
                 isToolbarVisible
                     ? 'pb-[env(safe-area-inset-bottom,0px)]'
-                    : 'pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]',
+                    : 'field-sheet--full',
             ]"
             @mousedown.prevent
         >
@@ -80,9 +80,18 @@ const target = inject<Ref<HTMLElement | null>>('fieldSheetTarget', ref(null));
 .field-sheet {
     // leaves room for the header and the field itself
     max-height: calc(
-        var(--visual-viewport-height, 100dvh) - var(--app-header-height) -
+        var(--visual-viewport-height, 100dvh) - var(
+                --form-panel-gap,
+                0px
+            ) - var(--app-header-height) -
             5.5rem
     );
     animation: field-sheet-up 250ms cubic-bezier(0.32, 0.72, 0, 1);
+
+    // the space at the bottom scrolls with the options: outside of the list, it
+    // would be an empty strip that cuts them off
+    &--full > [role='listbox'] {
+        padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    }
 }
 </style>

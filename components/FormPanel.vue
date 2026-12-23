@@ -1,30 +1,18 @@
 <!--
-    Shell of a form with its own URL: a drawer on the right on desktop (the page
-    behind stays usable), a full screen page on mobile. The form state must live
-    in the parent, as the content is mounted again when the layout switches.
+    Shell of a form. The form state must live in the parent, as the content is
+    mounted again when the layout switches.
+    - By default a drawer on the right on desktop (the page behind stays usable)
+      and a full screen page on mobile, for something with its own URL.
+      `docked`: on desktop it pushes the page aside instead of covering it.
+    - `is-dialog`: a dialog on desktop and a sheet on mobile, for a short task on
+      top of the page.
 -->
 <template>
-    <!-- overlay: invisible, but it keeps the page behind from scrolling -->
-    <USlideover
+    <component
+        :is="shell.is"
         :open="open"
         :title="title"
-        :side="isLargeScreen ? 'right' : 'bottom'"
-        :modal="!isLargeScreen"
-        :overlay="!isLargeScreen"
-        :content="{
-            onOpenAutoFocus,
-            onInteractOutside: (event: Event) => event.preventDefault(),
-        }"
-        :ui="{
-            content: [
-                'form-panel divide-y-0',
-                isLargeScreen
-                    ? 'sm:max-w-[30rem]'
-                    : 'inset-0 max-h-none sm:max-w-none ring-0 sm:ring-0 shadow-none sm:shadow-none bg-surface-ground',
-                isLargeScreen ? '' : 'form-panel--mobile',
-                isClosedBySystem ? 'form-panel--instant' : '',
-            ],
-        }"
+        v-bind="shell.props"
         @update:open="(value: boolean) => !value && $emit('close')"
     >
         <template #content>
@@ -33,13 +21,40 @@
                     'flex flex-col w-full min-h-0',
                     isLargeScreen ? 'h-full' : 'form-panel__viewport',
                 ]"
-                v-on="isLargeScreen ? {} : swipeListeners"
+                v-on="touchListeners"
             >
+                <AppStatusChip in-panel />
                 <header
                     v-if="isLargeScreen"
                     :class="['px-6 pt-4 pb-3 min-w-0', headerClass]"
                 >
-                    <div class="flex items-center justify-between gap-3">
+                    <!-- the icons line up with the edges of the fields -->
+                    <div
+                        v-if="$slots.actions"
+                        class="flex items-center gap-1 -mx-2"
+                    >
+                        <UTooltip
+                            :text="$t('ACTION_COLLAPSE_PANEL')"
+                            :content="{ side: 'bottom' }"
+                            ><UButton
+                                color="neutral"
+                                variant="ghost"
+                                square
+                                icon="i-material-symbols-light-keyboard-double-arrow-right-rounded"
+                                :aria-label="$t('ACTION_COLLAPSE_PANEL')"
+                                @click="$emit('close')"
+                        /></UTooltip>
+                        <h2
+                            v-if="!hideTitle"
+                            class="min-w-0 truncate text-lg font-semibold text-color"
+                        >
+                            {{ title }}
+                        </h2>
+                        <div class="ml-auto shrink-0 flex items-center gap-1">
+                            <slot name="actions" />
+                        </div>
+                    </div>
+                    <div v-else class="flex items-center justify-between gap-3">
                         <h2
                             class="text-xl font-semibold text-color leading-7 truncate"
                         >
@@ -60,20 +75,42 @@
                 </header>
                 <header v-else :class="headerClass">
                     <div
+                        v-if="isDialog"
+                        class="w-9 h-[5px] mt-2 -mb-1 mx-auto rounded-full bg-eg-brown-300 dark:bg-white/25"
+                        aria-hidden="true"
+                    />
+                    <div
                         class="form-panel__mobile-bar grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4"
                     >
                         <!-- the text of the ghost button lines up with the fields -->
-                        <div class="justify-self-start -ml-4">
+                        <div
+                            :class="[
+                                'justify-self-start',
+                                hideTitle ? '-ml-2.5' : '-ml-4',
+                            ]"
+                        >
                             <slot name="mobile-left" />
                         </div>
-                        <h2 class="text-base font-semibold text-color truncate">
+                        <h2
+                            :class="[
+                                'text-base font-semibold text-color truncate transition-all duration-200',
+                                { 'opacity-0 translate-y-1': !isTitleVisible },
+                            ]"
+                        >
                             {{ title }}
                         </h2>
-                        <div class="justify-self-end">
+                        <div
+                            v-if="hideTitle"
+                            class="justify-self-end flex items-center gap-1 -mr-2"
+                        >
+                            <slot name="actions" />
+                        </div>
+                        <div v-else class="justify-self-end">
                             <slot name="mobile-right" />
                         </div>
                     </div>
-                    <div class="px-4">
+                    <!-- close to the title, which has space below it -->
+                    <div class="px-4 -mt-2.5">
                         <slot name="status" />
                     </div>
                 </header>
@@ -96,14 +133,14 @@
                 />
 
                 <footer
-                    v-if="isLargeScreen"
+                    v-if="isLargeScreen && $slots.footer"
                     class="shrink-0 flex items-center justify-end gap-2.5 px-6 py-4 border-t border-surface-border"
                 >
                     <slot name="footer" />
                 </footer>
                 <!-- stays right above the keyboard -->
                 <footer
-                    v-else-if="$slots['mobile-bottom']"
+                    v-else-if="!isLargeScreen && $slots['mobile-bottom']"
                     :class="[
                         'shrink-0 px-4 pt-2 border-t border-surface-border bg-surface-ground',
                         isKeyboardOpen
@@ -113,15 +150,32 @@
                 >
                     <slot name="mobile-bottom" />
                 </footer>
+                <!-- something to know about the content, always in view -->
+                <footer
+                    v-else-if="$slots.note && !isKeyboardOpen"
+                    class="form-panel__note shrink-0 flex items-start gap-1.5 px-4 lg:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] border-t border-surface-border text-sm leading-5 text-color-light"
+                >
+                    <slot name="note" />
+                </footer>
             </div>
         </template>
-    </USlideover>
+    </component>
 </template>
 
 <script setup lang="ts">
+import { DockedPanel, UModal, USlideover } from '#components';
+
 const props = defineProps<{
     open: boolean;
     title: string;
+    /**
+     * Only read by screen readers. On mobile it shows when the element with
+     * `data-panel-title` has scrolled out of view, like on other pages.
+     */
+    hideTitle?: boolean;
+    /** On desktop, pushes the page aside below the app header */
+    docked?: boolean;
+    isDialog?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -146,8 +200,17 @@ const headerClass = computed(() => [
     'shrink-0 border-b transition-colors',
     isScrolled.value ? 'border-surface-border' : 'border-transparent',
 ]);
+const isPastTitle = ref(false);
+const isTitleVisible = computed(() => !props.hideTitle || isPastTitle.value);
 const onBodyScroll = () => {
-    isScrolled.value = (bodyRef.value?.scrollTop ?? 0) > 0;
+    const body = bodyRef.value;
+    isScrolled.value = (body?.scrollTop ?? 0) > 0;
+    const titleElement = body?.querySelector('[data-panel-title]');
+    isPastTitle.value =
+        !!body &&
+        !!titleElement &&
+        titleElement.getBoundingClientRect().bottom <
+            body.getBoundingClientRect().top;
 };
 const revealFocusedField = async () => {
     if (isLargeScreen.value) return;
@@ -171,6 +234,19 @@ watch(bodyRef, (body, _, onCleanup) => {
     onCleanup(() => observer.disconnect());
 });
 
+// it covers the page completely
+const isSettled = ref(false);
+watch(
+    () => props.open,
+    () => {
+        isSettled.value = false;
+    },
+);
+
+const onReady = () => {
+    isSettled.value = true;
+    emit('ready');
+};
 const onOpenAutoFocus = async (event: Event) => {
     event.preventDefault();
     if (!isLargeScreen.value) {
@@ -179,14 +255,26 @@ const onOpenAutoFocus = async (event: Event) => {
         await Promise.allSettled(animations.map(({ finished }) => finished));
         if (!props.open) return;
     }
-    emit('ready');
+    onReady();
 };
 
-const swipeListeners = useSwipeToClose({
+const closeOptions = {
     panelSelector: '.form-panel',
     isOpen: () => props.open,
     onClose: () => emit('close'),
+};
+const swipeListeners = useSwipeToClose(closeOptions);
+const dragListeners = useDragDownToClose({
+    ...closeOptions,
+    overlaySelector: '.form-panel-overlay',
+    ignoreSelector: '.form-panel__sheet',
 });
+const touchListeners = computed(() => {
+    if (isLargeScreen.value) return {};
+    return props.isDialog ? dragListeners : swipeListeners;
+});
+
+defineExpose({ scrollToTop: () => bodyRef.value?.scrollTo(0, 0) });
 
 // iOS also scrolls the page behind to make room for the keyboard
 let pageScrollY = 0;
@@ -223,6 +311,82 @@ watch(
         if (open) isClosedBySystem.value = false;
     },
 );
+
+// moves like a page: `plugins/page-transitions.client.ts` animates it together
+// with the page behind, or the page itself was opened with it
+const isMovedAsPage = usePanelPageTransition();
+const isOpenFromStart = ref(props.open);
+watch(
+    () => props.open,
+    () => {
+        isOpenFromStart.value = false;
+    },
+);
+const isStill = computed(
+    () =>
+        !props.isDialog &&
+        (isClosedBySystem.value ||
+            (!isLargeScreen.value &&
+                (isMovedAsPage.value || isOpenFromStart.value))),
+);
+
+const content = {
+    onOpenAutoFocus,
+    onInteractOutside: (event: Event) => event.preventDefault(),
+};
+const shell = computed(() => {
+    if (isLargeScreen.value) {
+        if (props.isDialog) {
+            return {
+                is: UModal,
+                props: { content, ui: { content: 'form-panel divide-y-0' } },
+            };
+        }
+        if (props.docked) return { is: DockedPanel, props: { onReady } };
+        return {
+            is: USlideover,
+            props: {
+                side: 'right' as const,
+                modal: false,
+                overlay: false,
+                content,
+                ui: { content: getPanelClass('sm:max-w-[30rem]') },
+            },
+        };
+    }
+    const mobileClass =
+        'w-full max-w-none max-h-none sm:max-w-none ring-0 sm:ring-0 shadow-none sm:shadow-none bg-surface-ground';
+    return {
+        is: USlideover,
+        props: {
+            side: props.isDialog ? ('bottom' as const) : ('right' as const),
+            content,
+            ui: props.isDialog
+                ? {
+                      overlay:
+                          'form-panel-overlay bg-black/45 dark:bg-black/65',
+                      content: `form-panel form-panel--sheet divide-y-0 inset-x-0 bottom-0 rounded-t-3xl ${mobileClass}`,
+                  }
+                : {
+                      // the overlay is invisible, but it keeps the page behind
+                      // from scrolling
+                      content: getPanelClass(
+                          `form-panel--page inset-0 ${mobileClass}`,
+                          isSettled.value && isKeyboardOpen.value
+                              ? 'form-panel--above-keyboard'
+                              : '',
+                      ),
+                  },
+        },
+    };
+});
+const getPanelClass = (...classes: string[]) =>
+    [
+        'form-panel divide-y-0',
+        ...classes,
+        isStill.value ? 'form-panel--instant' : '',
+    ].join(' ');
+
 onMounted(() => window.addEventListener('popstate', onPopState));
 onBeforeUnmount(() => window.removeEventListener('popstate', onPopState));
 </script>
@@ -234,23 +398,93 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState));
     }
 }
 
+@keyframes form-panel-from-right {
+    from {
+        transform: translate3d(100%, 0, 0);
+    }
+}
+
+@keyframes form-panel-to-right {
+    to {
+        transform: translate3d(100%, 0, 0);
+    }
+}
+
+// from where a finger left it
+@keyframes form-panel-overlay-out {
+    to {
+        opacity: 0;
+    }
+}
+
+.form-panel-overlay[data-state='closed'] {
+    animation: form-panel-overlay-out 380ms ease-out both;
+}
+
 @keyframes form-panel-down {
     to {
         transform: translate3d(0, 100%, 0);
     }
 }
 
+// iOS moves the panel up with the keyboard. What it leaves uncovered, behind the
+// see-through bar on top of the keyboard, would show the page.
+// The sheet reaches further down instead, as the page is visible above it.
+:root:has(.form-panel--above-keyboard[data-state='open']:not([data-swiping]))
+    #__nuxt {
+    visibility: hidden;
+}
+
 .form-panel {
     // same speed as the page transitions in eg-custom.scss
-    &--mobile[data-state='open'] {
+    // like the sheets of iOS: up to the status bar
+    &--sheet {
+        --form-panel-gap: calc(env(safe-area-inset-top, 0px) + 0.625rem);
+
+        top: calc(
+            var(--visual-viewport-offset-top, 0px) + var(--form-panel-gap)
+        );
+
+        &::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            height: 50dvh;
+            background: inherit;
+        }
+
+        .form-panel__viewport {
+            top: 0;
+            height: calc(
+                var(--visual-viewport-height, 100dvh) - var(--form-panel-gap)
+            );
+        }
+
+        .form-panel__mobile-bar {
+            height: 3rem;
+        }
+    }
+
+    &--sheet[data-state='open'] {
         animation: form-panel-up 380ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
     }
 
-    &--mobile[data-state='closed'] {
+    &--sheet[data-state='closed'] {
         animation: form-panel-down 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
     }
 
-    &--instant[data-state='closed'] {
+    &--page[data-state='open'] {
+        animation: form-panel-from-right 380ms cubic-bezier(0.32, 0.72, 0, 1)
+            backwards;
+    }
+
+    &--page[data-state='closed'] {
+        animation: form-panel-to-right 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    }
+
+    &--instant[data-state] {
         animation: none;
     }
 

@@ -36,7 +36,7 @@
                     v-model="filterValue"
                     size="large"
                     :placeholder="$t('ACTION_SEARCH_GEARS')"
-                    class="flex-1 md:flex-none md:w-80"
+                    class="flex-1 min-w-0 md:max-w-80"
                 />
             </div>
         </div>

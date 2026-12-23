@@ -5,8 +5,8 @@ const FLICK_SPEED = 0.5; // px per ms
 const SPRING_BACK_MS = 250;
 
 /**
- * Replaces the swipe back of iOS, which always slides the page out sideways:
- * swiping from the left edge moves the panel down, the way it came in.
+ * Replaces the swipe back of iOS, which moves the whole page: swiping from the
+ * left edge moves only the panel, back to the right.
  * Bind the handlers to an element inside the panel.
  */
 export default function useSwipeToClose({
@@ -27,6 +27,7 @@ export default function useSwipeToClose({
     const springBack = (element: HTMLElement) => {
         element.style.transition = `transform ${SPRING_BACK_MS}ms ease-out`;
         element.style.transform = '';
+        delete element.dataset.swiping;
     };
 
     const onTouchstart = (event: TouchEvent) => {
@@ -48,9 +49,10 @@ export default function useSwipeToClose({
             isTap = false;
         }
         if (isTap) return;
+        panel.dataset.swiping = ''; // shows the page behind
         const progress = distance / window.innerWidth;
         panel.style.transition = 'none';
-        panel.style.transform = `translate3d(0, ${progress * 100}%, 0)`;
+        panel.style.transform = `translate3d(${progress * 100}%, 0, 0)`;
     };
 
     const onTouchend = (event: TouchEvent) => {
@@ -59,12 +61,7 @@ export default function useSwipeToClose({
         const element = panel;
         panel = null;
         if (isTap) {
-            // preventDefault also cancelled the tap
-            const target = (event.target as HTMLElement).closest<HTMLElement>(
-                'button, input, textarea',
-            );
-            target?.focus();
-            target?.click();
+            replayTap(event);
             return;
         }
         const distance = touch.clientX - start.x;

@@ -47,7 +47,7 @@
                     class="rounded-full"
                     icon="i-material-symbols-light-add-rounded"
                     :aria-label="$t('ACTION_CREATE_GEAR')"
-                    @click="openCreate()"
+                    @click="onCreateGear()"
                 />
             </template>
         </UserPageMobileHeader>
@@ -110,7 +110,7 @@
                         ? $t('ACTION_CREATE_GEAR')
                         : $t('ACTION_CREATE')
                 "
-                @click="openCreate()"
+                @click="onCreateGear()"
             />
         </GearLibraryToolbar>
         <GearLibrarySections
@@ -120,10 +120,12 @@
             :is-mobile-search-active="isMobileSearchActive"
             :usage-counts="usageCounts"
             sticky-toolbar
-            @gear-edit="onEditGear"
+            :active-gear-id="gearId"
+            @gear-click="toggleGear"
+            @gear-edit="openGear($event, { edit: true })"
             @gear-archive="onArchiveGear"
             @gear-delete="confirmDeleteGear"
-            @create="openCreate({ category: $event })"
+            @create="onCreateGear({ category: $event })"
         >
             <template #before-categories>
                 <TapePanel
@@ -154,7 +156,7 @@
                 icon="i-material-symbols-light-add-rounded"
                 class="rounded-lg"
                 :label="$t('ACTION_CREATE_GEAR')"
-                @click="openCreate()"
+                @click="onCreateGear()"
             />
             <ImportGearsButton
                 @import-csv="isImportDialogOpen = true"
@@ -166,8 +168,7 @@
         :is-open="isImportDialogOpen"
         @close="isImportDialogOpen = false"
     />
-    <GearPanel />
-    <GearEditorDialog />
+    <GearPanel ref="gearPanel" docked />
     <GearArchiveDialog />
 </template>
 
@@ -183,9 +184,10 @@ const { isLargeScreen } = useDeviceMeta();
 const i18n = useI18n();
 
 // for GearPanel
-const { openCreate } = useGearPanel();
-// for GearEditor
-const { onEditGear } = useEditGear();
+const { gearId, openCreate, openGear, toggleGear } = useGearPanel();
+const gearPanel = useTemplateRef('gearPanel');
+const onCreateGear = (options?: Parameters<typeof openCreate>[0]) =>
+    gearPanel.value?.closeThen(() => openCreate(options));
 // for GearArchive
 const { onArchiveGear } = useArchiveGear();
 // for delete gear

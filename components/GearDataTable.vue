@@ -1,18 +1,36 @@
 <template>
-    <table class="w-full border-collapse">
+    <table class="isolate w-full border-collapse">
         <tbody>
             <tr
                 v-for="data in sortedGears"
                 :key="data.id"
-                class="border-b border-surface-border last:border-b-0"
+                :class="[
+                    'border-b border-surface-border last:border-b-0',
+                    // the background goes past the row, which stays lined up
+                    {
+                        'group relative cursor-pointer scroll-mt-50 scroll-mb-8 outline-none focus-visible:before:bg-eg-brown-200/45 dark:focus-visible:before:bg-surface-hover before:absolute before:-z-1 before:inset-y-0 before:-inset-x-2 lg:before:-inset-x-3 before:rounded-lg before:transition-colors hover:before:bg-eg-brown-200/45 active:before:bg-eg-brown-200/80 dark:hover:before:bg-surface-hover dark:active:before:bg-surface-subtle':
+                            editable,
+                    },
+                ]"
+                :tabindex="editable ? 0 : undefined"
+                :data-gear-id="editable ? data.id : undefined"
+                :aria-current="
+                    editable && data.id === activeGearId ? 'true' : undefined
+                "
+                @click="editable && emit('gear-click', data)"
+                @keydown.enter.self="editable && emit('gear-click', data)"
             >
                 <!-- photo -->
                 <td :class="['py-3 pl-0 pr-2 w-12', rowAlignClass]">
                     <GearPhoto
                         :gear="data"
                         :readonly="!editable"
+                        :class="
+                            data.id === activeGearId &&
+                            'border-primary! ring-3 ring-primary/12'
+                        "
                         :size="isLargeScreen ? 'sm' : 'xs'"
-                        clickable
+                        :clickable="!editable"
                     />
                 </td>
 
@@ -78,16 +96,13 @@
                 <!-- actions -->
                 <td
                     v-if="hasMenu"
-                    class="py-3 w-8 sm:w-12 text-right px-0 lg:pl-2 align-top sm:align-middle"
+                    class="py-3 w-8 sm:w-12 text-right px-0 lg:pl-2 align-top sm:align-middle cursor-default"
+                    @click.stop
                 >
                     <GearActionsMenuButton
                         :actions="actions ?? []"
                         :gear="data"
-                        :has-quantity="hasQuantity"
                         @gear-edit="(gear) => emit('gear-edit', gear)"
-                        @gear-edit-quantity="
-                            (gear) => emit('gear-edit-quantity', gear)
-                        "
                         @gear-add-to-gears="
                             (gear) => emit('gear-add-to-gears', gear)
                         "
@@ -113,6 +128,8 @@ const props = defineProps<{
     hasQuantity?: boolean;
     actions?: GearAction[];
     editable?: boolean;
+    /** The gear that is open in the panel */
+    activeGearId?: string;
 }>();
 
 // Rows with a menu button are too narrow on phones for a weight column.
@@ -134,8 +151,9 @@ const sortedGears = computed(() => {
 });
 
 const emit = defineEmits<{
+    /** Only when `editable`: elsewhere a photo opens the gear card */
+    'gear-click': [gear: Gear];
     'gear-edit': [gear: Gear];
-    'gear-edit-quantity': [gear: GearWithQuantity];
     'gear-add-to-gears': [gear: Gear];
     'gear-archive': [gear: Gear];
     'gear-delete': [gear: Gear];

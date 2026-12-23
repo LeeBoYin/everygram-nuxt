@@ -6,11 +6,17 @@ export default function useUnsavedGuard({
     isActive,
     isDirty,
     onDiscard,
+    beforeCheck,
+    isUnloadUnsafe = isDirty,
 }: {
     /** Whether the form is open: leaves the focus of the page alone if not */
     isActive: () => boolean;
     isDirty: () => boolean;
     onDiscard?: () => unknown;
+    /** Can still save something, before `isDirty` is asked */
+    beforeCheck?: () => Promise<unknown>;
+    /** For closing the tab, when it differs from `isDirty` */
+    isUnloadUnsafe?: () => boolean;
 }) {
     const router = useRouter();
     const { t } = useI18n();
@@ -18,9 +24,10 @@ export default function useUnsavedGuard({
     let isLeaving = false;
 
     /** Runs `leave` now, or after the user agrees to discard the content. */
-    const confirmLeave = (leave: () => unknown) => {
+    const confirmLeave = async (leave: () => unknown) => {
         // number fields only commit what was typed on blur
         (document.activeElement as HTMLElement | null)?.blur?.();
+        if (beforeCheck) await beforeCheck();
         if (!isDirty()) {
             leave();
             return;
@@ -45,9 +52,10 @@ export default function useUnsavedGuard({
         });
     };
 
-    const removeGuard = router.beforeEach((to, from) => {
+    const removeGuard = router.beforeEach(async (to, from) => {
         if (isLeaving || !isActive()) return;
         (document.activeElement as HTMLElement | null)?.blur?.();
+        if (beforeCheck) await beforeCheck();
         if (!isDirty()) return;
         confirmLeave(() =>
             // the same page: only the panel in the query changes
@@ -64,7 +72,7 @@ export default function useUnsavedGuard({
             : router.replace(fullPath);
 
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
-        if (isDirty()) event.preventDefault();
+        if (isUnloadUnsafe()) event.preventDefault();
     };
     onMounted(() => window.addEventListener('beforeunload', onBeforeUnload));
     onBeforeUnmount(() => {

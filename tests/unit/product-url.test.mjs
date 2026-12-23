@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { normalizeProductUrl } from '../../utils/product-url.ts';
+import {
+    normalizeProductUrl,
+    shortenProductUrl,
+} from '../../utils/product-url.ts';
 
 test('product links are completed, and unsafe or invalid ones are rejected', () => {
     for (const [input, expected] of [
@@ -19,5 +22,16 @@ test('product links are completed, and unsafe or invalid ones are rejected', () 
         [undefined, undefined],
     ]) {
         assert.equal(normalizeProductUrl(input), expected, String(input));
+    }
+});
+
+test('product links are shortened to their domain', () => {
+    for (const [href, expected] of [
+        ['https://www.example.com/shop/tents?id=1', 'example.com/...'],
+        ['https://shop.example.com/', 'shop.example.com'],
+        ['https://example.com/?id=1', 'example.com/...'],
+        ['http://example.com:8080/a', 'example.com:8080/...'],
+    ]) {
+        assert.equal(shortenProductUrl(href), expected);
     }
 });

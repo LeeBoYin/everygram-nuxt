@@ -1111,7 +1111,6 @@
                                     v-for="gear in sampleGears"
                                     :key="gear.id"
                                     :gear="gear"
-                                    :photo-clickable="false"
                                 >
                                     <template #actions>
                                         <UButton
@@ -1549,7 +1548,7 @@
                             狀態、載入與分頁（Feedback & Loading）
                         </h2>
                         <p class="text-sm text-color-light">
-                            操作回饋（Toast）、骨架載入態（Skeleton）與分頁控制（Pagination）。
+                            操作回饋（Toast、狀態膠囊）、骨架載入態（Skeleton）與分頁控制（Pagination）。
                         </p>
                     </div>
 
@@ -1580,6 +1579,42 @@
                                     label="觸發錯誤通知"
                                     @click="showErrorToast"
                                 />
+                            </div>
+                        </div>
+
+                        <!-- Status chip -->
+                        <div
+                            class="pt-5 border-t border-surface-border flex flex-col gap-3"
+                        >
+                            <div
+                                class="text-xs font-semibold uppercase tracking-wider text-color-lighter"
+                            >
+                                Status Chip 狀態膠囊（新增、儲存成功；約 2
+                                秒自動收起，有「還原」時約 6 秒，不擋操作）
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <UButton
+                                    color="neutral"
+                                    variant="outline"
+                                    size="lg"
+                                    icon="i-material-symbols-light-check-rounded"
+                                    label="顯示狀態膠囊"
+                                    @click="showStatus('已儲存')"
+                                />
+                                <UButton
+                                    color="neutral"
+                                    variant="outline"
+                                    size="lg"
+                                    label="可以還原"
+                                    @click="
+                                        showStatus('已儲存', {
+                                            undo: () => showStatus('已還原'),
+                                        })
+                                    "
+                                />
+                                <span class="text-sm text-color-light">
+                                    錯誤或需要閱讀的內容請用 Toast。
+                                </span>
                             </div>
                         </div>
 
@@ -1780,6 +1815,7 @@ useHead({
 });
 
 const { successToast, errorToast } = useAppToast();
+const { showStatus } = useStatusChip();
 
 const demoSearch = ref('');
 const demoQuickAdd = ref('');

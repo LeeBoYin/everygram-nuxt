@@ -1,6 +1,5 @@
 // global state for archiving gear
 const isOpenArchiveGearDialog = ref<boolean>(false);
-const isEditingArchivedGear = ref<boolean>(false);
 const archivingGear = ref<Gear | null>(null);
 
 export default function () {
@@ -44,26 +43,17 @@ export default function () {
 
     return {
         isOpenArchiveGearDialog,
-        isEditingArchivedGear,
         archivingGear,
         onArchiveGear: (gear: Gear) => {
             archivingGear.value = gear;
             isOpenArchiveGearDialog.value = true;
-            isEditingArchivedGear.value = false;
-        },
-        onEditArchivedGear: (gear: Gear) => {
-            archivingGear.value = gear;
-            isOpenArchiveGearDialog.value = true;
-            isEditingArchivedGear.value = true;
         },
         onCompleteArchiveGear: () => {
             isOpenArchiveGearDialog.value = false;
-            isEditingArchivedGear.value = false;
             archivingGear.value = null;
         },
         onCancelArchiveGear: () => {
             isOpenArchiveGearDialog.value = false;
-            isEditingArchivedGear.value = false;
             archivingGear.value = null;
         },
         archiveGear,
