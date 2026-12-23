@@ -3,9 +3,12 @@
  * back, and closing or reloading the tab (the browser's own prompt).
  */
 export default function useUnsavedGuard({
+    isActive,
     isDirty,
     onDiscard,
 }: {
+    /** Whether the form is open: leaves the focus of the page alone if not */
+    isActive: () => boolean;
     isDirty: () => boolean;
     onDiscard?: () => unknown;
 }) {
@@ -43,7 +46,7 @@ export default function useUnsavedGuard({
     };
 
     const removeGuard = router.beforeEach((to, from) => {
-        if (isLeaving) return;
+        if (isLeaving || !isActive()) return;
         (document.activeElement as HTMLElement | null)?.blur?.();
         if (!isDirty()) return;
         confirmLeave(() =>

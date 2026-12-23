@@ -4,12 +4,13 @@
     in the parent, as the content is mounted again when the layout switches.
 -->
 <template>
+    <!-- overlay: invisible, but it keeps the page behind from scrolling -->
     <USlideover
         :open="open"
         :title="title"
         :side="isLargeScreen ? 'right' : 'bottom'"
         :modal="!isLargeScreen"
-        :overlay="false"
+        :overlay="!isLargeScreen"
         :content="{
             onOpenAutoFocus,
             onInteractOutside: (event: Event) => event.preventDefault(),
@@ -32,10 +33,11 @@
                     'flex flex-col w-full min-h-0',
                     isLargeScreen ? 'h-full' : 'form-panel__viewport',
                 ]"
+                v-on="isLargeScreen ? {} : swipeListeners"
             >
                 <header
                     v-if="isLargeScreen"
-                    class="shrink-0 px-6 pt-4 pb-3 min-w-0"
+                    :class="['px-6 pt-4 pb-3 min-w-0', headerClass]"
                 >
                     <div class="flex items-center justify-between gap-3">
                         <h2
@@ -56,7 +58,7 @@
                     </div>
                     <slot name="status" />
                 </header>
-                <header v-else class="shrink-0">
+                <header v-else :class="headerClass">
                     <div
                         class="form-panel__mobile-bar grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4"
                     >
@@ -77,10 +79,21 @@
                 </header>
 
                 <div
-                    class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-3 pb-6 lg:px-6 lg:pt-1"
+                    ref="bodyRef"
+                    class="form-panel__body flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-3 pb-6 lg:px-6 lg:pt-1"
+                    @scroll.passive="onBodyScroll"
+                    @focusin="revealFocusedField"
+                    @click="revealFocusedField"
                 >
                     <slot />
                 </div>
+
+                <!-- replaces the footer while a field shows its options -->
+                <div
+                    v-if="!isLargeScreen"
+                    ref="sheetRef"
+                    class="form-panel__sheet shrink-0"
+                />
 
                 <footer
                     v-if="isLargeScreen"
@@ -120,12 +133,83 @@ const emit = defineEmits<{
 const { isLargeScreen } = useDeviceMeta();
 const { isKeyboardOpen } = useKeyboardViewport();
 
-const onOpenAutoFocus = (event: Event) => {
+const sheetRef = ref<HTMLElement | null>(null);
+provide('fieldSheetTarget', sheetRef);
+
+// iOS scrolls to the focused field before the keyboard makes the form smaller,
+// and doesn't know about the footer: scroll to it again whenever that changes.
+const bodyRef = ref<HTMLElement | null>(null);
+const FIELD_MARGIN = 12;
+const isScrolled = ref(false);
+// the line under the title only shows when fields have scrolled below it
+const headerClass = computed(() => [
+    'shrink-0 border-b transition-colors',
+    isScrolled.value ? 'border-surface-border' : 'border-transparent',
+]);
+const onBodyScroll = () => {
+    isScrolled.value = (bodyRef.value?.scrollTop ?? 0) > 0;
+};
+const revealFocusedField = async () => {
+    if (isLargeScreen.value) return;
+    await nextTick();
+    const body = bodyRef.value;
+    const field = document.activeElement?.closest('[data-field]');
+    if (!body || !field || !body.contains(field)) return;
+    const bodyRect = body.getBoundingClientRect();
+    const fieldRect = field.getBoundingClientRect();
+    const above = fieldRect.top - FIELD_MARGIN - bodyRect.top;
+    const below = fieldRect.bottom + FIELD_MARGIN - bodyRect.bottom;
+    // the top of the field wins when it doesn't fit
+    const top = above < 0 ? above : Math.min(above, Math.max(0, below));
+    if (top) body.scrollBy({ top, behavior: 'smooth' });
+};
+watch(bodyRef, (body, _, onCleanup) => {
+    onBodyScroll();
+    if (!body) return;
+    const observer = new ResizeObserver(revealFocusedField);
+    observer.observe(body);
+    onCleanup(() => observer.disconnect());
+});
+
+const onOpenAutoFocus = async (event: Event) => {
     event.preventDefault();
+    if (!isLargeScreen.value) {
+        // iOS scrolls to the focused field: wait until the page has slid in
+        const animations = (event.target as HTMLElement).getAnimations();
+        await Promise.allSettled(animations.map(({ finished }) => finished));
+        if (!props.open) return;
+    }
     emit('ready');
 };
 
-// iPhone already animates the swipe back, don't slide the page out again
+const swipeListeners = useSwipeToClose({
+    panelSelector: '.form-panel',
+    isOpen: () => props.open,
+    onClose: () => emit('close'),
+});
+
+// iOS also scrolls the page behind to make room for the keyboard
+let pageScrollY = 0;
+const restorePageScroll = async () => {
+    // moving the page before the keyboard is gone misplaces its fixed elements
+    const viewport = window.visualViewport;
+    for (let i = 0; i < 20 && viewport; i++) {
+        if (window.innerHeight - viewport.height < 120) break;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    if (!props.open) window.scrollTo(0, pageScrollY);
+};
+watch(
+    () => props.open,
+    (open) => {
+        if (isLargeScreen.value || !import.meta.client) return;
+        if (open) pageScrollY = window.scrollY;
+        else restorePageScroll();
+    },
+    { immediate: true },
+);
+
+// the browser already animated going back, don't slide the page out again
 const isClosedBySystem = ref(false);
 const onPopState = (event: PopStateEvent) => {
     isClosedBySystem.value = Boolean(
@@ -159,7 +243,7 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState));
 .form-panel {
     // same speed as the page transitions in eg-custom.scss
     &--mobile[data-state='open'] {
-        animation: form-panel-up 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+        animation: form-panel-up 380ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
     }
 
     &--mobile[data-state='closed'] {
@@ -177,6 +261,10 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState));
         right: 0;
         top: var(--visual-viewport-offset-top, 0);
         height: var(--visual-viewport-height, 100dvh);
+    }
+
+    &__sheet:has(> *) + footer {
+        display: none;
     }
 
     &__mobile-bar {

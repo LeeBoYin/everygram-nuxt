@@ -225,6 +225,7 @@ watch(
 );
 
 const { confirmLeave } = useUnsavedGuard({
+    isActive: () => isOpen.value,
     isDirty: () =>
         isOpen.value &&
         (isSaving.value || form.isDirty.value || hasUnfinished.value),
