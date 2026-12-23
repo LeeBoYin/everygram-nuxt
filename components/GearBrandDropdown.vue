@@ -30,62 +30,72 @@
         </UInput>
 
         <!-- Dropdown menu panel (matches Design System DropdownMenu) -->
-        <div
+        <component
+            :is="sheet ? FieldSheet : 'div'"
             v-if="isOpen && suggestions.length > 0"
-            ref="listRef"
-            role="listbox"
-            class="absolute left-0 right-0 z-50 mt-1.5 max-h-64 overflow-y-auto bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border p-1.5 flex flex-col gap-0.5"
         >
-            <template
-                v-for="(option, index) in suggestions"
-                :key="option.value ?? `header-${index}`"
+            <div
+                ref="listRef"
+                role="listbox"
+                :class="[
+                    'overflow-y-auto flex flex-col gap-0.5',
+                    sheet
+                        ? 'min-h-0 overscroll-contain'
+                        : 'absolute left-0 right-0 z-50 mt-1.5 max-h-64 bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border p-1.5',
+                ]"
             >
-                <!-- Section label (e.g. Custom Brand) -->
-                <div
-                    v-if="option.disabled"
-                    class="px-3 pt-2 pb-1 text-xs font-semibold text-color-lighter select-none"
+                <template
+                    v-for="(option, index) in suggestions"
+                    :key="option.value ?? `header-${index}`"
                 >
-                    {{ option.label }}
-                </div>
-                <!-- Selectable option -->
-                <button
-                    v-else
-                    type="button"
-                    role="option"
-                    :aria-selected="value === option.value"
-                    :data-brand-index="index"
-                    :class="[
-                        'flex items-center justify-between gap-2 w-full px-3 py-2.5 rounded-lg text-left text-base transition-colors cursor-pointer',
-                        highlightedIndex === index
-                            ? 'bg-eg-brown-200/55 dark:bg-surface-hover text-color'
-                            : value === option.value
-                              ? 'bg-eg-brown-100 dark:bg-surface-subtle text-color font-medium'
-                              : 'text-color hover:bg-eg-brown-200/55 dark:hover:bg-surface-hover',
-                    ]"
-                    @mousedown.prevent="selectOption(option)"
-                    @mouseenter="highlightedIndex = index"
-                >
-                    <span class="truncate">{{ option.label }}</span>
-                    <span class="flex items-center gap-2 shrink-0">
-                        <span
-                            v-if="option.isCustom"
-                            class="text-xs text-color-lighter"
-                        >
-                            {{ $t('LABEL_CUSTOM_BRAND') }}
+                    <!-- Section label (e.g. Custom Brand) -->
+                    <div
+                        v-if="option.disabled"
+                        class="px-3 pt-2 pb-1 text-xs font-semibold text-color-lighter select-none"
+                    >
+                        {{ option.label }}
+                    </div>
+                    <!-- Selectable option -->
+                    <button
+                        v-else
+                        type="button"
+                        role="option"
+                        :aria-selected="value === option.value"
+                        :data-brand-index="index"
+                        :class="[
+                            'flex items-center justify-between gap-2 w-full px-3 py-2.5 rounded-lg text-left text-base transition-colors cursor-pointer',
+                            highlightedIndex === index
+                                ? 'bg-eg-brown-200/55 dark:bg-surface-hover text-color'
+                                : value === option.value
+                                  ? 'bg-eg-brown-100 dark:bg-surface-subtle text-color font-medium'
+                                  : 'text-color hover:bg-eg-brown-200/55 dark:hover:bg-surface-hover',
+                        ]"
+                        @mousedown.prevent="selectOption(option)"
+                        @mouseenter="highlightedIndex = index"
+                    >
+                        <span class="truncate">{{ option.label }}</span>
+                        <span class="flex items-center gap-2 shrink-0">
+                            <span
+                                v-if="option.isCustom"
+                                class="text-xs text-color-lighter"
+                            >
+                                {{ $t('LABEL_CUSTOM_BRAND') }}
+                            </span>
+                            <UIcon
+                                v-if="value === option.value"
+                                name="i-material-symbols-light-check-rounded"
+                                class="size-6 text-eg-brown-600 dark:text-[#c4b299]"
+                            />
                         </span>
-                        <UIcon
-                            v-if="value === option.value"
-                            name="i-material-symbols-light-check-rounded"
-                            class="size-6 text-eg-brown-600 dark:text-[#c4b299]"
-                        />
-                    </span>
-                </button>
-            </template>
-        </div>
+                    </button>
+                </template>
+            </div>
+        </component>
     </div>
 </template>
 
 <script setup lang="ts">
+import FieldSheet from '~/components/FieldSheet.vue';
 import { uniq as _uniq } from 'lodash-es';
 
 type BrandOption = {
@@ -98,6 +108,10 @@ type BrandOption = {
 };
 
 const value = defineModel<string | undefined>({ required: true });
+const props = defineProps<{
+    /** Shows the list in the sheet of a mobile `FormPanel` */
+    sheet?: boolean;
+}>();
 const userGearsStore = useUserGearsStore();
 const { gears } = storeToRefs(userGearsStore);
 const i18n = useI18n();
@@ -105,7 +119,7 @@ const i18n = useI18n();
 const containerRef = ref<HTMLElement | null>(null);
 const inputRef = ref<{ inputRef?: HTMLInputElement } | null>(null);
 const listRef = ref<HTMLElement | null>(null);
-const isOpen = ref(false);
+const { isOpen, open, closeOnBlur } = useFieldList(() => props.sheet);
 const isFiltering = ref(false);
 const highlightedIndex = ref(-1);
 
@@ -293,7 +307,7 @@ const toggleOpen = () => {
 
 const onFocus = () => {
     isFiltering.value = false;
-    isOpen.value = true;
+    open();
 };
 
 const onInput = () => {
@@ -306,8 +320,8 @@ const onInput = () => {
         : undefined;
 };
 
-const onBlur = () => {
-    isOpen.value = false;
+const onBlur = (event: FocusEvent) => {
+    closeOnBlur(event);
     isFiltering.value = false;
     highlightedIndex.value = -1;
     commitTextValue(inputText.value);

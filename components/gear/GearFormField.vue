@@ -6,6 +6,11 @@
         :required="field === 'name'"
         :data-field="field"
     >
+        <FieldStop
+            v-if="previous && hasStops"
+            :index="stopIndex"
+            @focus="$emit('step', previous)"
+        />
         <UInput
             v-if="field === 'name'"
             v-model="state.name"
@@ -37,7 +42,12 @@
             <WeightUnitAddon />
         </UFieldGroup>
 
-        <!-- "+ New category" goes into its #content-bottom slot later (2c) -->
+        <!-- "+ New category" goes to the bottom of both lists later (2c) -->
+        <GearCategoryInput
+            v-else-if="field === 'category' && !isLargeScreen"
+            v-model="state.category"
+            :options="categoryOptions"
+        />
         <USelect
             v-else-if="field === 'category'"
             v-model="state.category"
@@ -64,6 +74,7 @@
         <GearBrandDropdown
             v-else-if="field === 'brand'"
             v-model="state.brand"
+            :sheet="!isLargeScreen"
             class="w-full"
         />
 
@@ -116,6 +127,7 @@
         <DatePickerInput
             v-else-if="field === 'acquiredDate'"
             v-model="state.acquiredDate"
+            :native="!isLargeScreen"
             class="w-full"
             :placeholder="constants.DATE_PLACEHOLDER"
         />
@@ -123,6 +135,7 @@
         <SuggestInput
             v-else-if="field === 'purchasedFrom'"
             v-model="state.purchasedFrom"
+            :sheet="!isLargeScreen"
             :suggestions="purchasedFromOptions"
             :maxlength="constants.LIMIT.maxPurchasedFromLength"
             @keypress.enter="$emit('enter')"
@@ -151,6 +164,11 @@
             autoresize
             class="w-full"
         />
+        <FieldStop
+            v-if="next && hasStops"
+            :index="stopIndex + 1"
+            @focus="$emit('step', next)"
+        />
     </FormField>
 </template>
 
@@ -167,9 +185,17 @@ const props = defineProps<{
     form: GearForm;
     /** Limits the categories to choose from */
     categories?: GearCategory[];
+    /** All fields in the order of the previous / next buttons on a phone */
+    order?: GearFormField[];
+    /** Reached with these buttons instead of tapping it */
+    isStepped?: boolean;
 }>();
 
-defineEmits<{ enter: [] }>();
+const emit = defineEmits<{
+    enter: [];
+    /** Go to another field, asked for with the buttons above the keyboard */
+    step: [field: GearFormField];
+}>();
 
 const { isLargeScreen } = useDeviceMeta();
 const { getCategoryOptions } = useGearCategoryOptions();
@@ -184,6 +210,21 @@ const categoryOptions = computed(() => getCategoryOptions(props.categories));
 const currencyOptions = constants.CURRENCY_CODES.map(
     (code) => constants.CURRENCIES[code],
 );
+
+const position = computed(() => props.order?.indexOf(props.field) ?? -1);
+const previous = computed(() => props.order?.[position.value - 1]);
+const next = computed(() =>
+    position.value < 0 ? undefined : props.order?.[position.value + 1],
+);
+const hasStops = isIOS();
+provideFieldSteps({
+    hasPrevious: computed(() => !!previous.value),
+    hasNext: computed(() => !!next.value),
+    goPrevious: () => previous.value && emit('step', previous.value),
+    goNext: () => next.value && emit('step', next.value),
+    onPicked: () => props.isStepped && next.value && emit('step', next.value),
+});
+const stopIndex = computed(() => position.value * 2);
 
 // most used first
 const purchasedFromOptions = computed(() =>

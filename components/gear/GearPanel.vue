@@ -31,8 +31,11 @@
             />
         </template>
         <template #mobile-right>
+            <!-- the text lines up with the fields -->
             <UButton
                 color="secondary"
+                variant="ghost"
+                class="-mr-4 font-semibold"
                 :label="$t('ACTION_SAVE')"
                 :loading="savingMode === 'close'"
                 :disabled="isSaving"
@@ -43,7 +46,6 @@
         <template #mobile-bottom>
             <UButton
                 color="secondary"
-                variant="outline"
                 size="lg"
                 block
                 :label="$t('ACTION_SAVE_AND_CREATE_NEXT')"
@@ -59,6 +61,7 @@
             ref="formRef"
             :class="{ 'pointer-events-none': isSaving }"
             :aria-busy="isSaving"
+            @focusin="steppedField = undefined"
             @beforeinput.capture="isSaving && $event.preventDefault()"
         >
             <GearFormField
@@ -67,6 +70,9 @@
                 :field="field"
                 :form="form"
                 :categories="categories"
+                :order="stepOrder"
+                :is-stepped="steppedField === field"
+                @step="stepTo"
                 @enter="onEnter(field)"
             />
             <UCheckbox
@@ -80,7 +86,7 @@
             >
                 <button
                     type="button"
-                    class="flex items-center justify-between gap-3 w-full px-4 py-3 rounded-xl text-left"
+                    class="flex items-start justify-between gap-3 w-full px-4 py-3 rounded-xl text-left"
                     :aria-expanded="isMoreOpen"
                     @click="isMoreOpen = !isMoreOpen"
                 >
@@ -90,9 +96,26 @@
                         </span>
                         <span
                             v-if="!isMoreOpen"
-                            class="block text-sm text-color-light text-balance"
+                            class="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5 text-sm"
                         >
-                            {{ moreFieldsHint }}
+                            <span
+                                v-for="field in MORE_FIELDS"
+                                :key="field"
+                                :data-filled="form.isFilled(field)"
+                                :class="[
+                                    'inline-flex items-center gap-0.5',
+                                    form.isFilled(field)
+                                        ? 'text-color font-medium'
+                                        : 'text-color-lighter',
+                                ]"
+                            >
+                                {{ $t(GEAR_FIELD_LABELS[field]) }}
+                                <UIcon
+                                    v-if="form.isFilled(field)"
+                                    name="i-material-symbols-light-check-rounded"
+                                    class="size-4.5 shrink-0 text-color-light"
+                                />
+                            </span>
                         </span>
                     </span>
                     <UIcon
@@ -109,6 +132,9 @@
                         :key="field"
                         :field="field"
                         :form="form"
+                        :order="stepOrder"
+                        :is-stepped="steppedField === field"
+                        @step="stepTo"
                         @enter="onEnter(field)"
                     />
                 </div>
@@ -125,7 +151,7 @@
                 @click="requestClose"
             />
             <UButton
-                color="secondary"
+                color="neutral"
                 variant="outline"
                 :label="$t('ACTION_SAVE_AND_CREATE_NEXT')"
                 :loading="savingMode === 'next'"
@@ -162,7 +188,7 @@ const MAIN_FIELDS: GearFormField[] = [
     'photo',
     'description',
 ];
-const MORE_FIELDS: GearFormField[] = [
+const MORE_FIELDS: Exclude<GearFormField, 'photo'>[] = [
     'price',
     'acquiredDate',
     'purchasedFrom',
@@ -186,9 +212,6 @@ const hasSaveError = ref(false);
 const savedCount = ref(0);
 const lastSavedName = ref('');
 
-const moreFieldsHint = computed(() =>
-    MORE_FIELDS.map((field) => t(GEAR_FIELD_LABELS[field])).join(' · '),
-);
 const cancelLabel = computed(() =>
     t(savedCount.value ? 'ACTION_CLOSE' : 'ACTION_CANCEL'),
 );
@@ -198,10 +221,25 @@ const categories = computed(() =>
         : undefined,
 );
 
+// the photo has no text field, so the keyboard can't stay open for it
+const stepOrder = computed(() =>
+    isLargeScreen.value
+        ? undefined
+        : [...MAIN_FIELDS, ...(isMoreOpen.value ? MORE_FIELDS : [])].filter(
+              (field) => field !== 'photo',
+          ),
+);
 const focusField = (field: GearFormField) =>
     formRef.value
-        ?.querySelector<HTMLInputElement>(`[data-field="${field}"] input`)
+        ?.querySelector<HTMLElement>(
+            `[data-field="${field}"] :is(input, textarea):not(.field-stop)`,
+        )
         ?.focus();
+const steppedField = ref<GearFormField>();
+const stepTo = (field: GearFormField) => {
+    focusField(field); // resets it first
+    steppedField.value = field;
+};
 const focusName = () => focusField('name');
 
 // start over whenever the panel opens, or is opened again for another category
@@ -225,6 +263,7 @@ watch(
 );
 
 const { confirmLeave } = useUnsavedGuard({
+    isActive: () => isOpen.value,
     isDirty: () =>
         isOpen.value &&
         (isSaving.value || form.isDirty.value || hasUnfinished.value),

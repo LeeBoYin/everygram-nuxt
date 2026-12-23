@@ -12,6 +12,7 @@ export default function useGearPanel() {
     const route = useRoute();
     const router = useRouter();
     const { isGearCategory } = useGearCategoryOptions();
+    const { isLargeScreen, isTouchDevice } = useDeviceMeta();
 
     const isCreating = computed(() => route.query.gear === CREATE_VALUE);
     const isOpen = computed(() => isCreating.value);
@@ -31,6 +32,7 @@ export default function useGearPanel() {
         category?: GearCategory;
         section?: TripGearType;
     }) => {
+        if (!isLargeScreen.value && isTouchDevice.value) keepKeyboardOpen();
         const { path, query } = getPageLocation();
         const location = {
             path,
