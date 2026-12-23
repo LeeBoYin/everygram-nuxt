@@ -1,8 +1,5 @@
 <template>
-    <UApp
-        :toaster="{ position: 'top-center' }"
-        :tooltip="{ delayDuration: 0 }"
-    >
+    <UApp :toaster="{ position: 'top-center' }" :tooltip="{ delayDuration: 0 }">
         <div
             :class="{
                 'eg-push-enter': navTransition === 'push',
@@ -14,6 +11,7 @@
             </NuxtLayout>
         </div>
         <OfflineBanner />
+        <AppStatusChip />
         <AppConfirmDialog />
         <GearCardDialog />
     </UApp>
