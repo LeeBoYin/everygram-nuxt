@@ -1,4 +1,5 @@
 import useVuelidate from '@vuelidate/core';
+import { pick as _pick } from 'lodash-es';
 
 export type GearFormField =
     | 'name'
@@ -11,7 +12,9 @@ export type GearFormField =
     | 'acquiredDate'
     | 'purchasedFrom'
     | 'productUrl'
-    | 'privateNote';
+    | 'privateNote'
+    | 'archiveReason'
+    | 'archiveNote';
 
 export const GEAR_FIELD_LABELS: Record<GearFormField, string> = {
     name: 'LABEL_NAME',
@@ -25,6 +28,8 @@ export const GEAR_FIELD_LABELS: Record<GearFormField, string> = {
     purchasedFrom: 'LABEL_PURCHASED_FROM',
     productUrl: 'LABEL_PRODUCT_URL',
     privateNote: 'LABEL_PRIVATE_NOTE',
+    archiveReason: 'LABEL_ARCHIVE_REASON',
+    archiveNote: 'LABEL_ARCHIVE_NOTE',
 };
 
 const getEmptyState = () => ({
@@ -39,16 +44,53 @@ const getEmptyState = () => ({
     purchasedFrom: '',
     productUrl: '',
     privateNote: '',
+    // only when editing an archived gear
+    isArchived: false,
+    archiveReason: undefined as GearArchiveReason | undefined,
+    archiveNote: '',
     addToGears: true,
 });
 
 export type GearFormState = ReturnType<typeof getEmptyState>;
+
+/** How the form looks when editing this gear */
+export const gearToFormValues = (gear: Gear): Partial<GearFormState> => ({
+    name: gear.name,
+    weight: gear.weight || undefined, // 0: not filled in
+    category: gear.category,
+    brand: gear.brand?.key ?? gear.brand?.custom,
+    description: gear.description ?? '',
+    price: gear.price,
+    ...(gear.currency && { currency: gear.currency }),
+    // without the time it would be read as UTC: another day in some time zones
+    acquiredDate: gear.acquiredDate
+        ? new Date(`${gear.acquiredDate}T00:00:00`)
+        : undefined,
+    purchasedFrom: gear.purchasedFrom ?? '',
+    productUrl: gear.productUrl ?? '',
+    privateNote: gear.privateNote ?? '',
+    isArchived: !!gear.isArchived,
+    archiveReason: gear.archiveReason,
+    archiveNote: gear.archiveNote ?? '',
+});
 
 /** State, validation and photo of a gear being filled in. Doesn't save it. */
 export default function useGearForm() {
     const { userMeta } = storeToRefs(useUserMetaStore());
     const state = reactive<GearFormState>(getEmptyState());
     const photoFile = shallowRef<Blob | null>(null);
+    // a chosen photo is compressed first, which can take a while on a phone
+    const isPreparingPhoto = ref(false);
+    const waitForPhoto = () =>
+        new Promise<void>((resolve) => {
+            if (!isPreparingPhoto.value) return resolve();
+            const stop = watch(isPreparingPhoto, () => {
+                stop();
+                resolve();
+            });
+        });
+    // the photo the gear already has
+    const isPhotoRemoved = ref(false);
     // changing it clears the file kept inside the photo field
     const photoFieldKey = ref(0);
 
@@ -75,6 +117,9 @@ export default function useGearForm() {
         privateNote: {
             maxLength: validators.maxLength(LIMIT.maxGearDescriptionLength),
         },
+        archiveNote: {
+            maxLength: validators.maxLength(LIMIT.maxGearArchiveNoteLength),
+        },
     };
     const vuelidate = useVuelidate(rules, toRefs(state), {
         $scope: false,
@@ -85,6 +130,31 @@ export default function useGearForm() {
             ? vuelidate.value[field as keyof typeof rules].$errors
             : [];
 
+    // One field on its own, with what belongs to it
+    const getFieldState = (field: Exclude<GearFormField, 'photo'>) =>
+        _pick(state, field === 'price' ? ['price', 'currency'] : [field]);
+    const resetField = (field: Exclude<GearFormField, 'photo'>, gear: Gear) => {
+        const values: GearFormState = {
+            ...getEmptyState(),
+            currency: userMeta.value?.currency || state.currency,
+            ...gearToFormValues(gear),
+        };
+        state.isArchived = values.isArchived;
+        Object.assign(
+            state,
+            _pick(values, field === 'price' ? ['price', 'currency'] : [field]),
+        );
+        if (field in rules) {
+            vuelidate.value[field as keyof typeof rules].$reset();
+        }
+    };
+    const validateField = (field: Exclude<GearFormField, 'photo'>) => {
+        if (!(field in rules)) return true;
+        const validation = vuelidate.value[field as keyof typeof rules];
+        validation.$touch();
+        return !validation.$invalid;
+    };
+
     const isFilled = (field: Exclude<GearFormField, 'photo'>) => {
         const value = state[field];
         return typeof value === 'string' ? !!value.trim() : value != null;
@@ -94,7 +164,11 @@ export default function useGearForm() {
     const savedState = ref('');
     const serialize = () => JSON.stringify(state);
     const isDirty = computed(
-        () => !!photoFile.value || serialize() !== savedState.value,
+        () =>
+            !!photoFile.value ||
+            isPreparingPhoto.value ||
+            isPhotoRemoved.value ||
+            serialize() !== savedState.value,
     );
 
     const reset = (values: Partial<GearFormState> = {}) => {
@@ -103,6 +177,8 @@ export default function useGearForm() {
             ...values,
         });
         photoFile.value = null;
+        isPreparingPhoto.value = false;
+        isPhotoRemoved.value = false;
         photoFieldKey.value++;
         savedState.value = serialize();
         vuelidate.value.$reset();
@@ -122,13 +198,25 @@ export default function useGearForm() {
     return {
         state,
         photoFile,
+        isPreparingPhoto,
+        waitForPhoto,
+        isPhotoRemoved,
         photoFieldKey,
         isDirty,
         isFilled,
         reset,
         getErrors,
+        getFieldState,
+        resetField,
+        validateField,
         validate: () => vuelidate.value.$validate(),
-        toGearData: () => dataUtils.formatFormStateToEditingGear(state),
+        toGearData: (): EditingGear => ({
+            ...dataUtils.formatFormStateToEditingGear(state),
+            ...(state.isArchived && {
+                archiveReason: state.archiveReason,
+                archiveNote: state.archiveNote.trim() || undefined,
+            }),
+        }),
     };
 }
 

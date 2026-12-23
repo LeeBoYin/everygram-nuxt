@@ -40,11 +40,13 @@
                 ></div>
             </template>
         </AppHeader>
-        <div class="page-container">
-            <OfflineEmptyState v-if="navigatedWhileOffline" />
-            <slot v-else />
+        <div class="page-body">
+            <div class="page-container">
+                <OfflineEmptyState v-if="navigatedWhileOffline" />
+                <slot v-else />
+            </div>
+            <AppFooter />
         </div>
-        <AppFooter />
         <!-- dialogs available in all sub pages -->
         <UserSettingsDialog />
     </div>

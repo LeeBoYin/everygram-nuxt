@@ -15,8 +15,8 @@ export default function useTripGearActions(
     const { successToast } = useAppToast();
     const { errorToast } = useErrorToast();
     const { confirmDeleteDialog } = useUiUtils();
-    const { onEditGear } = useEditGear();
-    const { openCreate } = useGearPanel();
+    const { openCreate, openGear } = useGearPanel();
+    const { addToGears } = useAddToGears();
     const { onEditQuantity, editingGearWithQuantity } = useEditQuantity();
 
     const isSelectingGears = ref(false);
@@ -82,30 +82,13 @@ export default function useTripGearActions(
         );
     };
 
-    const onAddGearToGears = async (gear: Gear) => {
-        if (!gear.isForOneTrip) {
-            return;
-        }
-        await userGearsStore.updateGear({
-            id: gear.id,
-            gearData: {
-                isForOneTrip: false,
-            },
-        });
-        successToast(
-            i18n.t('INFO_GEAR_ADDED_TO_GEARS', {
-                gearName: gear.name,
-            }),
-        );
-    };
-
     const onRemoveGear = async (gear: Gear, type: TripGearType) => {
         if (gear.isForOneTrip) {
             confirmDeleteDialog({
                 message: i18n.t('MESSAGE_CONFIRM_DELETE_GEAR_FROM_TRIP', {
                     gearName: gear.name,
                 }),
-                header: i18n.t('ACTION_REMOVE_FROM_TRIP'),
+                header: i18n.t('ACTION_DELETE_GEAR'),
                 toastSummary: i18n.t('FEEDBACK_GEAR_DELETED_FROM_TRIP'),
                 onAccept: async () => {
                     try {
@@ -151,6 +134,14 @@ export default function useTripGearActions(
         }
     };
 
+    const openQuantityEditor = (
+        gear: GearWithQuantity,
+        section: TripGearType,
+    ) => {
+        editingQuantityGearType.value = section;
+        onEditQuantity(gear);
+    };
+
     const gearActions = {
         select(section: TripGearType) {
             closeGearPanelThen(() => {
@@ -159,20 +150,19 @@ export default function useTripGearActions(
             });
         },
         create: (section: TripGearType) => openCreate({ section }),
-        edit: (gear: Gear) => closeGearPanelThen(() => onEditGear(gear)),
+        open: (gear: Gear) => openGear(gear),
+        edit: (gear: Gear) => openGear(gear, { edit: true }),
         editQuantity(gear: GearWithQuantity, section: TripGearType) {
-            closeGearPanelThen(() => {
-                editingQuantityGearType.value = section;
-                onEditQuantity(gear);
-            });
+            closeGearPanelThen(() => openQuantityEditor(gear, section));
         },
-        addToGears: onAddGearToGears,
+        addToGears,
         remove: onRemoveGear,
         move: onMoveGear,
     };
 
     return {
         gearActions,
+        openQuantityEditor,
         isSelectingGears,
         selectorProps,
         onCompleteSelectGears,

@@ -35,11 +35,7 @@
                     @keypress.enter="onSubmit"
                 />
             </FormField>
-            <HintInfo
-                v-if="!isEditingArchivedGear"
-                :description="$t('INFO_ARCHIVE_GEAR_HINT')"
-                size="xs"
-            />
+            <HintInfo :description="$t('INFO_ARCHIVE_GEAR_HINT')" size="xs" />
         </template>
         <template #footer>
             <div class="flex justify-end gap-2 w-full">
@@ -52,11 +48,7 @@
                 />
                 <UButton
                     color="secondary"
-                    :label="
-                        isEditingArchivedGear
-                            ? $t('ACTION_SAVE')
-                            : $t('ACTION_ARCHIVE')
-                    "
+                    :label="$t('ACTION_ARCHIVE')"
                     :loading="isSaving"
                     @click="onSubmit"
                 />
@@ -77,7 +69,6 @@ const emit = defineEmits<{
 
 const {
     isOpenArchiveGearDialog,
-    isEditingArchivedGear,
     archivingGear,
     onCancelArchiveGear,
     onCompleteArchiveGear,
@@ -111,15 +102,7 @@ const formRules = {
 };
 const vuelidate = useVuelidate(formRules, formState, { $autoDirty: true });
 
-const reasonOptions: { value: GearArchiveReason; label: string }[] = [
-    { value: 'unused', label: i18n.t('LABEL_ARCHIVE_REASON_UNUSED') },
-    { value: 'lost', label: i18n.t('LABEL_ARCHIVE_REASON_LOST') },
-    { value: 'broken', label: i18n.t('LABEL_ARCHIVE_REASON_BROKEN') },
-    { value: 'sold', label: i18n.t('LABEL_ARCHIVE_REASON_SOLD') },
-    { value: 'given', label: i18n.t('LABEL_ARCHIVE_REASON_GIVEN') },
-    { value: 'trashed', label: i18n.t('LABEL_ARCHIVE_REASON_TRASHED') },
-    { value: 'other', label: i18n.t('LABEL_ARCHIVE_REASON_OTHER') },
-];
+const { reasonOptions } = useArchiveReasonOptions();
 
 const isOpen = computed(
     () => isOpenArchiveGearDialog.value && !!archivingGear.value,

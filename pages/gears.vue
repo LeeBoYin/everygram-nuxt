@@ -120,7 +120,9 @@
             :is-mobile-search-active="isMobileSearchActive"
             :usage-counts="usageCounts"
             sticky-toolbar
-            @gear-edit="onEditGear"
+            :active-gear-id="gearId"
+            @gear-click="toggleGear"
+            @gear-edit="openGear($event, { edit: true })"
             @gear-archive="onArchiveGear"
             @gear-delete="confirmDeleteGear"
             @create="openCreate({ category: $event })"
@@ -166,8 +168,7 @@
         :is-open="isImportDialogOpen"
         @close="isImportDialogOpen = false"
     />
-    <GearPanel />
-    <GearEditorDialog />
+    <GearPanel docked />
     <GearArchiveDialog />
 </template>
 
@@ -183,9 +184,7 @@ const { isLargeScreen } = useDeviceMeta();
 const i18n = useI18n();
 
 // for GearPanel
-const { openCreate } = useGearPanel();
-// for GearEditor
-const { onEditGear } = useEditGear();
+const { gearId, openCreate, openGear, toggleGear } = useGearPanel();
 // for GearArchive
 const { onArchiveGear } = useArchiveGear();
 // for delete gear

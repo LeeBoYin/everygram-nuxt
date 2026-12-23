@@ -4,7 +4,9 @@
         :label="$t(GEAR_FIELD_LABELS[field])"
         :errors="errors"
         :required="field === 'name'"
+        :is-inline="isInline"
         :data-field="field"
+        :data-keeps-escape="isAutosaved ? '' : undefined"
     >
         <FieldStop
             v-if="previous && hasStops"
@@ -27,7 +29,7 @@
             <UInputNumber
                 v-model="state.weight"
                 class="w-full"
-                :ui="{ base: 'text-right' }"
+                :ui="{ base: isInline ? 'text-left px-3.5' : 'text-right' }"
                 :increment="false"
                 :decrement="false"
                 :format-options="{
@@ -55,7 +57,11 @@
             value-key="value"
             label-key="label"
             :placeholder="$t('ACTION_SELECT_A_CATEGORY')"
+            v-model:open="isListOpen"
+            :content="{ onCloseAutoFocus }"
             class="w-full"
+            @focusin="onFocus"
+            @update:open="onListToggle"
         >
             <template #default="{ modelValue }">
                 <CategoryLabel
@@ -66,7 +72,7 @@
                     {{ $t('ACTION_SELECT_A_CATEGORY') }}
                 </span>
             </template>
-            <template #item="{ item }">
+            <template #item-label="{ item }">
                 <CategoryLabel :category="item.value" />
             </template>
         </USelect>
@@ -76,6 +82,8 @@
             v-model="state.brand"
             :sheet="!isLargeScreen"
             class="w-full"
+            @pick="$emit('finish')"
+            @keypress.enter="isAutosaved && $emit('enter')"
         />
 
         <ImageUploadBox
@@ -89,6 +97,7 @@
                 height: constants.LIMIT.gearPhotoHeight,
                 resize: 'cover',
             }"
+            @compressing="form.isPreparingPhoto.value = $event"
             @file-compressed="form.photoFile.value = $event"
             @file-removed="form.photoFile.value = null"
         />
@@ -119,7 +128,7 @@
                 :highlight="hasError"
                 :color="color"
                 class="w-full"
-                :ui="{ base: 'text-right' }"
+                :ui="{ base: isInline ? 'text-left px-3.5' : 'text-right' }"
                 @keypress.enter="$emit('enter')"
             />
         </UFieldGroup>
@@ -130,6 +139,9 @@
             :native="!isLargeScreen"
             class="w-full"
             :placeholder="constants.DATE_PLACEHOLDER"
+            :open-on-tab="!isAutosaved"
+            :default-open="isExpanded"
+            @close="$emit('finish')"
         />
 
         <SuggestInput
@@ -138,6 +150,7 @@
             :sheet="!isLargeScreen"
             :suggestions="purchasedFromOptions"
             :maxlength="constants.LIMIT.maxPurchasedFromLength"
+            @pick="$emit('finish')"
             @keypress.enter="$emit('enter')"
         />
 
@@ -153,6 +166,31 @@
             :maxlength="constants.LIMIT.maxProductUrlLength"
             :highlight="hasError"
             :color="color"
+            @keypress.enter="$emit('enter')"
+        />
+
+        <OptionSheetInput
+            v-else-if="field === 'archiveReason' && !isLargeScreen"
+            v-model="state.archiveReason"
+            :options="reasonOptions"
+        />
+        <USelect
+            v-else-if="field === 'archiveReason'"
+            v-model="state.archiveReason"
+            :items="reasonOptions"
+            value-key="value"
+            label-key="label"
+            :default-open="isExpanded"
+            class="w-full"
+            @update:open="onListToggle"
+        />
+
+        <UInput
+            v-else-if="field === 'archiveNote'"
+            v-model="state.archiveNote"
+            class="w-full"
+            autocomplete="off"
+            :maxlength="constants.LIMIT.maxGearArchiveNoteLength"
             @keypress.enter="$emit('enter')"
         />
 
@@ -173,6 +211,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ErrorObject } from '@vuelidate/core';
 import { countBy as _countBy } from 'lodash-es';
 import {
     GEAR_FIELD_LABELS,
@@ -189,24 +228,48 @@ const props = defineProps<{
     order?: GearFormField[];
     /** Reached with these buttons instead of tapping it */
     isStepped?: boolean;
+    /** The label on the left, as when viewing the gear */
+    isInline?: boolean;
+    /** Edited on its own: leaving it saves it */
+    isAutosaved?: boolean;
+    /** Shows the options or the calendar right away */
+    isExpanded?: boolean;
+    /** Saving it didn't work */
+    isFailed?: boolean;
 }>();
 
 const emit = defineEmits<{
     enter: [];
+    /** Something was picked, or the list to pick from was closed */
+    finish: [];
     /** Go to another field, asked for with the buttons above the keyboard */
     step: [field: GearFormField];
 }>();
 
 const { isLargeScreen } = useDeviceMeta();
+const { t } = useI18n();
 const { getCategoryOptions } = useGearCategoryOptions();
 const { gears } = storeToRefs(useUserGearsStore());
 
 const state = props.form.state;
-const errors = computed(() => props.form.getErrors(props.field));
+const errors = computed(() => [
+    ...props.form.getErrors(props.field),
+    ...(props.isFailed
+        ? [{ $uid: 'failed', $message: t('ERROR_SAVE_GEAR') } as ErrorObject]
+        : []),
+]);
+const isListOpen = ref(!!props.isExpanded);
+// fields that are edited on their own do this in `useGearAutosave`
+const { onFocus, onCloseAutoFocus } = useOpenOnTab(
+    isListOpen,
+    () => props.field === 'category' && !props.isAutosaved,
+);
+const onListToggle = (isOpen: boolean) => !isOpen && emit('finish');
 const hasError = computed(() => errors.value.length > 0);
 const color = computed(() => (hasError.value ? 'error' : 'primary'));
 
 const categoryOptions = computed(() => getCategoryOptions(props.categories));
+const { reasonOptions } = useArchiveReasonOptions();
 const currencyOptions = constants.CURRENCY_CODES.map(
     (code) => constants.CURRENCIES[code],
 );

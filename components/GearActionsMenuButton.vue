@@ -1,7 +1,7 @@
 <template>
     <MoreActionsMenuButton
         text
-        size="small"
+        :size="size ?? 'small'"
         :items="
             _filter([
                 props.actions.includes('edit') && {
@@ -38,11 +38,6 @@
                         label: $t('ACTION_MOVE_TO_WORN'),
                         command: () => emit('gear-move-to-worn', props.gear),
                     },
-                props.actions.includes('edit-archive') && {
-                    icon: 'i-material-symbols-light-archive-outline-rounded',
-                    label: $t('ACTION_EDIT_ARCHIVE_DATA'),
-                    command: () => emit('gear-edit-archive', props.gear),
-                },
                 props.actions.includes('archive') && {
                     icon: 'i-material-symbols-light-archive-outline-rounded',
                     label: $t('ACTION_ARCHIVE'),
@@ -54,8 +49,17 @@
                     command: () => emit('gear-unarchive', props.gear),
                 },
                 props.actions.includes('remove') && {
-                    icon: 'i-material-symbols-light-close-rounded',
-                    label: $t('ACTION_REMOVE_FROM_TRIP'),
+                    // a gear of only this trip is deleted with it
+                    ...(props.gear.isForOneTrip
+                        ? {
+                              icon: 'i-material-symbols-light-delete-outline-rounded',
+                              label: $t('ACTION_DELETE'),
+                              color: 'error',
+                          }
+                        : {
+                              icon: 'i-material-symbols-light-close-rounded',
+                              label: $t('ACTION_REMOVE_FROM_TRIP'),
+                          }),
                     separated: true,
                     command: () => emit('gear-remove', props.gear),
                 },
@@ -82,11 +86,11 @@ const props = defineProps<{
     actions: GearAction[];
     gear: Gear & { quantity?: number };
     hasQuantity?: boolean;
+    size?: 'small' | 'large';
 }>();
 
 const emit = defineEmits<{
     'gear-edit': [gear: Gear];
-    'gear-edit-archive': [gear: Gear];
     'gear-edit-quantity': [gear: GearWithQuantity];
     'gear-add-to-gears': [gear: Gear];
     'gear-archive': [gear: Gear];

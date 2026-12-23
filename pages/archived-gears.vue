@@ -15,8 +15,8 @@
         </template>
     </SubPageAppHeader>
     <PageLoading v-if="isFetchingGears" />
-    <div v-else-if="archivedGears.length" class="grid grid-cols-12 gap-4">
-        <div class="col-span-12 lg:col-span-10 lg:col-start-2">
+    <div v-else-if="archivedGears.length" class="@container">
+        <div class="lg:@min-[60rem]:w-10/12 mx-auto">
             <div class="flex flex-col gap-2 lg:gap-4">
                 <!-- header -->
                 <div
@@ -53,13 +53,15 @@
                                     :gear="gear"
                                     :action-items="[
                                         'edit',
-                                        'edit-archive',
                                         'unarchive',
                                         'delete',
                                     ]"
-                                    photoClickable
-                                    @gear-edit="onEditGear"
-                                    @gear-edit-archive="onEditArchivedGear"
+                                    clickable
+                                    :is-active="gear.id === gearId"
+                                    @gear-click="toggleGear"
+                                    @gear-edit="
+                                        openGear($event, { edit: true })
+                                    "
                                     @gear-unarchive="onUnarchiveGear"
                                     @gear-delete="confirmDeleteGear"
                                 >
@@ -101,8 +103,7 @@
         :description="$t('INFO_NO_ARCHIVED_GEARS_DESC')"
         image-src="/image/empty-gear-fade.png"
     />
-    <GearEditorDialog />
-    <GearArchiveDialog />
+    <GearPanel docked />
 </template>
 
 <script lang="ts" setup>
@@ -121,10 +122,8 @@ const { confirmDeleteGear } = useDeleteGear();
 const i18n = useI18n();
 const { successToast } = useAppToast();
 
-// for GearEditor
-const { onEditGear } = useEditGear();
-// for GearArchive
-const { onEditArchivedGear } = useArchiveGear();
+// for GearPanel
+const { gearId, openGear, toggleGear } = useGearPanel();
 
 // group archived gears by year from archived timestamp, others if archived timestamp is not available
 const archivedGearsByYear = computed(() => {

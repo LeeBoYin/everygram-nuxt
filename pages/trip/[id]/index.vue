@@ -148,8 +148,14 @@
         @complete="onCompleteSelectGears"
         @cancel="isSelectingGears = false"
     />
-    <GearPanel v-if="trip" ref="gearPanel" :trip-id="trip.id" />
-    <GearEditorDialog :is-in-trip-page="true" />
+    <GearPanel
+        v-if="trip"
+        ref="gearPanel"
+        :trip-id="trip.id"
+        @edit-quantity="openQuantityEditor"
+        @remove="gearActions.remove"
+    />
+    <GearArchiveDialog />
     <GearQuantityEditorDialog @complete-edit="onCompleteEditQuantity" />
     <TripInfoEditorDialog />
     <TripCloneDialog />
@@ -188,6 +194,7 @@ const closeGearPanelThen = (next: () => void) =>
     gearPanel.value ? gearPanel.value.closeThen(next) : next();
 const {
     gearActions,
+    openQuantityEditor,
     isSelectingGears,
     selectorProps,
     onCompleteSelectGears,

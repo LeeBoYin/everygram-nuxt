@@ -19,3 +19,10 @@ export const normalizeProductUrl = (value: unknown): string | undefined => {
         return undefined;
     }
 };
+
+/** `www.example.com/shop/tents/123` -> `example.com/...` */
+export const shortenProductUrl = (href: string): string => {
+    const { host, pathname, search, hash } = new URL(href);
+    const hasMore = pathname !== '/' || search || hash;
+    return `${host.replace(/^www\./, '')}${hasMore ? '/...' : ''}`;
+};

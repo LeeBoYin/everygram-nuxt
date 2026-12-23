@@ -56,7 +56,12 @@ export default function () {
             }
             return brand?.custom || '';
         },
-        formatPrice: (currency: CurrencyCode, price: number) => {
+        formatPrice: (
+            currency: CurrencyCode,
+            price: number,
+            /** `TWD 1,200` instead of the symbol, which many currencies share */
+            { hasCode = false } = {},
+        ) => {
             if (
                 typeof price !== 'number' ||
                 isNaN(price) ||
@@ -71,6 +76,7 @@ export default function () {
                 return new Intl.NumberFormat(i18n.locale.value, {
                     style: 'currency',
                     currency,
+                    currencyDisplay: hasCode ? 'code' : 'symbol',
                     minimumFractionDigits: 0,
                     maximumFractionDigits: fraction,
                 }).format(price);

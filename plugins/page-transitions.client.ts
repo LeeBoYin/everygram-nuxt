@@ -1,3 +1,5 @@
+import type { RouteLocationNormalized } from 'vue-router';
+
 const getRouteDepth = (name: string | symbol | null | undefined): number => {
     switch (String(name || '')) {
         case 'index':
@@ -23,6 +25,10 @@ const getRouteDepth = (name: string | symbol | null | undefined): number => {
 };
 
 export type NavTransitionDirection = 'push' | 'pop' | null;
+
+/** The page of a gear (`?gear=ID`) covers the page it was opened from. */
+const hasGearPage = ({ query }: RouteLocationNormalized) =>
+    !!query.gear && query.gear !== 'new';
 
 const VT_CLASSES = ['eg-vt-push', 'eg-vt-pop'] as const;
 
@@ -71,15 +77,15 @@ export default defineNuxtPlugin((nuxtApp) => {
         });
     }
 
+    const canAnimate = () =>
+        window.innerWidth < 1024 &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const resolveDirection = (
         toName: string | symbol | null | undefined,
         fromName: string | symbol | null | undefined,
     ): NavTransitionDirection => {
-        if (
-            !fromName ||
-            window.innerWidth >= 1024 ||
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ) {
+        if (!fromName || !canAnimate()) {
             return null;
         }
         const fromDepth = getRouteDepth(fromName);
@@ -89,26 +95,10 @@ export default defineNuxtPlugin((nuxtApp) => {
         return null;
     };
 
-    router.beforeResolve(async (to, from) => {
-        const uaHandled = hasUAVisualTransition;
-        hasUAVisualTransition = false;
+    const isPanelMovedAsPage = usePanelPageTransition();
+    let isPanelTransition = false;
 
-        if (to.matched.length === 0 || to.path === from.path || uaHandled) {
-            pendingFallbackDirection = null;
-            return;
-        }
-
-        const direction = resolveDirection(to.name, from.name);
-        if (!direction) {
-            pendingFallbackDirection = null;
-            return;
-        }
-
-        if (!supportsViewTransition) {
-            pendingFallbackDirection = direction;
-            return;
-        }
-
+    const startTransition = (direction: 'push' | 'pop') => {
         finishTransition?.();
         clearVtClasses();
         document.documentElement.classList.add(
@@ -148,6 +138,73 @@ export default defineNuxtPlugin((nuxtApp) => {
             });
 
         return ready;
+    };
+
+    const getPanelDirection = (
+        to: RouteLocationNormalized,
+        from: RouteLocationNormalized,
+    ): NavTransitionDirection => {
+        if (
+            !supportsViewTransition ||
+            !canAnimate() ||
+            // a finger already moved it
+            document.querySelector('.form-panel[data-swiping]') ||
+            // changes to or from creating a gear
+            to.query.gear === 'new' ||
+            from.query.gear === 'new'
+        ) {
+            return null;
+        }
+        return hasGearPage(to) ? 'push' : 'pop';
+    };
+
+    router.beforeResolve(async (to, from) => {
+        const uaHandled = hasUAVisualTransition;
+        hasUAVisualTransition = false;
+
+        if (
+            from.name &&
+            to.path === from.path &&
+            hasGearPage(to) !== hasGearPage(from)
+        ) {
+            const direction = uaHandled ? null : getPanelDirection(to, from);
+            isPanelMovedAsPage.value = !!direction;
+            isPanelTransition = !!direction;
+            return direction ? startTransition(direction) : undefined;
+        }
+
+        if (to.matched.length === 0 || to.path === from.path || uaHandled) {
+            pendingFallbackDirection = null;
+            return;
+        }
+
+        const direction = resolveDirection(to.name, from.name);
+        if (!direction) {
+            pendingFallbackDirection = null;
+            return;
+        }
+
+        if (!supportsViewTransition) {
+            pendingFallbackDirection = direction;
+            return;
+        }
+
+        return startTransition(direction);
+    });
+
+    router.afterEach(async (to, _from, failure) => {
+        if (!isPanelTransition) return;
+        isPanelTransition = false;
+        // no `page:finish` for it: wait until the panel is there, or gone.
+        // Animation frames don't run while the browser holds the screen.
+        for (let i = 0; i < 20 && !failure; i++) {
+            await new Promise((resolve) => setTimeout(resolve, 10));
+            const isOpen = !!document.querySelector(
+                '.form-panel[data-state="open"]',
+            );
+            if (isOpen === hasGearPage(to)) break;
+        }
+        finishTransition?.();
     });
 
     const abortActiveTransition = () => {

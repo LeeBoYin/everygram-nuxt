@@ -1,0 +1,673 @@
+<!--
+    Shows a gear, and edits it in place: `GearPanel` with `?gear=ID`.
+    On desktop each field is edited and saved on its own (`useGearAutosave`), on
+    mobile all of them after pressing the edit button.
+-->
+<template>
+    <FormPanel
+        ref="panel"
+        :open="isOpen"
+        side="right"
+        :title="isEditing ? $t('ACTION_EDIT_GEAR') : (gear?.name ?? '')"
+        :hide-title="!isEditing"
+        :docked="docked"
+        :is-instant="isInstant"
+        @ready="openFields[0] && focusField(openFields[0])"
+        @close="requestClose"
+    >
+        <template #status>
+            <FormStatus v-if="hasSaveError" type="error">
+                {{ $t('ERROR_SAVE_GEAR') }}
+            </FormStatus>
+        </template>
+
+        <template v-if="gear" #actions>
+            <!-- on mobile they are on both sides of the title -->
+            <template v-if="isEditing">
+                <UButton
+                    color="neutral"
+                    variant="ghost"
+                    :label="$t('ACTION_CANCEL')"
+                    :disabled="isSaving"
+                    @click="cancelEditing"
+                />
+                <UButton
+                    color="secondary"
+                    size="md"
+                    class="mr-2"
+                    :label="$t('ACTION_SAVE')"
+                    :loading="isSaving"
+                    :disabled="!hasChanges"
+                    @click="saveChanges"
+                />
+            </template>
+            <template v-else>
+                <UButton
+                    v-if="!isLargeScreen"
+                    color="secondary"
+                    variant="ghost"
+                    class="font-semibold"
+                    :label="$t('ACTION_EDIT')"
+                    :disabled="isSaving || form.isPreparingPhoto.value"
+                    @click="startEditing"
+                />
+                <GearActionsMenuButton
+                    :gear="{ ...gear, quantity: tripQuantity }"
+                    :actions="menuActions"
+                    size="large"
+                    :has-quantity="!!tripSection"
+                    @gear-edit-quantity="
+                        tripSection &&
+                        $emit('edit-quantity', $event, tripSection)
+                    "
+                    @gear-remove="
+                        tripSection && $emit('remove', $event, tripSection)
+                    "
+                    @gear-archive="onArchiveGear"
+                    @gear-unarchive="unarchive"
+                    @gear-delete="confirmDeleteGear"
+                />
+            </template>
+        </template>
+        <template #mobile-left>
+            <UButton
+                v-if="isEditing"
+                color="neutral"
+                variant="ghost"
+                :label="$t('ACTION_CANCEL')"
+                :disabled="isSaving"
+                @click="cancelEditing"
+            />
+            <!-- same as in the header of a sub page -->
+            <UButton
+                v-else
+                color="neutral"
+                variant="ghost"
+                size="lg"
+                square
+                icon="i-material-symbols-light-arrow-back-rounded"
+                :aria-label="$t('ACTION_BACK')"
+                @click="requestClose"
+            />
+        </template>
+        <template #mobile-right>
+            <!-- the text lines up with the fields -->
+            <UButton
+                color="secondary"
+                variant="ghost"
+                class="-mr-4 font-semibold"
+                :label="$t('ACTION_SAVE')"
+                :loading="isSaving"
+                :disabled="!hasChanges"
+                @click="saveChanges"
+            />
+        </template>
+
+        <!-- Fields stay enabled while saving, as disabling them closes the
+             keyboard. New input is ignored instead. -->
+        <div
+            v-if="gear"
+            ref="formRef"
+            :class="{ 'pointer-events-none': isEditing && isSaving }"
+            :aria-busy="isSaving"
+            v-on="isEditing ? {} : fieldListeners"
+            @focusin="steppedField = undefined"
+            @input="isTyping = true"
+            @focusout="onFocusout"
+            @beforeinput.capture="
+                isEditing && isSaving && $event.preventDefault()
+            "
+        >
+            <GearDetailPhoto
+                :key="`${gear.id}/${form.photoFieldKey.value}`"
+                :gear="gear"
+                :is-editing="isEditing"
+                :editable="isLargeScreen"
+                :is-loading="isSaving"
+                :is-removed="form.isPhotoRemoved.value"
+                class="mb-4"
+                @compressing="form.isPreparingPhoto.value = $event"
+                @select="onPhotoSelect"
+                @remove="onPhotoRemove"
+            />
+
+            <div
+                v-if="gear.isForOneTrip && !isEditing"
+                class="flex items-center justify-between gap-3 mb-2 text-sm text-color-light"
+            >
+                <span class="flex items-center gap-1.5 min-w-0">
+                    <NotInGearsIcon />
+                    {{ $t('INFO_NOT_IN_GEARS') }}
+                </span>
+                <UButton
+                    color="secondary"
+                    variant="ghost"
+                    size="sm"
+                    class="shrink-0 -mr-3 font-semibold"
+                    :label="$t('ACTION_ADD_TO_GEARS')"
+                    :loading="isAddingToGears"
+                    @click="onAddToGears"
+                />
+            </div>
+
+            <section
+                v-for="group in fieldGroups"
+                :key="group.key"
+                :class="{ 'mt-8': group.isPrivate }"
+            >
+                <h3
+                    v-if="group.isPrivate"
+                    class="flex items-center gap-1.5 mb-2 text-sm text-color-light"
+                >
+                    <UIcon
+                        name="i-material-symbols-light-lock-outline"
+                        class="size-4.5 shrink-0 text-color-lighter"
+                    />
+                    {{ $t('LABEL_ONLY_VISIBLE_TO_YOU') }}
+                </h3>
+                <div
+                    v-for="box in group.boxes"
+                    :key="box.title"
+                    :class="
+                        box.title &&
+                        // on desktop the fields stay lined up with the others.
+                        // See-through: as much darker on any background.
+                        'lg:-mx-3 px-3 pt-3 pb-1 mb-3 rounded-xl bg-eg-brown-500/6 dark:bg-white/5'
+                    "
+                >
+                    <h4
+                        v-if="box.title"
+                        class="flex items-center gap-1.5 mb-1 text-sm font-medium text-color"
+                    >
+                        <UIcon
+                            name="i-material-symbols-light-inventory-2-outline-rounded"
+                            class="size-4.5 shrink-0 text-color-light"
+                        />
+                        {{ $t(box.title) }}
+                    </h4>
+                    <template v-for="field in box.fields" :key="field">
+                        <GearFormField
+                            v-if="isEditing"
+                            :field="field"
+                            :form="form"
+                            :order="stepOrder"
+                            :is-stepped="steppedField === field"
+                            is-inline
+                            @step="stepTo"
+                            @enter="onEnter(field)"
+                        />
+                        <GearFormField
+                            v-else-if="openFields.includes(field)"
+                            :field="field"
+                            :form="form"
+                            is-inline
+                            is-autosaved
+                            :is-expanded="expandedField === field"
+                            :is-failed="failedFields.includes(field)"
+                            @enter="finishField(field)"
+                            @finish="finishField(field)"
+                        />
+                        <GearFieldValue
+                            v-else
+                            :field="field"
+                            :gear="shownGear ?? gear"
+                            :editable="isLargeScreen"
+                            @edit="openField(field, { isExpanded: true })"
+                            :data-panel-title="
+                                field === 'name' ? '' : undefined
+                            "
+                        />
+                    </template>
+                </div>
+                <FormField
+                    v-if="group.isPrivate && !isEditing"
+                    :label="$t('LABEL_USED_IN_TRIPS')"
+                    is-inline
+                >
+                    <p
+                        v-if="!usedInTrips.length"
+                        class="px-3.5 py-2 text-color-lighter"
+                    >
+                        {{ $t('INFO_GEAR_USED_COUNT', 0) }}
+                    </p>
+                    <!-- on desktop in a new tab: the list and the gear stay -->
+                    <NuxtLink
+                        v-for="trip in usedInTrips"
+                        :key="trip.id"
+                        :to="`/trip/${trip.id}`"
+                        :target="
+                            isLargeScreen && trip.id !== tripId
+                                ? '_blank'
+                                : undefined
+                        "
+                        class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-lg hover:bg-eg-brown-200/45 dark:hover:bg-surface-hover transition-colors"
+                        @click="trip.id === tripId && closeInstead($event)"
+                    >
+                        <span class="min-w-0">
+                            <span class="block truncate text-color">
+                                {{ trip.title }}
+                            </span>
+                            <span
+                                class="block text-sm text-color-light tabular-nums"
+                            >
+                                {{ dataUtils.formatTripDate(trip) }}
+                            </span>
+                        </span>
+                        <UIcon
+                            name="i-material-symbols-light-chevron-right-rounded"
+                            class="size-5 shrink-0 text-color-lighter"
+                        />
+                    </NuxtLink>
+                </FormField>
+            </section>
+        </div>
+        <div v-else class="flex flex-col gap-4">
+            <USkeleton
+                v-for="height in ['aspect-2/1', 'h-10', 'h-10', 'h-10']"
+                :key="height"
+                :class="['w-full bg-surface-subtle', height]"
+            />
+        </div>
+
+        <template v-if="notes.length" #note>
+            <div class="flex flex-col gap-1.5">
+                <p
+                    v-for="note in notes"
+                    :key="note.text"
+                    class="flex items-start gap-1.5"
+                >
+                    <UIcon
+                        :name="note.icon"
+                        class="size-4.5 mt-px shrink-0 text-color-lighter"
+                    />
+                    {{ $t(note.text) }}
+                </p>
+            </div>
+        </template>
+    </FormPanel>
+</template>
+
+<script setup lang="ts">
+import type { GearFormField } from '~/composables/use-gear-form';
+
+const props = defineProps<{
+    /** The trip of the page, if it is one */
+    tripId?: string;
+    /** On desktop, next to the list of the page instead of on top of it */
+    docked?: boolean;
+    /** Another panel of `GearPanel` was open: switch without sliding */
+    isInstant?: boolean;
+}>();
+
+defineEmits<{
+    'edit-quantity': [gear: GearWithQuantity, section: TripGearType];
+    remove: [gear: Gear, section: TripGearType];
+}>();
+
+type DetailField = Exclude<GearFormField, 'photo'>;
+const MAIN_FIELDS: DetailField[] = [
+    'name',
+    'weight',
+    'category',
+    'brand',
+    'description',
+];
+const PRIVATE_FIELDS: DetailField[] = [
+    'price',
+    'acquiredDate',
+    'purchasedFrom',
+    'productUrl',
+    'privateNote',
+];
+const ARCHIVE_FIELDS: DetailField[] = ['archiveReason', 'archiveNote'];
+
+const { t } = useI18n();
+const { isLargeScreen } = useDeviceMeta();
+const { gearId, editRequestId, close } = useGearPanel();
+const { gearMap, isFetchingGears } = storeToRefs(useUserGearsStore());
+const { trips } = storeToRefs(useUserTripsStore());
+const { addToGears } = useAddToGears();
+const { showStatus, hideStatus, isInPanel: isStatusInPanel } = useStatusChip();
+const { onArchiveGear, unarchiveGear } = useArchiveGear();
+const { confirmDeleteGear } = useDeleteGear();
+const { successToast } = useAppToast();
+const { errorToast } = useErrorToast();
+const form = useGearForm();
+const updateGear = useUpdateGear();
+
+const panel = useTemplateRef('panel');
+const formRef = ref<HTMLElement | null>(null);
+const isOpen = computed(() => !!gearId.value);
+const isEditing = ref(false);
+const isSaving = ref(false);
+const hasSaveError = ref(false);
+
+// number fields only pass on what was typed when they lose the focus
+const isTyping = ref(false);
+const onFocusout = async () => {
+    await nextTick();
+    isTyping.value = false;
+};
+const hasChanges = computed(() => form.isDirty.value || isTyping.value);
+
+// on mobile, or when the window got wider while editing
+const { stepOrder, steppedField, focusField, stepTo } = useGearFormSteps(
+    formRef,
+    () => fields.value,
+);
+// kept while the panel slides out, when it is gone from the URL or deleted
+const gear = shallowRef<Gear>();
+watch(
+    [() => gearId.value && gearMap.value[gearId.value], gearId],
+    ([newGear, id]) => {
+        if (newGear) gear.value = newGear;
+        else if (id && id !== gear.value?.id) gear.value = undefined;
+    },
+    { immediate: true },
+);
+const {
+    shownGear,
+    openFields,
+    failedFields,
+    expandedField,
+    listeners: fieldListeners,
+    openField,
+    finishField,
+    flush: flushFields,
+    discard: discardFields,
+    hasUnsaved: hasUnsavedFields,
+    isSaving: isSavingFields,
+} = useGearAutosave({
+    gear,
+    form,
+    formRef,
+    getFields: () => fields.value,
+    focusField,
+});
+watch(
+    [gearId, editRequestId, () => gear.value?.id],
+    ([id, requestId, loadedId], [previousId]) => {
+        if (id && id !== previousId) {
+            isEditing.value = false;
+            discardFields();
+            form.reset(); // also drops a photo that isn't ready yet
+            hasSaveError.value = false;
+            panel.value?.scrollToTop();
+        }
+        if (id && requestId === id && loadedId === id) startEditing();
+    },
+    { immediate: true },
+);
+// other fields than those of the clicked gear would stay open
+watch(isLargeScreen, () => flushFields());
+// it belongs to the gear that was open
+watch(gearId, () => isStatusInPanel.value && hideStatus());
+// deleted, or a link to a gear that doesn't exist
+watch(
+    () =>
+        !!gearId.value &&
+        !isFetchingGears.value &&
+        !gearMap.value[gearId.value],
+    (isMissing) => isMissing && close(),
+    { immediate: true },
+);
+// archiving moves it between the library and the archived gears: it is no
+// longer on this page
+watch(
+    () => [gear.value?.id, !!gear.value?.isArchived] as const,
+    ([id, isArchived], [previousId, wasArchived]) => {
+        if (props.tripId || !isOpen.value) return;
+        if (id === previousId && isArchived !== wasArchived) close();
+    },
+);
+
+const fieldGroups = computed(() => [
+    {
+        key: 'main',
+        isPrivate: false,
+        boxes: [{ title: '', fields: MAIN_FIELDS }],
+    },
+    {
+        key: 'private',
+        isPrivate: true,
+        boxes: [
+            ...(gear.value?.isArchived
+                ? [{ title: 'LABEL_ARCHIVED_GEAR', fields: ARCHIVE_FIELDS }]
+                : []),
+            { title: '', fields: PRIVATE_FIELDS },
+        ],
+    },
+]);
+const fields = computed(() =>
+    fieldGroups.value.flatMap(({ boxes }) =>
+        boxes.flatMap(({ fields }) => fields),
+    ),
+);
+
+const notes = computed(() => {
+    if (!gear.value) return [];
+    // on desktop, every field can be edited while viewing
+    const canEdit = isEditing.value || isLargeScreen.value;
+    return [
+        ...(props.tripId && !isEditing.value
+            ? [
+                  {
+                      icon: 'i-material-symbols-light-lock-outline',
+                      text: 'INFO_GEAR_DETAIL_ONLY_FOR_YOU',
+                  },
+              ]
+            : []),
+        // a gear of one trip isn't anywhere else
+        ...(canEdit && !gear.value.isForOneTrip
+            ? [
+                  {
+                      icon: 'i-material-symbols-light-info-outline-rounded',
+                      text: props.tripId
+                          ? 'INFO_EDIT_GEAR_SYNC_TO_GEARS'
+                          : 'INFO_EDIT_GEAR_SYNC_TO_TRIPS',
+                  },
+              ]
+            : []),
+    ];
+});
+
+// where it is in the trip of the page
+const trip = computed(() => trips.value.find(({ id }) => id === props.tripId));
+const tripSection = computed<TripGearType | undefined>(() => {
+    const id = gear.value?.id;
+    if (!id) return undefined;
+    if (trip.value?.gears?.[id]) return 'gears';
+    return trip.value?.wornGears?.[id] ? 'wornGears' : undefined;
+});
+const tripQuantity = computed(
+    () =>
+        (tripSection.value &&
+            trip.value?.[tripSection.value]?.[gear.value!.id]?.quantity) ||
+        1,
+);
+watch(
+    () => [gear.value?.id, !!tripSection.value] as const,
+    ([id, isInTrip], [previousId, wasInTrip]) => {
+        // removed from the trip
+        if (isOpen.value && id === previousId && wasInTrip && !isInTrip)
+            close();
+    },
+);
+
+const menuActions = computed<GearAction[]>(() => {
+    const tripActions: GearAction[] = tripSection.value
+        ? ['edit-qty', 'remove']
+        : [];
+    if (gear.value?.isArchived) return [...tripActions, 'unarchive', 'delete'];
+    // removing it from its only trip deletes it
+    if (gear.value?.isForOneTrip) {
+        return tripSection.value ? tripActions : ['delete'];
+    }
+    return [...tripActions, 'archive', 'delete'];
+});
+const isAddingToGears = ref(false);
+const onAddToGears = async () => {
+    if (!gear.value || isAddingToGears.value) return;
+    isAddingToGears.value = true;
+    try {
+        await addToGears(gear.value);
+    } catch (error) {
+        errorToast('Failed to add gear to gears', error);
+    } finally {
+        isAddingToGears.value = false;
+    }
+};
+const unarchive = async (archivedGear: Gear) => {
+    try {
+        await unarchiveGear(archivedGear);
+        successToast(
+            t('FEEDBACK_GEAR_UNARCHIVED', { gearName: archivedGear.name }),
+        );
+    } catch (error) {
+        errorToast('Failed to unarchive gear', error);
+    }
+};
+
+// latest first
+const usedInTrips = computed(() => {
+    const id = gear.value?.id;
+    if (!id) return [];
+    const getTime = (trip: Trip) =>
+        trip.startDate
+            ? new Date(trip.startDate).getTime()
+            : (trip.created?.toMillis() ?? 0);
+    return trips.value
+        .filter((trip) => trip.gears?.[id] || trip.wornGears?.[id])
+        .sort((a, b) => getTime(b) - getTime(a));
+});
+
+const startEditing = () => {
+    editRequestId.value = undefined;
+    if (!gear.value || isEditing.value) return;
+    if (isLargeScreen.value) {
+        openField('name');
+        return;
+    }
+    discardFields();
+    form.reset(gearToFormValues(gear.value));
+    hasSaveError.value = false;
+    isEditing.value = true;
+};
+const stopEditing = () => {
+    form.reset(); // also drops the chosen photo
+    hasSaveError.value = false;
+    isEditing.value = false;
+};
+
+const isFormDirty = () =>
+    isOpen.value && isEditing.value && (isSaving.value || form.isDirty.value);
+const { confirmLeave } = useUnsavedGuard({
+    isActive: () =>
+        isOpen.value && (isEditing.value || openFields.value.length > 0),
+    isDirty: () => isFormDirty() || (isOpen.value && hasUnsavedFields()),
+    // leaving the panel also saves the open field
+    beforeCheck: flushFields,
+    onDiscard: discardFields,
+    isUnloadUnsafe: () =>
+        isFormDirty() || hasUnsavedFields() || isSavingFields(),
+});
+const cancelEditing = () => {
+    if (!isSaving.value) confirmLeave(stopEditing);
+};
+const requestClose = () => closeThen();
+const closeThen = (next?: () => void) => {
+    if (isEditing.value && isSaving.value) return;
+    confirmLeave(async () => {
+        await close();
+        next?.();
+    });
+};
+defineExpose({ closeThen });
+const closeInstead = (event: Event) => {
+    event.preventDefault();
+    requestClose();
+};
+
+// the saved gear arrives a moment after saving it
+const waitForUpdate = (savedGear: Gear) =>
+    new Promise<void>((resolve) => {
+        if (gear.value !== savedGear) return resolve();
+        const done = () => {
+            stop();
+            clearTimeout(timer);
+            resolve();
+        };
+        const timer = setTimeout(done, 1000);
+        const stop = watch(gear, done);
+    });
+
+const save = async (getChanges: () => Parameters<typeof updateGear>[1]) => {
+    if (!gear.value || isSaving.value) return false;
+    isSaving.value = true;
+    hasSaveError.value = false;
+    const { id } = gear.value;
+    try {
+        const savingGear = gear.value;
+        await form.waitForPhoto();
+        await updateGear(savingGear, getChanges());
+        await waitForUpdate(savingGear);
+        if (gearId.value === id) {
+            showStatus(t('FEEDBACK_SAVED'), { isInPanel: true });
+        }
+        return true;
+    } catch (error) {
+        console.error('Failed to update gear', error);
+        // another gear may be open by now
+        hasSaveError.value = gear.value?.id === id;
+        return false;
+    } finally {
+        isSaving.value = false;
+    }
+};
+
+const saveChanges = async () => {
+    // also commits what was typed in a number field
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    await nextTick();
+    if (isSaving.value || !form.isDirty.value) return;
+    if (!(await form.validate())) {
+        const field = fields.value.find((name) => form.getErrors(name).length);
+        if (field) focusField(field);
+        return;
+    }
+    const id = gear.value?.id;
+    const isSaved = await save(() => ({
+        gearData: form.toGearData(),
+        photoFile: form.photoFile.value,
+        isPhotoRemoved: form.isPhotoRemoved.value,
+    }));
+    if (isSaved && gear.value?.id === id) stopEditing();
+};
+
+const onEnter = (field: DetailField) => {
+    if (isLargeScreen.value) {
+        saveChanges();
+    } else if (field === 'name') {
+        // on a phone it's easy to hit return by mistake: never save with it
+        focusField('weight');
+    }
+};
+
+// a photo chosen while viewing is saved right away
+const onPhotoSelect = async (file: Blob) => {
+    if (isEditing.value) {
+        form.photoFile.value = file;
+        form.isPhotoRemoved.value = false;
+    } else if (!(await save(() => ({ photoFile: file }))) && !isEditing.value) {
+        form.reset(); // back to the placeholder
+    }
+};
+const onPhotoRemove = async () => {
+    form.photoFile.value = null;
+    form.isPhotoRemoved.value = true;
+    if (isEditing.value) return;
+    const id = gear.value?.id;
+    await save(() => ({ isPhotoRemoved: true }));
+    if (gear.value?.id === id) form.isPhotoRemoved.value = false;
+};
+</script>

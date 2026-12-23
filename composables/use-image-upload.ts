@@ -54,15 +54,15 @@ export default function (
         if (!file) {
             return;
         }
-        const isImageSupported = await fileUtils.supportsImage(
-            selectedFilePath.value,
-        );
-        if (!isImageSupported) {
-            errorToast(i18n.t('ERROR_IMAGE_FORMAT_NOT_SUPPORTED'));
-            return;
-        }
         try {
             isCompressing.value = true;
+            const isImageSupported = await fileUtils.supportsImage(
+                selectedFilePath.value,
+            );
+            if (!isImageSupported) {
+                errorToast(i18n.t('ERROR_IMAGE_FORMAT_NOT_SUPPORTED'));
+                return;
+            }
             compressedFile.value = await new Promise<Blob>((resolve) => {
                 new Compressor(file, {
                     ...options,
