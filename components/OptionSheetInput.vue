@@ -22,6 +22,7 @@
             @click="open"
             @blur="closeOnBlur"
             @keydown.enter.space.prevent="isOpen ? close() : open()"
+            @keydown.esc="closeOnEscape"
         >
             <template v-if="hasIcon" #leading>
                 <slot name="icon" :value="value as T" />
@@ -78,7 +79,9 @@ const selected = computed(() =>
     props.options.find((option) => option.value === value.value),
 );
 const steps = useFieldSteps();
-const { isOpen, open, close, closeOnBlur } = useFieldList(() => true);
+const { isOpen, open, close, closeOnBlur, closeOnEscape } = useFieldList(
+    () => true,
+);
 
 const select = (newValue: T) => {
     value.value = newValue;
