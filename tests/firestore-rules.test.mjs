@@ -301,6 +301,8 @@ describe('gear fields', () => {
         acquiredDate: '2026-01-01',
         imgUrl: { sm: 'https://x/s', lg: 'https://x/l' },
         source: 'lp',
+        purchasedFrom: 's'.repeat(100),
+        productUrl: 'https://example.com/tent?color=red#size',
     });
     const create = (data) => setDoc(doc(dbOf(ALICE), 'gear/g1'), data);
     const update = (data) => updateDoc(doc(dbOf(ALICE), 'gear/g1'), data);
@@ -314,6 +316,12 @@ describe('gear fields', () => {
         'a weight of NaN': { weight: NaN },
         'a weight as string': { weight: '1' },
         'an unknown category': { category: 'food' },
+        'a custom category id too short': { category: 'c_abc' },
+        'a custom category id too long': { category: `c_${'a'.repeat(21)}` },
+        'a custom category id with other characters': {
+            category: 'c_abcdefgh.x',
+        },
+        'a category that is not a string': { category: 1 },
         'a brand with unknown keys': { brand: { custom: 'a', x: 1 } },
         'a brand too long': { brand: { custom: 'b'.repeat(101) } },
         'a brand not a map': { brand: 'a' },
@@ -340,6 +348,14 @@ describe('gear fields', () => {
         'an acquired date too long': { acquiredDate: '1'.repeat(41) },
         'an imgUrl with unknown keys': { imgUrl: { sm: 's', x: 'x' } },
         'an unknown source': { source: 'x' },
+        'a purchase source too long': { purchasedFrom: 's'.repeat(101) },
+        'a product url with an unsafe protocol': {
+            productUrl: 'javascript:alert(1)',
+        },
+        'a product url without protocol': { productUrl: 'example.com' },
+        'a product url too long': {
+            productUrl: `https://example.com/${'a'.repeat(2048)}`,
+        },
         'an unknown field': { evil: true },
     };
 
@@ -355,6 +371,12 @@ describe('gear fields', () => {
                 await assertFails(create(data));
             });
         }
+
+        test('in a custom category succeeds', async () => {
+            await assertSucceeds(
+                create({ ...fullGear(), category: 'c_aB3dE6gH9jK2' }),
+            );
+        });
 
         for (const [label, data] of Object.entries(invalidValues)) {
             test(`with ${label} fails`, async () => {

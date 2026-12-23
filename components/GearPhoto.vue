@@ -35,7 +35,11 @@ const props = defineProps<{
     clickable?: boolean;
 }>();
 const gearCategoryIcon = computed(
-    () => constants.GEAR_CATEGORIES[props.gear.category].icon,
+    () =>
+        (
+            constants.GEAR_CATEGORIES[props.gear.category] ??
+            constants.GEAR_CATEGORIES.others
+        ).icon,
 );
 const displayImageUrl = computed(() => {
     const thumbnailSize = props.size === 'md' ? 'sm' : 'xs';
