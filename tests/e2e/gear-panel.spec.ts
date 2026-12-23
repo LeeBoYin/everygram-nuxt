@@ -45,9 +45,30 @@ const createTrip = async (page: Page) => {
     return page.url();
 };
 
-const createGear = async (page: Page, name: string, query = '') => {
-    await page.goto(`/gears?gear=new${query}`);
+const openCreate = async (page: Page) => {
+    await page.goto('/gears');
+    await page
+        .getByRole('button', { name: /Create Gear/i })
+        .first()
+        .click();
+    await expect(getInput(page, 'name')).toBeFocused();
+};
+/** On desktop: the base gears, or the worn ones. */
+const openCreateInTrip = async (page: Page, isWorn = false) => {
+    await page
+        .locator('#__nuxt')
+        .getByRole('button', { name: 'Create', exact: true })
+        .nth(isWorn ? 2 : 0)
+        .click();
+    await expect(getInput(page, 'name')).toBeFocused();
+};
+const createGear = async (page: Page, name: string, category?: string) => {
+    await openCreate(page);
     await getInput(page, 'name').fill(name);
+    if (category) {
+        await getField(page, 'category').getByRole('combobox').click();
+        await page.getByRole('option', { name: category }).click();
+    }
     await clickButton(page, 'Save');
     await expect(getPanel(page)).toHaveCount(0);
 };
@@ -139,23 +160,36 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         test.skip(true, 'Firebase Emulators not running.');
     });
 
-    test('desktop: create several gears, URL, back, reload and unsaved prompt', async ({
+    test('desktop: create several gears, back and unsaved prompt', async ({
         page,
     }) => {
         await signInWithEmulator(page);
-        await page.goto('/gears');
+        // in-app, so that going back doesn't load the page again
+        await page.goto('/trips');
+        await page.locator('a[href$="/gears"]').first().click();
+        await expect(page).toHaveURL(/\/gears$/);
+        // exact: the page of trips has a button that only leads here
+        await page
+            .getByRole('button', { name: 'Create Gear', exact: true })
+            .first()
+            .click();
+        await expect(page).toHaveURL(/\/gears$/);
+        await expect(getInput(page, 'name')).toBeFocused();
+        const box = (await getPanel(page).boundingBox())!;
+        const { width } = page.viewportSize()!;
+        expect(box.x + box.width / 2).toBeCloseTo(width / 2, 0);
+
+        // the page behind can't be used, and a click there closes nothing
+        await page.mouse.click(5, 300);
+        await expect(getPanel(page)).toBeVisible();
+
+        // unchanged: closes right away
+        await page.keyboard.press('Escape');
+        await expect(getPanel(page)).toHaveCount(0);
         await page
             .getByRole('button', { name: /Create Gear/i })
             .first()
             .click();
-        await expect(page).toHaveURL(/\/gears\?gear=new$/);
-        await expect(getInput(page, 'name')).toBeFocused();
-
-        // unchanged: browser back closes it right away
-        await page.goBack();
-        await expect(getPanel(page)).toHaveCount(0);
-        await expect(page).toHaveURL(/\/gears$/);
-        await page.goForward();
         await expect(getPanel(page)).toBeVisible();
 
         // a required name
@@ -204,18 +238,22 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await expect(getInput(page, 'purchasedFrom')).toHaveValue('Gift');
         await page.goBack();
         await expect(getConfirm(page)).toBeVisible();
-        await expect(page).toHaveURL(/gear=new/);
+        await expect(page).toHaveURL(/\/gears$/);
+        await expect(getInput(page, 'purchasedFrom')).toHaveValue('Gift');
+        await getConfirm(page)
+            .getByRole('button', { name: 'Keep Editing' })
+            .click();
+        await waitForOnlyPanel(page);
+        await page.keyboard.press('Escape');
         await getConfirm(page).getByRole('button', { name: 'Discard' }).click();
         await expect(getPanel(page)).toHaveCount(0);
         await expect(page).toHaveURL(/\/gears$/);
 
-        // opened from a category, survives a reload, Enter saves and closes
+        // opened from a category, Enter saves and closes
         await page
             .locator('#category-section-clothing')
             .getByRole('button', { name: 'Create Gear' })
             .click();
-        await expect(page).toHaveURL(/gear=new&category=clothing/);
-        await page.reload();
         await expect(getField(page, 'category')).toContainText('Clothing');
         await getInput(page, 'name').fill('Rain Jacket');
         await page.keyboard.press('Enter');
@@ -223,29 +261,11 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await expect(page).toHaveURL(/\/gears$/);
         await expect(getChip(page)).toHaveText('Rain Jacket added');
         await expect(getCard(page, 'Rain Jacket')).toBeVisible();
-
-        // the page behind the drawer stays usable
-        await page
-            .getByRole('button', { name: /Create Gear/i })
-            .first()
-            .click();
-        await expect(getPanel(page)).toBeVisible();
-        await page.getByPlaceholder('Search Gears').first().fill('Rain');
-        await expect(page.getByText('Down Jacket')).toHaveCount(0);
-        await expect(getPanel(page)).toBeVisible();
-        await getInput(page, 'name').fill('Not saved');
-        await clickButton(page, 'Close');
-        await getConfirm(page)
-            .getByRole('button', { name: 'Keep Editing' })
-            .click();
-        await getInput(page, 'name').fill('');
-        await clickButton(page, 'Cancel');
-        await expect(getPanel(page)).toHaveCount(0);
     });
 
     test('desktop: create a gear with only the keyboard', async ({ page }) => {
         await signInWithEmulator(page);
-        await page.goto('/gears?gear=new');
+        await openCreate(page);
         await getInput(page, 'name').fill('Tent');
         await page.keyboard.press('Tab');
         await page.keyboard.type('900');
@@ -291,45 +311,31 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await expect(
             page.locator('[data-reka-calendar-cell-trigger]'),
         ).toHaveCount(0);
+
+        // Tab goes through all fields, and opens the rest of them
+        await getPanel(page).getByRole('button', { name: /More/ }).click();
+        await getInput(page, 'weight').focus();
+        const calendar = page.locator('[data-reka-calendar-cell-trigger]');
+        await page.keyboard.press('Tab');
+        await expect(options.first()).toBeVisible();
+        for (const field of ['brand', 'description']) {
+            await page.keyboard.press('Tab');
+            await expect(getInput(page, field)).toBeFocused();
+        }
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Tab');
+        await expect(getInput(page, 'price')).toBeFocused();
+        await page.keyboard.press('Tab');
+        await calendar.and(page.locator(':focus')).waitFor();
+        for (const field of ['purchasedFrom', 'productUrl', 'privateNote']) {
+            await page.keyboard.press('Tab');
+            await expect(getInput(page, field)).toBeFocused();
+        }
+        await page.keyboard.press('Shift+Tab');
+        await page.keyboard.press('Shift+Tab');
+        await expect(getInput(page, 'purchasedFrom')).toBeFocused();
         await clickButton(page, 'Save');
         await expect(getCard(page, 'Tent')).toHaveCount(1);
-    });
-
-    test('desktop: selecting gears in a trip closes the panel first', async ({
-        page,
-    }) => {
-        await signInWithEmulator(page);
-        const tripUrl = await createTrip(page);
-        const selector = page.getByRole('dialog', {
-            name: 'Select Base Gears',
-        });
-        const clickSelect = () =>
-            page
-                .getByRole('button', { name: 'Add From Gears' })
-                .first()
-                .click();
-
-        // nothing typed: switches right away
-        await page.goto(`${tripUrl}?gear=new&section=gears`);
-        await expect(getPanel(page)).toBeVisible();
-        await clickSelect();
-        await expect(selector).toBeVisible();
-        await expect(getPanel(page)).toHaveCount(0);
-        expect(page.url()).toBe(tripUrl);
-
-        // unsaved content: keep editing, or discard and switch
-        await page.goto(`${tripUrl}?gear=new&section=gears`);
-        await getInput(page, 'name').fill('Not saved');
-        await clickSelect();
-        await getConfirm(page)
-            .getByRole('button', { name: 'Keep Editing' })
-            .click();
-        await expect(getInput(page, 'name')).toHaveValue('Not saved');
-        await expect(selector).toHaveCount(0);
-        await clickSelect();
-        await getConfirm(page).getByRole('button', { name: 'Discard' }).click();
-        await expect(selector).toBeVisible();
-        await expect(getPanel(page)).toHaveCount(0);
     });
 
     test('desktop: every other dialog of a trip closes the panel first', async ({
@@ -349,7 +355,7 @@ test.describe('Gear panel (Firebase Emulators)', () => {
                 .click();
         };
 
-        await page.goto(`${tripUrl}?gear=new&section=gears`);
+        await openCreateInTrip(page);
         await getInput(page, 'name').fill('Tarp');
         await clickButton(page, 'Save');
         await expect(getPanel(page)).toHaveCount(0);
@@ -374,7 +380,6 @@ test.describe('Gear panel (Firebase Emulators)', () => {
                 'xpath=ancestor-or-self::div[.//button[@aria-haspopup]][1]',
             );
         const dialogs: [string, () => Promise<unknown>][] = [
-            ['Edit Quantity', () => clickMenu(getRow('Tarp'), 'Edit Quantity')],
             ['Edit Consumable', () => clickMenu(getRow('Water'), 'Edit')],
             [
                 'Create Consumable',
@@ -391,17 +396,106 @@ test.describe('Gear panel (Firebase Emulators)', () => {
             ['Duplicate Trip', () => clickMenu(header, 'Duplicate Trip')],
         ];
         for (const [name, open] of dialogs) {
-            await main
-                .getByRole('button', { name: 'Create', exact: true })
-                .first()
-                .click();
+            await getRow('Tarp').click();
             await expect(getPanel(page)).toBeVisible();
             await open();
             await expect(getDialog(name)).toBeVisible();
-            await expect(getPanel(page)).toHaveCount(0);
+            await expect(
+                getPanel(page).filter({ hasText: 'Tarp' }),
+            ).toHaveCount(0);
+            await expect(page).toHaveURL(tripUrl);
             await page.keyboard.press('Escape');
             await expect(getDialog(name)).toHaveCount(0);
         }
+    });
+
+    test('create consumables like gears', async ({ page }) => {
+        await signInWithEmulator(page);
+        await createTrip(page);
+        const main = page.locator('#__nuxt');
+        const openConsumable = () =>
+            main
+                .getByRole('button', { name: 'Create', exact: true })
+                .nth(1)
+                .click();
+        const getRow = (name: string) =>
+            main.getByRole('row').filter({ hasText: name });
+
+        // Tab goes through all fields, and opens the list
+        await openConsumable();
+        await expect(getInput(page, 'name')).toBeFocused();
+        await clickButton(page, 'Save');
+        await expect(getField(page, 'name').locator('small')).toBeVisible();
+        await page.keyboard.type('Water');
+        await page.keyboard.press('Tab');
+        await page.keyboard.type('500');
+        await page.keyboard.press('Tab');
+        await expect(getInput(page, 'quantity')).toBeFocused();
+        await page.keyboard.type('2');
+        await page.keyboard.press('Tab');
+        await page.getByRole('option', { name: 'Food' }).waitFor();
+        await page.getByRole('option', { name: 'Drinks' }).click();
+
+        // the next one keeps the category
+        await clickButton(page, 'Save & Add Next');
+        await expect(getPanel(page)).toContainText('1 saved: Water');
+        await expect(getInput(page, 'name')).toHaveValue('');
+        await expect(getInput(page, 'name')).toBeFocused();
+        await expect(getInput(page, 'quantity')).toHaveValue('');
+        await expect(getField(page, 'category')).toContainText('Drinks');
+
+        // closing asks about what was typed
+        await page.keyboard.type('Tea');
+        await page.keyboard.press('Escape');
+        await getConfirm(page)
+            .getByRole('button', { name: 'Keep Editing' })
+            .click();
+        await getInput(page, 'name').press('Enter');
+        await expect(getPanel(page)).toHaveCount(0);
+        await expect(getChip(page)).toHaveText('Tea added');
+        await expect(getRow('Tea')).toBeVisible();
+        await expect(getRow('Water')).toContainText('1 kg'); // 2 × 500 g
+
+        // on a phone: a sheet, also for the categories
+        await openConsumable();
+        await page.setViewportSize(MOBILE);
+        await expect
+            .poll(async () => (await getPanel(page).boundingBox())?.width)
+            .toBe(MOBILE.width);
+        await expect(getPanel(page)).toHaveClass(/form-panel--sheet/);
+        await getInput(page, 'name').fill('Rice');
+        await getInput(page, 'category').click();
+        await page
+            .locator('.field-sheet')
+            .getByRole('option', { name: 'Food' })
+            .click();
+        await expect(getInput(page, 'category')).toHaveValue('Food');
+        await clickButton(page, 'Save');
+        await expect(getPanel(page)).toHaveCount(0);
+        await page.setViewportSize({ width: 1440, height: 900 });
+
+        // editing: the same, without a next one
+        const editRice = () => getRow('Rice').click();
+        await editRice();
+        await expect(getPanel(page)).toContainText('Edit Consumable');
+        await expect(
+            getPanel(page).getByRole('button', { name: 'Save & Add Next' }),
+        ).toHaveCount(0);
+        await expect(getField(page, 'category')).toContainText('Food');
+        await getInput(page, 'name').fill('Rice Ball');
+        await page.keyboard.press('Escape');
+        await getConfirm(page).getByRole('button', { name: 'Discard' }).click();
+        await expect(getPanel(page)).toHaveCount(0);
+        await getRow('Rice').press('Enter'); // must not save it right away
+        await expect(getInput(page, 'name')).toHaveValue('Rice');
+        await page.setViewportSize(MOBILE);
+        await expect(getPanel(page)).toHaveClass(/form-panel--sheet/);
+        await getInput(page, 'name').fill('Rice Ball');
+        await clickButton(page, 'Save');
+        await expect(getPanel(page)).toHaveCount(0);
+        await expect(getChip(page)).toHaveText('Saved');
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await expect(getRow('Rice Ball')).toBeVisible();
     });
 
     test('mobile: create gears in a trip, retry after a failure', async ({
@@ -410,10 +504,11 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await signInWithEmulator(page);
         const tripUrl = await createTrip(page);
 
-        await page.setViewportSize(MOBILE);
-        await page.goto(`${tripUrl}?gear=new&section=wornGears`);
-        const box = (await getPanel(page).boundingBox())!;
-        expect(box.width).toBe(MOBILE.width);
+        await openCreateInTrip(page, true);
+        await page.setViewportSize(MOBILE); // keeps the form open
+        await expect
+            .poll(async () => (await getPanel(page).boundingBox())?.width)
+            .toBe(MOBILE.width);
         await expect(getPanel(page).locator('header h2')).toHaveText(
             'Create Worn Gear',
         );
@@ -616,15 +711,30 @@ test.describe('Gear panel (Firebase Emulators)', () => {
             'Acquired Date',
         ]);
 
-        // swiping from the edge asks, and the panel is back in place
+        // up to the top like the sheets of iOS; the edge of the screen, which
+        // iOS uses to go back, does nothing
+        const TOP = 10;
         const getTop = async () => (await getPanel(page).boundingBox())!.y;
+        expect(await getTop()).toBe(TOP);
         await swipe(page, [5, height / 2], [width * 0.7, height / 2]);
+        await page.waitForTimeout(300);
+        expect(await getTop()).toBe(TOP);
+        await expect(getConfirm(page)).toHaveCount(0);
+
+        // the header drags it down at any time: asks, back in place
+        await getPanel(page)
+            .locator('.form-panel__body')
+            .evaluate((body) => body.scrollTo(0, 200));
+        await swipe(page, [width / 2, 300], [width / 2, 600]); // only scrolls
+        await expect(getConfirm(page)).toHaveCount(0);
+        await swipe(page, [width / 2, 30], [width / 2, 500]);
         await getConfirm(page)
             .getByRole('button', { name: 'Keep Editing' })
             .tap();
-        await expect.poll(getTop).toBe(0);
+        await expect.poll(getTop).toBe(TOP);
         await expect(getInput(page, 'category')).toHaveValue('Clothing');
-        await swipe(page, [5, height / 2], [width * 0.7, height / 2]);
+        await waitForOnlyPanel(page);
+        await swipe(page, [width / 2, 30], [width / 2, 500]);
         await getConfirm(page).getByRole('button', { name: 'Discard' }).tap();
         await expect(getPanel(page)).toHaveCount(0);
         expect(page.url()).toBe(tripUrl);
@@ -650,15 +760,18 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await expect(getInput(page, 'name')).toBeFocused();
         const scrollBefore = await getScroll(); // tapping may scroll to it
         expect(scrollBefore).toBeGreaterThan(0);
-        await swipe(page, [width / 2, 30], [width / 2, 500]);
         await swipe(page, [width / 2, 500], [width / 2, 100]);
         await swipe(page, [width / 2, height - 20], [width / 2, 300]);
         expect(await getScroll()).toBe(scrollBefore);
 
-        // nothing typed: a short swipe is undone, a long one slides it down
-        await swipe(page, [5, height / 2], [30, height / 2]);
-        await expect.poll(getTop).toBe(0);
-        await swipe(page, [5, height / 2], [width * 0.7, height / 2]);
+        // nothing typed: a short drag is undone, a long one closes it, also
+        // from the fields when they are at the top
+        await getPanel(page)
+            .locator('.form-panel__body')
+            .evaluate((body) => body.scrollTo(0, 0));
+        await swipe(page, [width / 2, 30], [width / 2, 60]);
+        await expect.poll(getTop).toBe(TOP);
+        await swipe(page, [width / 2, 250], [width / 2, 650]);
         await expect(getPanel(page)).toHaveCount(0);
         await expect(page).toHaveURL(/\/gears$/);
         await expect.poll(getScroll).toBe(scrollBefore);
@@ -669,8 +782,8 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         const pageErrors: string[] = [];
         page.on('pageerror', ({ message }) => pageErrors.push(message));
         await signInWithEmulator(page);
-        await createGear(page, 'Old Tent', '&category=shelter');
-        await createGear(page, 'Quilt', '&category=sleeping');
+        await createGear(page, 'Old Tent', 'Shelter');
+        await createGear(page, 'Quilt', 'Sleep');
 
         // a link to a gear that doesn't exist
         await page.goto('/gears?gear=missing');
@@ -808,6 +921,7 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await page.keyboard.press('Enter');
         await getCard(page, 'Quilt').click();
         await editField(page, 'purchasedFrom');
+        await page.getByRole('option', { name: 'Samplus' }).waitFor();
         await page.keyboard.press('ArrowDown');
         await page.keyboard.press('Enter');
         await expect(getValue(page, 'purchasedFrom')).toHaveText('Samplus');
@@ -933,7 +1047,9 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         );
         await expect(getInput(page, 'name')).toHaveValue('');
         await expect(getPanel(page)).toHaveCount(1);
-        await expect(page).toHaveURL(/gear=new&category=packs/);
+        // the drawer is gone: only the dialog is left
+        await expect(page).toHaveURL(/\/gears$/);
+        await expect(getField(page, 'category')).toContainText('Pack');
         await clickButton(page, 'Cancel');
         await expect(getPanel(page)).toHaveCount(0);
         await expect(page).toHaveURL(/\/gears$/);
@@ -944,7 +1060,7 @@ test.describe('Gear panel (Firebase Emulators)', () => {
     }) => {
         await signInWithEmulator(page);
         for (const name of ['Tent', 'Tarp', 'Pegs']) {
-            await createGear(page, name, '&category=shelter');
+            await createGear(page, name, 'Shelter');
         }
         const getActive = () =>
             page.locator('[data-gear-id][aria-pressed="true"]');
@@ -1096,21 +1212,19 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         const getRow = (name: string) =>
             page.locator('#__nuxt').getByRole('row').filter({ hasText: name });
 
-        await page.goto(`${tripUrl}?gear=new&section=gears`);
+        await openCreateInTrip(page);
         await getInput(page, 'name').fill('Tarp');
         await clickButton(page, 'Save & Add Next');
         await expect(getPanel(page)).toContainText('1 saved: Tarp');
         await getPanel(page).getByRole('checkbox').click();
         await getInput(page, 'name').fill('Borrowed Stove');
 
-        // creating: asks first, then shows the clicked gear
-        await getRow('Tarp').click();
+        await page.keyboard.press('Escape');
         await getConfirm(page).getByRole('button', { name: 'Discard' }).click();
+        await expect(getPanel(page)).toHaveCount(0);
+        await getRow('Tarp').click();
         await expect(getValue(page, 'name')).toHaveText('Tarp');
         await expect(getPanel(page)).toHaveCount(1);
-        await expect(getPanel(page)).toContainText(
-            'Only you can see these gear details',
-        );
         await page.goBack();
         await expect(getPanel(page)).toHaveCount(0);
 
@@ -1121,7 +1235,8 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         expect(page.url()).toBe(tripUrl);
 
         // for one trip only: can still be added to the library
-        await page.goto(`${tripUrl}?gear=new&section=gears`);
+        await page.goto(tripUrl);
+        await openCreateInTrip(page);
         await getInput(page, 'name').fill('Borrowed Stove');
         await getPanel(page).getByRole('checkbox').click();
         await clickButton(page, 'Save');
@@ -1140,7 +1255,16 @@ test.describe('Gear panel (Firebase Emulators)', () => {
             await page.keyboard.press('Escape');
             await expect(page.getByRole('menu')).toHaveCount(0);
         }
+        // asks first, from the list and from the panel
+        const addDialog = page.getByRole('dialog', { name: 'Add To Gears' });
+        await openMenu(getRow('Borrowed Stove'));
+        await clickMenuItem(page, 'Add To Gears');
+        await addDialog.getByRole('button', { name: 'Cancel' }).click();
+        await expect(addDialog).toHaveCount(0);
+        await expect(getPanel(page)).toContainText('Not in your Gears');
         await clickButton(page, 'Add To Gears');
+        await addDialog.getByRole('button', { name: 'Add To Gears' }).click();
+        await expect(addDialog).toHaveCount(0);
         await expect(getPanel(page)).not.toContainText('Not in your Gears');
         await openMenu(getPanel(page));
         await expect(
@@ -1159,23 +1283,63 @@ test.describe('Gear panel (Firebase Emulators)', () => {
 
         // the arrow keys and the actions of the trip work with the panel open
         await expect(getValue(page, 'name')).toHaveText('Big Tarp');
-        const index = await getRow('Big Tarp').evaluate(
-            (row) => (row as HTMLTableRowElement).rowIndex,
-        );
-        await page.keyboard.press(index ? 'ArrowUp' : 'ArrowDown');
+        // the new name moves it to the top
+        await expect
+            .poll(() =>
+                getRow('Big Tarp').evaluate(
+                    (row) => (row as HTMLTableRowElement).rowIndex,
+                ),
+            )
+            .toBe(0);
+        await page.keyboard.press('ArrowDown');
         await expect(getValue(page, 'name')).toHaveText('Borrowed Stove');
         await expect(getRow('Borrowed Stove')).toHaveAttribute(
             'aria-current',
             'true',
         );
-        await openMenu(getPanel(page));
-        await clickMenuItem(page, 'Edit Quantity');
-        const quantity = page.getByRole('dialog', { name: 'Edit Quantity' });
-        await quantity.locator('input').fill('3');
-        await quantity.locator('input').press('Tab');
-        await quantity.getByRole('button', { name: 'Save' }).click();
-        await expect(getRow('Borrowed Stove')).toContainText('× 3');
+        // a click closes it, and opens it again
+        await getRow('Borrowed Stove').click();
+        await expect(getPanel(page)).toHaveCount(0);
+        await expect(page).toHaveURL(tripUrl);
+        await getRow('Borrowed Stove').click();
         await expect(getValue(page, 'name')).toHaveText('Borrowed Stove');
+        await openMenu(getPanel(page));
+        await expect(page.getByRole('menuitem')).toHaveText([
+            'Remove From Trip',
+            'Archive',
+            'Delete',
+        ]);
+        await expect(page.getByRole('menu').getByRole('separator')).toHaveCount(
+            0,
+        );
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('menu')).toHaveCount(0);
+
+        // the quantity is a field, saved in the trip
+        await expect(getValue(page, 'quantity')).toHaveText('1');
+        await editField(page, 'quantity');
+        await getInput(page, 'quantity').fill('3');
+        await getInput(page, 'quantity').press('Enter');
+        await expect(getValue(page, 'quantity')).toHaveText('3');
+        await expect(getRow('Borrowed Stove')).toContainText('× 3');
+        await editField(page, 'quantity');
+        const increase = getField(page, 'quantity').getByRole('button').first();
+        await increase.click();
+        await expect(getInput(page, 'quantity')).toHaveValue('4');
+        await expect(getInput(page, 'quantity')).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(getValue(page, 'quantity')).toHaveText('4');
+        await expect(getRow('Borrowed Stove')).toContainText('× 4');
+        await getChip(page).getByRole('button').click();
+        await expect(getRow('Borrowed Stove')).toContainText('× 3');
+        await expect(getValue(page, 'quantity')).toHaveText('3');
+        await page.setViewportSize(MOBILE);
+        await clickButton(page, 'Edit');
+        await getInput(page, 'quantity').fill('5');
+        await clickButton(page, 'Save');
+        await expect(getValue(page, 'quantity')).toHaveText('5');
+        await page.setViewportSize({ width: 2800, height: 1000 });
+        await expect(getRow('Borrowed Stove')).toContainText('× 5');
         await openMenu(getPanel(page));
         await clickMenuItem(page, 'Remove From Trip');
         await expect(getPanel(page)).toHaveCount(0);
@@ -1184,9 +1348,8 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         // from the library to the trip, in a new tab
         await page.goto('/gears');
         await getCard(page, 'Big Tarp').click();
-        await expect(getPanel(page)).not.toContainText(
-            'Only you can see these gear details',
-        );
+        await expect(getValue(page, 'name')).toHaveText('Big Tarp');
+        await expect(getValue(page, 'quantity')).toHaveCount(0);
         const [tripTab] = await Promise.all([
             page.waitForEvent('popup'),
             getPanel(page).getByRole('link', { name: 'Panel Trip' }).click(),
@@ -1213,7 +1376,7 @@ test.describe('Gear panel (Firebase Emulators)', () => {
 
         // slides in from the right, and a swipe moves it back there
         await getCard(page, 'Rain Jacket').tap();
-        await expect(getPanel(page)).toHaveClass(/form-panel--mobile-right/);
+        await expect(getPanel(page)).toHaveClass(/form-panel--page/);
         await expect.poll(getLeft).toBe(0);
         await swipe(page, [5, height / 2], [30, height / 2]);
         await expect.poll(getLeft).toBe(0);
