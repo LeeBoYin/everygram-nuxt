@@ -85,6 +85,11 @@ export default function useGearForm() {
             ? vuelidate.value[field as keyof typeof rules].$errors
             : [];
 
+    const isFilled = (field: Exclude<GearFormField, 'photo'>) => {
+        const value = state[field];
+        return typeof value === 'string' ? !!value.trim() : value != null;
+    };
+
     // Dirty: compared with how the form looked when it was last reset
     const savedState = ref('');
     const serialize = () => JSON.stringify(state);
@@ -119,6 +124,7 @@ export default function useGearForm() {
         photoFile,
         photoFieldKey,
         isDirty,
+        isFilled,
         reset,
         getErrors,
         validate: () => vuelidate.value.$validate(),
