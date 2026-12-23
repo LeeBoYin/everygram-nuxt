@@ -21,7 +21,12 @@ export default function useFieldList(isSheet: () => boolean) {
         clearTimeout(timer);
         timer = setTimeout(close, 200);
     };
+    const closeOnEscape = (event: KeyboardEvent) => {
+        if (!isOpen.value) return;
+        event.stopPropagation(); // close the list only
+        close();
+    };
     onBeforeUnmount(() => clearTimeout(timer));
 
-    return { isOpen, open, close, closeOnBlur };
+    return { isOpen, open, close, closeOnBlur, closeOnEscape };
 }

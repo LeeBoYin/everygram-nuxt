@@ -24,6 +24,7 @@
             @keydown.enter.space.prevent="isOpen ? close() : open()"
             @keydown.down.prevent="step(1)"
             @keydown.up.prevent="step(-1)"
+            @keydown.esc="closeOnEscape"
         >
             <template v-if="category" #leading>
                 <GearCategoryAvatar :category="category" size="small" />
@@ -69,7 +70,9 @@ const props = defineProps<{
 
 const { gearCategoryToLabel } = useLangUtils();
 const steps = useFieldSteps();
-const { isOpen, open, close, closeOnBlur } = useFieldList(() => true);
+const { isOpen, open, close, closeOnBlur, closeOnEscape } = useFieldList(
+    () => true,
+);
 
 const select = (value: GearCategory) => {
     category.value = value;

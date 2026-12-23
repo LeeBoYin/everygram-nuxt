@@ -382,7 +382,8 @@ const shell = computed(() => {
 });
 const getPanelClass = (...classes: string[]) =>
     [
-        'form-panel divide-y-0',
+        // linked: has its own URL, see `plugins/android-back.client.ts`
+        'form-panel form-panel--linked divide-y-0',
         ...classes,
         isStill.value ? 'form-panel--instant' : '',
     ].join(' ');
