@@ -54,6 +54,7 @@
 
 <script setup lang="ts">
 const route = useRoute();
+const { isLargeScreen } = useDeviceMeta();
 const { hasLastVisited, previousRoutePath } = useNavigation();
 const { isNavVisible } = useScrollDirection();
 const { navigatedWhileOffline } = useNetworkStatus();
@@ -76,6 +77,11 @@ const backButton = computed<{ label: string; parent: string }>(() => {
                 label: i18n.t('ACTION_BACK_TO_GEARS'),
                 parent: '/gears',
             };
+        case 'gear-categories':
+            // from the menu tab on mobile, from the gears on desktop
+            return isLargeScreen.value
+                ? { label: i18n.t('ACTION_BACK_TO_GEARS'), parent: '/gears' }
+                : { label: i18n.t('ACTION_BACK_TO_MENU'), parent: '/menu' };
         case 'gears-editor':
             return {
                 label: i18n.t('ACTION_BACK_TO_GEARS'),

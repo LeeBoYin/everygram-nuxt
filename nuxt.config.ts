@@ -110,6 +110,7 @@ export default defineNuxtConfig({
         '/gears': { ssr: false },
         '/gears-editor': { ssr: false },
         '/archived-gears': { ssr: false },
+        '/gear-categories': { ssr: false },
         '/trips': { ssr: false },
         '/trip/**': { ssr: false },
         '/menu': { ssr: false },

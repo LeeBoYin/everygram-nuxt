@@ -43,6 +43,19 @@
             />
         </button>
 
+        <NuxtLink
+            v-if="user"
+            to="/gear-categories"
+            class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors cursor-pointer"
+            @click="emit('close')"
+        >
+            <UIcon
+                name="i-material-symbols-light-folder-managed-outline-rounded"
+                class="size-6 text-color-lighter shrink-0"
+            />
+            <span>{{ $t('PAGE_GEAR_CATEGORIES') }}</span>
+        </NuxtLink>
+
         <!-- Admin entry (zh-TW admin only) -->
         <button
             v-if="user && isAdmin"

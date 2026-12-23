@@ -120,6 +120,7 @@
             :is-mobile-search-active="isMobileSearchActive"
             :usage-counts="usageCounts"
             sticky-toolbar
+            can-manage-categories
             :active-gear-id="gearId"
             @gear-click="toggleGear"
             @gear-edit="openGear($event, { edit: true })"
