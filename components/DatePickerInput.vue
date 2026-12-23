@@ -31,7 +31,15 @@
             {{ placeholder }}
         </span>
     </div>
-    <UPopover v-else v-model:open="isOpen">
+    <UPopover
+        v-else
+        v-model:open="isOpen"
+        :content="
+            defaultOpen || openOnTab
+                ? { onOpenAutoFocus: focusDay, onCloseAutoFocus }
+                : undefined
+        "
+    >
         <UInput
             :model-value="formattedDate"
             readonly
@@ -43,6 +51,9 @@
             }"
             icon="i-material-symbols-light-calendar-today-outline-rounded"
             @click="isOpen = true"
+            @focus="onFocus"
+            @keydown.enter.prevent="isOpen = true"
+            @keydown.space.prevent="isOpen = true"
         >
             <template v-if="modelValue" #trailing>
                 <UButton
@@ -56,7 +67,7 @@
             </template>
         </UInput>
         <template #content>
-            <div class="p-2">
+            <div ref="calendarRef" class="p-2">
                 <UCalendar
                     :model-value="calendarValue"
                     :min-value="minCalendarValue"
@@ -77,13 +88,34 @@ const props = defineProps<{
     inputClass?: string;
     /** Uses the date field of the phone instead of our own calendar */
     native?: boolean;
+    /** Opens the calendar right away */
+    defaultOpen?: boolean;
+    /** Opens the calendar when Tab gets there */
+    openOnTab?: boolean;
 }>();
 
 const emit = defineEmits<{
     'update:modelValue': [value: Date | undefined];
+    /** The calendar was closed, or the date was cleared */
+    close: [];
 }>();
 
-const isOpen = ref(false);
+const isOpen = ref(!!props.defaultOpen);
+const { onFocus, onCloseAutoFocus } = useOpenOnTab(
+    isOpen,
+    () => !!props.openOnTab && !props.native,
+);
+// a day instead of the first button, to pick one with the arrow keys
+const calendarRef = ref<HTMLElement | null>(null);
+const focusDay = (event: Event) => {
+    const day = calendarRef.value?.querySelector<HTMLElement>(
+        '[data-reka-calendar-cell-trigger][tabindex="0"]',
+    );
+    if (!day) return;
+    event.preventDefault();
+    day.focus();
+};
+watch(isOpen, (open) => !open && emit('close'));
 
 const toCalendarDate = (date?: Date): CalendarDate | undefined => {
     if (!date || Number.isNaN(date.getTime())) {
@@ -136,5 +168,6 @@ const onSelectCalendarDate = (value: unknown) => {
 
 const clearDate = () => {
     emit('update:modelValue', undefined);
+    if (!isOpen.value) emit('close');
 };
 </script>

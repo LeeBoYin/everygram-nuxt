@@ -90,7 +90,7 @@
                             {{ $t('ACTION_SELECT_A_CATEGORY') }}
                         </span>
                     </template>
-                    <template #item="{ item }">
+                    <template #item-label="{ item }">
                         <CategoryLabel :category="item.value" />
                     </template>
                 </USelect>

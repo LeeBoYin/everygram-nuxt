@@ -112,6 +112,7 @@ const props = defineProps<{
     /** Shows the list in the sheet of a mobile `FormPanel` */
     sheet?: boolean;
 }>();
+const emit = defineEmits<{ pick: [] }>();
 const userGearsStore = useUserGearsStore();
 const { gears } = storeToRefs(userGearsStore);
 const i18n = useI18n();
@@ -284,6 +285,7 @@ const selectOption = (option: BrandOption) => {
     value.value = option.value;
     isOpen.value = false;
     highlightedIndex.value = -1;
+    emit('pick');
 };
 
 const clearSelection = () => {
