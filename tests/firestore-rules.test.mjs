@@ -316,6 +316,12 @@ describe('gear fields', () => {
         'a weight of NaN': { weight: NaN },
         'a weight as string': { weight: '1' },
         'an unknown category': { category: 'food' },
+        'a custom category id too short': { category: 'c_abc' },
+        'a custom category id too long': { category: `c_${'a'.repeat(21)}` },
+        'a custom category id with other characters': {
+            category: 'c_abcdefgh.x',
+        },
+        'a category that is not a string': { category: 1 },
         'a brand with unknown keys': { brand: { custom: 'a', x: 1 } },
         'a brand too long': { brand: { custom: 'b'.repeat(101) } },
         'a brand not a map': { brand: 'a' },
@@ -365,6 +371,12 @@ describe('gear fields', () => {
                 await assertFails(create(data));
             });
         }
+
+        test('in a custom category succeeds', async () => {
+            await assertSucceeds(
+                create({ ...fullGear(), category: 'c_aB3dE6gH9jK2' }),
+            );
+        });
 
         for (const [label, data] of Object.entries(invalidValues)) {
             test(`with ${label} fails`, async () => {

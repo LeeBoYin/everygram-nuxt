@@ -123,6 +123,16 @@ service cloud.firestore {
 		return isShortString(value, 2048) && value.matches('^https?://[^\\s]+$');
 	}
 
+	// a default category, or the id of one created by the user (`c_` + random).
+	// Whether the user still has it is unchecked: unknown ids show as `others`.
+	function isGearCategory(value) {
+		return value in [
+				'accessories', 'packs', 'clothing', 'cooking', 'electronics',
+				'photography', 'hydration', 'shelter', 'sleeping', 'tools', 'others'
+			]
+			|| (value is string && value.matches('^c_[A-Za-z0-9]{8,20}$'));
+	}
+
 	// limits follow `LIMIT` in utils/constants.ts, enums follow types/types.d.ts
 	function hasValidGearFields() {
 		let data = request.resource.data;
@@ -136,10 +146,7 @@ service cloud.firestore {
 			])
 			&& validString(keys, 'name', 100)
 			&& validNumber(keys, 'weight', 0, 100000)
-			&& validEnum(keys, 'category', [
-				'accessories', 'packs', 'clothing', 'cooking', 'electronics',
-				'photography', 'hydration', 'shelter', 'sleeping', 'tools', 'others'
-			])
+			&& (!('category' in keys) || isGearCategory(data.category))
 			&& (!('brand' in keys) || isGearBrand(data.brand))
 			&& validBool(keys, 'isForOneTrip')
 			&& validBool(keys, 'isArchived')
