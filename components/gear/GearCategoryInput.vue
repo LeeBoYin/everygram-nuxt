@@ -1,0 +1,87 @@
+<!--
+    Category field for phones. It is a text field without a keyboard, so it
+    keeps the focus while its options are open in the sheet.
+-->
+<template>
+    <div class="w-full">
+        <UInput
+            :model-value="category && gearCategoryToLabel(category)"
+            readonly
+            inputmode="none"
+            role="combobox"
+            aria-haspopup="listbox"
+            :aria-expanded="isOpen"
+            :placeholder="$t('ACTION_SELECT_A_CATEGORY')"
+            class="w-full"
+            :ui="{
+                base: ['cursor-pointer', category ? 'ps-12' : ''],
+                trailing: 'pointer-events-none',
+            }"
+            trailing-icon="i-material-symbols-light-keyboard-arrow-down-rounded"
+            @focus="open"
+            @click="open"
+            @blur="closeOnBlur"
+            @keydown.enter.space.prevent="isOpen ? close() : open()"
+            @keydown.down.prevent="step(1)"
+            @keydown.up.prevent="step(-1)"
+        >
+            <template v-if="category" #leading>
+                <GearCategoryAvatar :category="category" size="small" />
+            </template>
+        </UInput>
+        <FieldSheet v-if="isOpen" has-buttons>
+            <div
+                role="listbox"
+                class="min-h-0 overflow-y-auto overscroll-contain flex flex-col gap-0.5 pb-2"
+            >
+                <button
+                    v-for="option in options"
+                    :key="option.value"
+                    type="button"
+                    role="option"
+                    tabindex="-1"
+                    :aria-selected="option.value === category"
+                    :class="[
+                        'flex items-center justify-between w-full px-3 py-2 rounded-lg text-left text-base text-color cursor-pointer',
+                        option.value === category
+                            ? 'bg-eg-brown-100 dark:bg-surface-subtle font-medium'
+                            : '',
+                    ]"
+                    @click="select(option.value)"
+                >
+                    <CategoryLabel :category="option.value" />
+                    <UIcon
+                        v-if="option.value === category"
+                        name="i-material-symbols-light-check-rounded"
+                        class="size-6 shrink-0 text-eg-brown-600 dark:text-[#c4b299]"
+                    />
+                </button>
+            </div>
+        </FieldSheet>
+    </div>
+</template>
+
+<script setup lang="ts">
+const category = defineModel<GearCategory | undefined>({ required: true });
+const props = defineProps<{
+    options: { value: GearCategory; label: string }[];
+}>();
+
+const { gearCategoryToLabel } = useLangUtils();
+const steps = useFieldSteps();
+const { isOpen, open, close, closeOnBlur } = useFieldList(() => true);
+
+const select = (value: GearCategory) => {
+    category.value = value;
+    close();
+    steps?.onPicked();
+};
+
+const step = (delta: 1 | -1) => {
+    const index = props.options.findIndex(
+        ({ value }) => value === category.value,
+    );
+    const next = props.options[index + delta];
+    if (next) category.value = next.value;
+};
+</script>

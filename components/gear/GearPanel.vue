@@ -59,6 +59,7 @@
             ref="formRef"
             :class="{ 'pointer-events-none': isSaving }"
             :aria-busy="isSaving"
+            @focusin="steppedField = undefined"
             @beforeinput.capture="isSaving && $event.preventDefault()"
         >
             <GearFormField
@@ -67,6 +68,9 @@
                 :field="field"
                 :form="form"
                 :categories="categories"
+                :order="stepOrder"
+                :is-stepped="steppedField === field"
+                @step="stepTo"
                 @enter="onEnter(field)"
             />
             <UCheckbox
@@ -109,6 +113,9 @@
                         :key="field"
                         :field="field"
                         :form="form"
+                        :order="stepOrder"
+                        :is-stepped="steppedField === field"
+                        @step="stepTo"
                         @enter="onEnter(field)"
                     />
                 </div>
@@ -198,10 +205,25 @@ const categories = computed(() =>
         : undefined,
 );
 
+// the photo has no text field, so the keyboard can't stay open for it
+const stepOrder = computed(() =>
+    isLargeScreen.value
+        ? undefined
+        : [...MAIN_FIELDS, ...(isMoreOpen.value ? MORE_FIELDS : [])].filter(
+              (field) => field !== 'photo',
+          ),
+);
 const focusField = (field: GearFormField) =>
     formRef.value
-        ?.querySelector<HTMLInputElement>(`[data-field="${field}"] input`)
+        ?.querySelector<HTMLElement>(
+            `[data-field="${field}"] :is(input, textarea):not(.field-stop)`,
+        )
         ?.focus();
+const steppedField = ref<GearFormField>();
+const stepTo = (field: GearFormField) => {
+    focusField(field); // resets it first
+    steppedField.value = field;
+};
 const focusName = () => focusField('name');
 
 // start over whenever the panel opens, or is opened again for another category
