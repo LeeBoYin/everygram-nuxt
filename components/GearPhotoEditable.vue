@@ -96,7 +96,11 @@ const {
     },
 });
 const gearCategoryIcon = computed(
-    () => constants.GEAR_CATEGORIES[props.gear.category].icon,
+    () =>
+        (
+            constants.GEAR_CATEGORIES[props.gear.category] ??
+            constants.GEAR_CATEGORIES.others
+        ).icon,
 );
 const displayImageUrl = computed(() => {
     if (selectedFilePath.value) {

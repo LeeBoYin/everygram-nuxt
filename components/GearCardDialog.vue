@@ -2,13 +2,14 @@
     <UModal
         :open="isOpenGearCardDialog"
         :ui="{
-            content:
-                'gear-card-dialog sm:max-w-[40rem] p-0 overflow-hidden',
+            content: 'gear-card-dialog sm:max-w-[40rem] p-0 overflow-hidden',
         }"
         @update:open="(value: boolean) => !value && closeGearCardDialog()"
     >
         <template v-if="isOpenGearCardDialog && displayingGear" #content>
-            <div class="flex flex-col rounded-xl overflow-auto bg-surface-overlay">
+            <div
+                class="flex flex-col rounded-xl overflow-auto bg-surface-overlay"
+            >
                 <!-- placeholder when no photo, or skeleton while loading -->
                 <div
                     v-if="!displayImageUrl"
@@ -17,19 +18,20 @@
                     <UIcon
                         :name="
                             getCategoryIconName(
-                                constants.GEAR_CATEGORIES[
-                                    displayingGear.category
-                                ].icon,
+                                (
+                                    constants.GEAR_CATEGORIES[
+                                        displayingGear.category
+                                    ] ?? constants.GEAR_CATEGORIES.others
+                                ).icon,
                             )
                         "
                         class="size-14"
                     />
                 </div>
-                <div
-                    v-else-if="!isImgLoaded"
-                    class="gear-card-dialog__loading"
-                >
-                    <USkeleton class="w-full h-full animate-eg-skeleton bg-surface-subtle" />
+                <div v-else-if="!isImgLoaded" class="gear-card-dialog__loading">
+                    <USkeleton
+                        class="w-full h-full animate-eg-skeleton bg-surface-subtle"
+                    />
                 </div>
                 <img
                     v-if="displayImageUrl"
