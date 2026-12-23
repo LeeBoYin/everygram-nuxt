@@ -2,6 +2,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import _ from 'lodash';
+import { isLeftToCategoryRepublish } from '../utils/category-republish';
 import { publishTrip } from '../utils/trip-publish-unpublish';
 import {
     generateThumbnails,
@@ -50,6 +51,20 @@ export const onGearUpdated = onDocumentUpdated(
             await waitAll(tripShareDocs.map((doc) => publishTrip(doc.id)));
         };
 
+        // deleting a category moves all of its gears: onUserMetaWritten
+        // publishes the trip shares once, instead of every gear on its own
+        const isMovedWithCategoryChange = async () => {
+            const ownerUid = getOwnerUid(newGear?.role, `gear/${gearId}`);
+            if (!ownerUid) {
+                return false;
+            }
+            const userMeta = await getFirestore()
+                .collection('userMeta')
+                .doc(ownerUid)
+                .get();
+            return isLeftToCategoryRepublish(newGear, userMeta.data());
+        };
+
         const newPhotoFileName = newGear?.photo?.fileName;
         const oldPhotoFileName = oldGear?.photo?.fileName;
         const isPhotoFileChanged = newPhotoFileName !== oldPhotoFileName;
@@ -63,9 +78,16 @@ export const onGearUpdated = onDocumentUpdated(
                 _.pick(oldGear, TRIP_SHARE_GEAR_FIELDS),
                 _.pick(newGear, TRIP_SHARE_GEAR_FIELDS),
             );
-            if (isTripShareGearChanged && !hasNewPhotoFile) {
-                await republishTripShares();
+            if (!isTripShareGearChanged || hasNewPhotoFile) {
+                return;
             }
+            if (
+                newGear?.category !== oldGear?.category &&
+                (await isMovedWithCategoryChange())
+            ) {
+                return;
+            }
+            await republishTripShares();
         })();
 
         // 2. when gear photo is updated
