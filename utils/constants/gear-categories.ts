@@ -66,4 +66,112 @@ const WEARABLE_GEAR_CATEGORY_KEYS: GearCategory[] = [
     'others',
 ];
 
-export { GEAR_CATEGORIES, GEAR_CATEGORY_KEYS, WEARABLE_GEAR_CATEGORY_KEYS };
+// without `others`
+const GEAR_CATEGORY_LIMIT = 14;
+const GEAR_CATEGORY_NAME_MAX_LENGTH = 20;
+
+// one color per category. `others` has its own gray, which can't be picked.
+// firestore.rules has the same list, as well as the icons below.
+const GEAR_CATEGORY_COLORS: string[] = [
+    ...GEAR_CATEGORY_KEYS.filter((key) => key !== 'others').map(
+        (key) => GEAR_CATEGORIES[key].color,
+    ),
+    '#3F8580',
+    '#BD5C45',
+    '#8E64A8',
+    '#87792F',
+];
+
+// Icon keys. `utils/category-icon.ts` maps them to the bundled icons.
+const GEAR_CATEGORY_ICONS: string[] = [
+    'backpack',
+    'apparel',
+    'camping',
+    'airline_seat_flat',
+    'devices_other',
+    'photo_camera',
+    'skillet',
+    'water_bottle',
+    'hardware',
+    'atr',
+    'hiking',
+    'landscape',
+    'forest',
+    'downhill_skiing',
+    'mountain_flag',
+    'snowshoeing',
+    'ac_unit',
+    'nordic_walking',
+    'signpost',
+    'ramen_dining',
+    'flatware',
+    'nights_stay',
+    'bug_report',
+    'phishing',
+    'directions_bike',
+    'pets',
+    'sunny',
+    'rainy',
+    'umbrella',
+    'flashlight_on',
+    'battery_charging_full',
+    'headphones',
+    'watch',
+    'explore',
+    'map',
+    'medical_services',
+    'coffee',
+    'local_fire_department',
+    'outdoor_grill',
+    'steps',
+    'checkroom',
+    'key',
+    'luggage',
+    'handyman',
+    'radio',
+    'eyeglasses',
+    'table_restaurant',
+    'soap',
+    'menu_book',
+];
+
+const isCustomGearCategoryId = (
+    value: unknown,
+): value is CustomGearCategoryId =>
+    typeof value === 'string' && /^c_[A-Za-z0-9]{20}$/.test(value);
+
+const getDefaultGearCategories = (): GearCategoryConfig[] =>
+    GEAR_CATEGORY_KEYS.flatMap((id) =>
+        id === 'others' ? [] : [{ id, ...GEAR_CATEGORIES[id] }],
+    );
+
+/**
+ * The categories to use for a saved list (of `userMeta` or `tripShare`), in
+ * display order and without `others`. A missing list means the default ones, an
+ * empty list means none.
+ */
+const resolveGearCategories = (
+    list: GearCategoryConfig[] | null | undefined,
+): GearCategoryConfig[] =>
+    Array.isArray(list) ? list : getDefaultGearCategories();
+
+/** `undefined` for `others`, a deleted category and an unknown id. */
+const findGearCategory = (
+    categories: GearCategoryConfig[],
+    id: unknown,
+): GearCategoryConfig | undefined =>
+    categories.find((category) => category.id === id);
+
+export {
+    GEAR_CATEGORIES,
+    GEAR_CATEGORY_COLORS,
+    GEAR_CATEGORY_ICONS,
+    GEAR_CATEGORY_KEYS,
+    GEAR_CATEGORY_LIMIT,
+    GEAR_CATEGORY_NAME_MAX_LENGTH,
+    WEARABLE_GEAR_CATEGORY_KEYS,
+    findGearCategory,
+    getDefaultGearCategories,
+    isCustomGearCategoryId,
+    resolveGearCategories,
+};

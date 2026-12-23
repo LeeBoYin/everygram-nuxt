@@ -11,6 +11,7 @@ type OgImageSignature = {
     wornWeight: number;
     hasWornGears: boolean;
     gearCategoryWeights: Record<string, number>;
+    gearCategoryLooks: Record<string, string>;
 };
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
@@ -36,9 +37,27 @@ const getGearCategoryWeights = (
     return weights;
 };
 
-const areCategoryWeightsEqual = (
-    a: Record<string, number>,
-    b: Record<string, number>,
+// name and color of the categories shown in the image (worn gears are not).
+// Empty if the owner never changed the categories.
+const getGearCategoryLooks = (
+    categories: GearCategoryConfig[] | undefined,
+    gearCategoryWeights: Record<string, number>,
+): Record<string, string> => {
+    const looks: Record<string, string> = {};
+    if (!Array.isArray(categories)) {
+        return looks;
+    }
+    for (const { id, name, color } of categories) {
+        if (id in gearCategoryWeights) {
+            looks[id] = JSON.stringify([name ?? '', color]);
+        }
+    }
+    return looks;
+};
+
+const areRecordsEqual = (
+    a: Record<string, number | string>,
+    b: Record<string, number | string>,
 ): boolean => {
     const keysA = Object.keys(a);
     const keysB = Object.keys(b);
@@ -61,6 +80,7 @@ export const getTripOgImageSignature = (
         tripShare?.wornGears && typeof tripShare.wornGears === 'object'
             ? tripShare.wornGears
             : {};
+    const gearCategoryWeights = getGearCategoryWeights(tripShare?.gears);
 
     return {
         title: typeof tripShare?.title === 'string' ? tripShare.title : '',
@@ -73,7 +93,11 @@ export const getTripOgImageSignature = (
         packWeight: Number(tripShare?.packWeight) || 0,
         wornWeight: Number(tripShare?.wornWeight) || 0,
         hasWornGears: Object.keys(wornGears).length > 0,
-        gearCategoryWeights: getGearCategoryWeights(tripShare?.gears),
+        gearCategoryWeights,
+        gearCategoryLooks: getGearCategoryLooks(
+            tripShare?.gearCategories,
+            gearCategoryWeights,
+        ),
     };
 };
 
@@ -99,9 +123,7 @@ export const shouldRegenerateTripOgImage = (
         prev.packWeight !== next.packWeight ||
         prev.wornWeight !== next.wornWeight ||
         prev.hasWornGears !== next.hasWornGears ||
-        !areCategoryWeightsEqual(
-            prev.gearCategoryWeights,
-            next.gearCategoryWeights,
-        )
+        !areRecordsEqual(prev.gearCategoryWeights, next.gearCategoryWeights) ||
+        !areRecordsEqual(prev.gearCategoryLooks, next.gearCategoryLooks)
     );
 };

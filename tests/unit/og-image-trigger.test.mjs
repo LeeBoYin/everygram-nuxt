@@ -150,3 +150,31 @@ test('regenerates when base/consumables/worn breakdown changes even with same pa
     };
     assert.equal(shouldRegenerateTripOgImage(prev, wornRemoved), true);
 });
+
+test('regenerates when a shown category is renamed or recolored only', () => {
+    const packs = { id: 'packs', icon: 'backpack', color: '#7C909B' };
+    const clothing = { id: 'clothing', icon: 'apparel', color: '#C78954' };
+    const share = (...gearCategories) => ({ ...baseShare(), gearCategories });
+    const before = share(packs, clothing);
+    const isRegenerated = (after) => shouldRegenerateTripOgImage(before, after);
+
+    assert.equal(
+        isRegenerated(share({ ...packs, name: 'Bags' }, clothing)),
+        true,
+    );
+    assert.equal(
+        isRegenerated(share({ ...packs, color: '#3F8580' }, clothing)),
+        true,
+    );
+    // icons and the order are not in the image, neither are worn gears
+    assert.equal(isRegenerated(share(packs, clothing)), false);
+    assert.equal(isRegenerated(share(clothing, packs)), false);
+    assert.equal(
+        isRegenerated(share({ ...packs, icon: 'luggage' }, clothing)),
+        false,
+    );
+    assert.equal(
+        isRegenerated(share(packs, { ...clothing, name: 'Wear' })),
+        false,
+    );
+});

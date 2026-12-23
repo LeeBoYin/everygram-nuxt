@@ -1,7 +1,11 @@
 import fs from 'node:fs';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
-import { GEAR_CATEGORIES } from '../shared/gear-categories';
+import {
+    GEAR_CATEGORIES,
+    findGearCategory,
+    resolveGearCategories,
+} from '../shared/gear-categories';
 import {
     LOGO_HORIZONTAL_DATA_URI,
     OG_CARD_LOCALE_MESSAGES,
@@ -281,16 +285,15 @@ const computeTripWeights = (
     const wornGears = Object.values(tripShare.wornGears || {});
     const consumables = Object.values(tripShare.consumables || {});
 
+    const categories = resolveGearCategories(tripShare.gearCategories);
+
     const categoryTotals: Record<string, number> = {};
     let computedBaseWeight = 0;
 
     for (const gear of gears) {
         if (!gear || typeof gear !== 'object') continue;
         const category =
-            typeof gear.category === 'string' &&
-            gear.category in GEAR_CATEGORIES
-                ? (gear.category as GearCategory)
-                : 'others';
+            findGearCategory(categories, gear.category)?.id ?? 'others';
         const qty = Number(gear.quantity) || 1;
         const itemWeight = (Number(gear.weight) || 0) * qty;
         categoryTotals[category] = (categoryTotals[category] || 0) + itemWeight;
@@ -325,13 +328,17 @@ const computeTripWeights = (
 
     const items: WeightBarItem[] = Object.entries(categoryTotals)
         .filter(([, weight]) => weight > 0)
-        .map(([category, weight]) => ({
-            label:
-                messages[`GEAR_CATEGORY_${category.toUpperCase()}`] ||
-                messages.GEAR_CATEGORY_OTHERS,
-            weight,
-            color: GEAR_CATEGORIES[category as GearCategory].color,
-        }));
+        .map(([id, weight]) => {
+            const category = findGearCategory(categories, id);
+            return {
+                label:
+                    category?.name ||
+                    messages[`GEAR_CATEGORY_${id.toUpperCase()}`] ||
+                    messages.GEAR_CATEGORY_OTHERS,
+                weight,
+                color: category?.color ?? GEAR_CATEGORIES.others.color,
+            };
+        });
 
     if (consumablesWeight > 0) {
         items.push({
@@ -377,8 +384,10 @@ const buildOgLayout = (params: {
 
     // Compact row spacing when many categories are present so all rows fit cleanly
     const isDense = items.length > 8;
-    const barRowFontSize = isDense ? 16 : 18;
-    const barRowGap = isDense ? 6 : 10;
+    // more rows than the default categories can have
+    const isExtraDense = items.length > 12;
+    const barRowFontSize = isExtraDense ? 14 : isDense ? 16 : 18;
+    const barRowGap = isExtraDense ? 2 : isDense ? 6 : 10;
 
     const getBarWidth = (weight: number): number => {
         if (items.length <= 1 || totalBarWeight === 0 || maxItemWeight === 0) {
@@ -448,6 +457,8 @@ const buildOgLayout = (params: {
                         flexShrink: 0,
                         maxWidth: 190,
                         overflow: 'hidden',
+                        whiteSpace: 'nowrap',
+                        textOverflow: 'ellipsis',
                     },
                     item.label,
                 ),
@@ -495,7 +506,7 @@ const buildOgLayout = (params: {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 backgroundColor: '#f5f5f5',
-                padding: '10px 18px',
+                padding: isExtraDense ? '6px 18px' : '10px 18px',
                 fontSize: 18,
                 color: '#333333',
                 ...borderRadiusStyle,
@@ -578,11 +589,11 @@ const buildOgLayout = (params: {
                     width: 660,
                     height: 630,
                     backgroundColor: '#ffffff',
-                    padding: '32px 44px',
+                    padding: isExtraDense ? '20px 44px' : '32px 44px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'center',
-                    gap: isDense ? 12 : 18,
+                    gap: isExtraDense ? 8 : isDense ? 12 : 18,
                 },
                 [
                     // Pack weight header
@@ -659,7 +670,7 @@ const buildOgLayout = (params: {
                                   {
                                       display: 'flex',
                                       flexDirection: 'column',
-                                      paddingTop: 12,
+                                      paddingTop: isExtraDense ? 8 : 12,
                                       borderTop: '1px solid #e8e8e8',
                                   },
                                   [
@@ -708,6 +719,7 @@ export const renderTripOgImage = async (
     const allRenderedText = [
         title,
         ownerDisplayName,
+        ...weights.items.map((item) => item.label),
         ...Object.values(OG_CARD_LOCALE_MESSAGES[locale]),
     ].join('');
 
