@@ -25,7 +25,7 @@
             </FormStatus>
         </template>
 
-        <template #mobile-left>
+        <template v-if="isEditing" #mobile-left>
             <UButton
                 color="neutral"
                 variant="ghost"
@@ -34,7 +34,7 @@
                 @click="requestClose"
             />
         </template>
-        <template #mobile-right>
+        <template v-if="isEditing" #mobile-right>
             <!-- the text lines up with the fields -->
             <UButton
                 color="secondary"
@@ -48,15 +48,28 @@
         </template>
         <!-- mousedown.prevent: tapping it must not close the keyboard -->
         <template v-if="!isEditing" #mobile-bottom>
-            <UButton
-                color="secondary"
-                size="lg"
-                block
-                :label="$t('ACTION_SAVE_AND_CREATE_NEXT')"
-                :loading="savingMode === 'next'"
-                @mousedown.prevent
-                @click="saveAndCreateNext"
-            />
+            <div class="grid grid-cols-2 gap-2.5">
+                <UButton
+                    color="neutral"
+                    variant="outline"
+                    size="lg"
+                    block
+                    class="px-2"
+                    :label="$t('ACTION_SAVE_AND_CREATE_NEXT')"
+                    :loading="savingMode === 'next'"
+                    @mousedown.prevent
+                    @click="saveAndCreateNext"
+                />
+                <UButton
+                    color="secondary"
+                    size="lg"
+                    block
+                    :label="$t('ACTION_SAVE')"
+                    :loading="savingMode === 'close'"
+                    @mousedown.prevent
+                    @click="saveAndClose"
+                />
+            </div>
         </template>
 
         <!-- Fields stay enabled while saving, as disabling them closes the

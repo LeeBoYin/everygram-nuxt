@@ -74,10 +74,13 @@
                     <slot name="status" />
                 </header>
                 <header v-else :class="headerClass">
-                    <div
+                    <!-- tapping it also closes the sheet, for who can't drag it -->
+                    <button
                         v-if="isDialog"
-                        class="w-9 h-[5px] mt-2 -mb-1 mx-auto rounded-full bg-eg-brown-300 dark:bg-white/25"
-                        aria-hidden="true"
+                        type="button"
+                        class="relative block w-9 h-[5px] mt-2 -mb-1 mx-auto rounded-full bg-eg-brown-300 dark:bg-white/25 outline-none focus-visible:ring-2 focus-visible:ring-primary after:absolute after:-inset-x-8 after:-top-2 after:-bottom-4"
+                        :aria-label="$t('ACTION_CLOSE')"
+                        @click="$emit('close')"
                     />
                     <div
                         class="form-panel__mobile-bar grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4"

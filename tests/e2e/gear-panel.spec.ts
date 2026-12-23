@@ -540,6 +540,18 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await page.route(/:9199\//, (route) =>
             route.fulfill({ status: 403, body: '{}' }),
         );
+        // both ways to save are next to each other, nothing beside the title
+        await expect(
+            getPanel(page).getByRole('button', { name: 'Cancel' }),
+        ).toHaveCount(0);
+        const nextBox = (await getPanel(page)
+            .getByRole('button', { name: 'Save & Add Next' })
+            .boundingBox())!;
+        const saveBox = (await getPanel(page)
+            .getByRole('button', { name: 'Save', exact: true })
+            .boundingBox())!;
+        expect(saveBox.y).toBe(nextBox.y);
+        expect(saveBox.x).toBeGreaterThan(nextBox.x + nextBox.width);
         // saved before the photo is ready: waits for it
         await clickButton(page, 'Save & Add Next');
         await expect(getPanel(page).getByRole('alert')).toBeVisible();
