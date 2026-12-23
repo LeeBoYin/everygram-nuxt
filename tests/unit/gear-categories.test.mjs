@@ -39,6 +39,18 @@ test('every icon is listed for bundling and exists in the icon set', () => {
     }
 });
 
+test('firestore.rules accept the same colors and icons', () => {
+    const rules = read('firestore.rules');
+    const [, colors, icons] = rules.match(
+        /\.matches\('\^\((#[^)]+)\) \(([a-z_|]+)\) /,
+    );
+    assert.deepEqual(
+        colors.split('|').sort(),
+        [...GEAR_CATEGORY_COLORS].sort(),
+    );
+    assert.deepEqual(icons.split('|').sort(), [...GEAR_CATEGORY_ICONS].sort());
+});
+
 test('a missing list means the 10 default categories, an empty one none', () => {
     const defaults = getDefaultGearCategories();
     assert.equal(defaults.length, 10);
