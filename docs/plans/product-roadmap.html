@@ -1576,10 +1576,11 @@
                         部署，<strong>部署前先請使用者確認</strong>。
                     </li>
                     <li>
-                        <strong>Android 返回鍵</strong
-                        >：新增裝備與消耗品視窗沒有網址，按返回鍵會直接離開頁面。關閉視窗的功能另案進行，<strong
-                            >需與 2a 一起上線</strong
-                        >，完成前不要把 <code>develop</code> 發布到正式站。
+                        <strong>Android 返回鍵（已完成，待實機驗證）</strong
+                        >：按返回鍵會先關閉新增裝備與消耗品視窗，不會直接離開頁面（見「二、3」手機版
+                        Dialog 改版第 10 項）。<strong
+                            >需與 2a 一起發布到正式站</strong
+                        >。
                     </li>
                     <li>
                         購買來源的欄位名稱為 <code>purchasedFrom</code>；<code
@@ -4200,6 +4201,24 @@
                             </p>
                         </div>
                     </li>
+                    <li>
+                        <div class="num">10</div>
+                        <div>
+                            <h5>Android 返回鍵</h5>
+                            <div>
+                                <strong
+                                    >先關閉最上層的選單、底部面板、蓋板或
+                                    Dialog，再按一次才離開頁面</strong
+                                >；疊在一起時一次關一層，有未儲存內容仍會先提醒
+                            </div>
+                            <p class="reason">
+                                <b>理由／備註</b
+                                >適用所有沒有網址的選單與視窗（2026-12-23
+                                定案）。需 Chrome 126、Samsung Internet 28 或
+                                Firefox 149 以上；iPhone 與桌機維持原樣
+                            </p>
+                        </div>
+                    </li>
                 </ol>
                 <div class="table">
                     <table>
@@ -4236,10 +4255,6 @@
                     <li>
                         <strong>匯入裝備</strong
                         >：有多個步驟，左上「返回」、右上「下一步」。
-                    </li>
-                    <li>
-                        <strong>底部面板</strong
-                        >：按手機返回時先關閉面板，不離開頁面。
                     </li>
                     <li>
                         <strong>Dialog 內容較長時</strong
@@ -4283,6 +4298,10 @@
                     <li>iPhone 滑動返回時，未儲存提醒的出現時機與手感。</li>
                     <li>
                         鍵盤開啟時，獨立頁面與底部面板的頂部按鈕是否都看得到、按得到。
+                    </li>
+                    <li>
+                        Android 返回鍵與返回手勢：關閉選單、面板、蓋板與 Dialog
+                        的手感，以及鍵盤開啟時的順序。
                     </li>
                 </ul>
                 <p><strong>與已定案設計的關係</strong></p>
