@@ -185,7 +185,7 @@
                             :form="form"
                             :order="stepOrder"
                             :is-stepped="steppedField === field"
-                            is-inline
+                            :is-inline="isLargeScreen"
                             @step="stepTo"
                             @enter="onEnter(field)"
                         />
@@ -219,7 +219,7 @@
                 >
                     <p
                         v-if="!usedInTrips.length"
-                        class="px-3.5 py-2 text-color-lighter"
+                        class="lg:px-3.5 lg:py-2 text-color-lighter"
                     >
                         {{ $t('INFO_GEAR_USED_COUNT', 0) }}
                     </p>
@@ -233,7 +233,7 @@
                                 ? '_blank'
                                 : undefined
                         "
-                        class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-lg hover:bg-eg-brown-200/45 dark:hover:bg-surface-hover transition-colors"
+                        class="flex items-center justify-between gap-2 -mx-3 px-3 lg:mx-0 lg:px-3.5 py-2 rounded-lg hover:bg-eg-brown-200/45 dark:hover:bg-surface-hover transition-colors"
                         @click="trip.id === tripId && closeInstead($event)"
                     >
                         <span class="min-w-0">
