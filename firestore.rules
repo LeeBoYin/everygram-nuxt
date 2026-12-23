@@ -118,6 +118,21 @@ service cloud.firestore {
 			&& hasOptionalString(imgUrl, 'lg', 2048);
 	}
 
+	// blocks `javascript:` and other protocols, the value is used as a link
+	function isWebUrl(value) {
+		return isShortString(value, 2048) && value.matches('^https?://[^\\s]+$');
+	}
+
+	// a default category, or the id of one created by the user (`c_` + random).
+	// Whether the user still has it is unchecked: unknown ids show as `others`.
+	function isGearCategory(value) {
+		return value in [
+				'accessories', 'packs', 'clothing', 'cooking', 'electronics',
+				'photography', 'hydration', 'shelter', 'sleeping', 'tools', 'others'
+			]
+			|| (value is string && value.matches('^c_[A-Za-z0-9]{8,20}$'));
+	}
+
 	// limits follow `LIMIT` in utils/constants.ts, enums follow types/types.d.ts
 	function hasValidGearFields() {
 		let data = request.resource.data;
@@ -126,14 +141,12 @@ service cloud.firestore {
 				'name', 'role', 'weight', 'brand', 'category', 'isForOneTrip',
 				'isArchived', 'archiveReason', 'archiveNote', 'created', 'updated',
 				'archived', 'photo', 'description', 'privateNote', 'price',
-				'currency', 'acquiredDate', 'imgUrl', 'source'
+				'currency', 'acquiredDate', 'imgUrl', 'source',
+				'purchasedFrom', 'productUrl'
 			])
 			&& validString(keys, 'name', 100)
 			&& validNumber(keys, 'weight', 0, 100000)
-			&& validEnum(keys, 'category', [
-				'accessories', 'packs', 'clothing', 'cooking', 'electronics',
-				'photography', 'hydration', 'shelter', 'sleeping', 'tools', 'others'
-			])
+			&& (!('category' in keys) || isGearCategory(data.category))
 			&& (!('brand' in keys) || isGearBrand(data.brand))
 			&& validBool(keys, 'isForOneTrip')
 			&& validBool(keys, 'isArchived')
@@ -151,7 +164,9 @@ service cloud.firestore {
 			&& validString(keys, 'currency', 3)
 			&& validString(keys, 'acquiredDate', 40)
 			&& (!('imgUrl' in keys) || isImgUrl(data.imgUrl))
-			&& validEnum(keys, 'source', ['csv', 'lp']);
+			&& validEnum(keys, 'source', ['csv', 'lp'])
+			&& validString(keys, 'purchasedFrom', 100)
+			&& (!('productUrl' in keys) || isWebUrl(data.productUrl));
 	}
 
 	function isTripPacking(packing) {
