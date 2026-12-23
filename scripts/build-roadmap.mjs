@@ -76,7 +76,18 @@ const foldTechNotes = (html) =>
         '<details><summary>$1</summary>$2</details>\n',
     );
 
-const body = foldTechNotes(marked.parse(readFileSync(SOURCE, 'utf8')));
+// prototypes are put into the page itself: preview panes show only one file,
+// an iframe that loads another one stays blank there
+const inlinePrototypes = (html) =>
+    html.replace(
+        /<iframe src="(\.\/prototypes\/[^"]+)"/g,
+        (_, path) =>
+            `<iframe srcdoc="${escapeHtml(readFileSync(new URL(path, SOURCE), 'utf8'))}"`,
+    );
+
+const body = inlinePrototypes(
+    foldTechNotes(marked.parse(readFileSync(SOURCE, 'utf8'))),
+);
 const nav = headings
     .map(
         ({ id, depth, text }) =>
