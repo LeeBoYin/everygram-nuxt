@@ -112,8 +112,14 @@
                             <slot name="mobile-right" />
                         </div>
                     </div>
-                    <!-- close to the title, which has space below it -->
-                    <div class="px-4 -mt-2.5">
+                    <!-- close to the title, which has space below it. Without a
+                         message it must not make the header lower. -->
+                    <div
+                        :class="[
+                            'px-4 empty:hidden',
+                            isDialog ? '-mt-3.5' : '-mt-2.5',
+                        ]"
+                    >
                         <slot name="status" />
                     </div>
                 </header>
@@ -464,10 +470,6 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState));
             height: calc(
                 var(--visual-viewport-height, 100dvh) - var(--form-panel-gap)
             );
-        }
-
-        .form-panel__mobile-bar {
-            height: 3rem;
         }
     }
 
