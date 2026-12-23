@@ -24,6 +24,7 @@ export { onTripDeleted } from './event-handlers/on-trip-deleted';
 export { onTripShareWritten } from './event-handlers/on-trip-share-written';
 export { onGearCountsChanged } from './event-handlers/on-gear-counts-changed';
 export { onTripCountsChanged } from './event-handlers/on-trip-counts-changed';
+export { onUserMetaWritten } from './event-handlers/on-user-meta-written';
 
 // callable functions
 export { incrementTripShareView } from './callable-functions/increment-tripshare-view';

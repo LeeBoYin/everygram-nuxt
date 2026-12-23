@@ -22,6 +22,7 @@ import {
     writeBatch,
 } from 'firebase/firestore';
 
+const CUSTOM_CATEGORY = 'c_aB3dE6gH9jK2mN5pQ8rS';
 const ALICE = 'alice';
 const BOB = 'bob';
 
@@ -255,6 +256,139 @@ describe('userMeta', () => {
             await assertFails(setDoc(doc(dbOf(ALICE), path), defaults));
         });
 
+        describe('gear categories', () => {
+            const color = '#7C909B';
+            const custom = {
+                id: CUSTOM_CATEGORY,
+                name: 'n'.repeat(20),
+                icon: 'menu_book',
+                color: '#87792F',
+            };
+            const packs = { id: 'packs', icon: 'backpack', color };
+            const write = (list, updated = serverTimestamp(), extra = {}) =>
+                updateDoc(doc(dbOf(ALICE), path), {
+                    gearCategories: { list, updated, ...extra },
+                    lastUpdated: serverTimestamp(),
+                });
+            const many = (length) => Array.from({ length }, () => custom);
+
+            test('with 14 items succeeds', async () => {
+                await assertSucceeds(write(many(14)));
+            });
+
+            test('with 15 items fails', async () => {
+                await assertFails(write(many(15)));
+            });
+
+            test('with an empty list succeeds', async () => {
+                await assertSucceeds(write([]));
+            });
+
+            test('with default categories, renamed or not, succeeds', async () => {
+                await assertSucceeds(
+                    write([packs, { ...packs, id: 'tools', name: '工具' }]),
+                );
+            });
+
+            test('creating the doc with them succeeds', async () => {
+                await testEnv.clearFirestore();
+                await assertSucceeds(
+                    setDoc(doc(dbOf(ALICE), path), {
+                        ...defaults,
+                        gearCategories: {
+                            list: [custom],
+                            updated: serverTimestamp(),
+                        },
+                    }),
+                );
+            });
+
+            test('resetting them succeeds', async () => {
+                await write([custom]);
+                await assertSucceeds(
+                    updateDoc(doc(dbOf(ALICE), path), {
+                        gearCategories: deleteField(),
+                    }),
+                );
+            });
+
+            test('moving 100 gears in the same transaction succeeds', async () => {
+                const db = dbOf(ALICE);
+                const gear = {
+                    name: 'n',
+                    weight: 1,
+                    category: CUSTOM_CATEGORY,
+                    role: { [ALICE]: 'owner' },
+                };
+                const ids = Array.from({ length: 100 }, (_, i) => `g${i}`);
+                await testEnv.withSecurityRulesDisabled(async (context) => {
+                    const batch = writeBatch(context.firestore());
+                    ids.forEach((id) =>
+                        batch.set(doc(context.firestore(), `gear/${id}`), gear),
+                    );
+                    await batch.commit();
+                });
+                const batch = writeBatch(db);
+                ids.forEach((id) =>
+                    batch.update(doc(db, `gear/${id}`), {
+                        category: 'others',
+                        updated: serverTimestamp(),
+                    }),
+                );
+                batch.set(
+                    doc(db, `userGears/${ALICE}`),
+                    { gears: { g0: { category: 'others' } } },
+                    { merge: true },
+                );
+                batch.update(doc(db, path), {
+                    gearCategories: {
+                        list: many(14),
+                        updated: serverTimestamp(),
+                    },
+                });
+                await assertSucceeds(batch.commit());
+            });
+
+            const invalidItems = {
+                'an unknown id': { ...custom, id: 'food' },
+                'the uncategorized id': { ...packs, id: 'others' },
+                'a custom category without name': {
+                    id: CUSTOM_CATEGORY,
+                    icon: 'atr',
+                    color,
+                },
+                'an empty name of a custom one': { ...custom, name: '' },
+                'a blank name': { ...packs, name: '  ' },
+                'a name of two lines': { ...packs, name: 'a\nb' },
+                'a name too long': { ...packs, name: 'n'.repeat(21) },
+                'a name not a string': { ...packs, name: 1 },
+                'an unknown color': { ...packs, color: '#BDC1C3' },
+                'a color with more text': { ...packs, color: `${color};x` },
+                'an unknown icon': { ...packs, icon: 'more_horiz' },
+                'a missing icon': { id: 'packs', color },
+                'an unknown field': { ...packs, x: 1 },
+            };
+            for (const [label, item] of Object.entries(invalidItems)) {
+                test(`with ${label} fails`, async () => {
+                    await assertFails(write([item]));
+                    // the last position is checked as well
+                    await assertFails(write([...many(13), item]));
+                });
+            }
+
+            test('with a list not a list fails', async () => {
+                await assertFails(write({ 0: packs }));
+            });
+
+            test('with another field fails', async () => {
+                await assertFails(write([packs], serverTimestamp(), { x: 1 }));
+            });
+
+            test('with a time chosen by the client fails', async () => {
+                await assertFails(write([packs], new Date()));
+            });
+        });
+
         test('by another user fails', async () => {
             await assertFails(
                 updateDoc(doc(dbOf(BOB), path), { locale: 'en' }),
@@ -316,10 +450,10 @@ describe('gear fields', () => {
         'a weight of NaN': { weight: NaN },
         'a weight as string': { weight: '1' },
         'an unknown category': { category: 'food' },
-        'a custom category id too short': { category: 'c_abc' },
+        'a custom category id too short': { category: `c_${'a'.repeat(19)}` },
         'a custom category id too long': { category: `c_${'a'.repeat(21)}` },
         'a custom category id with other characters': {
-            category: 'c_abcdefgh.x',
+            category: `c_${'a'.repeat(19)}.`,
         },
         'a category that is not a string': { category: 1 },
         'a brand with unknown keys': { brand: { custom: 'a', x: 1 } },
@@ -374,7 +508,7 @@ describe('gear fields', () => {
 
         test('in a custom category succeeds', async () => {
             await assertSucceeds(
-                create({ ...fullGear(), category: 'c_aB3dE6gH9jK2' }),
+                create({ ...fullGear(), category: CUSTOM_CATEGORY }),
             );
         });
 

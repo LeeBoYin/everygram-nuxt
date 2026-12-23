@@ -6,7 +6,12 @@ import {
     onCall,
 } from 'firebase-functions/v2/https';
 import { GEAR_BRAND_KEYS } from '../shared/gear-brands';
+import { getFirestore } from 'firebase-admin/firestore';
 import { GEAR_CATEGORY_KEYS } from '../shared/gear-categories';
+import {
+    getCategoryIds,
+    getCategoryPrompt,
+} from '../utils/lighterpack-categories';
 import { consumeRateLimit } from '../utils/rate-limit';
 
 const ANTHROPIC_API_KEY = defineSecret('ANTHROPIC_API_KEY');
@@ -49,7 +54,7 @@ Instructions:
   - category: the mapped predefined category (omit if not sure)
 - The predefined brand list: [${GEAR_BRAND_KEYS.join(',')}]`;
 
-const RESPONSE_SCHEMA = {
+const buildResponseSchema = (categoryIds: string[]) => ({
     type: 'object',
     properties: {
         gears: {
@@ -68,7 +73,7 @@ const RESPONSE_SCHEMA = {
                     },
                     category: {
                         type: 'string',
-                        enum: GEAR_CATEGORY_KEYS,
+                        enum: categoryIds,
                         description: 'The category of the gear item.',
                     },
                 },
@@ -79,7 +84,7 @@ const RESPONSE_SCHEMA = {
     },
     required: ['gears'],
     additionalProperties: false,
-};
+});
 
 const validateRows = (data: unknown): Row[] => {
     const rows = (data as { rows?: unknown } | null)?.rows;
@@ -141,6 +146,17 @@ export const convertLighterpackGears = onCall(
                 'Too many import requests, please try again later',
             );
         }
+        // missing if the user never changed the categories
+        const userMeta = await getFirestore()
+            .collection('userMeta')
+            .doc(request.auth.uid)
+            .get();
+        const categories = (userMeta.data() as Partial<UserMeta> | undefined)
+            ?.gearCategories?.list;
+        const categoryIds = categories
+            ? getCategoryIds(categories)
+            : GEAR_CATEGORY_KEYS;
+
         const maxIndex = Math.max(...rows.map((row) => row[0]));
         const indexSet = new Set(rows.map((row) => row[0]));
         const csv = rows.map((row) => row.map(toCsvCell).join(',')).join('\n');
@@ -154,9 +170,14 @@ export const convertLighterpackGears = onCall(
                 max_tokens: 16000,
                 output_config: {
                     effort: 'low',
-                    format: { type: 'json_schema', schema: RESPONSE_SCHEMA },
+                    format: {
+                        type: 'json_schema',
+                        schema: buildResponseSchema(categoryIds),
+                    },
                 },
-                system: SYSTEM_PROMPT,
+                system: categories
+                    ? `${SYSTEM_PROMPT}\n${getCategoryPrompt(categories)}`
+                    : SYSTEM_PROMPT,
                 messages: [
                     { role: 'user', content: `Here is the CSV data:\n${csv}` },
                 ],
@@ -233,7 +254,7 @@ export const convertLighterpackGears = onCall(
             }
             if (
                 typeof item.category === 'string' &&
-                (GEAR_CATEGORY_KEYS as string[]).includes(item.category)
+                categoryIds.includes(item.category)
             ) {
                 gear.category = item.category;
             }
