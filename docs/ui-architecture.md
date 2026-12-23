@@ -173,7 +173,7 @@ flowchart TD
 
 ### 裝備與消耗品操作（12）
 
-[GearActionsMenuButton](../components/GearActionsMenuButton.vue)、[GearDataTable](../components/GearDataTable.vue)、[GearEditDataTable](../components/GearEditDataTable.vue)、[GearSelectDataTable](../components/GearSelectDataTable.vue)、[GearsSelectorDialog](../components/GearsSelectorDialog.vue)、[GearPhotoEditable](../components/GearPhotoEditable.vue)、[GearBrandDropdown](../components/GearBrandDropdown.vue)、[GearPanel](../components/gear/GearPanel.vue)、[GearArchiveDialog](../components/GearArchiveDialog.vue)、[GearQuantityEditorDialog](../components/GearQuantityEditorDialog.vue)、[ConsumableDataTable](../components/ConsumableDataTable.vue)、[ConsumableEditorDialog](../components/ConsumableEditorDialog.vue)
+[GearActionsMenuButton](../components/GearActionsMenuButton.vue)、[GearDataTable](../components/GearDataTable.vue)、[GearEditDataTable](../components/GearEditDataTable.vue)、[GearSelectDataTable](../components/GearSelectDataTable.vue)、[GearsSelectorDialog](../components/GearsSelectorDialog.vue)、[GearPhotoEditable](../components/GearPhotoEditable.vue)、[GearBrandDropdown](../components/GearBrandDropdown.vue)、[GearPanel](../components/gear/GearPanel.vue)、[GearArchiveDialog](../components/GearArchiveDialog.vue)、[ConsumableDataTable](../components/ConsumableDataTable.vue)、[ConsumablePanel](../components/ConsumablePanel.vue)
 
 ### 匯入（3）
 
