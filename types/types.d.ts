@@ -15,6 +15,13 @@ declare global {
         userId: string;
         locale: Locale | null;
         currency: CurrencyCode | null;
+        // the categories in display order, missing until the user changes them.
+        // `updated` is the commit time: gears moved by the same transaction have
+        // the same `updated` (see functions/src/utils/category-republish.ts)
+        gearCategories?: {
+            list: GearCategoryConfig[];
+            updated: Timestamp;
+        };
         // counts are written by functions, missing until the first one
         gearCount?: number;
         archivedGearCount?: number;
@@ -159,6 +166,17 @@ declare global {
         | 'sleeping'
         | 'tools'
         | 'others';
+    // id of a category created by the user: `c_` + 20 letters or digits
+    type CustomGearCategoryId = `c_${string}`;
+    // `name` is missing for a default category which was not renamed, so it is
+    // still translated. `icon` is a key of GEAR_CATEGORY_ICONS and `color` one of
+    // GEAR_CATEGORY_COLORS.
+    type GearCategoryConfig = {
+        id: Exclude<GearCategory, 'others'> | CustomGearCategoryId;
+        name?: string;
+        icon: string;
+        color: string;
+    };
     type GearBrand = {
         key?: string;
         custom?: string;
@@ -257,6 +275,9 @@ declare global {
         packWeight: number;
         wornWeight: number;
         locale?: Locale;
+        // the owner's categories used by this trip, in display order. Missing if
+        // the owner never changed them: the default ones apply.
+        gearCategories?: GearCategoryConfig[];
         tripShareCreated?: Timestamp;
     };
 

@@ -2,31 +2,46 @@ import * as logger from 'firebase-functions/logger';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import _ from 'lodash';
+import { findGearCategory } from '../shared/gear-categories';
 import { getOwnerUid } from './get-owner-uid';
 import { toTripShareGear } from './trip-share-gear';
 import { toTripShareTrip } from './trip-share-trip';
 
-export const publishTrip = async (tripId: string) => {
+// the owner's categories used by the gears, in the owner's order
+const pickUsedCategories = (
+    categories: GearCategoryConfig[],
+    gears: Partial<Gear>[],
+): GearCategoryConfig[] => {
+    const usedIds = new Set(
+        gears.map(
+            (gear) => findGearCategory(categories, gear.category)?.id ?? null,
+        ),
+    );
+    return categories.filter((category) => usedIds.has(category.id));
+};
+
+// builds the tripShare doc, without `tripShareCreated`
+const buildTripShare = async (tripId: string): Promise<TripShare | null> => {
     // get trip data from firestore
     const tripDocRef = getFirestore().collection('trip').doc(tripId);
     const tripDoc = await tripDocRef.get();
     if (!tripDoc.exists) {
         logger.error('Trip does not exist.');
-        return;
+        return null;
     }
     const trip = tripDoc.data() as Trip;
 
     // get owner user Uid
     const ownerUid = getOwnerUid(trip.role, tripDocRef.path);
     if (!ownerUid) {
-        return;
+        return null;
     }
 
     // get owner user data
     const owner = await getAuth().getUser(ownerUid);
     if (!owner) {
         logger.error('Owner not found.');
-        return;
+        return null;
     }
 
     // get owner's user gears
@@ -37,7 +52,7 @@ export const publishTrip = async (tripId: string) => {
     const userGearsData = ownerGearsSnapshot.data();
     if (!userGearsData) {
         logger.error('Owner gears not found.');
-        return;
+        return null;
     }
     const gearMap = userGearsData.gears as Record<string, Gear>;
 
@@ -107,12 +122,55 @@ export const publishTrip = async (tripId: string) => {
         tripShare.locale = userMetaData.locale;
     }
 
+    // left out if the owner never changed the categories
+    const categoryList = userMetaData?.gearCategories?.list;
+    if (Array.isArray(categoryList)) {
+        tripShare.gearCategories = pickUsedCategories(categoryList, [
+            ..._.values(tripShareGears),
+            ..._.values(tripShareWornGears),
+        ]);
+    }
+
+    return tripShare;
+};
+
+export const publishTrip = async (tripId: string) => {
+    const tripShare = await buildTripShare(tripId);
+    if (!tripShare) {
+        return;
+    }
+
     // write trip share data to firestore in tripShare collection
     const tripShareCollectionRef = getFirestore().collection('tripShare');
     const tripShareDocRef = tripShareCollectionRef.doc(tripId);
     await tripShareDocRef.set({
         ...tripShare,
         tripShareCreated: FieldValue.serverTimestamp(),
+    });
+};
+
+/**
+ * Publishes a trip again because the owner's categories changed: only if this
+ * changes the share, and without moving it to the top of the public trips.
+ */
+export const republishTripShareCategories = async (tripId: string) => {
+    const tripShareDocRef = getFirestore().collection('tripShare').doc(tripId);
+    const oldTripShare = (await tripShareDocRef.get()).data();
+    // unpublished meanwhile
+    if (!oldTripShare) {
+        return;
+    }
+    const tripShare = await buildTripShare(tripId);
+    if (
+        !tripShare ||
+        _.isEqual(tripShare, _.omit(oldTripShare, 'tripShareCreated'))
+    ) {
+        return;
+    }
+    await tripShareDocRef.set({
+        ...tripShare,
+        tripShareCreated:
+            oldTripShare.tripShareCreated ?? FieldValue.serverTimestamp(),
     });
 };
 

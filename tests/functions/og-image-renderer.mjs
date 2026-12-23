@@ -152,3 +152,25 @@ test('handles empty gears, no wornGears, missing owner, and all 11 categories', 
     );
     await assertValidOgJpeg(denseBuf);
 });
+
+test('renders custom names and colors, with every category in use', async () => {
+    const gearCategories = Array.from({ length: 14 }, (_, i) => ({
+        id: `c_${String(i).padStart(20, '0')}`,
+        name: `Custom category no${i}`.slice(0, 20),
+        icon: 'atr',
+        color: '#BD5C45',
+    }));
+    const gears = Object.fromEntries(
+        [...gearCategories.map(({ id }) => id), 'c_deleted'].map(
+            (category, i) => [
+                `g${i}`,
+                { id: `g${i}`, name: 'n', category, weight: 100, quantity: 1 },
+            ],
+        ),
+    );
+    const buf = await renderTripOgImage(
+        baseTripShare({ gears, gearCategories }),
+        { fetchExternalAssets: false },
+    );
+    await assertValidOgJpeg(buf);
+});

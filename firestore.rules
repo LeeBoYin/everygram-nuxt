@@ -130,7 +130,54 @@ service cloud.firestore {
 				'accessories', 'packs', 'clothing', 'cooking', 'electronics',
 				'photography', 'hydration', 'shelter', 'sleeping', 'tools', 'others'
 			]
-			|| (value is string && value.matches('^c_[A-Za-z0-9]{8,20}$'));
+			|| (value is string && value.matches('^c_[A-Za-z0-9]{20}$'));
+	}
+
+	// An item of `userMeta.gearCategories.list`: color, icon, id and name. Only a
+	// default category can be without a name, if the user did not rename it.
+	// Colors and icons are the ones of utils/constants/gear-categories.ts.
+	// All in one regex: a request can only evaluate 1000 expressions, and there
+	// are up to 14 items. A color used twice is not checked.
+	function isGearCategoryConfig(value) {
+		return value.keys().hasOnly(['id', 'name', 'icon', 'color'])
+			&& value.get('name', '').size() <= 20
+			&& (value.color + ' ' + value.icon + ' ' + value.id + ' ' + value.get('name', ''))
+				.matches('^(#A795B9|#7C909B|#C78954|#B18688|#D2C47C|#739965|#7CB0C1|#A48D77|#6B77A2|#848A7A|#3F8580|#BD5C45|#8E64A8|#87792F) (backpack|apparel|camping|airline_seat_flat|devices_other|photo_camera|skillet|water_bottle|hardware|atr|hiking|landscape|forest|downhill_skiing|mountain_flag|snowshoeing|ac_unit|nordic_walking|signpost|ramen_dining|flatware|nights_stay|bug_report|phishing|directions_bike|pets|sunny|rainy|umbrella|flashlight_on|battery_charging_full|headphones|watch|explore|map|medical_services|coffee|local_fire_department|outdoor_grill|steps|checkroom|key|luggage|handyman|radio|eyeglasses|table_restaurant|soap|menu_book) ((accessories|packs|clothing|cooking|electronics|photography|hydration|shelter|sleeping|tools) (.*\\S.*)?|c_[A-Za-z0-9]{20} .*\\S.*)$');
+	}
+
+	// rules can't loop over a list
+	function isGearCategoryConfigAt(list, index) {
+		return index >= list.size() || isGearCategoryConfig(list[index]);
+	}
+
+	function isGearCategoryList(list) {
+		return list is list
+			&& list.size() <= 14
+			&& isGearCategoryConfigAt(list, 0)
+			&& isGearCategoryConfigAt(list, 1)
+			&& isGearCategoryConfigAt(list, 2)
+			&& isGearCategoryConfigAt(list, 3)
+			&& isGearCategoryConfigAt(list, 4)
+			&& isGearCategoryConfigAt(list, 5)
+			&& isGearCategoryConfigAt(list, 6)
+			&& isGearCategoryConfigAt(list, 7)
+			&& isGearCategoryConfigAt(list, 8)
+			&& isGearCategoryConfigAt(list, 9)
+			&& isGearCategoryConfigAt(list, 10)
+			&& isGearCategoryConfigAt(list, 11)
+			&& isGearCategoryConfigAt(list, 12)
+			&& isGearCategoryConfigAt(list, 13);
+	}
+
+	// functions compare `updated` with the one of gears: it has to be the commit
+	// time (`serverTimestamp()`)
+	function hasValidGearCategories() {
+		let data = request.resource.data;
+		return !('gearCategories' in writtenKeys()) || (
+			hasOnlyKeys(data.gearCategories, ['list', 'updated'])
+			&& data.gearCategories.updated == request.time
+			&& isGearCategoryList(data.gearCategories.list)
+		);
 	}
 
 	// limits follow `LIMIT` in utils/constants.ts, enums follow types/types.d.ts
@@ -241,9 +288,11 @@ service cloud.firestore {
 		match /userMeta/{userID} {
 			allow read: if isAuthenticated() && userID == request.auth.uid;
 			allow create: if isAuthenticated() && userID == request.auth.uid
-				&& !request.resource.data.keys().hasAny(userMetaCountFields());
+				&& !request.resource.data.keys().hasAny(userMetaCountFields())
+				&& hasValidGearCategories();
 			allow update: if isAuthenticated() && userID == request.auth.uid
-				&& !request.resource.data.diff(resource.data).affectedKeys().hasAny(userMetaCountFields());
+				&& !request.resource.data.diff(resource.data).affectedKeys().hasAny(userMetaCountFields())
+				&& hasValidGearCategories();
 			// no delete: deleting and creating again would reset the counts
 		}
 
