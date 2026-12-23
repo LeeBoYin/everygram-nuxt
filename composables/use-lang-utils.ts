@@ -2,6 +2,7 @@ import { round as _round, snakeCase as _snakeCase, isNaN } from 'lodash-es';
 export default function () {
     const i18n = useI18n();
     const userMetaStore = useUserMetaStore();
+    const { getCategoryLabel } = useGearCategoryList();
     const { errorToast } = useErrorToast();
 
     return {
@@ -151,12 +152,8 @@ export default function () {
             }
             return i18n.t('INFO_ACQUIRED_DAYS_AGO', { days }, days);
         },
-        gearCategoryToLabel: (category: GearCategory) => {
-            if (!constants.GEAR_CATEGORY_KEYS.includes(category)) {
-                return i18n.t('GEAR_CATEGORY_OTHERS');
-            }
-            return i18n.t(`GEAR_CATEGORY_${category.toUpperCase()}`);
-        },
+        gearCategoryToLabel: (category: GearCategory) =>
+            getCategoryLabel(category),
         consumableCategoryToLabel: (category: ConsumableCategory) => {
             if (!constants.CONSUMABLE_CATEGORY_KEYS.includes(category)) {
                 return i18n.t('CONSUMABLE_CATEGORY_OTHERS');

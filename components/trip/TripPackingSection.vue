@@ -84,6 +84,7 @@ const emit = defineEmits<{
     toggle: [section: TripPackingSection, itemId: string];
 }>();
 
+const { categoryKeys } = useGearCategoryList();
 const getSortedGroups = <
     Category extends PackingCategory,
     Item extends GearWithQuantity | Consumable,
@@ -114,8 +115,8 @@ const sortedCategories = computed(() =>
               (item) => item,
           )
         : getSortedGroups(
-              constants.GEAR_CATEGORY_KEYS,
-              dataUtils.groupGearsByCategory(props.items),
+              categoryKeys.value,
+              dataUtils.groupGearsByCategory(props.items, categoryKeys.value),
               (gear) => ({
                   id: gear.id,
                   name: gear.name,

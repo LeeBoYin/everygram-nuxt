@@ -145,13 +145,8 @@ const canSelect = computed(
 const isBusy = computed(
     () => isCompressing.value || (props.isLoading && !!selectedFilePath.value),
 );
-const categoryIcon = computed(
-    () =>
-        (
-            constants.GEAR_CATEGORIES[props.gear.category] ??
-            constants.GEAR_CATEGORIES.others
-        ).icon,
-);
+const { getCategoryStyle } = useGearCategoryList();
+const categoryIcon = computed(() => getCategoryStyle(props.gear.category).icon);
 </script>
 
 <style lang="scss" scoped>

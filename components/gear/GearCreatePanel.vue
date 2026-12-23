@@ -129,7 +129,7 @@ const section = ref<TripGearType>('gears');
 const isWorn = computed(() => !!props.tripId && section.value === 'wornGears');
 const isMoreOpen = ref(false);
 
-const categories = computed(() =>
+const categories = computed<GearCategory[] | undefined>(() =>
     isWorn.value ? constants.WEARABLE_GEAR_CATEGORY_KEYS : undefined,
 );
 

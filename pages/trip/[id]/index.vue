@@ -185,6 +185,7 @@ const sections = useTripSections(
     gearsInTrip,
     wornGearsInTrip,
     consumablesInTrip,
+    useGearCategoryList().categoryKeys,
 );
 const gearPanel = useTemplateRef('gearPanel');
 /** Every dialog of this page opens through it: never on top of the panel */

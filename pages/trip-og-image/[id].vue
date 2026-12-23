@@ -61,6 +61,7 @@ if (!tripShare) {
     // the OG image generator relies on this status to skip the screenshot
     throw createError({ statusCode: 404, fatal: true });
 }
+provideGearCategories(tripShare.gearCategories);
 const sections = useTripShareSections(tripShare);
 
 // set locale

@@ -4,8 +4,7 @@
         :title="$t('ACTION_IMPORT_GEARS')"
         :open="isOpen"
         :ui="{
-            content:
-                activeStep === 2 ? 'sm:max-w-4xl' : 'sm:max-w-[30rem]',
+            content: activeStep === 2 ? 'sm:max-w-4xl' : 'sm:max-w-[30rem]',
             body: activeStep === 2 ? 'p-0 lg:p-2' : 'p-2',
         }"
         @update:open="(value: boolean) => !value && emit('close')"
@@ -282,7 +281,7 @@ const onFileSelected = async (file: File) => {
 
         // category
         const category: GearCategory = (
-            constants.GEAR_CATEGORY_KEYS.includes(row[2] as GearCategory)
+            constants.GEAR_CATEGORY_KEYS.includes(row[2] as DefaultGearCategory)
                 ? row[2]
                 : 'others'
         ) as GearCategory;

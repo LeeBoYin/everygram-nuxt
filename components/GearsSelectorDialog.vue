@@ -100,6 +100,7 @@ const emit = defineEmits<{
 }>();
 
 const { formatWeight } = useLangUtils();
+const { categoryKeys } = useGearCategoryList();
 const userGearsStore = useUserGearsStore();
 const { visibleGears } = storeToRefs(userGearsStore);
 const gearsInCategories = computed(() =>
@@ -110,7 +111,10 @@ const gearsInCategories = computed(() =>
 const categorySortedGears = computed<Gear[]>(() =>
     _sortBy(
         gearsInCategories.value,
-        (gear) => constants.GEAR_CATEGORY_KEYS.indexOf(gear.category),
+        (gear) => {
+            const index = categoryKeys.value.indexOf(gear.category);
+            return index < 0 ? categoryKeys.value.length : index;
+        },
         (gear) => -gear.weight,
     ),
 );

@@ -17,7 +17,9 @@
             <WeightBarChart :items="backpackWeightItems" :showLabel="true" />
             <div class="flex flex-col gap-1">
                 <div class="bg-surface-subtle/70 px-4 py-2.5 rounded-t-lg">
-                    <div class="flex justify-between items-center gap-2 text-base">
+                    <div
+                        class="flex justify-between items-center gap-2 text-base"
+                    >
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="text-color-light shrink-0">
                                 {{ $t('LABEL_BASE_WEIGHT') }}
@@ -28,7 +30,9 @@
                                 size="xs"
                             />
                         </div>
-                        <span class="tabular-nums font-medium text-color shrink-0">
+                        <span
+                            class="tabular-nums font-medium text-color shrink-0"
+                        >
                             {{ formatWeight(sections.gears.weight) }}
                         </span>
                     </div>
@@ -78,6 +82,7 @@ const props = withDefaults(
 const i18n = useI18n();
 const { formatWeight, gearCategoryToLabel, consumableCategoryToLabel } =
     useLangUtils();
+const { getCategoryStyle } = useGearCategoryList();
 
 const backpackWeightItems = computed<WeightBarChartItem[]>(() => {
     const { gears, consumables } = props.sections;
@@ -85,7 +90,7 @@ const backpackWeightItems = computed<WeightBarChartItem[]>(() => {
         ({ category, weight }) => ({
             label: gearCategoryToLabel(category),
             weight,
-            color: constants.GEAR_CATEGORIES[category].color,
+            color: getCategoryStyle(category).color,
         }),
     );
     if (consumables.weight) {

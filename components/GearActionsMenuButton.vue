@@ -23,7 +23,7 @@
                 },
                 props.actions.includes('move-to-worn') &&
                     constants.WEARABLE_GEAR_CATEGORY_KEYS.includes(
-                        props.gear.category,
+                        props.gear.category as DefaultGearCategory,
                     ) && {
                         icon: 'i-material-symbols-light-arrow-downward-rounded',
                         label: $t('ACTION_MOVE_TO_WORN'),

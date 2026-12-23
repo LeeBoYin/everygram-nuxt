@@ -64,8 +64,15 @@ const { gearCategoryToLabel, consumableCategoryToLabel, formatWeight } =
     useLangUtils();
 const { isLargeScreen } = useDeviceMeta();
 
-const isGearCategory = computed(() =>
-    constants.GEAR_CATEGORY_KEYS.includes(props.category as GearCategory),
+// an unknown one is a gear category the user created, or deleted
+const isGearCategory = computed(
+    () =>
+        constants.GEAR_CATEGORY_KEYS.includes(
+            props.category as DefaultGearCategory,
+        ) ||
+        !constants.CONSUMABLE_CATEGORY_KEYS.includes(
+            props.category as ConsumableCategory,
+        ),
 );
 const gearCategory = computed(() => props.category as GearCategory);
 const consumableCategory = computed(() => props.category as ConsumableCategory);
