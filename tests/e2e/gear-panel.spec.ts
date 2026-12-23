@@ -1,4 +1,10 @@
-import { test, expect, type Page, type Locator } from '@playwright/test';
+import {
+    test,
+    expect,
+    devices,
+    type Page,
+    type Locator,
+} from '@playwright/test';
 import {
     AUTH_EMULATOR_URL,
     isEmulatorRunning,
@@ -11,7 +17,9 @@ const getPanel = (page: Page) => page.locator('.form-panel[data-state="open"]');
 const getField = (page: Page, name: string) =>
     getPanel(page).locator(`[data-field="${name}"]`);
 const getInput = (page: Page, name: string) =>
-    getField(page, name).locator('input').first();
+    getField(page, name)
+        .locator(':is(input, textarea):not(.field-stop)')
+        .first();
 const clickButton = (page: Page, name: string) =>
     getPanel(page).getByRole('button', { name, exact: true }).click();
 const getConfirm = (page: Page) =>
@@ -36,6 +44,65 @@ const createTrip = async (page: Page) => {
     await expect(page).toHaveURL(/\/trip\/[^/]+$/);
     return page.url();
 };
+
+/** Drags one finger, as `page.mouse` doesn't send touch events. */
+const swipe = async (
+    page: Page,
+    from: [number, number],
+    to: [number, number],
+) => {
+    const client = await page.context().newCDPSession(page);
+    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: number) =>
+        client.send('Input.dispatchTouchEvent', {
+            type,
+            touchPoints:
+                at === undefined
+                    ? []
+                    : [
+                          {
+                              x: from[0] + (to[0] - from[0]) * at,
+                              y: from[1] + (to[1] - from[1]) * at,
+                          },
+                      ],
+        });
+    await send('touchStart', 0);
+    for (let step = 1; step <= 10; step++) {
+        await send('touchMove', step / 10);
+        await page.waitForTimeout(16);
+    }
+    await send('touchEnd');
+};
+
+/**
+ * Presses the next button above the iOS keyboard: WebKit only stops at text
+ * fields that aren't read-only, and skips the ones that are out of view.
+ */
+const pressIOSNext = (page: Page) =>
+    page.evaluate(() => {
+        const fields = [
+            ...document.querySelectorAll<HTMLInputElement>(
+                '.form-panel input:not([type="file"]), .form-panel textarea',
+            ),
+        ].filter((field) => field.tabIndex >= 0);
+        const index = fields.indexOf(
+            document.activeElement as HTMLInputElement,
+        );
+        const next = fields.slice(index + 1).find((field) => {
+            const { x, y, width, height } = field.getBoundingClientRect();
+            return (
+                !field.readOnly &&
+                document.elementFromPoint(x + width / 2, y + height / 2) ===
+                    field
+            );
+        });
+        next?.focus();
+    });
+const getFocusedField = (page: Page) =>
+    page.evaluate(
+        () =>
+            document.activeElement?.closest<HTMLElement>('[data-field]')
+                ?.dataset.field,
+    );
 
 test.describe('Gear panel (Firebase Emulators)', () => {
     test.beforeAll(async () => {
@@ -278,7 +345,13 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         // worn gears: wearable categories only
         await getField(page, 'category').getByRole('combobox').click();
         await expect(page.getByRole('option')).toHaveCount(4);
+        // only iPhones have these buttons above their keyboard
+        await expect(
+            getPanel(page).getByRole('button', { name: 'Next Field' }),
+        ).toHaveCount(0);
         await page.getByRole('option', { name: 'Clothing' }).click();
+        await expect(page.getByRole('option')).toHaveCount(0);
+        await expect(getInput(page, 'category')).toHaveValue('Clothing');
 
         // Enter moves on instead of saving
         await getInput(page, 'name').fill('Sun Hoody');
@@ -334,5 +407,185 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await page.goto('/gears');
         await expect(page.getByText('Sun Hoody')).toHaveCount(1);
         await expect(page.getByText('Borrowed Cap')).toHaveCount(0);
+    });
+
+    test('iPhone: keyboard, swipe back and the page behind', async ({
+        browser,
+    }) => {
+        const { userAgent, viewport } = devices['iPhone 13']!;
+        const context = await browser.newContext({
+            userAgent,
+            viewport,
+            hasTouch: true,
+        });
+        const page = await context.newPage();
+        await signInWithEmulator(page);
+        const tripUrl = await createTrip(page);
+        const { width, height } = viewport;
+
+        // Opened from a menu: a field has the focus from the tap on, which
+        // opens the keyboard, until the name takes it over.
+        await page.evaluate(() => {
+            const log: string[] = [];
+            Object.assign(window, { focusLog: log });
+            const check = () => {
+                const { activeElement } = document;
+                const name = activeElement?.closest('[data-field]')
+                    ? 'name'
+                    : (activeElement?.tagName ?? '');
+                if (log.at(-1) !== name) log.push(name);
+                requestAnimationFrame(check);
+            };
+            document.addEventListener('click', (event) => {
+                if (!(event.target as Element).closest('[role="dialog"]'))
+                    return;
+                log.length = 0;
+                check();
+            });
+        });
+        await page
+            .getByText('Gear', { exact: true })
+            .locator('xpath=following::button[@aria-haspopup][1]')
+            .tap();
+        await page
+            .locator('[role="dialog"]')
+            .getByText('Create Gear', { exact: true })
+            .tap();
+        await expect(getInput(page, 'name')).toBeFocused();
+        expect(
+            await page.evaluate(
+                () => (window as unknown as { focusLog: string[] }).focusLog,
+            ),
+        ).toEqual(['INPUT', 'name']);
+        await expect(page.locator('body > input')).toHaveCount(0);
+
+        // The next buttons reach every text field with the keyboard open. The
+        // categories have no keyboard, so they have their own.
+        await page.setViewportSize({ width, height: 400 });
+        await getPanel(page)
+            .getByRole('button', { name: /^More Details/ })
+            .tap();
+        await getInput(page, 'name').focus();
+        const pressOwnNext = () =>
+            getPanel(page).getByRole('button', { name: 'Next Field' }).tap();
+        const order: (string | undefined)[] = [];
+        for (let i = 0; i < 9; i++) {
+            await (order.at(-1) === 'category'
+                ? pressOwnNext()
+                : pressIOSNext(page));
+            order.push(await getFocusedField(page));
+            await page.waitForTimeout(400); // sheet and scrolling
+        }
+        expect(order).toEqual([
+            'weight',
+            'category',
+            'brand',
+            'description',
+            'price',
+            'acquiredDate',
+            'purchasedFrom',
+            'productUrl',
+            'privateNote',
+        ]);
+
+        // reached with the buttons: choosing goes on to the next field
+        await getInput(page, 'weight').focus();
+        await pressIOSNext(page);
+        await page.getByRole('option', { name: 'Shelter' }).tap();
+        await expect(getInput(page, 'category')).toHaveValue('Shelter');
+        await expect(getInput(page, 'brand')).toBeFocused();
+        await page.setViewportSize({ width, height });
+
+        // the keyboard makes the form smaller after a field got the focus
+        const isInView = () =>
+            page.evaluate(() => {
+                const field = document.activeElement!.getBoundingClientRect();
+                const body = document
+                    .querySelector('.form-panel__body')!
+                    .getBoundingClientRect();
+                return field.top >= body.top && field.bottom <= body.bottom;
+            });
+        for (const name of ['description', 'price', 'productUrl']) {
+            await page.setViewportSize({ width, height });
+            await getInput(page, name).focus();
+            await page.setViewportSize({ width, height: 360 });
+            await expect.poll(isInView).toBe(true);
+        }
+        await page.setViewportSize({ width, height });
+
+        // reached by tapping: choosing only closes the options
+        await getInput(page, 'category').tap();
+        await page.getByRole('option', { name: 'Clothing' }).tap();
+        await expect(getInput(page, 'category')).toHaveValue('Clothing');
+        await expect(getInput(page, 'category')).toBeFocused();
+
+        // the date uses the calendar of the phone
+        const dateInput = getInput(page, 'acquiredDate');
+        await expect(dateInput).toHaveAttribute('type', 'date');
+        await expect(getField(page, 'acquiredDate')).toContainText(
+            'yyyy-mm-dd',
+        );
+        await dateInput.fill('2026-03-15');
+        await expect(dateInput).toHaveValue('2026-03-15');
+        await expect(getField(page, 'acquiredDate')).not.toContainText(
+            'yyyy-mm-dd',
+        );
+
+        // closed details show which of them are filled in
+        const more = getPanel(page).getByRole('button', {
+            name: /^More Details/,
+        });
+        await more.tap();
+        await expect(more.locator('[data-filled="true"]')).toHaveText([
+            'Acquired Date',
+        ]);
+
+        // swiping from the edge asks, and the panel is back in place
+        const getTop = async () => (await getPanel(page).boundingBox())!.y;
+        await swipe(page, [5, height / 2], [width * 0.7, height / 2]);
+        await getConfirm(page)
+            .getByRole('button', { name: 'Keep Editing' })
+            .tap();
+        await expect.poll(getTop).toBe(0);
+        await expect(getInput(page, 'category')).toHaveValue('Clothing');
+        await swipe(page, [5, height / 2], [width * 0.7, height / 2]);
+        await getConfirm(page).getByRole('button', { name: 'Discard' }).tap();
+        await expect(getPanel(page)).toHaveCount(0);
+        expect(page.url()).toBe(tripUrl);
+
+        // the page behind doesn't scroll, neither from the header nor the form
+        await page.goto('/gears');
+        await page.addStyleTag({
+            content: '#__nuxt { min-height: 3000px }',
+        });
+        const createButton = page
+            .getByRole('button', { name: 'Create Gear' })
+            .first();
+        await expect(createButton).toBeVisible();
+        const getScroll = () => page.evaluate(() => window.scrollY);
+        await expect
+            .poll(async () => {
+                await page.evaluate(() => window.scrollTo(0, 300));
+                await page.waitForTimeout(300);
+                return getScroll();
+            })
+            .toBe(300);
+        await createButton.tap();
+        await expect(getInput(page, 'name')).toBeFocused();
+        const scrollBefore = await getScroll(); // tapping may scroll to it
+        expect(scrollBefore).toBeGreaterThan(0);
+        await swipe(page, [width / 2, 30], [width / 2, 500]);
+        await swipe(page, [width / 2, 500], [width / 2, 100]);
+        await swipe(page, [width / 2, height - 20], [width / 2, 300]);
+        expect(await getScroll()).toBe(scrollBefore);
+
+        // nothing typed: a short swipe is undone, a long one slides it down
+        await swipe(page, [5, height / 2], [30, height / 2]);
+        await expect.poll(getTop).toBe(0);
+        await swipe(page, [5, height / 2], [width * 0.7, height / 2]);
+        await expect(getPanel(page)).toHaveCount(0);
+        await expect(page).toHaveURL(/\/gears$/);
+        await expect.poll(getScroll).toBe(scrollBefore);
+        await context.close();
     });
 });
