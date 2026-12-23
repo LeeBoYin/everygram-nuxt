@@ -1,37 +1,30 @@
 import { omit as _omit } from 'lodash-es';
 import type { LocationQueryRaw } from 'vue-router';
 
-const PANEL_QUERY_KEYS = ['gear', 'category', 'section'];
-const CREATE_VALUE = 'new';
+const PANEL_QUERY_KEYS = ['gear'];
+
+type CreateOptions = { category?: GearCategory; section?: TripGearType };
+// not in the URL: what was typed would be gone after a reload anyway
+const createOptions = shallowRef<CreateOptions>();
 
 // not in the URL: a reload while editing shows the gear again
 const editRequestId = ref<string>();
 
 /**
  * Which gear the panel shows, kept in the query of the current page
- * (`/gears?gear=new&category=packs`, `/gears?gear=ID`): it survives a reload,
- * browser back closes it, and the page below is never reloaded.
+ * (`/gears?gear=ID`): it survives a reload, browser back closes it, and the
+ * page below is never reloaded. Creating a gear opens on top of the page.
  */
 export default function useGearPanel() {
     const route = useRoute();
     const router = useRouter();
-    const { isGearCategory } = useGearCategoryOptions();
     const { isLargeScreen, isTouchDevice } = useDeviceMeta();
 
-    const isCreating = computed(() => route.query.gear === CREATE_VALUE);
+    const isCreating = computed(() => !!createOptions.value);
     const gearId = computed(() => {
         const { gear } = route.query;
-        return typeof gear === 'string' && gear && !isCreating.value
-            ? gear
-            : undefined;
+        return typeof gear === 'string' && gear ? gear : undefined;
     });
-    const isOpen = computed(() => isCreating.value || !!gearId.value);
-    const category = computed(() =>
-        isGearCategory(route.query.category) ? route.query.category : undefined,
-    );
-    const section = computed<TripGearType>(() =>
-        route.query.section === 'wornGears' ? 'wornGears' : 'gears',
-    );
 
     const getPageLocation = () => ({
         path: route.path,
@@ -40,19 +33,15 @@ export default function useGearPanel() {
 
     // switching inside the panel: one browser back still closes it
     const open = (location: { path: string; query: LocationQueryRaw }) =>
-        isOpen.value ? router.replace(location) : router.push(location);
+        gearId.value ? router.replace(location) : router.push(location);
 
-    const openCreate = (options?: {
-        category?: GearCategory;
-        section?: TripGearType;
-    }) => {
+    /** Close an open gear first, as it has its own URL. */
+    const openCreate = (options: CreateOptions = {}) => {
         if (!isLargeScreen.value && isTouchDevice.value) keepKeyboardOpen();
-        const { path, query } = getPageLocation();
-        const location = {
-            path,
-            query: { ...query, gear: CREATE_VALUE, ...options },
-        };
-        return open(location);
+        createOptions.value = options;
+    };
+    const closeCreate = () => {
+        createOptions.value = undefined;
     };
 
     /** Shows a gear, or goes straight to editing it. */
@@ -70,7 +59,7 @@ export default function useGearPanel() {
             : openGear(gear);
 
     const close = async () => {
-        if (!isOpen.value) return;
+        if (!gearId.value) return;
         const pageLocation = getPageLocation();
         // go back when the page is the previous entry, so the history doesn't
         // grow. It isn't when the panel was opened from a link.
@@ -85,13 +74,12 @@ export default function useGearPanel() {
     };
 
     return {
-        isOpen,
         isCreating,
+        createOptions: readonly(createOptions),
         gearId,
         editRequestId,
-        category,
-        section,
         openCreate,
+        closeCreate,
         openGear,
         toggleGear,
         close,

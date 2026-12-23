@@ -1,33 +1,26 @@
-const isAddingConsumable = ref<boolean>(false);
-const isEditingConsumable = ref<boolean>(false);
-const editingConsumable = ref<Consumable | null>(null);
-const defaultConsumableCategory = ref<ConsumableCategory | undefined>();
+const isAddingConsumable = ref(false);
+const editingConsumable = shallowRef<Consumable>();
+const defaultConsumableCategory = ref<ConsumableCategory>();
 
-export default function () {
+/** What `ConsumablePanel` shows */
+export default function useEditConsumable() {
+    const { isLargeScreen, isTouchDevice } = useDeviceMeta();
+
     return {
         isAddingConsumable,
-        isEditingConsumable,
         editingConsumable,
         defaultConsumableCategory,
         onCreateConsumable: (props?: { category?: ConsumableCategory }) => {
-            defaultConsumableCategory.value = props?.category || undefined;
+            if (!isLargeScreen.value && isTouchDevice.value) keepKeyboardOpen();
+            defaultConsumableCategory.value = props?.category;
             isAddingConsumable.value = true;
         },
         onEditConsumable: (consumable: Consumable) => {
             editingConsumable.value = consumable;
-            isEditingConsumable.value = true;
         },
-        onCompleteCreateConsumable: () => {
+        onCloseConsumable: () => {
             isAddingConsumable.value = false;
-        },
-        onCompleteEditConsumable: () => {
-            isEditingConsumable.value = false;
-            editingConsumable.value = null;
-        },
-        onCancelEditConsumable: () => {
-            isAddingConsumable.value = false;
-            isEditingConsumable.value = false;
-            editingConsumable.value = null;
+            editingConsumable.value = undefined;
         },
     };
 }

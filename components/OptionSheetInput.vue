@@ -11,14 +11,22 @@
             role="combobox"
             aria-haspopup="listbox"
             :aria-expanded="isOpen"
+            :placeholder="placeholder"
             class="w-full"
-            :ui="{ base: 'cursor-pointer', trailing: 'pointer-events-none' }"
+            :ui="{
+                base: ['cursor-pointer', hasIcon ? 'ps-12' : ''],
+                trailing: 'pointer-events-none',
+            }"
             trailing-icon="i-material-symbols-light-keyboard-arrow-down-rounded"
             @focus="open"
             @click="open"
             @blur="closeOnBlur"
             @keydown.enter.space.prevent="isOpen ? close() : open()"
-        />
+        >
+            <template v-if="hasIcon" #leading>
+                <slot name="icon" :value="value as T" />
+            </template>
+        </UInput>
         <FieldSheet v-if="isOpen" has-buttons>
             <div
                 role="listbox"
@@ -39,7 +47,9 @@
                     ]"
                     @click="select(option.value)"
                 >
-                    {{ option.label }}
+                    <slot name="option" :value="option.value">
+                        {{ option.label }}
+                    </slot>
                     <UIcon
                         v-if="option.value === value"
                         name="i-material-symbols-light-check-rounded"
@@ -53,7 +63,16 @@
 
 <script setup lang="ts" generic="T extends string">
 const value = defineModel<T | undefined>({ required: true });
-const props = defineProps<{ options: { value: T; label: string }[] }>();
+const props = defineProps<{
+    options: { value: T; label: string }[];
+    placeholder?: string;
+}>();
+const slots = defineSlots<{
+    /** In front of the chosen one */
+    icon?: (props: { value: T }) => unknown;
+    option?: (props: { value: T }) => unknown;
+}>();
+const hasIcon = computed(() => !!slots.icon && !!value.value);
 
 const selected = computed(() =>
     props.options.find((option) => option.value === value.value),

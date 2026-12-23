@@ -80,7 +80,10 @@ const target = inject<Ref<HTMLElement | null>>('fieldSheetTarget', ref(null));
 .field-sheet {
     // leaves room for the header and the field itself
     max-height: calc(
-        var(--visual-viewport-height, 100dvh) - var(--app-header-height) -
+        var(--visual-viewport-height, 100dvh) - var(
+                --form-panel-gap,
+                0px
+            ) - var(--app-header-height) -
             5.5rem
     );
     animation: field-sheet-up 250ms cubic-bezier(0.32, 0.72, 0, 1);

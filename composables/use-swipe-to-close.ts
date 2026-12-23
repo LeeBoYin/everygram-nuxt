@@ -6,17 +6,15 @@ const SPRING_BACK_MS = 250;
 
 /**
  * Replaces the swipe back of iOS, which moves the whole page: swiping from the
- * left edge moves only the panel, back to the side it came from.
+ * left edge moves only the panel, back to the right.
  * Bind the handlers to an element inside the panel.
  */
 export default function useSwipeToClose({
     panelSelector,
-    side,
     isOpen,
     onClose,
 }: {
     panelSelector: string;
-    side: () => 'bottom' | 'right';
     isOpen: () => boolean;
     /** May keep the panel open, e.g. to ask about unsaved content */
     onClose: () => void;
@@ -54,11 +52,7 @@ export default function useSwipeToClose({
         panel.dataset.swiping = ''; // shows the page behind
         const progress = distance / window.innerWidth;
         panel.style.transition = 'none';
-        const offset = `${progress * 100}%`;
-        panel.style.transform =
-            side() === 'right'
-                ? `translate3d(${offset}, 0, 0)`
-                : `translate3d(0, ${offset}, 0)`;
+        panel.style.transform = `translate3d(${progress * 100}%, 0, 0)`;
     };
 
     const onTouchend = (event: TouchEvent) => {
@@ -67,12 +61,7 @@ export default function useSwipeToClose({
         const element = panel;
         panel = null;
         if (isTap) {
-            // preventDefault also cancelled the tap
-            const target = (event.target as HTMLElement).closest<HTMLElement>(
-                'button, input, textarea',
-            );
-            target?.focus();
-            target?.click();
+            replayTap(event);
             return;
         }
         const distance = touch.clientX - start.x;

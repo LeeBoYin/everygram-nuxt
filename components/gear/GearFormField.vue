@@ -274,20 +274,10 @@ const currencyOptions = constants.CURRENCY_CODES.map(
     (code) => constants.CURRENCIES[code],
 );
 
-const position = computed(() => props.order?.indexOf(props.field) ?? -1);
-const previous = computed(() => props.order?.[position.value - 1]);
-const next = computed(() =>
-    position.value < 0 ? undefined : props.order?.[position.value + 1],
+const { previous, next, hasStops, stopIndex } = useStepsOfField(
+    props,
+    (field) => emit('step', field),
 );
-const hasStops = isIOS();
-provideFieldSteps({
-    hasPrevious: computed(() => !!previous.value),
-    hasNext: computed(() => !!next.value),
-    goPrevious: () => previous.value && emit('step', previous.value),
-    goNext: () => next.value && emit('step', next.value),
-    onPicked: () => props.isStepped && next.value && emit('step', next.value),
-});
-const stopIndex = computed(() => position.value * 2);
 
 // most used first
 const purchasedFromOptions = computed(() =>

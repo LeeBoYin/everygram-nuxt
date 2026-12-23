@@ -62,6 +62,7 @@
                     size="xs"
                     icon="i-material-symbols-light-close-rounded"
                     aria-label="Clear date"
+                    :tabindex="openOnTab ? -1 : undefined"
                     @click.stop="clearDate"
                 />
             </template>

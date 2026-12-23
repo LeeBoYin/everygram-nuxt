@@ -47,7 +47,7 @@
                     class="rounded-full"
                     icon="i-material-symbols-light-add-rounded"
                     :aria-label="$t('ACTION_CREATE_GEAR')"
-                    @click="openCreate()"
+                    @click="onCreateGear()"
                 />
             </template>
         </UserPageMobileHeader>
@@ -110,7 +110,7 @@
                         ? $t('ACTION_CREATE_GEAR')
                         : $t('ACTION_CREATE')
                 "
-                @click="openCreate()"
+                @click="onCreateGear()"
             />
         </GearLibraryToolbar>
         <GearLibrarySections
@@ -125,7 +125,7 @@
             @gear-edit="openGear($event, { edit: true })"
             @gear-archive="onArchiveGear"
             @gear-delete="confirmDeleteGear"
-            @create="openCreate({ category: $event })"
+            @create="onCreateGear({ category: $event })"
         >
             <template #before-categories>
                 <TapePanel
@@ -156,7 +156,7 @@
                 icon="i-material-symbols-light-add-rounded"
                 class="rounded-lg"
                 :label="$t('ACTION_CREATE_GEAR')"
-                @click="openCreate()"
+                @click="onCreateGear()"
             />
             <ImportGearsButton
                 @import-csv="isImportDialogOpen = true"
@@ -168,7 +168,7 @@
         :is-open="isImportDialogOpen"
         @close="isImportDialogOpen = false"
     />
-    <GearPanel docked />
+    <GearPanel ref="gearPanel" docked />
     <GearArchiveDialog />
 </template>
 
@@ -185,6 +185,9 @@ const i18n = useI18n();
 
 // for GearPanel
 const { gearId, openCreate, openGear, toggleGear } = useGearPanel();
+const gearPanel = useTemplateRef('gearPanel');
+const onCreateGear = (options?: Parameters<typeof openCreate>[0]) =>
+    gearPanel.value?.closeThen(() => openCreate(options));
 // for GearArchive
 const { onArchiveGear } = useArchiveGear();
 // for delete gear

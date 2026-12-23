@@ -37,6 +37,7 @@
             <div
                 ref="listRef"
                 role="listbox"
+                tabindex="-1"
                 :class="[
                     'overflow-y-auto flex flex-col gap-0.5',
                     sheet
@@ -60,6 +61,7 @@
                         v-else
                         type="button"
                         role="option"
+                        tabindex="-1"
                         :aria-selected="value === option.value"
                         :data-brand-index="index"
                         :class="[

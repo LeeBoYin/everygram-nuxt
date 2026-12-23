@@ -1,16 +1,18 @@
 <!--
-    Shell of a form with its own URL: a drawer on the right on desktop (the page
-    behind stays usable), a full screen page on mobile. The form state must live
-    in the parent, as the content is mounted again when the layout switches.
-    `docked`: on desktop it pushes the page aside instead of covering it.
+    Shell of a form. The form state must live in the parent, as the content is
+    mounted again when the layout switches.
+    - By default a drawer on the right on desktop (the page behind stays usable)
+      and a full screen page on mobile, for something with its own URL.
+      `docked`: on desktop it pushes the page aside instead of covering it.
+    - `is-dialog`: a dialog on desktop and a sheet on mobile, for a short task on
+      top of the page.
 -->
 <template>
-    <!-- overlay: invisible, but it keeps the page behind from scrolling -->
     <component
-        :is="docked && isLargeScreen ? DockedPanel : USlideover"
+        :is="shell.is"
         :open="open"
         :title="title"
-        v-bind="docked && isLargeScreen ? { onReady } : slideoverProps"
+        v-bind="shell.props"
         @update:open="(value: boolean) => !value && $emit('close')"
     >
         <template #content>
@@ -19,7 +21,7 @@
                     'flex flex-col w-full min-h-0',
                     isLargeScreen ? 'h-full' : 'form-panel__viewport',
                 ]"
-                v-on="isLargeScreen ? {} : swipeListeners"
+                v-on="touchListeners"
             >
                 <AppStatusChip in-panel />
                 <header
@@ -72,6 +74,11 @@
                     <slot name="status" />
                 </header>
                 <header v-else :class="headerClass">
+                    <div
+                        v-if="isDialog"
+                        class="w-9 h-[5px] mt-2 -mb-1 mx-auto rounded-full bg-eg-brown-300 dark:bg-white/25"
+                        aria-hidden="true"
+                    />
                     <div
                         class="form-panel__mobile-bar grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4"
                     >
@@ -156,26 +163,20 @@
 </template>
 
 <script setup lang="ts">
-import { DockedPanel, USlideover } from '#components';
+import { DockedPanel, UModal, USlideover } from '#components';
 
-const props = withDefaults(
-    defineProps<{
-        open: boolean;
-        title: string;
-        /**
-         * Only read by screen readers. On mobile it shows when the element with
-         * `data-panel-title` has scrolled out of view, like on other pages.
-         */
-        hideTitle?: boolean;
-        /** On desktop, pushes the page aside below the app header */
-        docked?: boolean;
-        /** Where it slides in from on mobile; a swipe back moves it there */
-        side?: 'bottom' | 'right';
-        /** Opens and closes without sliding, to switch with another panel */
-        isInstant?: boolean;
-    }>(),
-    { side: 'bottom' },
-);
+const props = defineProps<{
+    open: boolean;
+    title: string;
+    /**
+     * Only read by screen readers. On mobile it shows when the element with
+     * `data-panel-title` has scrolled out of view, like on other pages.
+     */
+    hideTitle?: boolean;
+    /** On desktop, pushes the page aside below the app header */
+    docked?: boolean;
+    isDialog?: boolean;
+}>();
 
 const emit = defineEmits<{
     close: [];
@@ -257,11 +258,20 @@ const onOpenAutoFocus = async (event: Event) => {
     onReady();
 };
 
-const swipeListeners = useSwipeToClose({
+const closeOptions = {
     panelSelector: '.form-panel',
-    side: () => props.side,
     isOpen: () => props.open,
     onClose: () => emit('close'),
+};
+const swipeListeners = useSwipeToClose(closeOptions);
+const dragListeners = useDragDownToClose({
+    ...closeOptions,
+    overlaySelector: '.form-panel-overlay',
+    ignoreSelector: '.form-panel__sheet',
+});
+const touchListeners = computed(() => {
+    if (isLargeScreen.value) return {};
+    return props.isDialog ? dragListeners : swipeListeners;
 });
 
 defineExpose({ scrollToTop: () => bodyRef.value?.scrollTo(0, 0) });
@@ -314,34 +324,68 @@ watch(
 );
 const isStill = computed(
     () =>
-        props.isInstant ||
-        isClosedBySystem.value ||
-        (!isLargeScreen.value &&
-            props.side === 'right' &&
-            (isMovedAsPage.value || isOpenFromStart.value)),
+        !props.isDialog &&
+        (isClosedBySystem.value ||
+            (!isLargeScreen.value &&
+                (isMovedAsPage.value || isOpenFromStart.value))),
 );
 
-const slideoverProps = computed(() => ({
-    side: isLargeScreen.value ? ('right' as const) : props.side,
-    modal: !isLargeScreen.value,
-    overlay: !isLargeScreen.value,
-    content: {
-        onOpenAutoFocus,
-        onInteractOutside: (event: Event) => event.preventDefault(),
-    },
-    ui: {
-        content: [
-            'form-panel divide-y-0',
-            isLargeScreen.value
-                ? 'sm:max-w-[30rem]'
-                : `form-panel--mobile-${props.side} inset-0 w-full max-w-none max-h-none sm:max-w-none ring-0 sm:ring-0 shadow-none sm:shadow-none bg-surface-ground`,
-            !isLargeScreen.value && isSettled.value && isKeyboardOpen.value
-                ? 'form-panel--above-keyboard'
-                : '',
-            isStill.value ? 'form-panel--instant' : '',
-        ].join(' '),
-    },
-}));
+const content = {
+    onOpenAutoFocus,
+    onInteractOutside: (event: Event) => event.preventDefault(),
+};
+const shell = computed(() => {
+    if (isLargeScreen.value) {
+        if (props.isDialog) {
+            return {
+                is: UModal,
+                props: { content, ui: { content: 'form-panel divide-y-0' } },
+            };
+        }
+        if (props.docked) return { is: DockedPanel, props: { onReady } };
+        return {
+            is: USlideover,
+            props: {
+                side: 'right' as const,
+                modal: false,
+                overlay: false,
+                content,
+                ui: { content: getPanelClass('sm:max-w-[30rem]') },
+            },
+        };
+    }
+    const mobileClass =
+        'w-full max-w-none max-h-none sm:max-w-none ring-0 sm:ring-0 shadow-none sm:shadow-none bg-surface-ground';
+    return {
+        is: USlideover,
+        props: {
+            side: props.isDialog ? ('bottom' as const) : ('right' as const),
+            content,
+            ui: props.isDialog
+                ? {
+                      overlay:
+                          'form-panel-overlay bg-black/45 dark:bg-black/65',
+                      content: `form-panel form-panel--sheet divide-y-0 inset-x-0 bottom-0 rounded-t-3xl ${mobileClass}`,
+                  }
+                : {
+                      // the overlay is invisible, but it keeps the page behind
+                      // from scrolling
+                      content: getPanelClass(
+                          `form-panel--page inset-0 ${mobileClass}`,
+                          isSettled.value && isKeyboardOpen.value
+                              ? 'form-panel--above-keyboard'
+                              : '',
+                      ),
+                  },
+        },
+    };
+});
+const getPanelClass = (...classes: string[]) =>
+    [
+        'form-panel divide-y-0',
+        ...classes,
+        isStill.value ? 'form-panel--instant' : '',
+    ].join(' ');
 
 onMounted(() => window.addEventListener('popstate', onPopState));
 onBeforeUnmount(() => window.removeEventListener('popstate', onPopState));
@@ -366,6 +410,17 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState));
     }
 }
 
+// from where a finger left it
+@keyframes form-panel-overlay-out {
+    to {
+        opacity: 0;
+    }
+}
+
+.form-panel-overlay[data-state='closed'] {
+    animation: form-panel-overlay-out 380ms ease-out both;
+}
+
 @keyframes form-panel-down {
     to {
         transform: translate3d(0, 100%, 0);
@@ -374,6 +429,7 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState));
 
 // iOS moves the panel up with the keyboard. What it leaves uncovered, behind the
 // see-through bar on top of the keyboard, would show the page.
+// The sheet reaches further down instead, as the page is visible above it.
 :root:has(.form-panel--above-keyboard[data-state='open']:not([data-swiping]))
     #__nuxt {
     visibility: hidden;
@@ -381,20 +437,50 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState));
 
 .form-panel {
     // same speed as the page transitions in eg-custom.scss
-    &--mobile-bottom[data-state='open'] {
+    // like the sheets of iOS: up to the status bar
+    &--sheet {
+        --form-panel-gap: calc(env(safe-area-inset-top, 0px) + 0.625rem);
+
+        top: calc(
+            var(--visual-viewport-offset-top, 0px) + var(--form-panel-gap)
+        );
+
+        &::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            height: 50dvh;
+            background: inherit;
+        }
+
+        .form-panel__viewport {
+            top: 0;
+            height: calc(
+                var(--visual-viewport-height, 100dvh) - var(--form-panel-gap)
+            );
+        }
+
+        .form-panel__mobile-bar {
+            height: 3rem;
+        }
+    }
+
+    &--sheet[data-state='open'] {
         animation: form-panel-up 380ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
     }
 
-    &--mobile-bottom[data-state='closed'] {
+    &--sheet[data-state='closed'] {
         animation: form-panel-down 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
     }
 
-    &--mobile-right[data-state='open'] {
+    &--page[data-state='open'] {
         animation: form-panel-from-right 380ms cubic-bezier(0.32, 0.72, 0, 1)
             backwards;
     }
 
-    &--mobile-right[data-state='closed'] {
+    &--page[data-state='closed'] {
         animation: form-panel-to-right 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
     }
 

@@ -18,6 +18,7 @@
             <div
                 ref="listRef"
                 role="listbox"
+                tabindex="-1"
                 :class="[
                     'overflow-y-auto flex flex-col gap-0.5',
                     sheet

@@ -26,6 +26,7 @@ test('gear selection, creation, quantity edits and moves target the active secti
         useGearPanel: () => ({
             openCreate: (options) => createOptions.push(options),
             openGear: (...args) => opened.push(args),
+            toggleGear: (...args) => opened.push(args),
         }),
         useEditQuantity: () => ({
             editingGearWithQuantity,

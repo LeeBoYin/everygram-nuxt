@@ -159,7 +159,7 @@
     <GearQuantityEditorDialog @complete-edit="onCompleteEditQuantity" />
     <TripInfoEditorDialog />
     <TripCloneDialog />
-    <ConsumableEditorDialog :tripId="tripId" />
+    <ConsumablePanel :trip-id="tripId" />
 </template>
 
 <script setup lang="ts">

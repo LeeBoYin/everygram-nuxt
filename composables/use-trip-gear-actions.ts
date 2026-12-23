@@ -15,7 +15,7 @@ export default function useTripGearActions(
     const { successToast } = useAppToast();
     const { errorToast } = useErrorToast();
     const { confirmDeleteDialog } = useUiUtils();
-    const { openCreate, openGear } = useGearPanel();
+    const { openCreate, openGear, toggleGear } = useGearPanel();
     const { addToGears } = useAddToGears();
     const { onEditQuantity, editingGearWithQuantity } = useEditQuantity();
 
@@ -149,8 +149,9 @@ export default function useTripGearActions(
                 isSelectingGears.value = true;
             });
         },
-        create: (section: TripGearType) => openCreate({ section }),
-        open: (gear: Gear) => openGear(gear),
+        create: (section: TripGearType) =>
+            closeGearPanelThen(() => openCreate({ section })),
+        open: (gear: Gear) => toggleGear(gear),
         edit: (gear: Gear) => openGear(gear, { edit: true }),
         editQuantity(gear: GearWithQuantity, section: TripGearType) {
             closeGearPanelThen(() => openQuantityEditor(gear, section));

@@ -27,8 +27,7 @@ const getRouteDepth = (name: string | symbol | null | undefined): number => {
 export type NavTransitionDirection = 'push' | 'pop' | null;
 
 /** The page of a gear (`?gear=ID`) covers the page it was opened from. */
-const hasGearPage = ({ query }: RouteLocationNormalized) =>
-    !!query.gear && query.gear !== 'new';
+const hasGearPage = ({ query }: RouteLocationNormalized) => !!query.gear;
 
 const VT_CLASSES = ['eg-vt-push', 'eg-vt-pop'] as const;
 
@@ -142,16 +141,12 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     const getPanelDirection = (
         to: RouteLocationNormalized,
-        from: RouteLocationNormalized,
     ): NavTransitionDirection => {
         if (
             !supportsViewTransition ||
             !canAnimate() ||
             // a finger already moved it
-            document.querySelector('.form-panel[data-swiping]') ||
-            // changes to or from creating a gear
-            to.query.gear === 'new' ||
-            from.query.gear === 'new'
+            document.querySelector('.form-panel[data-swiping]')
         ) {
             return null;
         }
@@ -167,7 +162,7 @@ export default defineNuxtPlugin((nuxtApp) => {
             to.path === from.path &&
             hasGearPage(to) !== hasGearPage(from)
         ) {
-            const direction = uaHandled ? null : getPanelDirection(to, from);
+            const direction = uaHandled ? null : getPanelDirection(to);
             isPanelMovedAsPage.value = !!direction;
             isPanelTransition = !!direction;
             return direction ? startTransition(direction) : undefined;

@@ -1,10 +1,22 @@
 <template>
-    <table class="w-full border-collapse">
+    <table class="isolate w-full border-collapse">
         <tbody>
             <tr
                 v-for="data in sortedConsumables"
                 :key="data.id"
-                class="border-b border-surface-border last:border-b-0"
+                :class="[
+                    'border-b border-surface-border last:border-b-0',
+                    // the background goes past the row, which stays lined up
+                    {
+                        'relative cursor-pointer outline-none focus-visible:before:bg-eg-brown-200/45 dark:focus-visible:before:bg-surface-hover before:absolute before:-z-1 before:inset-y-0 before:-inset-x-2 lg:before:-inset-x-3 before:rounded-lg before:transition-colors hover:before:bg-eg-brown-200/45 active:before:bg-eg-brown-200/80 dark:hover:before:bg-surface-hover dark:active:before:bg-surface-subtle':
+                            editable,
+                    },
+                ]"
+                :tabindex="editable ? 0 : undefined"
+                @click="editable && emit('consumable-edit', data)"
+                @keydown.enter.self.prevent="
+                    editable && emit('consumable-edit', data)
+                "
             >
                 <!-- name -->
                 <td class="py-3 pl-0 pr-2 text-base text-color">
@@ -36,7 +48,11 @@
                 </td>
 
                 <!-- actions -->
-                <td v-if="editable" class="py-3 w-12 text-right px-0 lg:pl-2">
+                <td
+                    v-if="editable"
+                    class="py-3 w-12 text-right px-0 lg:pl-2 cursor-default"
+                    @click.stop
+                >
                     <MoreActionsMenuButton
                         text
                         size="small"

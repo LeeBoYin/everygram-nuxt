@@ -1,70 +1,16 @@
-<!-- Creates gears: `GearPanel` with `?gear=new` -->
+<!-- Creates gears: open it with `openCreate` of `useGearPanel` -->
 <template>
-    <FormPanel
+    <TaskPanel
+        v-slot="{ save: saveAndClose }"
         :open="isOpen"
-        :is-instant="isInstant"
         :title="$t(isWorn ? 'ACTION_CREATE_WORN_GEAR' : 'ACTION_CREATE_GEAR')"
-        @ready="focusName"
-        @close="requestClose"
+        :is-dirty="form.isDirty.value || hasUnfinished"
+        :submit="submit"
+        @focus-first="focusName"
+        @discard="discard"
+        @close="closeCreate"
     >
-        <template #status>
-            <FormStatus v-if="hasSaveError" type="error">
-                {{ $t('ERROR_SAVE_GEAR') }}
-            </FormStatus>
-            <!-- key: animates again for every saved gear -->
-            <FormStatus v-else-if="savedCount" :key="savedCount" type="success">
-                {{
-                    $t('INFO_GEARS_SAVED', {
-                        count: savedCount,
-                        gearName: lastSavedName,
-                    })
-                }}
-            </FormStatus>
-        </template>
-
-        <template #mobile-left>
-            <UButton
-                color="neutral"
-                variant="ghost"
-                :label="cancelLabel"
-                :disabled="isSaving"
-                @click="requestClose"
-            />
-        </template>
-        <template #mobile-right>
-            <!-- the text lines up with the fields -->
-            <UButton
-                color="secondary"
-                variant="ghost"
-                class="-mr-4 font-semibold"
-                :label="$t('ACTION_SAVE')"
-                :loading="savingMode === 'close'"
-                :disabled="isSaving"
-                @click="saveAndClose"
-            />
-        </template>
-        <!-- mousedown.prevent: tapping it must not close the keyboard -->
-        <template #mobile-bottom>
-            <UButton
-                color="secondary"
-                size="lg"
-                block
-                :label="$t('ACTION_SAVE_AND_CREATE_NEXT')"
-                :loading="savingMode === 'next'"
-                @mousedown.prevent
-                @click="saveAndCreateNext"
-            />
-        </template>
-
-        <!-- Fields stay enabled while saving, as disabling them closes the
-             keyboard. New input is ignored instead. -->
-        <div
-            ref="formRef"
-            :class="{ 'pointer-events-none': isSaving }"
-            :aria-busy="isSaving"
-            @focusin="steppedField = undefined"
-            @beforeinput.capture="isSaving && $event.preventDefault()"
-        >
+        <div ref="formRef" @focusin="steppedField = undefined">
             <GearFormField
                 v-for="field in MAIN_FIELDS"
                 :key="field"
@@ -74,7 +20,7 @@
                 :order="stepOrder"
                 :is-stepped="steppedField === field"
                 @step="stepTo"
-                @enter="onEnter(field)"
+                @enter="onEnter(field, saveAndClose)"
             />
             <UCheckbox
                 v-if="tripId"
@@ -90,6 +36,7 @@
                     class="flex items-start justify-between gap-3 w-full px-4 py-3 rounded-xl text-left"
                     :aria-expanded="isMoreOpen"
                     @click="isMoreOpen = !isMoreOpen"
+                    @focus="onMoreFocus"
                 >
                     <span class="min-w-0">
                         <span class="block text-base font-medium text-color">
@@ -136,38 +83,12 @@
                         :order="stepOrder"
                         :is-stepped="steppedField === field"
                         @step="stepTo"
-                        @enter="onEnter(field)"
+                        @enter="onEnter(field, saveAndClose)"
                     />
                 </div>
             </section>
         </div>
-
-        <template #footer>
-            <UButton
-                color="neutral"
-                variant="ghost"
-                :label="cancelLabel"
-                :disabled="isSaving"
-                class="mr-auto -ml-3.5"
-                @click="requestClose"
-            />
-            <UButton
-                color="neutral"
-                variant="outline"
-                :label="$t('ACTION_SAVE_AND_CREATE_NEXT')"
-                :loading="savingMode === 'next'"
-                :disabled="isSaving"
-                @click="saveAndCreateNext"
-            />
-            <UButton
-                color="secondary"
-                :label="$t('ACTION_SAVE')"
-                :loading="savingMode === 'close'"
-                :disabled="isSaving"
-                @click="saveAndClose"
-            />
-        </template>
-    </FormPanel>
+    </TaskPanel>
 </template>
 
 <script setup lang="ts">
@@ -179,8 +100,6 @@ import {
 const props = defineProps<{
     /** Also adds the created gears to this trip */
     tripId?: string;
-    /** Another panel of `GearPanel` was open: switch without sliding */
-    isInstant?: boolean;
 }>();
 
 const MAIN_FIELDS: GearFormField[] = [
@@ -199,78 +118,54 @@ const MORE_FIELDS: Exclude<GearFormField, 'photo'>[] = [
     'privateNote',
 ];
 
-const { t } = useI18n();
 const { isLargeScreen } = useDeviceMeta();
-const { isCreating: isOpen, category, section, close } = useGearPanel();
+const { isCreating: isOpen, createOptions, closeCreate } = useGearPanel();
 const form = useGearForm();
 const { hasUnfinished, save, discard } = useCreateGear();
 
 const formRef = ref<HTMLElement | null>(null);
-// kept while the panel slides out, when the query is already gone
-const isWorn = ref(false);
+// kept while the panel closes, when the options are already gone
+const section = ref<TripGearType>('gears');
+const isWorn = computed(() => !!props.tripId && section.value === 'wornGears');
 const isMoreOpen = ref(false);
-const savingMode = ref<'close' | 'next' | null>(null);
-const isSaving = computed(() => !!savingMode.value);
-const hasSaveError = ref(false);
-const savedCount = ref(0);
-const lastSavedName = ref('');
-let createdName = '';
-const { showStatus } = useStatusChip();
 
-const cancelLabel = computed(() =>
-    t(savedCount.value ? 'ACTION_CLOSE' : 'ACTION_CANCEL'),
-);
 const categories = computed(() =>
-    props.tripId && section.value === 'wornGears'
-        ? constants.WEARABLE_GEAR_CATEGORY_KEYS
-        : undefined,
+    isWorn.value ? constants.WEARABLE_GEAR_CATEGORY_KEYS : undefined,
 );
 
-const { stepOrder, steppedField, focusField, stepTo } = useGearFormSteps(
-    formRef,
-    () => [...MAIN_FIELDS, ...(isMoreOpen.value ? MORE_FIELDS : [])],
-);
+const { stepOrder, steppedField, focusField, stepTo } =
+    useFormSteps<GearFormField>(formRef, () => [
+        ...MAIN_FIELDS,
+        ...(isMoreOpen.value ? MORE_FIELDS : []),
+    ]);
 const focusName = () => focusField('name');
+// opens when Tab gets there from the fields above, to go on to the last field
+const onMoreFocus = (event: FocusEvent) => {
+    const isFromFields = formRef.value?.contains(event.relatedTarget as Node);
+    const button = event.target as HTMLElement;
+    if (isLargeScreen.value && isFromFields && button.matches(':focus-visible'))
+        isMoreOpen.value = true;
+};
 
-// start over whenever the panel opens, or is opened again for another category
+// start over whenever the panel opens
 watch(
-    () => isOpen.value && `${category.value}/${section.value}`,
-    (key) => {
-        if (!key) return;
-        isWorn.value = !!props.tripId && section.value === 'wornGears';
+    createOptions,
+    (options) => {
+        if (!options) return;
+        const { category } = options;
+        section.value = options.section ?? 'gears';
         const isAllowed =
-            !category.value ||
+            !category ||
             !categories.value ||
-            categories.value.includes(category.value);
-        form.reset({ category: isAllowed ? category.value : undefined });
+            categories.value.includes(category);
+        form.reset({ category: isAllowed ? category : undefined });
         isMoreOpen.value = false;
-        hasSaveError.value = false;
-        savedCount.value = 0;
-        lastSavedName.value = '';
         focusName();
     },
     { immediate: true },
 );
 
-const { confirmLeave } = useUnsavedGuard({
-    isActive: () => isOpen.value,
-    isDirty: () =>
-        isOpen.value &&
-        (isSaving.value || form.isDirty.value || hasUnfinished.value),
-    onDiscard: discard,
-});
-const requestClose = () => closeThen();
-/** Closes the panel, asking first if needed, and then runs `next`. */
-const closeThen = (next?: () => void) => {
-    if (isSaving.value) return;
-    confirmLeave(async () => {
-        await close();
-        next?.();
-    });
-};
-defineExpose({ closeThen });
-
-const onEnter = (field: GearFormField) => {
+const onEnter = (field: GearFormField, saveAndClose: () => void) => {
     if (isLargeScreen.value) {
         saveAndClose();
     } else if (field === 'name') {
@@ -279,61 +174,28 @@ const onEnter = (field: GearFormField) => {
     }
 };
 
-const submit = async (mode: 'close' | 'next') => {
-    if (isSaving.value) return false;
-    savingMode.value = mode;
-    hasSaveError.value = false;
-    try {
-        if (!(await form.validate())) {
-            if (form.getErrors('name').length) {
-                focusName();
-            } else if (
-                MORE_FIELDS.some((field) => form.getErrors(field).length)
-            ) {
-                isMoreOpen.value = true;
-            }
-            return false;
+const submit = async () => {
+    if (!(await form.validate())) {
+        if (form.getErrors('name').length) {
+            focusName();
+        } else if (MORE_FIELDS.some((field) => form.getErrors(field).length)) {
+            isMoreOpen.value = true;
         }
-        await form.waitForPhoto();
-        const gearData = form.toGearData();
-        const trip = props.tripId
-            ? { tripId: props.tripId, section: section.value }
-            : undefined;
-        if (trip) {
-            gearData.isForOneTrip = form.state.addToGears ? undefined : true;
-        }
-        await save({ gearData, photoFile: form.photoFile.value, trip });
-        createdName = gearData.name ?? '';
-        if (mode === 'next') {
-            savedCount.value++;
-            lastSavedName.value = createdName;
-        }
-        form.reset({
-            category: form.state.category,
-            addToGears: form.state.addToGears,
-        });
-        return true;
-    } catch (error) {
-        console.error('Failed to create gear', error);
-        hasSaveError.value = true;
-        return false;
-    } finally {
-        savingMode.value = null;
+        return undefined;
     }
-};
-
-const saveAndCreateNext = () => {
-    // Moving the focus right away keeps the keyboard open (iOS only allows it
-    // inside the tap), and commits what was typed in a number field.
-    focusName();
-    return submit('next');
-};
-
-const saveAndClose = async () => {
-    (document.activeElement as HTMLElement | null)?.blur?.();
-    if (await submit('close')) {
-        showStatus(t('FEEDBACK_GEAR_CREATED', { gearName: createdName }));
-        await close();
+    await form.waitForPhoto();
+    const gearData = form.toGearData();
+    const trip = props.tripId
+        ? { tripId: props.tripId, section: section.value }
+        : undefined;
+    if (trip) {
+        gearData.isForOneTrip = form.state.addToGears ? undefined : true;
     }
+    await save({ gearData, photoFile: form.photoFile.value, trip });
+    form.reset({
+        category: form.state.category,
+        addToGears: form.state.addToGears,
+    });
+    return gearData.name ?? '';
 };
 </script>

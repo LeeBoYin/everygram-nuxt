@@ -7,11 +7,9 @@
     <FormPanel
         ref="panel"
         :open="isOpen"
-        side="right"
         :title="isEditing ? $t('ACTION_EDIT_GEAR') : (gear?.name ?? '')"
         :hide-title="!isEditing"
         :docked="docked"
-        :is-instant="isInstant"
         @ready="openFields[0] && focusField(openFields[0])"
         @close="requestClose"
     >
@@ -294,8 +292,6 @@ const props = defineProps<{
     tripId?: string;
     /** On desktop, next to the list of the page instead of on top of it */
     docked?: boolean;
-    /** Another panel of `GearPanel` was open: switch without sliding */
-    isInstant?: boolean;
 }>();
 
 defineEmits<{
@@ -350,10 +346,8 @@ const onFocusout = async () => {
 const hasChanges = computed(() => form.isDirty.value || isTyping.value);
 
 // on mobile, or when the window got wider while editing
-const { stepOrder, steppedField, focusField, stepTo } = useGearFormSteps(
-    formRef,
-    () => fields.value,
-);
+const { stepOrder, steppedField, focusField, stepTo } =
+    useFormSteps<GearFormField>(formRef, () => fields.value);
 // kept while the panel slides out, when it is gone from the URL or deleted
 const gear = shallowRef<Gear>();
 watch(
