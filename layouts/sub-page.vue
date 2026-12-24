@@ -95,6 +95,12 @@ const backButton = computed<{ label: string; parent: string }>(() => {
                 parent: '/gears',
             };
         case 'import-gears-from-lighterpack':
+            if (route.query.step === 'select') {
+                return {
+                    label: i18n.t('ACTION_PREVIOUS_STEP'),
+                    parent: route.path,
+                };
+            }
             return {
                 label: i18n.t('ACTION_BACK_TO_GEARS'),
                 parent: '/gears',
@@ -110,9 +116,11 @@ const backButton = computed<{ label: string; parent: string }>(() => {
 // Only pop browser history when the previous page actually matches the
 // logical parent; otherwise navigating directly avoids back-button loops
 // (e.g. /trips -> /trip/:id/packing -> /trip/:id -> back to /trips).
+// A step of the same page is always opened from that page.
 const shouldUseHistoryBack = computed(
     () =>
-        hasLastVisited.value &&
-        previousRoutePath.value === backButton.value.parent,
+        backButton.value.parent === route.path ||
+        (hasLastVisited.value &&
+            previousRoutePath.value === backButton.value.parent),
 );
 </script>

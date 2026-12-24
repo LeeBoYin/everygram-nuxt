@@ -1190,24 +1190,24 @@
                         class="bg-surface-card rounded-xl p-5 lg:p-6 flex flex-col gap-6"
                     >
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            <!-- Input + Button merged (UFieldGroup) -->
+                            <!-- Input with a button inside -->
                             <div class="flex flex-col gap-2">
                                 <label class="text-sm font-medium text-color">
-                                    合併排版（UFieldGroup：Input + Button
-                                    等高對齊）
+                                    合併排版（InputWithButton：Input + Button）
                                 </label>
-                                <UFieldGroup size="lg" class="w-full">
-                                    <UInput
-                                        v-model="demoQuickAdd"
-                                        placeholder="輸入裝備名稱..."
-                                        class="flex-1"
-                                    />
-                                    <UButton
-                                        color="secondary"
-                                        icon="i-material-symbols-light-add-rounded"
-                                        label="加入"
-                                    />
-                                </UFieldGroup>
+                                <InputWithButton
+                                    v-model="demoLink"
+                                    placeholder="https://"
+                                    class="w-full"
+                                    button-label="貼上"
+                                    button-icon="i-material-symbols-light-content-paste-rounded"
+                                    @button-click="
+                                        demoLink = 'https://example.com'
+                                    "
+                                />
+                                <p class="text-xs text-color-light">
+                                    按鈕放在欄位內，用於貼上等幫忙填寫欄位的輔助動作；手機只顯示文字，把空間留給內容。
+                                </p>
                             </div>
 
                             <!-- Select -->
@@ -1818,7 +1818,7 @@ const { successToast, errorToast } = useAppToast();
 const { showStatus } = useStatusChip();
 
 const demoSearch = ref('');
-const demoQuickAdd = ref('');
+const demoLink = ref('');
 const demoCategory = ref('睡眠系統');
 const demoCategoryOptions = [
     '包包',

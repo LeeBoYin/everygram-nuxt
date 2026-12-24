@@ -1,5 +1,5 @@
 <template>
-    <div v-if="activeStep === 0" class="max-w-[40rem] mx-auto">
+    <div v-if="!isSelecting" class="max-w-[40rem] mx-auto">
         <h1 class="px-1 pt-1 pb-4 text-2xl font-bold text-color tracking-tight">
             {{ $t('ACTION_IMPORT_GEARS_FROM_LIGHTERPACK') }}
         </h1>
@@ -33,8 +33,9 @@
                         required
                         :errors="vuelidate.lighterpackUrl.$errors"
                     >
-                        <UInput
+                        <InputWithButton
                             id="lighterpack-url"
+                            ref="urlInput"
                             v-model="formState.lighterpackUrl"
                             type="text"
                             placeholder="https://lighterpack.com/r/xxxxxx"
@@ -45,6 +46,9 @@
                                     ? 'error'
                                     : 'primary'
                             "
+                            :button-label="$t('ACTION_PASTE')"
+                            button-icon="i-material-symbols-light-content-paste-rounded"
+                            @button-click="onPaste"
                             @keypress.enter="onStart"
                         />
                     </FormField>
@@ -96,26 +100,23 @@
     <div v-else class="grid grid-cols-12 gap-4">
         <div class="col-span-12 lg:col-span-10 lg:col-start-2">
             <ImportGearsWidget
-                :title="$t('ACTION_IMPORT_GEARS_FROM_LIGHTERPACK')"
                 :is-loading="isLoading"
+                :error-message="
+                    hasErrorInProcess
+                        ? $t('ERROR_FAILED_TO_IMPORT_LIGHTERPACK_DATA')
+                        : undefined
+                "
                 :importable-gears="importableGears"
-                @back="onBack"
                 @complete="$router.push('/gears')"
             >
                 <template #message>
-                    <p v-if="isLoading">
-                        {{ $t('INFO_LOADING_LIGHTERPACK_DATA') }}
-                    </p>
-                    <p v-else-if="hasErrorInProcess" class="text-danger">
-                        {{ $t('ERROR_FAILED_TO_IMPORT_LIGHTERPACK_DATA') }}
-                    </p>
-                    <p v-else>
-                        {{
-                            $t('INFO_IMPORT_GEARS_FROM_LIGHTERPACK', {
-                                num: importableGears.length,
-                            })
-                        }}
-                    </p>
+                    {{
+                        isLoading
+                            ? $t('INFO_LOADING_LIGHTERPACK_DATA')
+                            : $t('INFO_IMPORT_GEARS_FROM_LIGHTERPACK', {
+                                  num: importableGears.length,
+                              })
+                    }}
                 </template>
             </ImportGearsWidget>
         </div>
@@ -145,7 +146,15 @@ const currencyOptions = Object.values(constants.CURRENCIES);
 
 const userMetaStore = useUserMetaStore();
 const { userMeta } = storeToRefs(userMetaStore);
-const activeStep = ref(0);
+
+// Selecting the gears has its own entry in the history, so going back returns
+// to the link. The gears are only kept here: after a reload it starts over.
+const route = useRoute();
+const router = useRouter();
+const hasStarted = ref(false);
+const isSelecting = computed(
+    () => hasStarted.value && route.query.step === 'select',
+);
 const isLoading = ref(false);
 const hasErrorInProcess = ref(false);
 const convertedGears = ref<EditingGear[]>([]);
@@ -169,6 +178,19 @@ const formRules = {
 };
 const vuelidate = useVuelidate(formRules, formState, { $autoDirty: true });
 
+const urlInput = useTemplateRef('urlInput');
+const { errorToast: showErrorToast } = useAppToast();
+const onPaste = async () => {
+    try {
+        const text = (await navigator.clipboard.readText()).trim();
+        if (text) formState.lighterpackUrl = text;
+    } catch {
+        // not allowed by the user, or not supported by the browser
+        showErrorToast(i18n.t('ERROR_FAILED_TO_PASTE'));
+        urlInput.value?.focus();
+    }
+};
+
 const getLighterPackPackData = async (listId: string): Promise<any[][]> => {
     const { getFunctions, httpsCallable } = await import('firebase/functions');
     const functions = getFunctions(undefined, 'asia-northeast1');
@@ -180,16 +202,12 @@ const getLighterPackPackData = async (listId: string): Promise<any[][]> => {
 };
 
 onMounted(async () => {
+    if (route.query.step) router.replace({ query: {} });
     formState.currency =
         userMeta.value?.currency || constants.DEFAULT_CURRENCY_CODE;
 });
 
-const onBack = () => {
-    activeStep.value = 0;
-    hasErrorInProcess.value = false;
-    importableGears.value = [];
-};
-
+let lastRequest = 0;
 const onStart = async () => {
     const valid = await vuelidate.value.$validate();
     if (!valid) {
@@ -199,7 +217,10 @@ const onStart = async () => {
     hasErrorInProcess.value = false;
     importableGears.value = [];
     isLoading.value = true;
-    activeStep.value = 1;
+    hasStarted.value = true;
+    router.push({ query: { step: 'select' } });
+    // going back and starting again ignores the previous link
+    const request = ++lastRequest;
     try {
         // extract the list ID from the provided URL
         const listId = new URL(formState.lighterpackUrl).pathname
@@ -212,6 +233,7 @@ const onStart = async () => {
 
         // Fetch data from Lighterpack using Firebase callable function
         const lighterpackGears = await getLighterPackPackData(listId);
+        if (request !== lastRequest) return;
         if (!lighterpackGears || !Array.isArray(lighterpackGears)) {
             hasErrorInProcess.value = true;
             isLoading.value = false;
@@ -222,6 +244,7 @@ const onStart = async () => {
         const gears = await convertLighterpackGears(lighterpackGears, {
             currency: formState.currency,
         });
+        if (request !== lastRequest) return;
         if (!gears || !Array.isArray(gears)) {
             hasErrorInProcess.value = true;
             isLoading.value = false;
@@ -235,9 +258,9 @@ const onStart = async () => {
             source: 'lp',
         }));
     } catch (e: any) {
-        hasErrorInProcess.value = true;
+        if (request === lastRequest) hasErrorInProcess.value = true;
     } finally {
-        isLoading.value = false;
+        if (request === lastRequest) isLoading.value = false;
 
         // update user meta with the selected currency
         if (userMeta.value && formState.currency !== userMeta.value.currency) {
