@@ -74,7 +74,7 @@
                             </div>
                         </div>
                         <UIcon
-                            name="i-material-symbols-light-more-vert"
+                            name="i-eg-ellipsis"
                             class="size-6 text-color-lighter shrink-0"
                         />
                     </div>

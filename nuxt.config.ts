@@ -119,7 +119,10 @@ export default defineNuxtConfig({
     modules: ['@nuxt/ui', '@pinia/nuxt', '@nuxtjs/i18n'],
     icon: {
         mode: 'svg',
+        // own drawings, used as `i-eg-<file name>`
+        customCollections: [{ prefix: 'eg', dir: './assets/icons' }],
         clientBundle: {
+            includeCustomCollections: true,
             scan: {
                 globInclude: [
                     '**/*.{vue,jsx,tsx,md,mdc,mdx}',
