@@ -14,17 +14,25 @@ export default function () {
         path,
         fileName,
         silent,
+        isImmutable,
     }: {
         file: File | Blob;
         path: string;
         fileName?: string;
         silent?: boolean; // the caller shows the error
+        isImmutable?: boolean; // never written again: browsers keep it
     }) => {
         try {
             const _fileName = fileName || crypto.randomUUID();
             isUploading.value = true;
             const fileRef = storageRef(storage, `${path}/${_fileName}`);
-            const snapshot = await uploadBytes(fileRef, file);
+            const snapshot = await uploadBytes(
+                fileRef,
+                file,
+                isImmutable
+                    ? { cacheControl: 'public, max-age=31536000, immutable' }
+                    : undefined,
+            );
             const downloadUrl = await getDownloadURL(snapshot.ref);
             return {
                 fileName: _fileName,

@@ -2,6 +2,7 @@ export default function () {
     const i18n = useI18n();
     const confirm = useConfirmDialog();
     const { successToast } = useAppToast();
+    const { errorToast } = useErrorToast();
 
     return {
         confirmDeleteDialog: ({
@@ -26,6 +27,36 @@ export default function () {
                 accept: async () => {
                     await onAccept();
                     successToast(toastSummary);
+                },
+            });
+        },
+        /** For an item of a trip which is tagged on photos */
+        confirmRemoveTaggedItem: ({
+            name,
+            count,
+            onAccept,
+        }: {
+            name: string;
+            count: number;
+            onAccept: () => Promise<unknown>;
+        }) => {
+            confirm.require({
+                message: i18n.t(
+                    'MESSAGE_CONFIRM_REMOVE_TAGGED_ITEM',
+                    { name, count },
+                    count,
+                ),
+                header: i18n.t('ACTION_REMOVE_FROM_TRIP'),
+                icon: 'i-material-symbols-light-sell-outline',
+                acceptColor: 'error',
+                acceptVariant: 'outline',
+                acceptLabel: i18n.t('ACTION_REMOVE'),
+                accept: async () => {
+                    try {
+                        await onAccept();
+                    } catch (error) {
+                        errorToast(i18n.t('ERROR_SAVE_GEAR'), error);
+                    }
                 },
             });
         },
