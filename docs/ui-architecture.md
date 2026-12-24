@@ -113,11 +113,11 @@ flowchart TD
 
 `TripPageLayout` 位於 `components/trip/`，是具名插槽容器。私人行程與公開分享都從頁面傳入下列內容。
 
-| 插槽     | 共用                                                           | 私人行程                                               | 公開分享                   |
-| -------- | -------------------------------------------------------------- | ------------------------------------------------------ | -------------------------- |
-| `header` | `TripHeader → TripDate`、`TripDescription → MarkdownRenderer`  | 封面上傳、分享與操作                                   | 作者資訊、擁有者操作       |
-| `side`   | `TripWeightInfo → WeightBarChart`                              | 另有 `TripPackingCard`                                 | 桌面版建立裝備清單按鈕     |
-| `main`   | `TripItemSection` 負責分組與小計，`category-body` 插槽放入表格 | `TripGearSection` 封裝背包與穿戴操作，消耗品由頁面提供 | 唯讀，穿戴清單有資料時顯示 |
+| 插槽     | 共用                                                           | 私人行程                                                                                                   | 公開分享                   |
+| -------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `header` | `TripDate`、`TripDescription → MarkdownRenderer`               | 手機 `TripHeader`；桌機 `TripDesktopHeader`，可直接編輯（`useTripAutosave`），含照片、封面上傳、分享與操作 | 作者資訊、照片、擁有者操作 |
+| `side`   | `TripWeightInfo → WeightBarChart`                              | 另有 `TripPackingCard`                                                                                     | 桌面版建立裝備清單按鈕     |
+| `main`   | `TripItemSection` 負責分組與小計，`category-body` 插槽放入表格 | `TripGearSection` 封裝背包與穿戴操作，消耗品由頁面提供                                                     | 唯讀，穿戴清單有資料時顯示 |
 
 `TripList` 也透過插槽共用 `TripCard`，兩個列表各自決定連結、卡片動作與重量來源。OG 圖僅沿用 `TripWeightInfo` 與 `UserAvatar`，不套整張分享頁。
 
@@ -180,13 +180,13 @@ flowchart TD
 
 [ImportGearsButton](../components/ImportGearsButton.vue)、[ImportCategoriesSuggestion](../components/ImportCategoriesSuggestion.vue)、[ImportNotes](../components/ImportNotes.vue)、[ImportGearsWidget](../components/ImportGearsWidget.vue)
 
-### 行程列表與表單（6）
+### 行程列表與表單（8）
 
-[TripTitleAndDateFields](../components/TripTitleAndDateFields.vue)、[TripList](../components/TripList.vue)、[TripCard](../components/TripCard.vue)、[TripCardSkeleton](../components/TripCardSkeleton.vue)、[TripInfoEditorDialog](../components/TripInfoEditorDialog.vue)、[TripCloneDialog](../components/TripCloneDialog.vue)
+[TripTitleAndDateFields](../components/TripTitleAndDateFields.vue)、[TripDateFields](../components/TripDateFields.vue)、[TripList](../components/TripList.vue)、[TripCard](../components/TripCard.vue)、[TripCardSkeleton](../components/TripCardSkeleton.vue)、[TripInfoEditorDialog](../components/TripInfoEditorDialog.vue)、[TripInfoFields](../components/TripInfoFields.vue)、[TripCloneDialog](../components/TripCloneDialog.vue)
 
-### 行程詳情與分享（10）
+### 行程詳情與分享（13）
 
-[TripItemSection](../components/trip/TripItemSection.vue)、[TripPageLayout](../components/trip/TripPageLayout.vue)、[TripHeader](../components/trip/TripHeader.vue)、[TripDate](../components/trip/TripDate.vue)、[TripDescription](../components/trip/TripDescription.vue)、[TripWeightInfo](../components/trip/TripWeightInfo.vue)、[TripGearSection](../components/trip/TripGearSection.vue)、[TripShareButton](../components/trip/TripShareButton.vue)、[TripShareContent](../components/trip/TripShareContent.vue)、[TripShareOwnerLabel](../components/trip/TripShareOwnerLabel.vue)
+[TripItemSection](../components/trip/TripItemSection.vue)、[TripPageLayout](../components/trip/TripPageLayout.vue)、[TripHeader](../components/trip/TripHeader.vue)、[TripDesktopHeader](../components/trip/TripDesktopHeader.vue)、[TripCoverActions](../components/trip/TripCoverActions.vue)、[TripShareDialog](../components/trip/TripShareDialog.vue)、[TripDate](../components/trip/TripDate.vue)、[TripDescription](../components/trip/TripDescription.vue)、[TripWeightInfo](../components/trip/TripWeightInfo.vue)、[TripGearSection](../components/trip/TripGearSection.vue)、[TripShareButton](../components/trip/TripShareButton.vue)、[TripShareContent](../components/trip/TripShareContent.vue)、[TripShareOwnerLabel](../components/trip/TripShareOwnerLabel.vue)
 
 ### 打包清單（3）
 
