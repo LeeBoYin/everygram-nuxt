@@ -19,6 +19,16 @@ const GEAR_BUCKETS: { key: string; max: number }[] = [
     { key: '100+', max: Infinity },
 ];
 
+const DESCRIPTION_BUCKETS: { key: string; max: number }[] = [
+    { key: '0', max: 0 },
+    { key: '1-50', max: 50 },
+    { key: '51-100', max: 100 },
+    { key: '101-200', max: 200 },
+    { key: '201-500', max: 500 },
+    { key: '501-1000', max: 1000 },
+    { key: '1001-2000', max: Infinity },
+];
+
 // sorted by count (descending), then key
 const toCountItems = (keys: string[], limit?: number): CountItem[] =>
     Object.entries(_.countBy(keys))
@@ -38,6 +48,29 @@ const median = (values: number[]) => {
     return sorted.length % 2
         ? sorted[middle]
         : (sorted[middle - 1] + sorted[middle]) / 2;
+};
+
+// lengths are counted like the limit of the editor, blank ones count as 0
+const toDescriptionStats = (descriptions: unknown[]) => {
+    const lengths = descriptions.map((text) =>
+        typeof text === 'string' && text.trim() ? text.length : 0,
+    );
+    const written = _.sortBy(lengths.filter((length) => length > 0));
+    return {
+        written: written.length,
+        median: median(written),
+        // nearest rank: 90% of the written ones are not longer than this
+        p90: written[Math.ceil(written.length * 0.9) - 1] ?? 0,
+        max: _.max(written) ?? 0,
+        buckets: DESCRIPTION_BUCKETS.map(({ key, max }, index) => {
+            const min = DESCRIPTION_BUCKETS[index - 1]?.max ?? -1;
+            return {
+                key,
+                count: lengths.filter((length) => length > min && length <= max)
+                    .length,
+            };
+        }),
+    };
 };
 
 const toCount = (value: unknown) =>
@@ -83,6 +116,7 @@ export const loadStatsData = async () => {
                 'isPublished',
                 'dateMode',
                 'bannerImage',
+                'description',
                 'created',
             ]),
             readCollection<TripShare>('tripShare', [
@@ -305,6 +339,9 @@ export const buildStats = (
             ),
             withBanner: trips.filter((trip) => trip.bannerImage?.url).length,
             publicAvgBaseWeight: average(baseWeights),
+            description: toDescriptionStats(
+                trips.map((trip) => trip.description),
+            ),
         },
         publicTrips: {
             totalViews: _.sum(Object.values(viewCounts)),
