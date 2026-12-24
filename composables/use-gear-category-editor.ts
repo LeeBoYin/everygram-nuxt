@@ -20,7 +20,15 @@ const NEW_ICON = 'hiking';
  * Creates, edits, sorts and deletes gear categories, and asks the user when
  * another device changed the same thing. The state of one form at a time.
  */
-export default function useGearCategoryEditor() {
+export default function useGearCategoryEditor({
+    createdMessage = 'FEEDBACK_CATEGORY_CREATED',
+    isInPanel = false,
+}: {
+    /** Text key, with the `name` of the new category */
+    createdMessage?: string;
+    /** Confirms in the open `FormPanel` instead of at the top of the page */
+    isInPanel?: boolean;
+} = {}) {
     const { t } = useI18n();
     const store = useUserGearCategoriesStore();
     const { categories, gearCounts, isFetchingCategories } = storeToRefs(store);
@@ -54,7 +62,7 @@ export default function useGearCategoryEditor() {
     ) =>
         showStatus(
             isSyncedWith(result) ? t('FEEDBACK_CATEGORY_SYNCED') : message,
-            { undo },
+            { undo, isInPanel },
         );
 
     // the form
@@ -314,7 +322,7 @@ export default function useGearCategoryEditor() {
             createdId.value = result.category.id;
             showSaved(
                 result,
-                t('FEEDBACK_CATEGORY_CREATED', { name: result.category.name }),
+                t(createdMessage, { name: result.category.name }),
             );
             return true;
         } catch (error) {

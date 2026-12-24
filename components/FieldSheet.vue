@@ -90,7 +90,8 @@ const target = inject<Ref<HTMLElement | null>>('fieldSheetTarget', ref(null));
 
     // the space at the bottom scrolls with the options: outside of the list, it
     // would be an empty strip that cuts them off
-    &--full > [role='listbox'] {
+    &--full > [role='listbox']:last-child,
+    &--full > .field-sheet__action {
         padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
     }
 }
