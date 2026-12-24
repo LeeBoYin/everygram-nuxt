@@ -79,7 +79,7 @@ const backButton = computed<{ label: string; parent: string }>(() => {
             };
         case 'gear-categories':
             // back to the import which suggests to set up categories first
-            if (previousRoutePath.value === '/import-gears-from-lighterpack') {
+            if (previousRoutePath.value?.startsWith('/import-gears-from-')) {
                 return {
                     label: i18n.t('ACTION_BACK'),
                     parent: previousRoutePath.value,
@@ -95,6 +95,7 @@ const backButton = computed<{ label: string; parent: string }>(() => {
                 parent: '/gears',
             };
         case 'import-gears-from-lighterpack':
+        case 'import-gears-from-csv':
             if (route.query.step === 'select') {
                 return {
                     label: i18n.t('ACTION_PREVIOUS_STEP'),

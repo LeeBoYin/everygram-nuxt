@@ -115,6 +115,7 @@ export default defineNuxtConfig({
         '/trip/**': { ssr: false },
         '/menu': { ssr: false },
         '/import-gears-from-lighterpack': { ssr: false },
+        '/import-gears-from-csv': { ssr: false },
         '/admin/**': { ssr: false },
     },
     modules: ['@nuxt/ui', '@pinia/nuxt', '@nuxtjs/i18n'],

@@ -1,4 +1,4 @@
-<!-- Picks which of the gears read from another service to import -->
+<!-- Picks which of the gears read from a file or another service to import -->
 <template>
     <div>
         <div class="px-1 pt-1 pb-4 flex flex-col gap-1">
@@ -12,6 +12,8 @@
                 <slot name="message" />
             </p>
         </div>
+        <!-- e.g. what could not be read -->
+        <slot name="notice" />
         <GearCardList v-if="isLoading" :gears="fakeGears">
             <template #gear-card>
                 <GearCardHorizontalSkeleton />
@@ -101,12 +103,8 @@
         </template>
         <EmptyState
             v-else
-            :title="errorMessage || $t('INFO_NO_GEARS_FROM_LIGHTERPACK')"
-            :description="
-                errorMessage
-                    ? undefined
-                    : $t('INFO_NO_GEARS_FROM_LIGHTERPACK_DESC')
-            "
+            :title="errorMessage || emptyTitle"
+            :description="errorMessage ? undefined : emptyDescription"
             image-src="/image/empty-gear-fade.png"
         />
     </div>
@@ -118,10 +116,12 @@ const props = defineProps<{
     /** Shown instead of the gears */
     errorMessage?: string;
     importableGears: Gear[];
+    emptyTitle: string;
+    emptyDescription?: string;
 }>();
 
 const emit = defineEmits<{
-    complete: [];
+    complete: [num: number];
 }>();
 
 const i18n = useI18n();
@@ -185,7 +185,7 @@ const onImport = async () => {
                 gears.length,
             ),
         );
-        emit('complete');
+        emit('complete', gears.length);
     } catch (error) {
         errorToast('Failed to import gears', error);
     } finally {
