@@ -198,11 +198,10 @@ test.describe('Android back button (Firebase Emulators)', () => {
             .first()
             .tap();
         await getLayers(page).getByText(/CSV/i).first().tap();
-        const importDialog = page.getByRole('dialog', { name: 'Import Gears' });
-        await expect(importDialog).toBeVisible();
+        await expect(page).toHaveURL(/\/import-gears-from-csv$/);
         await pressBack(page);
-        await expect(importDialog).toHaveCount(0);
         await expect(page).toHaveURL(/\/gears$/);
+        await expect(getLayers(page)).toHaveCount(0);
 
         await page.goto('/trips');
         await page

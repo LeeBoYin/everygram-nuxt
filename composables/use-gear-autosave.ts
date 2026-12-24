@@ -246,6 +246,11 @@ export default function useGearAutosave({
     };
     const POPUP_SELECTOR =
         '[data-reka-popper-content-wrapper], [role="listbox"]';
+    /** Shows a form of its own, to create a category */
+    const isFormOpenFor = (field: Field) =>
+        !!formRef.value?.querySelector(
+            `[data-field="${field}"][data-popup-open]`,
+        );
     const listeners = {
         input: (event: Event) => {
             const field = getField(event.target);
@@ -264,7 +269,12 @@ export default function useGearAutosave({
                 const isInOwnPopup =
                     !!focused?.closest(POPUP_SELECTOR) &&
                     !!element?.querySelector('[aria-expanded="true"]');
-                if (element?.contains(focused) || isInOwnPopup) return;
+                if (
+                    element?.contains(focused) ||
+                    isInOwnPopup ||
+                    isFormOpenFor(field)
+                )
+                    return;
                 leaveField(field);
             });
         },
@@ -301,7 +311,7 @@ export default function useGearAutosave({
     const onPopupKeydown = (event: KeyboardEvent) => {
         const field = expandedField.value;
         if (event.key !== 'Tab' || !field || !isOpen(field)) return;
-        if (!POPUP_FIELDS.includes(field)) return;
+        if (!POPUP_FIELDS.includes(field) || isFormOpenFor(field)) return;
         const target = event.target as HTMLElement;
         if (target === document.body || target.closest(POPUP_SELECTOR)) {
             goToNextField(field, event);

@@ -32,6 +32,7 @@
         </UInput>
         <FieldSheet v-if="isOpen" has-buttons>
             <div
+                ref="list"
                 role="listbox"
                 class="min-h-0 overflow-y-auto overscroll-contain flex flex-col gap-0.5 pb-2"
             >
@@ -57,6 +58,33 @@
                         class="size-6 shrink-0 text-eg-brown-600 dark:text-[#c4b299]"
                     />
                 </button>
+                <div class="px-3 py-2 text-sm text-color-light">
+                    {{
+                        $t('INFO_MANAGE_CATEGORIES_HINT', {
+                            page: $t('PAGE_MENU'),
+                        })
+                    }}
+                </div>
+            </div>
+            <div
+                v-if="canCreate"
+                :class="[
+                    'field-sheet__action shrink-0 -mx-3 px-3 py-1 border-t',
+                    hasMore ? 'border-surface-border' : 'border-transparent',
+                ]"
+            >
+                <button
+                    type="button"
+                    tabindex="-1"
+                    class="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-left text-base text-color cursor-pointer"
+                    @click="create"
+                >
+                    <UIcon
+                        name="i-material-symbols-light-add-rounded"
+                        class="size-6 shrink-0"
+                    />
+                    {{ $t('ACTION_CREATE_CATEGORY') }}
+                </button>
             </div>
         </FieldSheet>
     </div>
@@ -66,7 +94,10 @@
 const category = defineModel<GearCategory | undefined>({ required: true });
 const props = defineProps<{
     options: { value: GearCategory; label: string }[];
+    /** Ends with "+ New category" */
+    canCreate?: boolean;
 }>();
+const emit = defineEmits<{ create: [] }>();
 
 const { gearCategoryToLabel } = useLangUtils();
 const steps = useFieldSteps();
@@ -74,10 +105,20 @@ const { isOpen, open, close, closeOnBlur, closeOnEscape } = useFieldList(
     () => true,
 );
 
+const list = useTemplateRef<HTMLElement>('list');
+const hasMore = useHasMoreBelow(() => list.value);
+
 const select = (value: GearCategory) => {
     category.value = value;
     close();
     steps?.onPicked();
+};
+
+const create = () => {
+    // or it gets the focus back afterwards, which opens the list again
+    (document.activeElement as HTMLElement | null)?.blur();
+    close();
+    emit('create');
 };
 
 const step = (delta: 1 | -1) => {

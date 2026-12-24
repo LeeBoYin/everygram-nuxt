@@ -1,4 +1,4 @@
-const GEAR_CATEGORIES: Record<GearCategory, CategoryData> = {
+const GEAR_CATEGORIES: Record<DefaultGearCategory, CategoryData> = {
     accessories: {
         icon: 'atr',
         color: '#A795B9',
@@ -40,12 +40,12 @@ const GEAR_CATEGORIES: Record<GearCategory, CategoryData> = {
         color: '#848A7A',
     },
     others: {
-        icon: 'more_horiz',
+        icon: 'label_off',
         color: '#BDC1C3',
     },
 };
 
-const GEAR_CATEGORY_KEYS: GearCategory[] = [
+const GEAR_CATEGORY_KEYS: DefaultGearCategory[] = [
     'packs',
     'clothing',
     'shelter',
@@ -59,16 +59,11 @@ const GEAR_CATEGORY_KEYS: GearCategory[] = [
     'others',
 ];
 
-const WEARABLE_GEAR_CATEGORY_KEYS: GearCategory[] = [
-    'clothing',
-    'accessories',
-    'electronics',
-    'others',
-];
-
 // without `others`
 const GEAR_CATEGORY_LIMIT = 14;
 const GEAR_CATEGORY_NAME_MAX_LENGTH = 20;
+// a category with more gears can't be deleted: all of them move at once
+const GEAR_CATEGORY_MAX_MOVED_GEARS = 100;
 
 // one color per category. `others` has its own gray, which can't be picked.
 // firestore.rules has the same list, as well as the icons below.
@@ -168,8 +163,8 @@ export {
     GEAR_CATEGORY_ICONS,
     GEAR_CATEGORY_KEYS,
     GEAR_CATEGORY_LIMIT,
+    GEAR_CATEGORY_MAX_MOVED_GEARS,
     GEAR_CATEGORY_NAME_MAX_LENGTH,
-    WEARABLE_GEAR_CATEGORY_KEYS,
     findGearCategory,
     getDefaultGearCategories,
     isCustomGearCategoryId,

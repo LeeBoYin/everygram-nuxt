@@ -201,10 +201,15 @@ const toGearItem = (gear: Gear, isInTrip: boolean): Item => ({
     gear,
     isInTrip,
 });
+// in the order of the user's categories, uncategorized ones last
+const { categoryKeys } = useGearCategoryList();
 const sortGears = (gears: Gear[]) =>
     _sortBy(
         gears,
-        ({ category }) => constants.GEAR_CATEGORY_KEYS.indexOf(category),
+        ({ category }) => {
+            const index = categoryKeys.value.indexOf(category);
+            return index < 0 ? categoryKeys.value.length : index;
+        },
         ({ weight }) => -weight,
     );
 const groups = computed(() => {

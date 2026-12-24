@@ -5,7 +5,7 @@
       and a full screen page on mobile, for something with its own URL.
       `docked`: on desktop it pushes the page aside instead of covering it.
     - `is-dialog`: a dialog on desktop and a sheet on mobile, for a short task on
-      top of the page.
+      top of the page. `is-large`: as high as the screen and wide on desktop.
 -->
 <template>
     <component
@@ -72,6 +72,9 @@
                         />
                     </div>
                     <slot name="status" />
+                    <div v-if="$slots.toolbar" class="pt-3">
+                        <slot name="toolbar" />
+                    </div>
                 </header>
                 <header v-else :class="headerClass">
                     <!-- tapping it also closes the sheet, for who can't drag it -->
@@ -122,6 +125,7 @@
                     >
                         <slot name="status" />
                     </div>
+                    <slot name="toolbar" />
                 </header>
 
                 <div
@@ -173,6 +177,7 @@ const props = defineProps<{
     /** On desktop, pushes the page aside below the app header */
     docked?: boolean;
     isDialog?: boolean;
+    isLarge?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -286,10 +291,11 @@ const restorePageScroll = async () => {
 };
 watch(
     () => props.open,
-    (open) => {
+    (open, wasOpen) => {
         if (isLargeScreen.value || !import.meta.client) return;
         if (open) pageScrollY = window.scrollY;
-        else restorePageScroll();
+        // a panel which is mounted closed has moved nothing
+        else if (wasOpen) restorePageScroll();
     },
     { immediate: true },
 );
@@ -336,7 +342,15 @@ const shell = computed(() => {
         if (props.isDialog) {
             return {
                 is: UModal,
-                props: { content, ui: { content: 'form-panel divide-y-0' } },
+                props: {
+                    content,
+                    ui: {
+                        content: [
+                            'form-panel divide-y-0',
+                            props.isLarge ? 'h-full max-w-[1200px]' : '',
+                        ].join(' '),
+                    },
+                },
             };
         }
         if (props.docked) return { is: DockedPanel, props: { onReady } };

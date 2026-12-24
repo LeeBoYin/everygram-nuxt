@@ -2,6 +2,7 @@
 
 > 狀態：規格已定案，尚未實作（2026-12-24）
 > 產品決策來源：[product-roadmap.md](./product-roadmap.md)「一、9」
+> 埋點位置已對照 2026-12-24 的 `develop`（含 PR 122～124）。
 > 實作時如果發現和本文件不一致，先停下來問，確認後程式和文件一起改。
 
 ## 目標
@@ -12,18 +13,18 @@
 
 ## 已確認的決策
 
-| #   | 決策                                                               | 理由                                                            |
-| --- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
-| 1   | 會員用雜湊後的代號（HMAC），不存 uid                               | 能算不重複人數，但看資料的人不知道是誰                          |
-| 2   | 訪客只用工作階段 ID，不跨天識別                                    | 不長期追蹤訪客。代價是只能算「工作階段數」，不是人數            |
-| 3   | 不算管理者的操作                                                   | 使用者不多，自己人的操作會讓數字失真                            |
-| 4   | 後端先進 `master`，前端進 `develop`，跟 2a～2c 一起上線            | 測試站和正式站共用 Firebase project，後端要先部署，前端才測得到 |
-| 5   | 趨勢圖每個事件一張小圖                                             | 事件的量級差很多，共用 Y 軸會看不出變化；和現有趨勢頁一致       |
-| 6   | 瀏覽器開啟 Global Privacy Control（GPC）時不收集                   | 尊重使用者明確表達的選擇                                        |
-| 7   | GA4 收到前端上線那一刻為止，不和自家追蹤並行                       | 留作改版前的參考。兩邊的計算口徑不同，數字不能直接相比          |
-| 8   | 事件經由 Cloud Function 寫入，不開放前端直接寫 Firestore           | 能驗證 App Check、過濾事件和參數，也不必開放訪客寫入的 rules    |
-| 9   | 原始事件和會員代號清單約保留 90 天，不含代號的統計永久保留         | 控制資料量，也不長期保存個別行為                                |
-| 10  | 參數只收固定選項，不收 `trip_id`、名稱、網址、數量原值、自由輸入值 | 公開行程的 ID 查得到作者，會讓雜湊失去意義                      |
+| #   | 決策                                                                          | 理由                                                            |
+| --- | ----------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 1   | 會員用雜湊後的代號（HMAC），不存 uid                                          | 能算不重複人數，但看資料的人不知道是誰                          |
+| 2   | 訪客只用工作階段 ID，不跨天識別                                               | 不長期追蹤訪客。代價是只能算「工作階段數」，不是人數            |
+| 3   | 不算管理者的操作                                                              | 使用者不多，自己人的操作會讓數字失真                            |
+| 4   | 後端先進 `master`，前端進 `develop`，跟「建立裝備體驗」（2a、2c、2d）一起上線 | 測試站和正式站共用 Firebase project，後端要先部署，前端才測得到 |
+| 5   | 趨勢圖每個事件一張小圖                                                        | 事件的量級差很多，共用 Y 軸會看不出變化；和現有趨勢頁一致       |
+| 6   | 瀏覽器開啟 Global Privacy Control（GPC）時不收集                              | 尊重使用者明確表達的選擇                                        |
+| 7   | GA4 收到前端上線那一刻為止，不和自家追蹤並行                                  | 留作改版前的參考。兩邊的計算口徑不同，數字不能直接相比          |
+| 8   | 事件經由 Cloud Function 寫入，不開放前端直接寫 Firestore                      | 能驗證 App Check、過濾事件和參數，也不必開放訪客寫入的 rules    |
+| 9   | 原始事件和會員代號清單約保留 90 天，不含代號的統計永久保留                    | 控制資料量，也不長期保存個別行為                                |
+| 10  | 參數只收固定選項，不收 `trip_id`、名稱、網址、數量原值、自由輸入值            | 公開行程的 ID 查得到作者，會讓雜湊失去意義                      |
 
 ## 名詞
 
@@ -75,23 +76,23 @@ type AnalyticsEventDefinition = {
 
 - 檔案**不能 import 其他檔案**：它會被複製到 `functions/src/shared/`，路徑別名和 Nuxt auto import 在那裡都不能用。
 - 後端分支會先於前端進 `master`，所以第一版就要列出下面全部 40 個事件。前端的 `ANALYTICS_EVENTS` 等到 P3 才補新的常數。
-- 加一個單元測試，確認 `ANALYTICS_EVENTS` 的每個值都在 schema 裡，避免漏加而被後端丟掉。
+- 加單元測試，確認 `ANALYTICS_EVENTS` 的每個值、以及預設的裝備和消耗品類別 key 都在 schema 裡，避免漏加而被後端丟掉。
 
 ### 參數允許的值
 
-| 參數                  | 允許的值                                                        | 說明                                       |
-| --------------------- | --------------------------------------------------------------- | ------------------------------------------ |
-| `sign_in_method`      | `google`                                                        | email 登入目前沒有畫面入口，之後開放時再加 |
-| `page_name`           | `home`、`trip-share`                                            |                                            |
-| `container_name`      | `hero`、`key-features`                                          |                                            |
-| `locale`              | `en`、`zh-tw`、`ja`、`ko`                                       |                                            |
-| `gear_category`       | 預設裝備類別的 key、`custom`                                    | 自訂類別的 ID 一律換成 `custom`            |
-| `consumable_category` | 預設消耗品類別的 key、`custom`                                  | 同上                                       |
-| `is_first`            | `true`、`false`                                                 | 是否為裝備庫的第一件。取代 `user_gear_num` |
-| `source`              | `gears`、`trip`（打開新增）；`library`、`new`（加入行程）       | 從哪個入口開始                             |
-| `import_size`         | `1-10`、`11-30`、`31+`                                          | 取代 `import_gear_num` 的原值              |
-| `archive_reason`      | `unused`、`sold`、`given`、`trashed`、`lost`、`broken`、`other` | 只收選項，不收備註文字                     |
-| `date_mode`           | `single`、`multi`                                               |                                            |
+| 參數                  | 允許的值                                                        | 說明                                                              |
+| --------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `sign_in_method`      | `google`                                                        | email 登入目前沒有畫面入口，之後開放時再加                        |
+| `page_name`           | `home`、`trip-share`                                            |                                                                   |
+| `container_name`      | `hero`、`key-features`                                          |                                                                   |
+| `locale`              | `en`、`zh-tw`、`ja`、`ko`                                       |                                                                   |
+| `gear_category`       | 預設裝備類別的 key、`custom`                                    | 自訂類別的 ID 一律換成 `custom`，用 `isCustomGearCategoryId` 判斷 |
+| `consumable_category` | 預設消耗品類別的 key、`custom`                                  | 2d 上線後會有自訂分類，同樣換成 `custom`                          |
+| `is_first`            | `true`、`false`                                                 | 是否為裝備庫的第一件。取代 `user_gear_num`                        |
+| `source`              | `gears`、`trip`（打開新增）；`library`、`new`（加入行程）       | 從哪個入口開始                                                    |
+| `import_size`         | `1-10`、`11-30`、`31+`                                          | 取代 `import_gear_num` 的原值                                     |
+| `archive_reason`      | `unused`、`sold`、`given`、`trashed`、`lost`、`broken`、`other` | 只收選項，不收備註文字                                            |
+| `date_mode`           | `single`、`multi`                                               |                                                                   |
 
 **移除的參數**：`trip_id`、`user_trip_num`、`user_gear_num`、`import_gear_num`。使用者的行程數和裝備數分佈，`adminStats` 已經有了。
 
@@ -116,12 +117,12 @@ type AnalyticsEventDefinition = {
 | 裝備       | `edit_gear`                       | ✅  | 裝備資料儲存成功，**每次打開裝備最多記一次**                             |                               |
 | 裝備       | `archive_gear`                    | ✅  | 封存成功                                                                 | `archive_reason`              |
 | 裝備       | `delete_gear`                     | ✅  | 從裝備庫刪除成功                                                         |                               |
-| 匯入       | `start_import_gears`              |     | 打開 CSV 匯入視窗                                                        |                               |
+| 匯入       | `start_import_gears`              |     | 進入 `/import-gears-from-csv`                                            |                               |
 | 匯入       | `download_import_gears_template`  |     | 下載 CSV 範本                                                            |                               |
-| 匯入       | `upload_import_gears_data`        |     | 上傳 CSV                                                                 |                               |
+| 匯入       | `upload_import_gears_data`        |     | 檔案（CSV 或 XLSX）解析成功、進入選擇步驟                                |                               |
 | 匯入       | `complete_import_gears`           |     | CSV 匯入成功                                                             | `import_size`                 |
 | 匯入       | `start_lighterpack_import`        | ✅  | 送出**通過格式檢查**的 LighterPack 連結                                  |                               |
-| 匯入       | `convert_lighterpack_gears`       | ✅  | AI 轉換成功、顯示可匯入的清單                                            |                               |
+| 匯入       | `convert_lighterpack_gears`       | ✅  | AI 轉換成功，而且至少有一件可匯入                                        |                               |
 | 匯入       | `complete_lighterpack_import`     | ✅  | LighterPack 匯入成功                                                     | `import_size`                 |
 | 行程       | `view_trips_page`                 |     | 進入 `/trips`                                                            |                               |
 | 行程       | `view_trip_page`                  | ✅  | 進入 `/trip/[id]`                                                        |                               |
@@ -380,21 +381,21 @@ emulator 算成 `production`，本機才能測整條流程。它用的是 `demo-
 
 ### 埋點修改
 
-| 位置                                                           | 修改                                                                                                                                                        |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `stores/user.ts` Google 登入（popup、redirect 共 3 處）        | 用 `getAdditionalUserInfo(result)?.isNewUser` 分成 `sign_up` 和 `sign_in`。第 3 處沒有 `result`，改比對 `metadata.creationTime === metadata.lastSignInTime` |
-| `stores/user.ts` `signOutUser`                                 | **登出前**記錄並立即送出，之後開新的工作階段。現在是登出後才記，已經沒有會員身分；同一台裝置換人使用時也不會混在一起                                        |
-| `composables/use-gear-panel.ts` `openCreate`                   | 記 `open_create_gear`。`source` 依有沒有 `section` 判斷                                                                                                     |
-| `composables/use-create-gear.ts`                               | `create_gear` 改用新參數；有 `trip` 時另外記 `add_gear_to_trip`（`source: 'new'`）                                                                          |
-| `composables/use-trip-gear-actions.ts` `onCompleteSelectGears` | 寫入成功後記 `add_gear_to_trip`（`source: 'library'`）。不能記在 `setGearsToTrip` 裡，它也用來改數量                                                        |
-| `components/gear/GearDetailPanel.vue` `saveGear`               | `updateGear` 成功後記 `edit_gear`，同一次打開只記一次；只改行程內數量不算                                                                                   |
-| `composables/use-archive-gear.ts`、`use-delete-gear.ts`        | 成功後記錄                                                                                                                                                  |
-| `pages/import-gears-from-lighterpack.vue`                      | `onStart` 通過驗證後記開始、轉換成功後記轉換；匯入元件的 `complete` 記完成，要多傳匯入件數                                                                  |
-| `composables/use-pwa-install.ts`                               | `appinstalled` 時記錄                                                                                                                                       |
-| `pages/trip/[id]/index.vue`、`pages/public-trips.vue`          | `onMounted` 記頁面瀏覽                                                                                                                                      |
-| 其他現有呼叫點                                                 | 只移除不再允許的參數；`import_gear_num` 換成 `import_size`                                                                                                  |
+| 位置                                                           | 修改                                                                                                                                                                        |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stores/user.ts` Google 登入（popup、redirect 共 3 處）        | 用 `getAdditionalUserInfo(result)?.isNewUser` 分成 `sign_up` 和 `sign_in`。第 3 處沒有 `result`，改比對 `metadata.creationTime === metadata.lastSignInTime`                 |
+| `stores/user.ts` `signOutUser`                                 | **登出前**記錄並立即送出，之後開新的工作階段。現在是登出後才記，已經沒有會員身分；同一台裝置換人使用時也不會混在一起                                                        |
+| `composables/use-gear-panel.ts` `openCreate`                   | 記 `open_create_gear`。`source` 依有沒有 `section` 判斷                                                                                                                     |
+| `composables/use-create-gear.ts`                               | `create_gear` 改用新參數；有 `trip` 時另外記 `add_gear_to_trip`（`source: 'new'`）                                                                                          |
+| `composables/use-trip-gear-actions.ts` `onCompleteSelectGears` | 寫入成功後記 `add_gear_to_trip`（`source: 'library'`），不要讓關閉視窗等待寫入。不能記在 `setGearsToTrip` 裡，它也用來改數量                                                |
+| `components/gear/GearDetailPanel.vue` `saveGear`               | `updateGear` 成功後記 `edit_gear`，同一次打開只記一次；只改行程內數量不算                                                                                                   |
+| `composables/use-archive-gear.ts`、`use-delete-gear.ts`        | 成功後記錄                                                                                                                                                                  |
+| `pages/import-gears-from-lighterpack.vue`                      | `onStart` 通過驗證後記開始；轉換成功後記轉換，要放在 `request !== lastRequest` 檢查**之後**，避免記到已放棄的那次；`ImportGearsWidget` 的 `complete` 記完成（已帶匯入件數） |
+| `composables/use-pwa-install.ts`                               | `appinstalled` 時記錄                                                                                                                                                       |
+| `pages/trip/[id]/index.vue`、`pages/public-trips.vue`          | `onMounted` 記頁面瀏覽                                                                                                                                                      |
+| 其他現有呼叫點                                                 | 只移除不再允許的參數；`import_gear_num` 換成 `import_size`                                                                                                                  |
 
-`EventParamKey` 從 `types.d.ts` 移到 `analytics-schema.ts`，由 schema 推導，傳錯參數名稱時 typecheck 會抓到。`pages/gears-editor.vue` 是未完成的頁面，不埋點。
+`EventParamKey` 從 `types.d.ts` 移到 `analytics-schema.ts`，由 schema 推導，傳錯參數名稱時 typecheck 會抓到。`pages/gears-editor.vue` 是未完成的頁面，不埋點。`tests/unit/trip-gear-actions.test.mjs` 會自己提供 auto import 的替身，要補上 `analyticsUtils` 和 `constants`。
 
 ### 移除 GA4
 
@@ -452,7 +453,7 @@ GA4 的歷史資料不匯入，也不主動刪除。
 | 1    | `feature/event-tracking-backend`，從 `master` 建 | P1、P2：schema、functions、rules、部署設定 | PR → `master`        |
 | 2    | —                                                | 把 `master` 合回 `develop`                 | `develop`            |
 | 3    | `feature/event-tracking`，從 `develop` 建        | P3、P4：前端、後台頁、移除 GA4、隱私權     | 一個 PR → `develop`  |
-| 4    | —                                                | 跟 2a～2c 一起上線                         | `develop` → `master` |
+| 4    | —                                                | 跟「建立裝備體驗」（2a、2c、2d）一起上線   | `develop` → `master` |
 
 後端分支從 `master` 建，是平常「從 `develop` 建分支」的例外：`develop` 有很多還沒上線的前端改動，不能一起帶進去。rules 和 functions 合併進 `master` 就會自動部署，**合併前要先請使用者確認**。
 

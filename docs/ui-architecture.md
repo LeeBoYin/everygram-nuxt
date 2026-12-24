@@ -57,6 +57,7 @@ flowchart TD
 | [/archived-gears](../pages/archived-gears.vue)                               | 封存裝備            | sub-page    | SPA      |    9 |     32 |
 | [/gears-editor](../pages/gears-editor.vue)                                   | 批次編輯裝備        | sub-page    | SPA      |    4 |     13 |
 | [/import-gears-from-lighterpack](../pages/import-gears-from-lighterpack.vue) | 從 LighterPack 匯入 | sub-page    | SPA      |    4 |     26 |
+| [/import-gears-from-csv](../pages/import-gears-from-csv.vue)                 | 從 CSV 匯入         | sub-page    | SPA      |      |        |
 | [/trip/:id](../pages/trip/[id]/index.vue)                                    | 行程詳情與編輯      | sub-page    | SPA      |   21 |     52 |
 | [/trip/:id/packing](../pages/trip/[id]/packing.vue)                          | 打包清單            | sub-page    | SPA      |    6 |     16 |
 | [/public-trips](../pages/public-trips.vue)                                   | 公開行程列表        | public-page | SPA      |    3 |      7 |
@@ -105,8 +106,8 @@ flowchart TD
 ```
 
 - `GearCardList` 管網格與迴圈。`GearLibrarySections` 將卡片與資訊欄位放進插槽。裝備庫依分類顯示，封存頁依年份顯示。`GearInfos` 動態選出重量、使用次數、價格等欄位。點照片或卡片由 `useGearCardDialog` 開啟全站的裝備詳情。
-- LighterPack 匯入使用可勾選卡片。CSV 匯入走 `ImportGearsButton → ImportGearsDialog → GearSelectDataTable`。行程新增裝備也透過 `GearsSelectorDialog` 使用同一張選取表。
-- `GearDataTable` 顯示行程裝備，`GearEditDataTable` 負責批次編輯，`GearSelectDataTable` 管理選取與篩選。建議保留三個互動邊界，優先共用照片、名稱、欄位格式和列樣式。
+- LighterPack 匯入使用可勾選卡片。LighterPack 與 CSV 匯入各有獨立頁面，挑選步驟共用 `ImportGearsWidget`；CSV 頁也接受 `.xlsx`（`read-excel-file`，選到 Excel 檔才載入），解析都在 `utils/csv-gears.ts`。行程新增裝備使用 `GearsSelectorDialog`。
+- `GearDataTable` 顯示行程裝備，`GearEditDataTable` 負責批次編輯。建議保留兩個互動邊界，優先共用照片、名稱、欄位格式和列樣式。
 
 ### 私人行程、公開分享與 OG 圖
 
@@ -161,7 +162,7 @@ flowchart TD
 
 ### 表單與上傳（8）
 
-[FormField](../components/FormField.vue)、[SearchTextInput](../components/SearchTextInput.vue)、[SegmentedSelect](../components/SegmentedSelect.vue)、[DatePickerInput](../components/DatePickerInput.vue)、[WeightUnitAddon](../components/WeightUnitAddon.vue)、[ImageUploadBox](../components/ImageUploadBox.vue)、[ImageUploadButton](../components/ImageUploadButton.vue)、[FileUploadDropZone](../components/FileUploadDropZone.vue)
+[FormField](../components/FormField.vue)、[SearchTextInput](../components/SearchTextInput.vue)、[InputWithButton](../components/InputWithButton.vue)、[SegmentedSelect](../components/SegmentedSelect.vue)、[DatePickerInput](../components/DatePickerInput.vue)、[WeightUnitAddon](../components/WeightUnitAddon.vue)、[ImageUploadBox](../components/ImageUploadBox.vue)、[ImageUploadButton](../components/ImageUploadButton.vue)、[FileUploadDropZone](../components/FileUploadDropZone.vue)
 
 ### 分類與重量（7）
 
@@ -173,11 +174,11 @@ flowchart TD
 
 ### 裝備與消耗品操作（12）
 
-[GearActionsMenuButton](../components/GearActionsMenuButton.vue)、[GearDataTable](../components/GearDataTable.vue)、[GearEditDataTable](../components/GearEditDataTable.vue)、[GearSelectDataTable](../components/GearSelectDataTable.vue)、[GearsSelectorDialog](../components/GearsSelectorDialog.vue)、[GearPhotoEditable](../components/GearPhotoEditable.vue)、[GearBrandDropdown](../components/GearBrandDropdown.vue)、[GearPanel](../components/gear/GearPanel.vue)、[GearArchiveDialog](../components/GearArchiveDialog.vue)、[ConsumableDataTable](../components/ConsumableDataTable.vue)、[ConsumablePanel](../components/ConsumablePanel.vue)
+[GearActionsMenuButton](../components/GearActionsMenuButton.vue)、[GearDataTable](../components/GearDataTable.vue)、[GearEditDataTable](../components/GearEditDataTable.vue)、[GearsSelectorDialog](../components/GearsSelectorDialog.vue)、[GearPhotoEditable](../components/GearPhotoEditable.vue)、[GearBrandDropdown](../components/GearBrandDropdown.vue)、[GearPanel](../components/gear/GearPanel.vue)、[GearArchiveDialog](../components/GearArchiveDialog.vue)、[ConsumableDataTable](../components/ConsumableDataTable.vue)、[ConsumablePanel](../components/ConsumablePanel.vue)
 
 ### 匯入（3）
 
-[ImportGearsButton](../components/ImportGearsButton.vue)、[ImportGearsDialog](../components/ImportGearsDialog.vue)、[ImportGearsWidget](../components/ImportGearsWidget.vue)
+[ImportGearsButton](../components/ImportGearsButton.vue)、[ImportCategoriesSuggestion](../components/ImportCategoriesSuggestion.vue)、[ImportNotes](../components/ImportNotes.vue)、[ImportGearsWidget](../components/ImportGearsWidget.vue)
 
 ### 行程列表與表單（6）
 

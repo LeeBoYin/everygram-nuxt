@@ -1,6 +1,7 @@
 import { UserRecord } from 'firebase-admin/auth';
 import { Timestamp as AdminTimestamp } from 'firebase-admin/firestore';
 import _ from 'lodash';
+import { isCustomGearCategoryId } from '../shared/gear-categories';
 import { listAllUsers, readCollection, toDate, toMonthKey } from './admin-data';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -264,8 +265,13 @@ export const buildStats = (
                 key,
                 count: bucketCounts[key] ?? 0,
             })),
+            // every user names their own, so they are counted as one
             byCategory: toCountItems(
-                gears.map((gear) => toText(gear.category)),
+                gears.map((gear) =>
+                    isCustomGearCategoryId(gear.category)
+                        ? 'custom'
+                        : toText(gear.category),
+                ),
             ),
             topBrands: toCountItems(brandKeys, TOP_BRANDS_LIMIT),
             topCustomBrands: toCountItems(

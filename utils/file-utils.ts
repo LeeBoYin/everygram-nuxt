@@ -1,4 +1,11 @@
 import Papa from 'papaparse';
+import { toCsvRows } from './csv-gears';
+
+/** Rows of the first sheet after the header. The reader is only loaded here. */
+const parseXlsxFile = async (file: File): Promise<string[][]> => {
+    const { readSheet } = await import('read-excel-file/browser');
+    return toCsvRows(await readSheet(file)).slice(1);
+};
 
 const parseCsvFile = (file: File): Promise<string[][]> => {
     return new Promise((resolve, reject) => {
@@ -43,5 +50,6 @@ const supportsImage = async (imgSrc: string) => {
 
 export default {
     parseCsvFile,
+    parseXlsxFile,
     supportsImage,
 };

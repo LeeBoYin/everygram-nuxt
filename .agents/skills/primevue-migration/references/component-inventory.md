@@ -56,7 +56,6 @@ Test editing, sorting, selection, and responsive layout carefully:
 
 - `components/GearDataTable.vue`
 - `components/GearEditDataTable.vue`
-- `components/GearSelectDataTable.vue`
 - `components/ConsumableDataTable.vue`
 - `components/admin/RankTable.vue`
 - `pages/admin/users.vue`

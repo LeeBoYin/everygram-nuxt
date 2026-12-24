@@ -1,8 +1,8 @@
 <template>
     <CategoryAvatar
         :size="size"
-        :background-color="constants.GEAR_CATEGORIES[formattedCategory].color"
-        :icon="constants.GEAR_CATEGORIES[formattedCategory].icon"
+        :background-color="style.color"
+        :icon="style.icon"
     />
 </template>
 
@@ -12,10 +12,6 @@ const props = defineProps<{
     size: 'small' | 'medium' | 'large';
 }>();
 
-const formattedCategory = computed(() => {
-    return props.category &&
-        constants.GEAR_CATEGORY_KEYS.includes(props.category)
-        ? props.category
-        : 'others';
-});
+const { getCategoryStyle } = useGearCategoryList();
+const style = computed(() => getCategoryStyle(props.category));
 </script>
