@@ -1,0 +1,9 @@
+# Compiled JavaScript files
+lib/
+
+# Node.js dependency directory
+node_modules/
+*.local
+
+# Downloaded by `npm run models`
+models/

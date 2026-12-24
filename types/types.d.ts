@@ -267,6 +267,50 @@ declare global {
     };
     type EditingTrip = Partial<Trip>;
 
+    // position on the photo: 0 ~ 1, relative to its width and height
+    type TripPhotoTag = {
+        id: string;
+        type: 'gear' | 'consumable';
+        itemId: string;
+        x: number;
+        y: number;
+    };
+    // where the item of a tag is on the photo, written by functions-vision
+    type TripPhotoShape = {
+        // the position of the tag it was computed for: outdated if the tag moved
+        x: number;
+        y: number;
+        // how sure it is, 0 ~ 1: about 0.96 is good enough to draw the outline
+        score: number;
+        model: string;
+        // 0 ~ 1 like the position, both missing if nothing was found
+        box?: [left: number, top: number, right: number, bottom: number];
+        outline?: number[]; // [x, y, x, y, ...]
+    };
+    type TripPhotoImage = StorageFile & { width: number; height: number };
+    // tripPhoto/{tripId}_{slot}. The slots limit the number of photos of a trip,
+    // as rules can't count docs: `order` decides the display order.
+    type TripPhoto = {
+        id: string;
+        ownerUid: string;
+        tripId: string;
+        order: number;
+        image: TripPhotoImage;
+        thumbnail: TripPhotoImage;
+        tags: TripPhotoTag[];
+        gearIds: string[]; // unique gears of `tags`, to find the photos of a gear
+        shapes?: Record<string, TripPhotoShape>; // by the id of the tag
+        created?: Timestamp;
+        updated?: Timestamp;
+    };
+    type TripSharePhoto = Pick<
+        TripPhoto,
+        'id' | 'image' | 'thumbnail' | 'tags'
+    > & {
+        // by the id of the tag, only the ones that match it
+        shapes?: Record<string, Omit<TripPhotoShape, 'model'>>;
+    };
+
     type TripShare = Omit<Trip, 'gears' | 'wornGears' | 'packing'> & {
         gears: Record<string, GearWithQuantity>;
         wornGears: Record<string, GearWithQuantity>;
@@ -279,6 +323,8 @@ declare global {
         // the owner's categories used by this trip, in display order. Missing if
         // the owner never changed them: the default ones apply.
         gearCategories?: GearCategoryConfig[];
+        // in display order, missing without photos
+        photos?: TripSharePhoto[];
         tripShareCreated?: Timestamp;
     };
 

@@ -11,10 +11,11 @@ export default function useTripGearActions(
 ) {
     const userTripsStore = useUserTripsStore();
     const userGearsStore = useUserGearsStore();
+    const userTripPhotosStore = useUserTripPhotosStore();
     const i18n = useI18n();
     const { successToast } = useAppToast();
     const { errorToast } = useErrorToast();
-    const { confirmDeleteDialog } = useUiUtils();
+    const { confirmDeleteDialog, confirmRemoveTaggedItem } = useUiUtils();
     const { openCreate, openGear, toggleGear } = useGearPanel();
     const { addToGears } = useAddToGears();
 
@@ -61,32 +62,54 @@ export default function useTripGearActions(
     };
 
     const onRemoveGear = async (gear: Gear, type: TripGearType) => {
+        const item = { type: 'gear', itemId: gear.id } as const;
+        // the tags stay when the gear is still in the other section
+        const tagCount = trip.value?.[otherSection(type)]?.[gear.id]
+            ? 0
+            : userTripPhotosStore.countTagsInTrip(tripId.value, item);
+        const removeFromTrip = () =>
+            tagCount
+                ? userTripPhotosStore.removeItemWithTags(
+                      tripId.value,
+                      type,
+                      item,
+                  )
+                : userTripsStore.removeGearsFromTrip(
+                      tripId.value,
+                      [gear.id],
+                      type,
+                  );
+
         if (gear.isForOneTrip) {
             confirmDeleteDialog({
-                message: i18n.t('MESSAGE_CONFIRM_DELETE_GEAR_FROM_TRIP', {
-                    gearName: gear.name,
-                }),
+                message: tagCount
+                    ? i18n.t(
+                          'MESSAGE_CONFIRM_DELETE_TAGGED_GEAR_FROM_TRIP',
+                          { gearName: gear.name, count: tagCount },
+                          tagCount,
+                      )
+                    : i18n.t('MESSAGE_CONFIRM_DELETE_GEAR_FROM_TRIP', {
+                          gearName: gear.name,
+                      }),
                 header: i18n.t('ACTION_DELETE_GEAR'),
                 toastSummary: i18n.t('FEEDBACK_GEAR_DELETED_FROM_TRIP'),
                 onAccept: async () => {
                     try {
-                        await userTripsStore.removeGearsFromTrip(
-                            tripId.value,
-                            [gear.id],
-                            type,
-                        );
+                        await removeFromTrip();
                         await userGearsStore.deleteGear(gear.id);
                     } catch (error) {
                         errorToast('Failed to remove gear from trip', error);
                     }
                 },
             });
+        } else if (tagCount) {
+            confirmRemoveTaggedItem({
+                name: gear.name,
+                count: tagCount,
+                onAccept: removeFromTrip,
+            });
         } else {
-            await userTripsStore.removeGearsFromTrip(
-                tripId.value,
-                [gear.id],
-                type,
-            );
+            await removeFromTrip();
         }
     };
 

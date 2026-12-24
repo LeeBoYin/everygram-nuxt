@@ -1,18 +1,29 @@
 # 自動部署 Cloud Functions 與 Rules
 
-`master` 更新後，GitHub Actions 會自動把 `functions/` 部署到正式環境（Firebase project `everygram`）。Workflow：[`.github/workflows/deploy-functions.yml`](../.github/workflows/deploy-functions.yml)。
+`master` 更新後，GitHub Actions 會自動把 `functions/` 與 `functions-vision/` 部署到正式環境（Firebase project `everygram`）。Workflow：[`.github/workflows/deploy-functions.yml`](../.github/workflows/deploy-functions.yml)。
 
 ## 運作方式
 
-| 項目                                 | 說明                                                                                                                                                                                                                                                                               |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 觸發                                 | push 到 `master`，且變動到 `functions/**`、`types/types.d.ts`、`utils/constants/gear-brands.ts`、`utils/constants/gear-categories.ts`、`i18n/locales/**`、`public/image/logo-horizontal.svg`、`firebase.json` 或 workflow 本身；也可以在 Actions 頁手動執行（`workflow_dispatch`） |
-| 為什麼只有 master                    | 只有一個正式環境 project。`develop` 也部署的話，沒測完的 function 會直接上線                                                                                                                                                                                                       |
-| 兩把金鑰                             | `GCP_DEPLOY_SA_KEY`：部署用 SA，只負責部署。`FIREBASE_ADMINSDK_JSON`：runtime 用，CI 寫成 `functions/src/everygram-firebase-adminsdk.json`，`index.ts` 用 `cert()` 載入，`tsc` 會把它複製進 `functions/lib/`，一起被部署                                                           |
-| 金鑰沒設定                           | 「Check deploy secrets」step 會印 warning 並跳過部署，job 不會失敗                                                                                                                                                                                                                 |
-| 不會刪 function                      | 沒有 `--force`。刪除請手動：`firebase functions:delete <name> --region asia-northeast1 --project everygram`                                                                                                                                                                        |
-| 不要在 CI 跑 `scripts/emulators.mjs` | 它會用假金鑰蓋掉真的                                                                                                                                                                                                                                                               |
-| 不跑根目錄 `npm ci`                  | functions build 只複製根目錄的檔案再跑 `tsc`，不需要 root 套件；省掉 `nuxt prepare`                                                                                                                                                                                                |
+| 項目                                 | 說明                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 觸發                                 | push 到 `master`，且變動到 `functions/**`、`functions-vision/**`、`types/types.d.ts`、`utils/constants/gear-brands.ts`、`utils/constants/gear-categories.ts`、`i18n/locales/**`、`public/image/logo-horizontal.svg`、`firebase.json` 或 workflow 本身；也可以在 Actions 頁手動執行（`workflow_dispatch`） |
+| 為什麼只有 master                    | 只有一個正式環境 project。`develop` 也部署的話，沒測完的 function 會直接上線                                                                                                                                                                                                                              |
+| 兩把金鑰                             | `GCP_DEPLOY_SA_KEY`：部署用 SA，只負責部署。`FIREBASE_ADMINSDK_JSON`：runtime 用，CI 寫成 `functions/src/everygram-firebase-adminsdk.json`，`index.ts` 用 `cert()` 載入，`tsc` 會把它複製進 `functions/lib/`，一起被部署                                                                                  |
+| 金鑰沒設定                           | 「Check deploy secrets」step 會印 warning 並跳過部署，job 不會失敗                                                                                                                                                                                                                                        |
+| 不會刪 function                      | 沒有 `--force`。刪除請手動：`firebase functions:delete <name> --region asia-northeast1 --project everygram`                                                                                                                                                                                               |
+| 不要在 CI 跑 `scripts/emulators.mjs` | 它會用假金鑰蓋掉真的                                                                                                                                                                                                                                                                                      |
+| 不跑根目錄 `npm ci`                  | functions build 只複製根目錄的檔案再跑 `tsc`，不需要 root 套件；省掉 `nuxt prepare`                                                                                                                                                                                                                       |
+
+### `functions-vision/`（裝備輪廓）
+
+獨立的 codebase（`firebase.json` 的 `vision`），說明見 [trip-photo-shapes.md](./plans/trip-photo-shapes.md)。
+
+| 項目       | 說明                                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 模型檔     | 45 MB，不進 git。部署前由 `npm run models` 從 Hugging Face 下載固定版本並核對 SHA-256，CI 有快取，之後跟著 function 一起上傳      |
+| 金鑰       | 不需要 adminsdk 金鑰，使用 function 自己的 runtime SA（`<PROJECT_NUMBER>-compute@developer.gserviceaccount.com`）                 |
+| 需要的權限 | runtime SA 要能讀寫 Firestore（`roles/datastore.user`）和讀取 Storage（`roles/storage.objectViewer`）；有 `roles/editor` 就已足夠 |
+| 只部署它   | `firebase deploy --only functions:vision --project everygram`                                                                     |
 
 新增 secret（`defineSecret`）或新的 trigger 類型（例如第一次用 Eventarc 事件）時，部署可能需要額外權限或互動確認。遇到時先在本機 `firebase deploy --only functions` 部署一次，之後再交給 CI。
 

@@ -2,6 +2,8 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { onDocumentDeleted } from 'firebase-functions/v2/firestore';
 import _ from 'lodash';
+import { removeGearFromTags } from '../utils/trip-share-photo';
+import { waitAll } from '../utils/wait-all';
 
 export const onGearDeleted = onDocumentDeleted(
     'gear/{gearId}',
@@ -55,6 +57,32 @@ export const onGearDeleted = onDocumentDeleted(
             return Promise.all(allUpdates);
         })();
 
-        return Promise.all([deleteStoragePromise, updateTripsPromise]);
+        // 3. remove the tags of the gear from trip photos
+        const updatePhotosPromise = (async () => {
+            const photos = await getFirestore()
+                .collection('tripPhoto')
+                .where('gearIds', 'array-contains', gearId)
+                .get();
+            await waitAll(
+                photos.docs.map(({ ref }) =>
+                    getFirestore().runTransaction(async (transaction) => {
+                        const photo = (await transaction.get(ref)).data();
+                        if (!photo) {
+                            return;
+                        }
+                        transaction.update(ref, {
+                            ...removeGearFromTags(photo as TripPhoto, gearId),
+                            updated: FieldValue.serverTimestamp(),
+                        });
+                    }),
+                ),
+            );
+        })();
+
+        await waitAll([
+            deleteStoragePromise,
+            updateTripsPromise,
+            updatePhotosPromise,
+        ]);
     },
 );

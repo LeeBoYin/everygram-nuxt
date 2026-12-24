@@ -19,6 +19,7 @@ test('gear selection, creation and moves target the active section', async (t) =
             moveGearsInTrip: (...args) => moves.push(args),
         }),
         useUserGearsStore: () => ({}),
+        useUserTripPhotosStore: () => ({}),
         useAddToGears: () => ({}),
         useGearPanel: () => ({
             openCreate: (options) => createOptions.push(options),
@@ -86,4 +87,71 @@ test('gear selection, creation and moves target the active section', async (t) =
     closePanelThen = () => {};
     gearActions.select('gears');
     assert.equal(isSelectingGears.value, false);
+});
+
+test('removing a tagged gear asks first, and removes its tags', async (t) => {
+    const trip = ref({
+        gears: { tagged: {}, both: {}, plain: {} },
+        wornGears: { both: {} },
+    });
+    const removed = [];
+    const removedWithTags = [];
+    const dialogs = [];
+    const deleted = [];
+    const imports = {
+        useUserTripsStore: () => ({
+            removeGearsFromTrip: async (...args) => removed.push(args),
+        }),
+        useUserGearsStore: () => ({
+            deleteGear: async (id) => deleted.push(id),
+        }),
+        useUserTripPhotosStore: () => ({
+            countTagsInTrip: (_, { itemId }) => (itemId === 'plain' ? 0 : 2),
+            removeItemWithTags: async (...args) => removedWithTags.push(args),
+        }),
+        useAddToGears: () => ({}),
+        useGearPanel: () => ({}),
+        useUiUtils: () => ({
+            confirmDeleteDialog: (options) => dialogs.push(options),
+            confirmRemoveTaggedItem: (options) => dialogs.push(options),
+        }),
+        useI18n: () => ({ t: (key) => key }),
+        useAppToast: () => ({ successToast: () => {} }),
+        useErrorToast: () => ({ errorToast: assert.fail }),
+    };
+    Object.assign(globalThis, imports);
+    t.after(() => {
+        for (const key of Object.keys(imports)) delete globalThis[key];
+    });
+    const { gearActions } = useTripGearActions(trip, ref('trip-1'), (next) =>
+        next(),
+    );
+    const tags = (itemId) => ['trip-1', 'gears', { type: 'gear', itemId }];
+
+    // no tags, or still in the other section: as before
+    await gearActions.remove({ id: 'plain' }, 'gears');
+    await gearActions.remove({ id: 'both' }, 'gears');
+    assert.deepEqual(removed, [
+        ['trip-1', ['plain'], 'gears'],
+        ['trip-1', ['both'], 'gears'],
+    ]);
+    assert.equal(dialogs.length, 0);
+
+    await gearActions.remove({ id: 'tagged', name: 'Tent' }, 'gears');
+    assert.deepEqual(removedWithTags, []);
+    const { name, count, onAccept } = dialogs.pop();
+    assert.deepEqual([name, count], ['Tent', 2]);
+    await onAccept();
+    assert.deepEqual(removedWithTags.pop(), tags('tagged'));
+
+    // a gear for this trip only already asked: the message tells about the tags
+    await gearActions.remove({ id: 'tagged', isForOneTrip: true }, 'gears');
+    const dialog = dialogs.pop();
+    assert.equal(
+        dialog.message,
+        'MESSAGE_CONFIRM_DELETE_TAGGED_GEAR_FROM_TRIP',
+    );
+    await dialog.onAccept();
+    assert.deepEqual(removedWithTags.pop(), tags('tagged'));
+    assert.deepEqual(deleted, ['tagged']);
 });

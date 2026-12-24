@@ -61,6 +61,11 @@ const LIMIT = {
     // 16:9
     tripBannerImageWidth: 1600,
     tripBannerImageHeight: 900,
+    // limits also in firestore.rules
+    maxTripPhotos: 3,
+    maxTagsPerPhoto: 20,
+    tripPhotoMaxSide: 1600,
+    tripPhotoThumbnailMinSide: 480,
     jpgQuality: 0.7,
     minQuantity: 1,
     maxQuantity: 100,

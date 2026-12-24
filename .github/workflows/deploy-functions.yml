@@ -1,12 +1,13 @@
 name: Deploy Cloud Functions
 
-# Deploys `functions/` to the production Firebase project (`everygram`) when
+# Deploys `functions/` and `functions-vision/` to the production Firebase project (`everygram`) when
 # master changes. Setup guide: docs/deploy-functions.md
 on:
     push:
         branches: [master]
         paths:
             - 'functions/**'
+            - 'functions-vision/**'
             - 'types/types.d.ts'
             - 'utils/constants/gear-brands.ts'
             - 'utils/constants/gear-categories.ts'
@@ -56,14 +57,26 @@ jobs:
               with:
                   node-version: 24
                   cache: npm
-                  cache-dependency-path: functions/package-lock.json
+                  cache-dependency-path: |
+                      functions/package-lock.json
+                      functions-vision/package-lock.json
 
-            # Only `functions/` dependencies are needed: the build just copies
-            # shared files from the repo root and runs `tsc` from functions/.
+            # Only the dependencies of the functions are needed: the build just copies
+            # shared files from the repo root and runs `tsc` from their folders.
             # (Root `npm ci` is skipped on purpose; its postinstall runs `nuxt prepare`.)
             - name: Install functions dependencies
               if: steps.secrets.outputs.ready == 'true'
-              run: npm ci --prefix functions
+              run: |
+                  npm ci --prefix functions
+                  npm ci --prefix functions-vision
+
+            # The predeploy of `functions-vision` downloads them if missing.
+            - name: Cache the model files
+              if: steps.secrets.outputs.ready == 'true'
+              uses: actions/cache@v6
+              with:
+                  path: functions-vision/models
+                  key: vision-models-${{ hashFiles('functions-vision/scripts/download-models.mjs') }}
 
             # `index.ts` imports this file and `tsc` copies it into `lib/`.
             # Do NOT run scripts/emulators.mjs here: it would overwrite it with a fake key.

@@ -68,6 +68,7 @@
                     </template>
                 </TripHeader>
             </div>
+            <TripPhotoSection :key="trip.id" :trip="trip" class="mb-6" />
         </template>
         <template #side>
             <TripWeightInfo
@@ -201,8 +202,24 @@ const { onCloneTrip } = useCloneTrip();
 // consumables
 const { onCreateConsumable, onEditConsumable } = useEditConsumable();
 
-const { confirmDeleteDialog } = useUiUtils();
+const { confirmDeleteDialog, confirmRemoveTaggedItem } = useUiUtils();
+const userTripPhotosStore = useUserTripPhotosStore();
 const onDeleteConsumable = (consumable: Consumable) => {
+    const item = { type: 'consumable', itemId: consumable.id } as const;
+    const tagCount = userTripPhotosStore.countTagsInTrip(tripId.value, item);
+    if (tagCount) {
+        confirmRemoveTaggedItem({
+            name: consumable.name,
+            count: tagCount,
+            onAccept: () =>
+                userTripPhotosStore.removeItemWithTags(
+                    tripId.value,
+                    'consumables',
+                    item,
+                ),
+        });
+        return;
+    }
     confirmDeleteDialog({
         message: i18n.t('MESSAGE_CONFIRM_DELETE_CONSUMABLE', {
             consumableName: consumable.name,

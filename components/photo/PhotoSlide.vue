@@ -1,0 +1,123 @@
+<!-- One photo of `PhotoLightbox`, as large as fits, with its tags -->
+<template>
+    <div ref="box" class="relative size-full overflow-hidden">
+        <div
+            class="absolute bg-surface-subtle"
+            :class="{ 'cursor-crosshair': isEditing }"
+            :style="{
+                left: `${rect.left}px`,
+                top: `${rect.top}px`,
+                width: `${rect.width}px`,
+                height: `${rect.height}px`,
+            }"
+            @click="onClick"
+        >
+            <!-- shows until the large one is loaded -->
+            <img
+                :src="photo.thumbnail.url"
+                alt=""
+                class="absolute inset-0 size-full"
+                draggable="false"
+            />
+            <img
+                v-if="hasBeenActive"
+                :src="photo.image.url"
+                :alt="alt"
+                class="absolute inset-0 size-full"
+                draggable="false"
+            />
+            <!-- a place can't be chosen with the keyboard: move the tag afterwards -->
+            <UButton
+                v-if="isEditing"
+                color="neutral"
+                icon="i-material-symbols-light-sell-outline"
+                :label="$t('ACTION_TAG_GEARS')"
+                class="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:top-3 focus-visible:left-3 focus-visible:z-20"
+                @click.stop="$emit('place', { x: 0.5, y: 0.5 })"
+            />
+            <PhotoTagLayer
+                v-if="rect.width && (showTags || isEditing)"
+                :tags="photo.tags"
+                :width="rect.width"
+                :height="rect.height"
+                :is-editing="isEditing"
+                :highlight="highlight"
+                @move="(tag, position) => $emit('move', tag, position)"
+                @remove="$emit('remove', $event)"
+            />
+            <span
+                v-if="pendingPosition"
+                class="absolute size-3 -translate-1/2 rounded-full bg-white ring-4 ring-secondary animate-pulse pointer-events-none"
+                :style="{
+                    left: `${pendingPosition.x * 100}%`,
+                    top: `${pendingPosition.y * 100}%`,
+                }"
+            />
+        </div>
+    </div>
+</template>
+
+<script setup lang="ts">
+import type {
+    ViewerPhoto,
+    ViewerTag,
+} from '~/composables/use-photo-tag-labels';
+import { getContainedRect, toTagPosition } from '~/utils/photo-tags';
+
+type Position = { x: number; y: number };
+
+const props = defineProps<{
+    photo: ViewerPhoto;
+    alt: string;
+    isActive: boolean;
+    showTags: boolean;
+    isEditing?: boolean;
+    highlight?: Pick<TripPhotoTag, 'type' | 'itemId'>;
+    /** Where a tag is going to be added */
+    pendingPosition?: Position;
+}>();
+const emit = defineEmits<{
+    place: [position: Position];
+    move: [tag: ViewerTag, position: Position];
+    remove: [tag: ViewerTag];
+}>();
+
+// saves traffic: large photos only load when they are looked at
+const hasBeenActive = ref(false);
+watch(
+    [() => props.photo.id, () => props.isActive],
+    ([id, isActive], [oldId]) => {
+        if (isActive || id !== oldId) hasBeenActive.value = isActive;
+    },
+    { immediate: true },
+);
+
+const box = useTemplateRef('box');
+const boxSize = ref({ width: 0, height: 0 });
+watch(box, (element, _, onCleanup) => {
+    if (!element) return;
+    const observer = new ResizeObserver(() => {
+        boxSize.value = {
+            width: element.clientWidth,
+            height: element.clientHeight,
+        };
+    });
+    observer.observe(element);
+    onCleanup(() => observer.disconnect());
+});
+const rect = computed(() => getContainedRect(boxSize.value, props.photo.image));
+
+const onClick = (event: MouseEvent) => {
+    if (!props.isEditing) return;
+    const { left, top } = (
+        event.currentTarget as HTMLElement
+    ).getBoundingClientRect();
+    emit(
+        'place',
+        toTagPosition(
+            { x: event.clientX - left, y: event.clientY - top },
+            rect.value,
+        ),
+    );
+};
+</script>
