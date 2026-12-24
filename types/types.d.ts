@@ -274,6 +274,18 @@ declare global {
         x: number;
         y: number;
     };
+    // where the item of a tag is on the photo, written by functions-vision
+    type TripPhotoShape = {
+        // the position of the tag it was computed for: outdated if the tag moved
+        x: number;
+        y: number;
+        // how sure it is, 0 ~ 1: about 0.96 is good enough to draw the outline
+        score: number;
+        model: string;
+        // 0 ~ 1 like the position, both missing if nothing was found
+        box?: [left: number, top: number, right: number, bottom: number];
+        outline?: number[]; // [x, y, x, y, ...]
+    };
     type TripPhotoImage = StorageFile & { width: number; height: number };
     // tripPhoto/{tripId}_{slot}. The slots limit the number of photos of a trip,
     // as rules can't count docs: `order` decides the display order.
@@ -286,6 +298,7 @@ declare global {
         thumbnail: TripPhotoImage;
         tags: TripPhotoTag[];
         gearIds: string[]; // unique gears of `tags`, to find the photos of a gear
+        shapes?: Record<string, TripPhotoShape>; // by the id of the tag
         created?: Timestamp;
         updated?: Timestamp;
     };

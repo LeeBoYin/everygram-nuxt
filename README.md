@@ -74,8 +74,8 @@ To safely develop new features and avoid breaking production, you should set up 
     Install the required dependencies for backend:
 
     ```bash
-    cd functions
-    npm install
+    npm install --prefix functions
+    npm install --prefix functions-vision
     ```
 
 3. **Setup Firebase Project**
@@ -156,7 +156,7 @@ To safely develop new features and avoid breaking production, you should set up 
 
 ## Local Testing With Emulators
 
-No Firebase project, `.env` or service account key is needed, and nothing reaches real data (the `demo-everygram` project only exists locally). It requires Java and `firebase-tools`, with dependencies installed in both the root and `functions/`.
+No Firebase project, `.env` or service account key is needed, and nothing reaches real data (the `demo-everygram` project only exists locally). It requires Java and `firebase-tools`, with dependencies installed in the root, `functions/` and `functions-vision/`. The first start downloads the image model (45 MB) to `functions-vision/models/`.
 
 ```bash
 npm run emulator

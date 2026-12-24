@@ -812,6 +812,7 @@ describe('tripPhoto', () => {
 
         const invalid = {
             'an unknown field': { caption: 'x' },
+            'shapes, which only functions write': { shapes: {} },
             'an unsafe file name': { image: { ...image, fileName: '../a' } },
             'an image without a size': {
                 image: { url: image.url, fileName: 'a' },
@@ -866,5 +867,17 @@ describe('tripPhoto', () => {
             assertFails(
                 updateDoc(refOf(ALICE), { tags: Array(21).fill(tag) }),
             ));
+        test('only functions write the shapes, and tags stay editable', async () => {
+            const shapes = { t1: { x: 0.5, y: 0.5, score: 1, model: 'm' } };
+            await assertFails(updateDoc(refOf(ALICE), { shapes }));
+            await seed('tripPhoto/trip1_0', { ...photo, shapes });
+            await assertSucceeds(
+                updateDoc(refOf(ALICE), {
+                    tags: [],
+                    gearIds: [],
+                    updated: serverTimestamp(),
+                }),
+            );
+        });
     });
 });
