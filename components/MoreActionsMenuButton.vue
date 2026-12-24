@@ -40,6 +40,7 @@
                 :class="buttonClass"
                 square
                 aria-haspopup="true"
+                :aria-expanded="isOpenBottomMenu"
                 @click="openBottomMenu"
             />
             <BottomSheetMenu
@@ -82,9 +83,7 @@ const buttonSize = computed(() =>
     props.size === 'large' ? 'lg' : props.size === 'small' ? 'sm' : 'md',
 );
 
-const triggerIconName = computed(
-    () => props.icon || 'i-material-symbols-light-more-vert',
-);
+const triggerIconName = computed(() => props.icon || 'i-eg-ellipsis');
 
 const dropdownItems = computed(() => {
     const groups = groupMenuItems(props.items).map(({ items }) =>

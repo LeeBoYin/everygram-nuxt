@@ -77,10 +77,13 @@
                     </div>
                 </header>
                 <header v-else :class="headerClass">
-                    <div
+                    <!-- tapping it also closes the sheet, for who can't drag it -->
+                    <button
                         v-if="isDialog"
-                        class="w-9 h-[5px] mt-2 -mb-1 mx-auto rounded-full bg-eg-brown-300 dark:bg-white/25"
-                        aria-hidden="true"
+                        type="button"
+                        class="relative block w-9 h-[5px] mt-2 -mb-1 mx-auto rounded-full bg-eg-brown-300 dark:bg-white/25 outline-none focus-visible:ring-2 focus-visible:ring-primary after:absolute after:-inset-x-8 after:-top-2 after:-bottom-4"
+                        :aria-label="$t('ACTION_CLOSE')"
+                        @click="$emit('close')"
                     />
                     <div
                         class="form-panel__mobile-bar grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4"
@@ -112,8 +115,14 @@
                             <slot name="mobile-right" />
                         </div>
                     </div>
-                    <!-- close to the title, which has space below it -->
-                    <div class="px-4 -mt-2.5">
+                    <!-- close to the title, which has space below it. Without a
+                         message it must not make the header lower. -->
+                    <div
+                        :class="[
+                            'px-4 empty:hidden',
+                            isDialog ? '-mt-3.5' : '-mt-2.5',
+                        ]"
+                    >
                         <slot name="status" />
                     </div>
                     <slot name="toolbar" />
@@ -141,18 +150,6 @@
                     class="shrink-0 flex items-center justify-end gap-2.5 px-6 py-4 border-t border-surface-border"
                 >
                     <slot name="footer" />
-                </footer>
-                <!-- stays right above the keyboard -->
-                <footer
-                    v-else-if="!isLargeScreen && $slots['mobile-bottom']"
-                    :class="[
-                        'shrink-0 px-4 pt-2 border-t border-surface-border bg-surface-ground',
-                        isKeyboardOpen
-                            ? 'pb-2'
-                            : 'pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]',
-                    ]"
-                >
-                    <slot name="mobile-bottom" />
                 </footer>
                 <!-- something to know about the content, always in view -->
                 <footer
@@ -474,10 +471,6 @@ onBeforeUnmount(() => window.removeEventListener('popstate', onPopState));
             height: calc(
                 var(--visual-viewport-height, 100dvh) - var(--form-panel-gap)
             );
-        }
-
-        .form-panel__mobile-bar {
-            height: 3rem;
         }
     }
 

@@ -169,11 +169,15 @@
                                                 :used-count="
                                                     usageCounts.get(gear.id)
                                                 "
-                                                :infos="[
-                                                    'usedCount',
-                                                    'price',
-                                                    'age',
-                                                ]"
+                                                :infos="
+                                                    isLargeScreen
+                                                        ? [
+                                                              'usedCount',
+                                                              'price',
+                                                              'age',
+                                                          ]
+                                                        : ['usedCount']
+                                                "
                                                 class="text-color-lighter"
                                             />
                                         </template>

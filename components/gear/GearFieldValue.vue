@@ -4,7 +4,7 @@
         <div
             :data-value="field"
             :class="[
-                'min-h-10 px-3.5 py-2 text-base leading-6 wrap-anywhere whitespace-pre-line',
+                'lg:min-h-10 lg:px-3.5 lg:py-2 text-base leading-6 wrap-anywhere whitespace-pre-line',
                 hasValue ? 'text-color' : 'text-color-lighter',
                 editable &&
                     'rounded-lg cursor-pointer transition-colors outline-none hover:bg-eg-brown-200/45 dark:hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-primary/12 focus-visible:bg-eg-brown-200/45 dark:focus-visible:bg-surface-hover',
@@ -33,6 +33,12 @@
                     class="size-4.5 shrink-0"
                 />
             </a>
+            <!-- like `ArchivedGearTag` in the list -->
+            <span
+                v-else-if="field === 'archiveReason' && text"
+                class="inline-block rounded-md px-1.5 py-0.5 text-sm leading-5 bg-surface-subtle text-color-light"
+                >{{ text }}</span
+            >
             <!-- one line: `whitespace-pre-line` keeps line breaks -->
             <template v-else-if="field === 'acquiredDate' && text"
                 >{{ text

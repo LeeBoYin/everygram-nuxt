@@ -8,7 +8,7 @@
         :class="[
             'gear-detail-photo relative overflow-hidden rounded-xl bg-surface-subtle',
             // small, as most of the gear would be out of view otherwise
-            imageUrl ? 'w-full' : 'w-44',
+            imageUrl ? 'w-full max-w-md' : 'w-44',
             { 'opacity-70': isHovering },
         ]"
         @dragover.prevent="canSelect && onDragOver()"

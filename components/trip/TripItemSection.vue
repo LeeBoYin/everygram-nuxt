@@ -25,10 +25,11 @@
                 </slot>
             </SectionTitleBar>
         </template>
+        <!-- the last row of the whole card has no line under it -->
         <div
             v-for="{ category, items, weight } in summary.categories"
             :key="category"
-            class="flex flex-col gap-4"
+            class="flex flex-col gap-4 last:[&_tr:last-child]:border-b-0"
         >
             <CategoryHeader :category="category" :weight="weight">
                 <template #actions>

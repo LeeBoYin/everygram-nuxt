@@ -88,7 +88,7 @@
                                     class="inline-flex items-center justify-center size-5 rounded border border-surface-border text-color-light"
                                 >
                                     <UIcon
-                                        name="i-material-symbols-light-more-vert"
+                                        name="i-eg-ellipsis"
                                         class="size-3"
                                     />
                                 </span>
@@ -232,7 +232,7 @@
                         class="size-3 text-color-light"
                     />
                     <UIcon
-                        name="i-material-symbols-light-more-vert"
+                        name="i-eg-ellipsis"
                         class="size-3 text-color-light"
                     />
                 </div>

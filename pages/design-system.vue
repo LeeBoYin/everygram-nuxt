@@ -1118,7 +1118,7 @@
                                             variant="ghost"
                                             size="sm"
                                             square
-                                            icon="i-material-symbols-light-more-horiz"
+                                            icon="i-eg-ellipsis"
                                             class="text-color-lighter hover:text-color"
                                             aria-label="More actions"
                                         />
@@ -1906,8 +1906,8 @@ const materialSymbolShowcase = [
     },
     {
         label: '更多操作',
-        icon: 'i-material-symbols-light-more-horiz',
-        short: 'more-horiz',
+        icon: 'i-eg-ellipsis',
+        short: 'ellipsis',
     },
     {
         label: '複製',

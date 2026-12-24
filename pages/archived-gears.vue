@@ -81,11 +81,15 @@
                                             :used-count="
                                                 usageCounts.get(gear.id)
                                             "
-                                            :infos="[
-                                                'usedCount',
-                                                'price',
-                                                'archived',
-                                            ]"
+                                            :infos="
+                                                isLargeScreen
+                                                    ? [
+                                                          'usedCount',
+                                                          'price',
+                                                          'archived',
+                                                      ]
+                                                    : ['usedCount', 'archived']
+                                            "
                                             class="text-color-light"
                                         />
                                     </template>
@@ -116,6 +120,7 @@ const userGearsStore = useUserGearsStore();
 const usageCounts = useGearUsageCounts();
 const { isFetchingGears, archivedGears } = storeToRefs(userGearsStore);
 const titleRef = ref<HTMLElement | null>(null);
+const { isLargeScreen } = useDeviceMeta();
 const { isPast: isPastTitle } = useScrollPastElement(titleRef);
 const { unarchiveGear } = useArchiveGear();
 const { confirmDeleteGear } = useDeleteGear();
