@@ -144,6 +144,92 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         test.skip(true, 'Firebase Emulators not running');
     });
 
+    test('make a share image of a tagged photo', async ({ page }) => {
+        test.setTimeout(120_000);
+        await signInWithEmulator(page);
+        const pageErrors: string[] = [];
+        page.on('pageerror', (error) => pageErrors.push(error.message));
+
+        await createGear(page, 'Share Tent', '850');
+        await createTrip(page);
+        await page
+            .getByTestId('trip-photo-input')
+            .setInputFiles([
+                await createPhotoFile(page, '#2f5d50', [1200, 1600]),
+            ]);
+        await expect(getThumbnails(page)).toHaveCount(1, { timeout: 40_000 });
+        await getThumbnails(page).first().click();
+        const lightbox = getLightbox(page);
+        const openShare = lightbox.getByRole('button', {
+            name: 'Share as Image',
+        });
+        await expect(openShare).toHaveCount(0); // nothing is tagged yet
+        await lightbox.getByRole('button', { name: 'Tag Gears' }).click();
+        await clickPhoto(page, 0.3, 0.4);
+        await getOpenDialog(page).getByText('Share Tent').click();
+        await getOpenDialog(page)
+            .getByRole('button', { name: 'Base Gears' })
+            .click();
+        await expect(getLabel(page, 'Share Tent')).toBeVisible();
+        await waitForOnlyLightbox(page);
+        await page.keyboard.press('Escape');
+        await openShare.click();
+
+        const editor = page.getByTestId('photo-share-editor');
+        const shareButton = editor.getByTestId('share-image');
+        /** The size of the image which the button saves */
+        const downloadSize = async () => {
+            await expect(shareButton).toBeEnabled();
+            const [download] = await Promise.all([
+                page.waitForEvent('download'),
+                shareButton.click(),
+            ]);
+            const chunks: Buffer[] = [];
+            for await (const chunk of await download.createReadStream()) {
+                chunks.push(chunk as Buffer);
+            }
+            return page.evaluate(async (base64) => {
+                const image = new Image();
+                image.src = `data:image/jpeg;base64,${base64}`;
+                await image.decode();
+                return [image.naturalWidth, image.naturalHeight];
+            }, Buffer.concat(chunks).toString('base64'));
+        };
+        const chooseFormat = async (name: string) => {
+            await editor.getByTestId('share-format').click();
+            await page.getByRole('menuitemcheckbox', { name }).click();
+            await expect(page.getByRole('menu')).toHaveCount(0);
+        };
+
+        expect(await downloadSize()).toEqual([1080, 1920]);
+        await editor.getByRole('button', { name: 'Numbered list' }).click();
+        await editor.getByRole('button', { name: 'Dark', exact: true }).click();
+        await chooseFormat('Post 4:3');
+        expect(await downloadSize()).toEqual([1080, 1440]);
+        await chooseFormat('Original');
+        await expect(
+            editor.getByRole('button', { name: 'Numbered list' }),
+        ).toHaveCount(0);
+        expect(await downloadSize()).toEqual([1200, 1600]);
+
+        await editor
+            .getByRole('button', { name: 'Hide the label of Share Tent' })
+            .click();
+        await editor
+            .getByRole('button', { name: 'Show the label of Share Tent' })
+            .click();
+        await expect(
+            editor.getByRole('button', {
+                name: 'Hide the label of Share Tent',
+            }),
+        ).toBeVisible();
+
+        await editor.getByRole('button', { name: 'Close' }).click();
+        await expect(editor).toHaveCount(0);
+        await expect(lightbox).toBeVisible();
+        expect(pageErrors).toEqual([]);
+    });
+
     test('upload, tag, find by gear, share and remove', async ({
         page,
         browser,

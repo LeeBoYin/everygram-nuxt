@@ -1,6 +1,6 @@
 # 行程照片：裝備標註分享圖
 
-> 狀態：規格待確認，尚未實作（2026-12-24）
+> 狀態：已實作（2026-12-25），真機驗證尚未完成
 > 前置功能：[trip-photos.md](./trip-photos.md)、[trip-photo-shapes.md](./trip-photo-shapes.md)
 > 操作示意：[prototypes/trip-photo-share-image.html](./prototypes/trip-photo-share-image.html)（用瀏覽器打開；照片與裝備是假資料）
 
@@ -98,7 +98,7 @@
 - **原圖時**：選單不顯示行程名稱與總重。
 - **隱藏標籤**：點標籤隱藏，照片上留虛線圈，再點就恢復。虛線圈只在編輯畫面出現，不會輸出。
 - **選單的「顯示所有標籤」**：有隱藏的標籤時才出現。
-- **無障礙**：所有 icon 按鈕都有名稱與 tooltip；標籤可以用鍵盤隱藏與恢復；點擊範圍至少 44px。
+- **無障礙**：所有 icon 按鈕都有名稱與 tooltip；標籤可以用鍵盤隱藏與恢復；操作按鈕的點擊範圍至少 40px；圖上的標籤隨卡片縮小，標註多時點擊範圍小於 44px。
 
 ### 比例按鈕的文字
 
@@ -122,6 +122,7 @@
 - **使用者取消分享**：不顯示錯誤。其他失敗顯示錯誤提示，並改為下載。
 - **不能指定限動或貼文**：網頁只能打開系統分享選單，由使用者選擇 App。
 - **讀取照片**：用允許跨網域的方式讀取大圖，否則 Canvas 無法輸出。燈箱已用一般方式載入同一個網址，要確認瀏覽器快取不會讓讀取失敗。
+- **Storage CORS**（2026-12-25 設定）：bucket `everygram.appspot.com` 原本沒有 CORS，正式站讀不到照片。現在允許任何來源 `GET`／`HEAD`（照片本來就公開讀取）。這是 bucket 設定，不在 repo 裡；換 bucket 時要重設。還原：`gcloud storage buckets update gs://everygram.appspot.com --clear-cors`。
 - **離線或照片載入失敗**：顯示錯誤與重試，不輸出缺少照片的圖。
 
 ## 8. 檔案
@@ -135,6 +136,7 @@
 | `components/trip/TripPhotoSection.vue`   | 在燈箱的操作列加入分享按鈕                  |
 | `i18n/locales/*.json`                    | 新增四種語言的文字                          |
 | `tests/unit/share-image-layout.test.mjs` | 新增                                        |
+| `tests/e2e/trip-photos.spec.ts`          | 新增分享圖的測試                            |
 
 - 繪圖不加新套件。
 - `ViewerTag` 只有品牌與重量組成的 `label`，編輯畫面另外從行程資料取得名稱、重量與數量，不改燈箱的標籤。
@@ -150,11 +152,13 @@
 
 從 `develop` 開 `feature/photo-share-image`，全部完成後開一個 PR 進 `develop`。
 
-1. **先驗證風險**：用真實的 Storage 照片在 iPhone 與 Android 完成「讀取 → 產圖 → 分享到 IG」。不通就先回來調整做法。
-2. **排版函式**與單元測試。
-3. **繪圖與編輯畫面**。
-4. **分享、下載與錯誤處理**，四種語言。
-5. **驗證**，並更新本文件與 `product-roadmap.md` 1.3 節。
+1. **排版函式**與單元測試。
+2. **繪圖與編輯畫面**。
+3. **分享、下載與錯誤處理**，四種語言。
+4. **驗證**，並更新本文件與 `product-roadmap.md` 1.3 節。
+5. **真機驗證**：合併進 `develop` 後，在 `develop` 的預覽站用 iPhone 與 Android 測「讀取 → 產圖 → 分享到 IG」，通過才上正式站。
+
+原本要先做風險驗證；讀取照片的 CORS 問題解決後，剩下的分享風險只影響分享那一步（有下載當備案），所以改到最後驗證（2026-12-25）。
 
 ## 11. 之後再做
 
