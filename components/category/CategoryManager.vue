@@ -29,13 +29,14 @@
                 >
                     <button
                         type="button"
-                        class="shrink-0 w-11 h-full grid place-items-center rounded-lg text-color-lightest hover:text-color-light cursor-grab active:cursor-grabbing touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-secondary"
+                        class="shrink-0 w-11 h-full grid place-items-center rounded-lg text-color-lightest hover:text-color-light cursor-grab active:cursor-grabbing touch-pan-y select-none [-webkit-touch-callout:none] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-secondary"
                         :aria-label="
                             $t('LABEL_SORT_CATEGORY', {
                                 name: getLabel(category),
                             })
                         "
                         @pointerdown="onPointerdown($event, index)"
+                        @touchmove="onTouchmove"
                         @keydown="onKeydown($event, index)"
                         @contextmenu.prevent
                     >
@@ -400,6 +401,7 @@ const listRef = ref<HTMLElement | null>(null);
 const {
     from: dragFrom,
     onPointerdown,
+    onTouchmove,
     onKeydown,
     getRowStyle,
 } = useDragSort({

@@ -1,9 +1,16 @@
 const EDGE = 70;
 const EDGE_SPEED = 6;
+// a finger has to rest on the handle first, or it starts to drag when it is
+// there to scroll the page
+const LONG_PRESS_DELAY = 300;
+const LONG_PRESS_TOLERANCE = 10;
 
 /**
  * Sorts a list of rows with the same height by dragging a handle, or with the
- * arrow keys on it. The rows only move visually until they are dropped.
+ * arrow keys on it. On a touch screen the handle is pressed for a moment before
+ * it drags. The rows only move visually until they are dropped.
+ *
+ * The handle needs `touch-action: pan-y` and `onTouchmove`.
  */
 export default function useDragSort({
     listRef,
@@ -20,17 +27,20 @@ export default function useDragSort({
     let rowHeight = 0;
     let stop: (() => void) | undefined;
 
-    const onPointerdown = (event: PointerEvent, index: number) => {
+    const startDrag = (
+        handle: HTMLElement,
+        pointerId: number,
+        index: number,
+        clientY: number,
+    ) => {
         const list = listRef.value;
         const row = list?.children[index] as HTMLElement | undefined;
-        if (event.button || !list || !row || isDragging.value) return;
-        event.preventDefault(); // no text selection
-        const handle = event.currentTarget as HTMLElement;
-        handle.setPointerCapture(event.pointerId);
+        if (!list || !row) return;
+        handle.setPointerCapture(pointerId);
         rowHeight = row.offsetHeight;
         const last = list.children.length - 1;
-        const startY = event.clientY + window.scrollY;
-        let y = event.clientY;
+        const startY = clientY + window.scrollY;
+        let y = clientY;
         let frame = 0;
         from.value = index;
         to.value = index;
@@ -80,6 +90,55 @@ export default function useDragSort({
         };
         update();
     };
+
+    const waitForLongPress = (event: PointerEvent, index: number) => {
+        const handle = event.currentTarget as HTMLElement;
+        const { pointerId, clientX, clientY } = event;
+        let y = clientY;
+        const cancel = () => stop?.();
+        const onMove = (moveEvent: PointerEvent) => {
+            y = moveEvent.clientY;
+            const distance = Math.hypot(
+                moveEvent.clientX - clientX,
+                y - clientY,
+            );
+            if (distance > LONG_PRESS_TOLERANCE) cancel();
+        };
+        const timer = setTimeout(() => {
+            cancel();
+            startDrag(handle, pointerId, index, y);
+        }, LONG_PRESS_DELAY);
+        handle.addEventListener('pointermove', onMove);
+        handle.addEventListener('pointerup', cancel);
+        // the browser started to scroll
+        handle.addEventListener('pointercancel', cancel);
+        stop = () => {
+            stop = undefined;
+            clearTimeout(timer);
+            handle.removeEventListener('pointermove', onMove);
+            handle.removeEventListener('pointerup', cancel);
+            handle.removeEventListener('pointercancel', cancel);
+        };
+    };
+
+    const onPointerdown = (event: PointerEvent, index: number) => {
+        if (event.button || stop) return;
+        if (event.pointerType === 'touch') {
+            waitForLongPress(event, index);
+            return;
+        }
+        event.preventDefault(); // no text selection
+        startDrag(
+            event.currentTarget as HTMLElement,
+            event.pointerId,
+            index,
+            event.clientY,
+        );
+    };
+    /** Keeps the page still under the finger which drags */
+    const onTouchmove = (event: TouchEvent) => {
+        if (isDragging.value && event.cancelable) event.preventDefault();
+    };
     onBeforeUnmount(() => stop?.());
 
     const onKeydown = async (event: KeyboardEvent, index: number) => {
@@ -110,5 +169,12 @@ export default function useDragSort({
         };
     };
 
-    return { from, isDragging, onPointerdown, onKeydown, getRowStyle };
+    return {
+        from,
+        isDragging,
+        onPointerdown,
+        onTouchmove,
+        onKeydown,
+        getRowStyle,
+    };
 }
