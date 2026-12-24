@@ -90,13 +90,28 @@
                     :label="$t('ACTION_DONE')"
                     @click="isEditing = false"
                 />
-                <MoreActionsMenuButton
-                    v-else
-                    text
-                    size="large"
-                    is-flat
-                    :items="menuItems"
-                />
+                <template v-else>
+                    <UTooltip
+                        v-if="viewerPhoto?.tags.length"
+                        :text="$t('ACTION_SHARE_PHOTO')"
+                    >
+                        <UButton
+                            color="neutral"
+                            variant="ghost"
+                            size="lg"
+                            square
+                            icon="i-material-symbols-light-ios-share-rounded"
+                            :aria-label="$t('ACTION_SHARE_PHOTO')"
+                            @click="isSharing = true"
+                        />
+                    </UTooltip>
+                    <MoreActionsMenuButton
+                        text
+                        size="large"
+                        is-flat
+                        :items="menuItems"
+                    />
+                </template>
             </template>
             <template #footer>
                 <UButton
@@ -117,6 +132,13 @@
                 <template v-else>{{ $t('INFO_TAG_HINT') }}</template>
             </template>
         </PhotoLightbox>
+        <LazyPhotoShareEditor
+            v-if="isSharing && viewerPhoto"
+            :photo="viewerPhoto"
+            :details="shareDetails"
+            :title="trip.title"
+            @close="isSharing = false"
+        />
         <TripPhotoTagPicker
             :open="!!pendingPosition"
             :trip="trip"
@@ -245,6 +267,33 @@ const menuItems = computed<AppMenuItem[]>(() => [
         command: confirmDelete,
     },
 ]);
+
+const isSharing = ref(false);
+const viewerPhoto = computed(() => photos.value[index.value]);
+/** What the share image shows of each tag */
+const shareDetails = computed(() =>
+    Object.fromEntries(
+        (viewerPhoto.value?.tags ?? []).map(({ id, type, itemId, name }) => {
+            const { gears, wornGears, consumables } = props.trip;
+            const item =
+                type === 'gear' ? gearMap.value[itemId] : consumables[itemId];
+            const quantity =
+                type === 'gear'
+                    ? (gears[itemId]?.quantity ?? 0) +
+                      (wornGears[itemId]?.quantity ?? 0)
+                    : (consumables[itemId]?.quantity ?? 1);
+            return [
+                id,
+                {
+                    name,
+                    weight: Number(item?.weight) || 0,
+                    quantity,
+                    itemKey: `${type}:${itemId}`,
+                },
+            ];
+        }),
+    ),
+);
 
 const pendingPosition = ref<Position>();
 const onPlace = (position: Position) => {
