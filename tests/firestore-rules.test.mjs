@@ -753,3 +753,118 @@ describe('rateLimits', () => {
         await assertFails(deleteDoc(doc(db, docPath)));
     });
 });
+
+describe('tripPhoto', () => {
+    const image = {
+        url: 'https://example.com/a',
+        fileName: 'a-lg',
+        width: 1600,
+        height: 1200,
+    };
+    const tag = { id: 't1', type: 'gear', itemId: 'g1', x: 0.5, y: 0.5 };
+    const photo = {
+        ownerUid: ALICE,
+        tripId: 'trip1',
+        order: 0,
+        image,
+        thumbnail: { ...image, fileName: 'a-sm', width: 640, height: 480 },
+        tags: [tag],
+        gearIds: ['g1'],
+    };
+    const refOf = (uid, id = 'trip1_0') => doc(dbOf(uid), `tripPhoto/${id}`);
+
+    beforeEach(async () => {
+        await seed('trip/trip1', { title: 't', role: { [ALICE]: 'owner' } });
+        await seed('trip/bobs', { title: 't', role: { [BOB]: 'owner' } });
+    });
+
+    describe('create', () => {
+        const create = (data, id) =>
+            setDoc(refOf(ALICE, id), {
+                ...photo,
+                created: serverTimestamp(),
+                ...data,
+            });
+
+        for (const slot of [0, 1, 2]) {
+            test(`in slot ${slot} succeeds`, () =>
+                assertSucceeds(create({}, `trip1_${slot}`)));
+        }
+        test('in a 4th slot fails', () => assertFails(create({}, 'trip1_3')));
+        test('with an id of another trip fails', () =>
+            assertFails(create({}, 'trip2_0')));
+        test('in the trip of another user fails', () =>
+            assertFails(create({ tripId: 'bobs' }, 'bobs_0')));
+        test('in a trip which does not exist fails', () =>
+            assertFails(create({ tripId: 'none' }, 'none_0')));
+        test('for another owner fails', () =>
+            assertFails(create({ ownerUid: BOB })));
+        test('signed out fails', () =>
+            assertFails(
+                setDoc(
+                    doc(
+                        testEnv.unauthenticatedContext().firestore(),
+                        'tripPhoto/trip1_0',
+                    ),
+                    photo,
+                ),
+            ));
+
+        const invalid = {
+            'an unknown field': { caption: 'x' },
+            'an unsafe file name': { image: { ...image, fileName: '../a' } },
+            'an image without a size': {
+                image: { url: image.url, fileName: 'a' },
+            },
+            'too many tags': { tags: Array(21).fill(tag) },
+            'tags as a map': { tags: { a: tag } },
+        };
+        for (const [name, data] of Object.entries(invalid)) {
+            test(`with ${name} fails`, () => assertFails(create(data)));
+        }
+    });
+
+    describe('existing photo', () => {
+        beforeEach(() => seed('tripPhoto/trip1_0', photo));
+
+        test('the owner reads, tags, sorts and deletes it', async () => {
+            await assertSucceeds(getDoc(refOf(ALICE)));
+            await assertSucceeds(
+                updateDoc(refOf(ALICE), {
+                    tags: [],
+                    gearIds: [],
+                    order: 2,
+                    updated: serverTimestamp(),
+                }),
+            );
+            await assertSucceeds(deleteDoc(refOf(ALICE)));
+        });
+        test('the owner lists the own photos only', async () => {
+            const photos = collection(dbOf(ALICE), 'tripPhoto');
+            await assertSucceeds(
+                getDocs(query(photos, where('ownerUid', '==', ALICE))),
+            );
+            await assertFails(getDocs(photos));
+        });
+        test('others can not read, change or delete it', async () => {
+            await assertFails(getDoc(refOf(BOB)));
+            await assertFails(updateDoc(refOf(BOB), { order: 1 }));
+            await assertFails(deleteDoc(refOf(BOB)));
+        });
+        test('a taken slot can not be overwritten', () =>
+            assertFails(
+                setDoc(refOf(ALICE), {
+                    ...photo,
+                    image: { ...image, fileName: 'other' },
+                }),
+            ));
+        test('the trip and the owner can not be changed', async () => {
+            await assertFails(updateDoc(refOf(ALICE), { tripId: 'trip2' }));
+            await assertFails(updateDoc(refOf(ALICE), { ownerUid: BOB }));
+        });
+        test('too many tags fail', () =>
+            assertFails(
+                updateDoc(refOf(ALICE), { tags: Array(21).fill(tag) }),
+            ));
+    });
+});
