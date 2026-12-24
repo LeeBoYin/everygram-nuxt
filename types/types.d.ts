@@ -50,6 +50,15 @@ declare global {
 
     type CountItem = { key: string; count: number };
 
+    // 行程敘述的字數，median、p90、max 只算有寫的
+    type DescriptionStats = {
+        written: number;
+        median: number;
+        p90: number;
+        max: number;
+        buckets: CountItem[]; // '0' | '1-50' | ... | '1001-2000'
+    };
+
     // adminStats/latest 與 adminSnapshots/{YYYY-MM}，只由 admin SDK 寫入
     type AdminStats = {
         computedAt: Timestamp;
@@ -95,6 +104,7 @@ declare global {
             byDateMode: CountItem[];
             withBanner: number;
             publicAvgBaseWeight: number; // 來自 tripShare.baseWeight（g）
+            description?: DescriptionStats; // 舊的統計資料沒有
         };
         publicTrips: {
             totalViews: number;
