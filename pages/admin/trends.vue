@@ -51,7 +51,7 @@
                 <AdminCard :title="chart.label" class="h-full">
                     <AdminLineChart
                         :label="chart.label"
-                        :months="chart.months"
+                        :labels="chart.months"
                         :values="chart.values"
                     />
                 </AdminCard>

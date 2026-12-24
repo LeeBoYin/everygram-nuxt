@@ -21,7 +21,10 @@
                 class="admin-layout__nav-item"
                 exact-active-class="admin-layout__nav-item--active"
             >
-                <UIcon :name="item.icon" class="size-6 text-color-light shrink-0" />
+                <UIcon
+                    :name="item.icon"
+                    class="size-6 text-color-light shrink-0"
+                />
                 <span>{{ item.label }}</span>
             </NuxtLink>
             <NuxtLink to="/gears" class="admin-layout__nav-item mt-auto">
@@ -93,6 +96,11 @@ const navItems = computed(() => [
         label: '趨勢',
         icon: 'i-material-symbols-light-trending-up-rounded',
         to: '/admin/trends',
+    },
+    {
+        label: '事件分析',
+        icon: 'i-material-symbols-light-bar-chart-rounded',
+        to: '/admin/events',
     },
     {
         label: '歷史',
