@@ -11,6 +11,25 @@
 - 補齊現有功能的埋點缺口，並訂出未來新功能的埋點標準。
 - 會員和訪客都追蹤，但不記錄能直接認出個人的資料。
 
+### 要能回答的問題
+
+| 問題                             | 看什麼                                         |
+| -------------------------------- | ---------------------------------------------- |
+| 有多少人用這個功能？             | 會員使用率：用過的會員 ÷ 活躍會員              |
+| 用過的人會再回來用嗎？           | 重複使用率：在 2 天以上用過的會員 ÷ 用過的會員 |
+| 流程卡在哪一步？                 | 關鍵漏斗                                       |
+| 從哪個入口用？用在什麼類別？     | 事件的參數分佈                                 |
+| 在手機還是桌機用？               | 使用平台                                       |
+| 新訪客從哪裡來？哪個來源會註冊？ | 訪客來源                                       |
+
+### 回答不了的問題
+
+- **上線前後的比較**：2a、2c、2d 和追蹤同時上線，沒有改版前的自家數據。
+- **跨天的轉換**：漏斗只算同一個工作階段。隔週才公開行程這類行為，看 `/admin` 現有的整體比例。
+- **原因**：看得出卡在哪一步，為什麼卡住要靠訪談。
+- **完整人數**：開啟 GPC 或擋掉 reCAPTCHA 的人不會被記錄。用活躍會員數和 `adminStats` 的 MAU 對照，估計漏了多少。
+- **小幅變化**：目前約 300 位使用者，幾個百分點的差異可能只是波動。
+
 ## 已確認的決策
 
 | #   | 決策                                                                          | 理由                                                            |
@@ -25,6 +44,8 @@
 | 8   | 事件經由 Cloud Function 寫入，不開放前端直接寫 Firestore                      | 能驗證 App Check、過濾事件和參數，也不必開放訪客寫入的 rules    |
 | 9   | 原始事件和會員代號清單約保留 90 天，不含代號的統計永久保留                    | 控制資料量，也不長期保存個別行為                                |
 | 10  | 參數只收固定選項，不收 `trip_id`、名稱、網址、數量原值、自由輸入值            | 公開行程的 ID 查得到作者，會讓雜湊失去意義                      |
+| 11  | 記錄使用平台（桌機、手機、已安裝的 PWA）                                      | 驗證「用手機邊打包邊建裝備」的假設，也補上 iOS 記不到安裝的缺口 |
+| 12  | 記錄訪客來源的分類，不存網址                                                  | 移除 GA4 後就沒有這項資料；完整網址可能含個人資訊               |
 
 ## 名詞
 
@@ -34,6 +55,9 @@
 | 會員人數   | 期間內觸發過事件的不重複會員代號數                                                               |
 | 訪客階段數 | 期間內觸發過事件、而且整個階段都沒登入的工作階段數。同一人隔天再來會再算一次                     |
 | 觸發次數   | 事件總數，會員和訪客都算                                                                         |
+| 活躍       | 期間內觸發過**任何**事件。活躍會員是會員使用率的分母，各事件的人數會重疊，不能相加代替           |
+| 會員使用率 | 該事件的會員人數 ÷ 活躍會員人數                                                                  |
+| 重複使用率 | 期間內在 **2 個以上統計日**觸發過該事件的會員 ÷ 該事件的會員人數                                 |
 | 統計日     | 一律以 Asia/Taipei 的日期為準                                                                    |
 
 會員人數和訪客階段數**分開顯示，不相加**，因為單位不同。
@@ -55,7 +79,7 @@ analyticsUtils.log()
 
 ### 共用定義：`utils/constants/analytics-schema.ts`（新增）
 
-前後端共用的唯一來源：事件名稱、模組、中文名稱、允許的參數值、漏斗。
+前後端共用的唯一來源：事件名稱、模組、中文名稱、允許的參數值、漏斗、平台和來源分類。
 
 ```ts
 type AnalyticsModule =
@@ -70,35 +94,40 @@ type AnalyticsModule =
 type AnalyticsEventDefinition = {
     module: AnalyticsModule;
     label: string; // 後台顯示的繁中名稱
+    isOneTime?: true; // 一次性：不計重複使用率
+    isGuestFacing?: true; // 以訪客為對象：不計會員使用率和重複使用率
     params?: Record<string, readonly string[]>; // 參數名稱 → 允許的值
 };
+
+type AnalyticsPlatform = 'desktop' | 'mobile' | 'pwa';
+type AnalyticsReferrer = 'search' | 'social' | 'other' | 'direct' | 'internal';
 ```
 
 - 檔案**不能 import 其他檔案**：它會被複製到 `functions/src/shared/`，路徑別名和 Nuxt auto import 在那裡都不能用。
-- 後端分支會先於前端進 `master`，所以第一版就要列出下面全部 43 個事件。前端的 `ANALYTICS_EVENTS` 等到 P3 才補新的常數。
+- 後端分支會先於前端進 `master`，所以第一版就要列出下面全部 45 個事件。前端的 `ANALYTICS_EVENTS` 等到 P3 才補新的常數。
 - 加單元測試，確認 `ANALYTICS_EVENTS` 的每個值、以及預設的裝備和消耗品類別 key 都在 schema 裡，避免漏加而被後端丟掉。
 
 ### 參數允許的值
 
-| 參數                  | 允許的值                                                                                                                                            | 說明                                                              |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `sign_in_method`      | `google`                                                                                                                                            | email 登入目前沒有畫面入口，之後開放時再加                        |
-| `page_name`           | `home`、`trip-share`                                                                                                                                |                                                                   |
-| `container_name`      | `hero`、`key-features`                                                                                                                              |                                                                   |
-| `locale`              | `en`、`zh-tw`、`ja`、`ko`                                                                                                                           |                                                                   |
-| `gear_category`       | 預設裝備類別的 key、`custom`                                                                                                                        | 自訂類別的 ID 一律換成 `custom`，用 `isCustomGearCategoryId` 判斷 |
-| `consumable_category` | 預設消耗品類別的 key、`custom`                                                                                                                      | 2d 上線後會有自訂分類，同樣換成 `custom`                          |
-| `is_first`            | `true`、`false`                                                                                                                                     | 是否為裝備庫的第一件。取代 `user_gear_num`                        |
-| `source`              | `gears`、`trip`（打開新增）；`library`、`new`、`photo`（加入行程）；`trip`、`trip-share`、`gear`（打開照片）；`categories`、`gear-form`（新增分類） | 從哪個入口開始                                                    |
-| `import_size`         | `1-10`、`11-30`、`31+`                                                                                                                              | 取代 `import_gear_num` 的原值                                     |
-| `archive_reason`      | `unused`、`sold`、`given`、`trashed`、`lost`、`broken`、`other`                                                                                     | 只收選項，不收備註文字                                            |
-| `date_mode`           | `single`、`multi`                                                                                                                                   |                                                                   |
+| 參數                  | 允許的值                                                                                                                                                                                     | 說明                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `sign_in_method`      | `google`                                                                                                                                                                                     | email 登入目前沒有畫面入口，之後開放時再加                        |
+| `page_name`           | `home`、`trip-share`                                                                                                                                                                         |                                                                   |
+| `container_name`      | `hero`、`key-features`                                                                                                                                                                       |                                                                   |
+| `locale`              | `en`、`zh-tw`、`ja`、`ko`                                                                                                                                                                    |                                                                   |
+| `gear_category`       | 預設裝備類別的 key、`custom`                                                                                                                                                                 | 自訂類別的 ID 一律換成 `custom`，用 `isCustomGearCategoryId` 判斷 |
+| `consumable_category` | 預設消耗品類別的 key、`custom`                                                                                                                                                               | 2d 上線後會有自訂分類，同樣換成 `custom`                          |
+| `is_first`            | `true`、`false`                                                                                                                                                                              | 是否為裝備庫的第一件。取代 `user_gear_num`                        |
+| `source`              | `gears`、`trip`（打開新增）；`gears`、`trip`、`archived`（打開裝備）；`library`、`new`、`photo`（加入行程）；`trip`、`trip-share`、`gear`（打開照片）；`categories`、`gear-form`（新增分類） | 從哪個入口開始                                                    |
+| `import_size`         | `1-10`、`11-30`、`31+`                                                                                                                                                                       | 取代 `import_gear_num` 的原值                                     |
+| `archive_reason`      | `unused`、`sold`、`given`、`trashed`、`lost`、`broken`、`other`                                                                                                                              | 只收選項，不收備註文字                                            |
+| `date_mode`           | `single`、`multi`                                                                                                                                                                            |                                                                   |
 
 **移除的參數**：`trip_id`、`user_trip_num`、`user_gear_num`、`import_gear_num`。使用者的行程數和裝備數分佈，`adminStats` 已經有了。
 
-### 全部事件（43 個）
+### 全部事件（45 個）
 
-「新」是這次新增的 15 個；其餘 28 個沿用現有名稱和觸發點，只調整參數。
+「新」是這次新增的 17 個；其餘 28 個沿用現有名稱和觸發點，只調整參數。
 
 | 模組       | 事件                              | 新  | 觸發時機                                                                                         | 參數                          |
 | ---------- | --------------------------------- | :-: | ------------------------------------------------------------------------------------------------ | ----------------------------- |
@@ -112,6 +141,7 @@ type AnalyticsEventDefinition = {
 | 獲客與帳號 | `sign_out`                        |     | 登出                                                                                             |                               |
 | 獲客與帳號 | `install_pwa`                     | ✅  | 瀏覽器的 `appinstalled` 事件                                                                     |                               |
 | 裝備       | `view_gears_page`                 |     | 進入 `/gears`                                                                                    |                               |
+| 裝備       | `open_gear`                       | ✅  | 打開裝備資料。從沒打開變成打開才記一次；打開後切換到其他裝備不重複記                             | `source`                      |
 | 裝備       | `open_create_gear`                | ✅  | 打開新增裝備面板                                                                                 | `source`、`is_first`          |
 | 裝備       | `create_gear`                     |     | 新增裝備成功                                                                                     | `gear_category`、`is_first`   |
 | 裝備       | `edit_gear`                       | ✅  | 裝備資料儲存成功，**每次打開裝備最多記一次**                                                     |                               |
@@ -137,6 +167,7 @@ type AnalyticsEventDefinition = {
 | 行程       | `tag_trip_photo`                  |     | 在照片上標註裝備或消耗品，**儲存成功後**才記                                                     |                               |
 | 行程       | `open_trip_photo`                 | ✅  | 打開照片大圖。每次打開只記一次，左右滑動不記；移動或移除標註、調整順序、刪除照片也不記           | `source`                      |
 | 打包       | `view_trip_packing_page`          |     | 進入 `/trip/[id]/packing`                                                                        |                               |
+| 打包       | `start_trip_packing`              | ✅  | 每次進入打包頁後**第一次勾選**。之前勾過一部分、回來繼續打包也算                                 |                               |
 | 打包       | `complete_trip_packing`           |     | 全部打包完成                                                                                     |                               |
 | 打包       | `reset_trip_packing`              |     | 重設打包清單                                                                                     |                               |
 | 分享       | `publish_trip`                    |     | 公開行程                                                                                         |                               |
@@ -146,7 +177,29 @@ type AnalyticsEventDefinition = {
 | 其他       | `change_locale`                   |     | 切換語言                                                                                         | `locale`                      |
 | 其他       | `click_feedback_button`           |     | 點意見回饋                                                                                       |                               |
 
-已知限制：iOS 沒有 `appinstalled` 事件，所以 `install_pwa` 不含 iPhone 和 iPad。後台要在這個事件旁註明。
+已知限制：iOS 沒有 `appinstalled` 事件，所以 `install_pwa` 不含 iPhone 和 iPad，後台要在這個事件旁註明。實際使用已安裝版本的比例看使用平台的 `pwa`，iOS 也算得到。
+
+### 工作階段資訊：平台與來源
+
+這兩項屬於工作階段，不是事件參數。每批都帶，彙總時以該階段最早的一批為準。
+
+| 平台      | 判斷方式                                                              |
+| --------- | --------------------------------------------------------------------- |
+| `pwa`     | `isStandaloneDisplay()` 為真，不分手機和桌機                          |
+| `mobile`  | 不是 `pwa`，而且 `matchMedia('(pointer: coarse)')` 成立；平板算在這裡 |
+| `desktop` | 其他                                                                  |
+
+| 來源       | 判斷方式（`document.referrer` 的 hostname）                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------ |
+| `internal` | 自己的網域、Firebase 登入網域、`accounts.google.com`；以及同一分頁因閒置、滿 24 小時或登出而換的新階段 |
+| `search`   | 搜尋引擎：Google、Bing、Yahoo、DuckDuckGo                                                              |
+| `social`   | Facebook、Instagram、Threads、X、LINE、Reddit、YouTube、PTT、Dcard                                     |
+| `other`    | 其他網站                                                                                               |
+| `direct`   | 沒有 referrer                                                                                          |
+
+- 先判斷 `internal` 再判斷 `search`，否則 Google 登入完會被算成搜尋。
+- **只送分類**。網址和 hostname 都不離開瀏覽器。
+- 已知限制：很多 App 內建瀏覽器和聊天軟體不帶 referrer，會算成 `direct`，所以 `social` 是低估值。後台要註明。
 
 ### 漏斗（第一版）
 
@@ -155,15 +208,17 @@ type AnalyticsEventDefinition = {
 | key                  | 名稱             | 步驟                                                                                                              |
 | -------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `acquisition`        | 獲客             | `view_landing_page`、`view_trip_share_page` 或 `view_public_trips_page` 任一 → `click_sign_in_button` → `sign_up` |
+| `activation`         | 註冊後開始使用   | `sign_up` → `create_gear`、`create_trip`、`complete_import_gears` 或 `complete_lighterpack_import` 任一           |
 | `first_gear`         | 第一件裝備       | `open_create_gear`（`is_first: true`）→ `create_gear`（`is_first: true`）                                         |
 | `csv_import`         | CSV 匯入         | `start_import_gears` → `upload_import_gears_data` → `complete_import_gears`                                       |
 | `lighterpack_import` | LighterPack 匯入 | `start_lighterpack_import` → `convert_lighterpack_gears` → `complete_lighterpack_import`                          |
 | `trip_gear`          | 行程加入裝備     | `create_trip` → `add_gear_to_trip`                                                                                |
 | `photo_tag`          | 照片標註         | `upload_trip_photo` → `tag_trip_photo`                                                                            |
+| `packing`            | 打包             | `view_trip_packing_page` → `start_trip_packing` → `complete_trip_packing`                                         |
 
 - `acquisition` 只算**沒登入過、或在這個階段註冊**的工作階段。已登入的會員打開首頁，或舊會員回來登入，都不是獲客，算進去會讓轉換率偏低。
 - 「建立行程 → 公開」不列入：常常跨好幾天，用工作階段計算會嚴重低估。
-- `photo_tag` 要當成**低估值**看：隔天才回來標註的人不會算進去。後台要在卡片上註明。
+- `photo_tag`、`activation`、`packing` 要當成**低估值**看：隔天才回來標註、建立或繼續打包的人不會算進去。後台要在卡片上註明。
 - **改漏斗步驟時要換新的 key**（例如 `csv_import_v2`）。每天的結果是永久保存的，沿用同一個 key 會把兩種口徑加在一起。
 
 ### 未來新功能的埋點標準
@@ -187,6 +242,8 @@ type AnalyticsBatch = {
     sessionStartedAt: Timestamp;
     memberKey?: string; // 有登入才有
     isExcluded?: true; // 管理者：events 是空的，整個階段不計
+    platform: AnalyticsPlatform;
+    referrer: AnalyticsReferrer;
     events: { name: string; at: Timestamp; params?: Record<string, string> }[];
     receivedAt: Timestamp;
     expireAt: Timestamp; // receivedAt + 90 天，TTL 欄位
@@ -201,13 +258,13 @@ type AnalyticsBatch = {
 
 ```ts
 type AnalyticsDailyMembers = {
-    // JSON 字串：Record<事件名稱, memberKey[]>
-    eventsJson: string;
+    // JSON 字串：{ active: memberKey[]; events: Record<事件名稱, memberKey[]> }
+    membersJson: string;
     expireAt: Timestamp; // 統計日結束 + 91 天，TTL 欄位
 };
 ```
 
-- **為什麼需要**：不重複人數不能用每天的數字相加，要有名單才能算 7／30／90 天的聯集。有了每日清單，每晚只要讀 90 份小文件，不必重讀 90 天的原始事件。
+- **為什麼需要**：不重複人數不能用每天的數字相加，要有名單才能算 7／30／90 天的聯集。重複使用人數也靠它：同一個代號出現在 2 份以上的清單。有了每日清單，每晚只要讀 90 份小文件，不必重讀 90 天的原始事件。
 - **為什麼是字串**：Firestore 會替陣列的每個元素建索引，單一文件的索引數有上限。後端也不需要查詢裡面的內容。
 - 保留 91 天而不是 90 天，是因為 90 天區間的最後一次計算發生在隔天凌晨。
 
@@ -220,34 +277,44 @@ type AnalyticsCount = {
     guestSessions: number;
 };
 
-type AnalyticsWindow = {
-    days: number; // 區間內實際有資料的天數
-    events: Record<string, AnalyticsCount>;
+// 可以逐日相加的部分
+type AnalyticsBreakdown = {
+    params: Record<string, Record<string, Record<string, number>>>; // 事件 → 參數 → 值 → 次數
+    eventPlatforms: Record<string, Partial<Record<AnalyticsPlatform, number>>>; // 事件 → 平台 → 次數
+    sessionPlatforms: Partial<Record<AnalyticsPlatform, number>>; // 工作階段數，會員和訪客都算
+    referrers: Partial<
+        Record<AnalyticsReferrer, { sessions: number; signUps: number }>
+    >; // 只算進入獲客漏斗第一步的階段
     funnels: Record<string, number[]>; // 每一步的工作階段數
 };
 
-type AnalyticsDaily = {
+// 期間大於一天才有重複使用
+type AnalyticsPeriodCount = AnalyticsCount & { repeatMembers: number };
+
+type AnalyticsPeriod = AnalyticsBreakdown & {
+    days: number; // 期間內實際有資料的天數
+    active: { members: number; repeatMembers: number; guestSessions: number };
+    events: Record<string, AnalyticsPeriodCount>;
+};
+
+type AnalyticsDaily = AnalyticsBreakdown & {
     date: string; // 同 doc id
     computedAt: Timestamp;
+    active: { members: number; guestSessions: number };
     events: Record<string, AnalyticsCount>;
-    params: Record<string, Record<string, Record<string, number>>>; // 事件 → 參數 → 值 → 次數
-    funnels: Record<string, number[]>;
-    windows: Record<'7' | '30' | '90', AnalyticsWindow>; // 含當天，往回 N 天
+    windows: Record<'7' | '30' | '90', AnalyticsPeriod>; // 含當天，往回 N 天
 };
 ```
 
 - 「較前期」直接拿 N 天前那份文件的同一個 `windows[N]` 來比，不需要保留 180 天的原始事件。
-- `params` 第一版沒有畫面，但先存。原始事件 90 天後就刪除，之後無法重算。
+- **活躍、重複使用、平台和來源從第一天就要存**。原始事件約 90 天後就刪除，之後才加的話，前面的資料無法重算。
 
 ### `analyticsMonthly/{YYYY-MM}`：每月統計（永久）
 
 ```ts
-type AnalyticsMonthly = {
+type AnalyticsMonthly = AnalyticsPeriod & {
     month: string;
     computedAt: Timestamp;
-    days: number;
-    events: Record<string, AnalyticsCount>;
-    funnels: Record<string, number[]>;
 };
 ```
 
@@ -264,12 +331,12 @@ match /analyticsMonthly/{doc} { allow read: if isAdmin(); allow write: if false;
 
 ## Cloud Functions（`functions/src/analytics/`）
 
-| 檔案                         | 類型                             | 做什麼                                        |
-| ---------------------------- | -------------------------------- | --------------------------------------------- |
-| `record-events.ts`           | `onRequest` `recordEvents`       | 驗證、過濾、寫入 `analyticsBatches`           |
-| `aggregate-analytics.ts`     | schedule `0 3 * * *` Asia/Taipei | 計算並寫入每日、每月統計和會員清單            |
-| `parse-event-batch.ts`       | 純函式                           | 檢查請求內容，依 schema 過濾事件和參數        |
-| `compute-daily-analytics.ts` | 純函式                           | 原始批次 → 當日統計、漏斗、會員清單、區間合併 |
+| 檔案                         | 類型                             | 做什麼                                                  |
+| ---------------------------- | -------------------------------- | ------------------------------------------------------- |
+| `record-events.ts`           | `onRequest` `recordEvents`       | 驗證、過濾、寫入 `analyticsBatches`                     |
+| `aggregate-analytics.ts`     | schedule `0 3 * * *` Asia/Taipei | 計算並寫入每日、每月統計和會員清單                      |
+| `parse-event-batch.ts`       | 純函式                           | 檢查請求內容，依 schema 過濾事件和參數                  |
+| `compute-daily-analytics.ts` | 純函式                           | 原始批次 → 當日統計、漏斗、會員清單、重複使用、區間合併 |
 
 純函式不碰 Firestore，可以直接單元測試。
 
@@ -286,6 +353,8 @@ type EventBatchRequest = {
     sessionAgeMs: number;
     appCheckToken: string;
     idToken?: string;
+    platform: AnalyticsPlatform;
+    referrer: AnalyticsReferrer;
     events: { name: string; ageMs: number; params?: Record<string, string> }[];
 };
 ```
@@ -294,19 +363,19 @@ type EventBatchRequest = {
 
 **處理順序**（便宜的檢查放前面）：
 
-| 步驟 | 檢查                                                                                  | 不符合時                    |
-| ---- | ------------------------------------------------------------------------------------- | --------------------------- |
-| 1    | 只收 `POST`                                                                           | 405                         |
-| 2    | `Origin` 在允許清單內，並決定 `env`                                                   | 403                         |
-| 3    | `Sec-GPC: 1`                                                                          | 204，不寫入                 |
-| 4    | 內容 ≤ 32 KiB                                                                         | 413                         |
-| 5    | 單一 instance 記憶體內的限流：同一 IP 每分鐘 60 次。IP 只留在記憶體，不寫入、不記 log | 429                         |
-| 6    | 格式：ID 是 UUID、1～20 個事件、`ageMs` 在 0～1 小時、`sessionAgeMs` 在 0～24 小時    | 400                         |
-| 7    | App Check：`getAppCheck().verifyToken()`                                              | 401                         |
-| 8    | 有 `idToken` 時 `verifyIdToken()`                                                     | 401（不能當成訪客，會算錯） |
-| 9    | 依 schema 過濾：不認得的事件整個丟掉，不認得的參數只丟該參數                          | 全部被丟掉時回 204，不寫入  |
-| 10   | 有 `adminRole` claim：寫入 `isExcluded: true`、`events: []`                           | 204                         |
-| 11   | 寫入                                                                                  | 204                         |
+| 步驟 | 檢查                                                                                                                    | 不符合時                    |
+| ---- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| 1    | 只收 `POST`                                                                                                             | 405                         |
+| 2    | `Origin` 在允許清單內，並決定 `env`                                                                                     | 403                         |
+| 3    | `Sec-GPC: 1`                                                                                                            | 204，不寫入                 |
+| 4    | 內容 ≤ 32 KiB                                                                                                           | 413                         |
+| 5    | 單一 instance 記憶體內的限流：同一 IP 每分鐘 60 次。IP 只留在記憶體，不寫入、不記 log                                   | 429                         |
+| 6    | 格式：ID 是 UUID、1～20 個事件、`ageMs` 在 0～1 小時、`sessionAgeMs` 在 0～24 小時、`platform` 和 `referrer` 是允許的值 | 400                         |
+| 7    | App Check：`getAppCheck().verifyToken()`                                                                                | 401                         |
+| 8    | 有 `idToken` 時 `verifyIdToken()`                                                                                       | 401（不能當成訪客，會算錯） |
+| 9    | 依 schema 過濾：不認得的事件整個丟掉，不認得的參數只丟該參數                                                            | 全部被丟掉時回 204，不寫入  |
+| 10   | 有 `adminRole` claim：寫入 `isExcluded: true`、`events: []`                                                             | 204                         |
+| 11   | 寫入                                                                                                                    | 204                         |
 
 - 步驟 5 只是盡力而為，instance 重啟就歸零。真正的防線是 App Check 和 `maxInstances`。不用現有的 `consumeRateLimit`：它每次要多一讀一寫。
 - 步驟 10 要寫入而不是直接忽略，彙總時才能把管理者**登入前**的訪客事件一起排除。
@@ -335,11 +404,11 @@ emulator 算成 `production`，本機才能測整條流程。它用的是 `demo-
 2. 檢查最近 7 天有沒有缺 `analyticsDaily`，缺的由舊到新補算。最早只補到第一份原始資料那天。
 3. 對每個統計日：
     1. 讀 `receivedAt` 從當天 00:00 起到隔天 03:00 的批次，只留 `env: 'production'`。只用到單一欄位索引，不需要複合索引。
-    2. 依 `sessionId` 合併。任何一批有 `isExcluded` 就排除整個階段；任何一批有 `memberKey` 就整個階段都算那位會員。
-    3. 事件依 `at` 落在哪一天計算次數、會員清單和訪客階段數。
-    4. 漏斗依 `sessionStartedAt` 落在哪一天計算，所以每個階段只屬於一天，**漏斗可以逐日相加**。
+    2. 依 `sessionId` 合併。任何一批有 `isExcluded` 就排除整個階段；任何一批有 `memberKey` 就整個階段都算那位會員。平台和來源取最早的一批。
+    3. 事件依 `at` 落在哪一天計算次數、參數、事件的平台、會員清單和訪客階段數；同時算出不分事件的活躍會員和活躍訪客階段。
+    4. 漏斗、階段的平台和來源依 `sessionStartedAt` 落在哪一天計算，所以每個階段只屬於一天，**可以逐日相加**。來源只算進入 `acquisition` 漏斗**第一步**的階段，`signUps` 是其中走完最後一步的階段數。
     5. 寫入 `analyticsDailyMembers`。
-    6. 區間統計：次數、訪客階段數、漏斗用前 N−1 天的 `analyticsDaily` 相加；會員數用 N 份會員清單取聯集。
+    6. 區間統計：`AnalyticsBreakdown`、次數和訪客階段數用前 N−1 天的 `analyticsDaily` 相加；會員數用 N 份會員清單取聯集，出現在 2 份以上的就是重複使用。
     7. 寫入 `analyticsDaily`。
 4. 統計日是當月最後一天時，用同樣的方法寫入 `analyticsMonthly`。
 5. 全部直接覆寫，重跑結果相同。
@@ -369,10 +438,11 @@ emulator 算成 `production`，本機才能測整條流程。它用的是 `demo-
 
 `analyticsUtils.log(name, params)` 的呼叫方式不變，內部換掉。
 
-| 檔案                       | 內容                                                                 |
-| -------------------------- | -------------------------------------------------------------------- |
-| `utils/analytics-queue.ts` | 純邏輯：佇列、分批、工作階段更新。不碰 Firebase 和 DOM，可以單元測試 |
-| `utils/analytics-utils.ts` | `log`、取得 token、送出、頁面生命週期                                |
+| 檔案                         | 內容                                                                       |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| `utils/analytics-queue.ts`   | 純邏輯：佇列、分批、工作階段更新。不碰 Firebase 和 DOM，可以單元測試       |
+| `utils/analytics-session.ts` | 純函式：判斷平台和來源。不碰 DOM，由呼叫端傳入 hostname 等值，可以單元測試 |
+| `utils/analytics-utils.ts`   | `log`、取得 token、送出、頁面生命週期                                      |
 
 - **不能影響使用者**：`log` 不丟錯、不等待、不跳提示。取不到 App Check token（例如 reCAPTCHA 被擋）就安靜放棄。
 - 不收集的情況：SSR、GPC 開啟、`nuxt dev` 連到真的 Firebase。emulator 照常送出。
@@ -382,7 +452,7 @@ emulator 算成 `production`，本機才能測整條流程。它用的是 `demo-
 - 第一次送出前等 `userStore.isAuthReady`，否則已登入的會員會先被當成訪客。頁面先隱藏時直接送，同一階段後面的批次會補上會員代號。
 - 失敗處理：網路錯誤、429、5xx 用同一個 `batchId` 重試一次；401 更新 token 後重試一次；其他 4xx 丟掉。佇列上限 100 個，超過丟最舊的。超過 1 小時的事件丟掉。
 - 端點網址由 `projectId` 組出：`https://asia-northeast1-{projectId}.cloudfunctions.net/recordEvents`；emulator 用 `127.0.0.1:5001`。
-- **工作階段**存在 `sessionStorage`（`eg_analytics_session`：id、開始時間、最後活動時間）。不能用時改存記憶體。Google redirect 登入會離開再回到同一個分頁，`sessionStorage` 會保留，獲客漏斗不會斷。
+- **工作階段**存在 `sessionStorage`（`eg_analytics_session`：id、開始時間、最後活動時間、平台、來源）。不能用時改存記憶體。Google redirect 登入會離開再回到同一個分頁，`sessionStorage` 會保留，獲客漏斗不會斷。
 
 ### 埋點修改
 
@@ -394,6 +464,8 @@ emulator 算成 `production`，本機才能測整條流程。它用的是 `demo-
 | `composables/use-create-gear.ts`                                                     | `create_gear` 改用新參數；有 `trip` 時另外記 `add_gear_to_trip`（`source: 'new'`）                                                                                                                       |
 | `composables/use-trip-gear-actions.ts` `onCompleteSelectGears`                       | 寫入成功後記 `add_gear_to_trip`（`source: 'library'`），不要讓關閉視窗等待寫入。不能記在 `setGearsToTrip` 裡，它也用來改數量                                                                             |
 | `components/gear/GearDetailPanel.vue` `saveGear`                                     | `updateGear` 成功後記 `edit_gear`，同一次打開只記一次；只改行程內數量不算                                                                                                                                |
+| `components/gear/GearDetailPanel.vue`                                                | 面板從關閉變成打開、而且找得到裝備時記 `open_gear`，直接用網址打開也算。`source` 依所在頁面：`/gears`、`/trip/[id]`、`/archived-gears`                                                                   |
+| `composables/use-trip-packing.ts` `toggleItem`                                       | 進入頁面後第一次勾選（不是取消勾選）時記 `start_trip_packing`。打包是先顯示、再批次儲存，所以和 `complete_trip_packing` 一樣在勾選當下記，不等寫入                                                       |
 | `components/trip/TripPhotoSection.vue` `onSelectItem`                                | `tag_trip_photo` 移到 `save()` 回傳 `true` 之後才記，現在是儲存完成前就記；有 `section`（裝備原本不在行程裡）時另外記 `add_gear_to_trip`（`source: 'photo'`）。復原已移除的標註也會呼叫 `addTag`，不能記 |
 | `TripPhotoSection.vue`、`TripSharePhotos.vue`、`GearTaggedPhotos.vue` 的 `openPhoto` | 記 `open_trip_photo`，`source` 依序是 `trip`、`trip-share`、`gear`                                                                                                                                       |
 | `composables/use-archive-gear.ts`、`use-delete-gear.ts`                              | 成功後記錄                                                                                                                                                                                               |
@@ -423,15 +495,20 @@ GA4 的歷史資料不匯入，也不主動刪除。
 
 - `layouts/admin.vue` 導覽在「趨勢」後加「事件分析」。
 - 右上角現有的「最後更新」和「重新計算」是 `adminStats` 的，和事件無關。頁面內另外顯示「事件統計到 {date}，每天凌晨更新」。
-- **區間**：近 7／30／90 天，預設 30 天，一次套用到三個區塊。
+- **區間**：近 7／30／90 天，預設 30 天，一次套用到所有區塊。
 
-| 區塊         | 內容                                                                                                                                                |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 功能熱度排行 | 欄位：事件（中文名稱）、模組、次數、會員、訪客階段、次數較前期 %。依模組篩選；依次數排序。schema 裡有、但次數是 0 的事件也要列出                    |
-| 事件趨勢     | 核取方塊多選，每個事件一張折線圖，一列兩張。預設選熱度前 4 名。可切換「每日／每月」；每月顯示全部月份，不受區間影響。指標可切換次數、會員、訪客階段 |
-| 關鍵漏斗     | 每個漏斗一張卡片，橫向長條圖。每一步顯示階段數、對前一步的轉換率；最後顯示整體轉換率                                                                |
+| 區塊         | 內容                                                                                                                                                                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 摘要         | 活躍會員、活躍訪客階段（都附較前期 %），以及使用平台的比例                                                                                                                                                                                             |
+| 功能熱度排行 | 欄位：事件（中文名稱）、模組、次數、會員、**會員使用率**、**重複使用率**、訪客階段、次數較前期 %。依模組篩選；可依次數、會員使用率或重複使用率排序，預設會員使用率。schema 裡有、但次數是 0 的事件也要列出。**點一列展開**，看每個參數的分佈和平台比例 |
+| 事件趨勢     | 核取方塊多選，每個事件一張折線圖，一列兩張。預設選熱度前 4 名。可切換「每日／每月」；每月顯示全部月份，不受區間影響。指標可切換次數、會員、訪客階段                                                                                                    |
+| 關鍵漏斗     | 每個漏斗一張卡片，橫向長條圖。每一步顯示階段數、對前一步的轉換率；最後顯示整體轉換率                                                                                                                                                                   |
+| 訪客來源     | 各來源的工作階段數、註冊數、註冊率。不顯示 `internal`，並註明 `social` 是低估值                                                                                                                                                                        |
 
-- 資料讀取：排行和漏斗只讀最新一份和 N 天前那份；趨勢讀 N 份每日文件。
+- 資料讀取：除了趨勢，都只讀最新一份和 N 天前那份；趨勢讀 N 份每日文件。
+- 會員使用率和重複使用率只看會員，訪客無法跨天識別。以訪客為對象的事件（`view_landing_page`、`view_public_trips_page`、`click_cta_button`、`click_trip_share_example_button`、`click_sign_in_button`、`view_trip_share_page`）在 schema 用 `isGuestFacing: true` 標記，兩欄都顯示「—」。
+- `sign_up`、`install_pwa` 這類一次性事件的重複使用率沒有意義，也顯示「—」。在 schema 用 `isOneTime: true` 標記。
+- 使用率的分母少於 10 位會員時，標示「樣本少，僅供參考」。
 - 前期的 `days` 不足 N 天時，較前期顯示「—」；前期是 0、本期大於 0 時顯示「新」。不能顯示誤導的百分比。
 - 沒有資料的日期顯示斷線，不補 0；有當天文件但沒有該事件才是 0。
 - 漏斗第一步少於 30 個階段時，標示「樣本少，僅供參考」。
@@ -444,7 +521,7 @@ GA4 的歷史資料不匯入，也不主動刪除。
 
 內容要包含：
 
-- 收集什麼：功能使用和頁面瀏覽事件、時間、少數固定選項。不含裝備或行程的名稱和內容。
+- 收集什麼：功能使用和頁面瀏覽事件、時間、少數固定選項、使用平台（桌機、手機、已安裝的 App）、從哪一類網站來（例如搜尋、社群）。不含裝備或行程的名稱和內容，也不記錄來源網址。
 - 怎麼識別：會員用雜湊後的代號；訪客用只存在該分頁的隨機工作階段代號。
 - 用途：了解功能使用狀況、改善產品。不做廣告，不出售。
 - 保留：個別事件約 90 天後自動刪除，之後只留彙總數字。
@@ -507,7 +584,7 @@ TTL 通常在到期後一天內刪除，不是準時刪除（[Firestore TTL](htt
 - `analytics-schema.ts`、同步到 functions、`recordEvents`、`parse-event-batch.ts`、rules。
 - `sync-shared-constants.mjs` 的 `FILES` 和 `deploy-functions.yml` 的 `paths` 都要加上 `analytics-schema.ts`。漏了後者，之後只改 schema 時不會自動部署。
 - 驗收：
-    - 單元測試：不認得的事件和參數被丟掉、各種上限、`ageMs` 換算時間、Origin 對照。
+    - 單元測試：不認得的事件和參數被丟掉、各種上限、`ageMs` 換算時間、Origin 對照、不允許的 `platform` 或 `referrer` → 400。
     - emulator 測試：沒有 App Check → 401；壞的 ID token → 401；不允許的 Origin → 403；`Sec-GPC` → 204 且沒寫入；重送同一個 `batchId` 只有一份文件；文件裡沒有 uid。
     - 管理者的批次只留下空的 `isExcluded` 文件。
     - rules 測試：一般會員讀不到任何一個 collection；管理者只讀得到 `analyticsDaily` 和 `analyticsMonthly`；沒有人能寫。
@@ -517,6 +594,9 @@ TTL 通常在到期後一天內刪除，不是準時刪除（[Firestore TTL](htt
 - `compute-daily-analytics.ts`、`aggregateAnalytics`、型別。
 - 驗收：
     - 單元測試和手算一致：同一會員兩天各一次，7 天會員數是 1、次數是 2；訪客階段後來登入，只算會員；管理者登入前的事件也被排除；測試站資料不計。
+    - 活躍會員是不分事件的聯集，不是各事件相加；同一會員同一天用兩次不算重複使用，不同天才算。
+    - 平台和來源取階段最早的一批；各來源的 `sessions` 加總等於獲客漏斗第一步，`signUps` 加總等於最後一步。
+    - 每日的 `params`、平台、來源、漏斗相加，等於 `windows` 的值。
     - 漏斗：順序錯不算、同一階段重複只算一次、已登入會員不進獲客漏斗。
     - 台北時間午夜前後的事件落在正確的日期；月底產生每月統計。
     - 缺一天時會自動補算；重跑結果相同。
@@ -526,8 +606,9 @@ TTL 通常在到期後一天內刪除，不是準時刪除（[Firestore TTL](htt
 
 - `analytics-queue.ts`、`analytics-utils.ts`、全部埋點、移除 GA4。
 - 驗收：
-    - 單元測試：分批、閒置 30 分鐘或滿 24 小時後換工作階段、佇列上限、重試沿用 `batchId`、schema 和 `ANALYTICS_EVENTS` 一致。
+    - 單元測試：分批、閒置 30 分鐘或滿 24 小時後換工作階段、佇列上限、重試沿用 `batchId`、平台和來源的判斷（含 Google 登入回來是 `internal`）、schema 和 `ANALYTICS_EVENTS` 一致。
     - e2e（emulator）：走一次「新增裝備 → 建立行程 → 加入裝備」，資料庫裡有正確的事件；切到別的分頁會立即送出；GPC 開啟時沒有任何請求。
+    - e2e：打開裝備後切換到另一件，`open_gear` 只有一筆；打包勾兩件，`start_trip_packing` 只有一筆。
     - 端點壞掉或被擋時，操作完全不受影響，也沒有提示。
     - build 產物和網路請求都沒有 Google Analytics。`npm run test:e2e:public` 通過。
 
@@ -535,7 +616,7 @@ TTL 通常在到期後一天內刪除，不是準時刪除（[Firestore TTL](htt
 
 - `/admin/events`、`AdminLineChart` 改 prop、四語言隱私權政策。
 - 驗收：
-    - 用假的 180 天資料確認三個區塊、區間切換、較前期、斷線和「新」的顯示都正確。
+    - 用假的 180 天資料確認五個區塊、區間切換、展開參數、排序、較前期、斷線、「新」和「—」的顯示都正確。
     - 一般帳號進不去。
     - 淺色和深色模式都看得清楚。
     - 在 `develop` 測試站操作後，`analyticsBatches` 有 `env: 'staging'` 的資料，而且不會進入統計。
@@ -544,16 +625,18 @@ TTL 通常在到期後一天內刪除，不是準時刪除（[Firestore TTL](htt
 
 - 隔天確認有第一份 `analyticsDaily`，抽查幾個事件是否合理。
 - 一週後用實際的批次數核對成本估算。
+- 滿 30 天後，用 30 天的活躍會員數對照 `adminStats` 的 MAU，估計有多少人沒被記錄。
 - 「較前期」要等資料滿兩個區間才會出現：7 天區間要 14 天，90 天區間要 180 天。
 
 ## 檔案清單（預計）
 
 ```
 utils/constants/analytics-schema.ts                 新增（前後端共用）
-utils/constants/analytics-events.ts                 + 15 個事件
+utils/constants/analytics-events.ts                 + 17 個事件
 utils/analytics-queue.ts                            新增
+utils/analytics-session.ts                          新增：平台與來源
 utils/analytics-utils.ts                            改寫
-utils/admin-events.ts                               新增：排行、較前期、趨勢、漏斗的計算
+utils/admin-events.ts                               新增：使用率、排行、較前期、趨勢、漏斗的計算
 types/types.d.ts                                    + Analytics*，移除 EventParamKey
 functions/src/analytics/*.ts                        新增 4 個檔案
 functions/src/index.ts                              + recordEvents、aggregateAnalytics
@@ -574,8 +657,8 @@ docs/deploy-functions.md                            + secret、觸發路徑、TT
 
 ## 不在這次範圍
 
-- 參數分佈的畫面（資料先存）、留存率 cohort、跨天漏斗、即時數據、匯出 CSV。
+- 留存率 cohort、跨天漏斗、即時數據、匯出 CSV。
 - 個別會員的行為紀錄查詢：和決策 1 衝突。
-- 取消封存、刪除行程等事件：需要時依「埋點標準」再加。
+- 編輯或刪除行程、取消封存、使用者設定等事件：需要時依「埋點標準」再加。
 - 匯入 GA4 的歷史資料。
 - 手機版後台。
