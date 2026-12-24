@@ -59,6 +59,30 @@ const CATEGORY_ICON_MAP: Record<string, string> = {
     health_and_beauty: 'i-material-symbols-light-health-and-beauty-outline',
     clean_hands: 'i-material-symbols-light-clean-hands-outline',
     medical_services: 'i-material-symbols-light-medical-services-outline',
+    // More icons for consumable categories (CONSUMABLE_CATEGORY_ICONS)
+    rice_bowl: 'i-material-symbols-light-rice-bowl-outline',
+    bakery_dining: 'i-material-symbols-light-bakery-dining-outline',
+    egg: 'i-material-symbols-light-egg-outline',
+    nutrition: 'i-material-symbols-light-nutrition-outline',
+    set_meal: 'i-material-symbols-light-set-meal-outline',
+    kebab_dining: 'i-material-symbols-light-kebab-dining-outline',
+    soup_kitchen: 'i-material-symbols-light-soup-kitchen-outline',
+    cookie: 'i-material-symbols-light-cookie-outline',
+    icecream: 'i-material-symbols-light-icecream-outline',
+    local_drink: 'i-material-symbols-light-local-drink-outline',
+    emoji_food_beverage: 'i-material-symbols-light-emoji-food-beverage-outline',
+    sports_bar: 'i-material-symbols-light-sports-bar-outline',
+    wine_bar: 'i-material-symbols-light-wine-bar-outline',
+    propane_tank: 'i-material-symbols-light-propane-tank-outline',
+    candle: 'i-material-symbols-light-candle-outline',
+    battery_charging_full_outline:
+        'i-material-symbols-light-battery-charging-full-outline',
+    dentistry: 'i-material-symbols-light-dentistry-outline',
+    laundry: 'i-material-symbols-light-laundry-outline',
+    pest_control: 'i-material-symbols-light-pest-control',
+    pill: 'i-material-symbols-light-pill-outline',
+    healing: 'i-material-symbols-light-healing-outline',
+    medical_mask: 'i-material-symbols-light-medical-mask-outline',
 };
 
 export function getCategoryIconName(icon: string): string {

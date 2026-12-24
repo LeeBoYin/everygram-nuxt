@@ -389,6 +389,110 @@ describe('userMeta', () => {
             });
         });
 
+        describe('consumable categories', () => {
+            const custom = {
+                id: CUSTOM_CATEGORY,
+                name: 'n'.repeat(20),
+                icon: 'battery_charging_full_outline',
+            };
+            const food = { id: 'food', icon: 'restaurant' };
+            const write = (list, updated = serverTimestamp(), extra = {}) =>
+                updateDoc(doc(dbOf(ALICE), path), {
+                    consumableCategories: { list, updated, ...extra },
+                    lastUpdated: serverTimestamp(),
+                });
+            const many = (length) => Array.from({ length }, () => custom);
+
+            test('with 0 to 14 items succeeds', async () => {
+                await assertSucceeds(write([]));
+                await assertSucceeds(
+                    write([food, { ...food, id: 'medical', name: '藥品' }]),
+                );
+                await assertSucceeds(write(many(14)));
+            });
+
+            test('with 15 items fails', async () => {
+                await assertFails(write(many(15)));
+            });
+
+            test('creating the doc with them succeeds, unless invalid', async () => {
+                await testEnv.clearFirestore();
+                const create = (item) =>
+                    setDoc(doc(dbOf(ALICE), path), {
+                        ...defaults,
+                        consumableCategories: {
+                            list: [item],
+                            updated: serverTimestamp(),
+                        },
+                    });
+                await assertFails(create({ ...custom, icon: 'atr' }));
+                await assertSucceeds(create(custom));
+            });
+
+            test('moving consumables of 100 trips in the same transaction succeeds', async () => {
+                const ids = Array.from({ length: 100 }, (_, i) => `t${i}`);
+                const trip = {
+                    title: 't',
+                    role: { [ALICE]: 'owner' },
+                    consumables: {
+                        a: {
+                            id: 'a',
+                            name: 'a',
+                            weight: 1,
+                            category: CUSTOM_CATEGORY,
+                        },
+                    },
+                };
+                await testEnv.withSecurityRulesDisabled(async (context) => {
+                    const batch = writeBatch(context.firestore());
+                    ids.forEach((id) =>
+                        batch.set(doc(context.firestore(), `trip/${id}`), trip),
+                    );
+                    await batch.commit();
+                });
+                const db = dbOf(ALICE);
+                const batch = writeBatch(db);
+                ids.forEach((id) =>
+                    batch.update(doc(db, `trip/${id}`), {
+                        'consumables.a.category': 'others',
+                    }),
+                );
+                batch.update(doc(db, path), {
+                    consumableCategories: {
+                        list: many(14),
+                        updated: serverTimestamp(),
+                    },
+                });
+                await assertSucceeds(batch.commit());
+            });
+
+            const invalidItems = {
+                'an unknown id': { ...custom, id: 'packs' },
+                'the uncategorized id': { ...food, id: 'others' },
+                'a custom category without name': {
+                    id: CUSTOM_CATEGORY,
+                    icon: 'egg',
+                },
+                'a blank name': { ...food, name: '  ' },
+                'a name too long': { ...food, name: 'n'.repeat(21) },
+                'an icon of gears only': { ...food, icon: 'backpack' },
+                'a missing icon': { id: 'food' },
+                'a color': { ...food, color: '#7C909B' },
+            };
+            for (const [label, item] of Object.entries(invalidItems)) {
+                test(`with ${label} fails`, async () => {
+                    await assertFails(write([item]));
+                    // the last position is checked as well
+                    await assertFails(write([...many(13), item]));
+                });
+            }
+
+            test('with another field or a time of the client fails', async () => {
+                await assertFails(write([food], serverTimestamp(), { x: 1 }));
+                await assertFails(write([food], new Date()));
+            });
+        });
+
         test('by another user fails', async () => {
             await assertFails(
                 updateDoc(doc(dbOf(BOB), path), { locale: 'en' }),

@@ -10,10 +10,12 @@ const toMicros = (value: unknown): number | null => {
         : null;
 };
 
-export const isGearCategoriesChanged = (
+export const isCategoriesChanged = (
     before: UserMetaLike,
     after: UserMetaLike,
-): boolean => !_.isEqual(before?.gearCategories, after?.gearCategories);
+): boolean =>
+    !_.isEqual(before?.gearCategories, after?.gearCategories) ||
+    !_.isEqual(before?.consumableCategories, after?.consumableCategories);
 
 /**
  * Whether the trip shares of a gear are left to `onUserMetaWritten`, which
@@ -36,3 +38,28 @@ export const isLeftToCategoryRepublish = (
         gearUpdated <= categoriesUpdated
     );
 };
+
+const withoutConsumableCategories = (trip: Partial<Trip>) => ({
+    ..._.omit(trip, 'packing'),
+    consumables: _.mapValues(trip.consumables, (consumable) =>
+        _.omit(consumable, 'category'),
+    ),
+});
+
+/**
+ * Whether a trip only had its consumables moved to another category, because the
+ * user deleted one (or undid it). `onUserMetaWritten` publishes the trip shares
+ * then, too. `updated` tells it from the user editing the consumables of a trip,
+ * which always changes it.
+ */
+export const isMovedWithConsumableCategories = (
+    oldTrip: Partial<Trip> | undefined,
+    newTrip: Partial<Trip> | undefined,
+): boolean =>
+    !!oldTrip &&
+    !!newTrip &&
+    !_.isEqual(oldTrip.consumables, newTrip.consumables) &&
+    _.isEqual(
+        withoutConsumableCategories(oldTrip),
+        withoutConsumableCategories(newTrip),
+    );
