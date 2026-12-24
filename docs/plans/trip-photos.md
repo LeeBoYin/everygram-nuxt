@@ -104,6 +104,7 @@ photos?: Array<Pick<TripPhoto, 'id' | 'image' | 'thumbnail' | 'tags'>>;
 - **標註未加入的裝備**：選了之後再選「背負裝備」或「身上穿著」，加入行程與寫入標註用同一個 batch，不會只成功一半。
 - **調整順序**：在照片的「更多」選單提供「往前移」「往後移」。只有 3 張，不需拖曳，鍵盤也能操作。
 - **資料與動作**：`stores/user-trip-photos.ts`、`composables/use-trip-photo-upload.ts`。
+- **裝備輪廓**：燈箱的外框、手機點擊範圍與實戰照片的裁切，見 [trip-photo-shapes.md](./trip-photo-shapes.md) 第 4 節。
 
 ## 7. 資料變動時的處理
 
