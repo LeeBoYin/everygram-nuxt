@@ -396,6 +396,7 @@ Donate 連結、新功能通知、隱私權政策與說明文件、手機版裝�
 - **LighterPack 建議說明**：在 `pages/import-gears-from-lighterpack.vue` 的表單卡片內（`INFO_IMPORT_LIGHTERPACK_CATEGORIES`、`INFO_IMPORT_LIGHTERPACK_CATEGORIES_DESC`），下方 info 區塊為 `INFO_IMPORT_LIGHTERPACK_GEARS_DESC`，四種語言都有。
 - **LighterPack 挑選裝備**：與填連結同一頁，網址加上 `?step=select`，畫面為 `components/ImportGearsWidget.vue`。欄位內的按鈕為共用元件 `components/InputWithButton.vue`（設計系統「合併排版」）。
 - **匯入與匯出**：LighterPack 匯入的 AI 歸類改用使用者自己的分類，無法對應時歸入「未分類」；CSV 匯入用分類名稱比對；網站目前還沒有匯出功能，匯出時分類欄應寫名稱。
+- **管理後台**：裝備的類別圖表把所有使用者的自訂分類併成一筆「自訂分類」，預設分類照舊分開。
 - **新增的 4 色**：`#3F8580`（深青）、`#BD5C45`（磚紅）、`#8E64A8`（紫）、`#87792F`（橄欖金）。
 - **圖示**：網站只打包有用到的圖示，49 個需靜態列入（Material Symbols Light）：`backpack-outline`、`apparel-outline`、`camping-outline`、`airline-seat-flat-outline`、`devices-other-outline`、`photo-camera-outline`、`skillet-outline`、`water-bottle-outline`、`hardware-outline`、`atr`、`hiking`、`landscape-outline`、`forest-outline`、`downhill-skiing`、`mountain-flag-outline`、`snowshoeing`、`ac-unit`、`nordic-walking`、`signpost-outline`、`ramen-dining-outline`、`flatware`、`nights-stay-outline`、`bug-report-outline`、`phishing`、`directions-bike-outline`、`pets`、`sunny-outline`、`rainy-outline`、`umbrella-outline`、`flashlight-on-outline`、`battery-charging-full`、`headphones-outline`、`watch-outline`、`explore-outline`、`map-outline`、`medical-services-outline`、`coffee-outline`、`local-fire-department-outline`、`outdoor-grill-outline`、`steps-outline`、`checkroom`、`key-outline`、`luggage`、`handyman-outline`、`radio-outline`、`eyeglasses-outline`、`table-restaurant-outline`、`soap-outline`、`menu-book-outline`。
 
