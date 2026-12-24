@@ -52,6 +52,15 @@ type AdminUser = {
 ```ts
 type CountItem = { key: string; count: number };
 
+// 行程敘述的字數，median、p90、max 只算有寫的
+type DescriptionStats = {
+    written: number;
+    median: number;
+    p90: number;
+    max: number;
+    buckets: CountItem[]; // '0' | '1-50' | '51-100' | '101-200' | '201-500' | '501-1000' | '1001-2000'
+};
+
 type AdminStats = {
     computedAt: Timestamp;
     period?: string; // 'YYYY-MM'，只有 snapshot 才有
@@ -96,6 +105,7 @@ type AdminStats = {
         byDateMode: CountItem[];
         withBanner: number;
         publicAvgBaseWeight: number; // 來自 tripShare.baseWeight（g）
+        description?: DescriptionStats; // 舊的統計資料沒有
     };
     publicTrips: {
         totalViews: number;
@@ -131,6 +141,7 @@ type TopCreator = {
 - 每人裝備數／行程數和啟用漏斗用 `userMeta` 的計數，只算 Auth 裡還存在的帳號，讓漏斗和分桶一致。計數由 functions 維護（`onGearCountsChanged`、`onTripCountsChanged`），前端不能寫。沒有回補舊資料，使用者下一次新增、刪除、封存或公開之前，可能和實際筆數有落差。
 - `gears.total` 包含封存和單次行程裝備（`isForOneTrip`）。
 - 沒有 `lastRefreshTime` 的帳號不算 DAU/WAU/MAU；沉睡判斷退回登入時間、再退回註冊時間，避免剛註冊的人被算成沉睡。使用者列表的「最後活躍」也退回登入時間。
+- 敘述字數和編輯器的 2000 字上限算法一致（含 Markdown 符號和網址），只有空白的算沒寫。包含公開和私人行程，只存統計數字、不存內容。
 - 缺欄位：分佈圖算「未設定」；舊欄位 `imgUrl` 算有照片。
 - `totalViews` 和 `viewCounts` 含所有 `tripMeta`；`topViewed` 只列目前公開、瀏覽 > 0 的行程（沒公開的行程連結打不開）。
 
@@ -200,15 +211,15 @@ match /adminUsers/{uid}     { allow read: if isAdmin(); allow write: if false; }
 
 ### 頁面
 
-| 路由                    | 內容                                                                                                                                                                                               |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/admin` 總覽           | KPI 卡：使用者總數、MAU、裝備總數、行程（私人／公開）、總瀏覽數，每張卡附「比上月 ±%」（和最新一份 snapshot 比）。下方放啟用漏斗（總數 → 有裝備 → 有行程 → 有公開行程）和語言分佈                  |
-| `/admin/users` 使用者   | 上方：DAU/WAU/MAU、沉睡人數、登入方式、語言、幣別分佈。下方：`getAdminUsers` 的 DataTable，欄位有 email、名字、註冊日、最後活躍、裝備數、行程數、公開行程數、語言，可排序和搜尋                    |
-| `/admin/gears` 裝備     | 平均和中位數、分桶長條圖、類別分佈、品牌 Top 30、自訂品牌 Top 50、封存原因、照片／價格比例、匯入來源                                                                                               |
-| `/admin/trips` 行程     | 私人／公開、平均數、空行程、dateMode、banner 比例、公開行程平均 base weight；瀏覽數 Top 20（標題連到 `/trip-share/{id}`）、本月瀏覽增加 Top 20、發佈最多公開行程的使用者                           |
-| `/admin/trends` 趨勢    | 用多選指標畫折線：每月新增（backfill ＋ snapshot）、使用者總數、MAU、裝備總數、行程總數、公開行程數                                                                                                |
-| `/admin/snapshots` 歷史 | 月份下拉選單 → 用和總覽相同的元件顯示那個月的數據                                                                                                                                                  |
-| `/admin/admins` 管理者  | 只有 owner 能進：名單（email、名字、角色、加入時間、由誰新增）、新增（email ＋ 角色）、改角色、移除。提示「對方要重新登入才會生效」。另外放一個「回補歷史資料」按鈕（呼叫 `backfillAdminHistory`） |
+| 路由                    | 內容                                                                                                                                                                                                                    |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/admin` 總覽           | KPI 卡：使用者總數、MAU、裝備總數、行程（私人／公開）、總瀏覽數，每張卡附「比上月 ±%」（和最新一份 snapshot 比）。下方放啟用漏斗（總數 → 有裝備 → 有行程 → 有公開行程）和語言分佈                                       |
+| `/admin/users` 使用者   | 上方：DAU/WAU/MAU、沉睡人數、登入方式、語言、幣別分佈。下方：`getAdminUsers` 的 DataTable，欄位有 email、名字、註冊日、最後活躍、裝備數、行程數、公開行程數、語言，可排序和搜尋                                         |
+| `/admin/gears` 裝備     | 平均和中位數、分桶長條圖、類別分佈、品牌 Top 30、自訂品牌 Top 50、封存原因、照片／價格比例、匯入來源                                                                                                                    |
+| `/admin/trips` 行程     | 私人／公開、平均數、空行程、dateMode、banner 比例、公開行程平均 base weight、敘述長度（占比、中位數、90%、最長、字數分布）；瀏覽數 Top 20（標題連到 `/trip-share/{id}`）、本月瀏覽增加 Top 20、發佈最多公開行程的使用者 |
+| `/admin/trends` 趨勢    | 用多選指標畫折線：每月新增（backfill ＋ snapshot）、使用者總數、MAU、裝備總數、行程總數、公開行程數                                                                                                                     |
+| `/admin/snapshots` 歷史 | 月份下拉選單 → 用和總覽相同的元件顯示那個月的數據                                                                                                                                                                       |
+| `/admin/admins` 管理者  | 只有 owner 能進：名單（email、名字、角色、加入時間、由誰新增）、新增（email ＋ 角色）、改角色、移除。提示「對方要重新登入才會生效」。另外放一個「回補歷史資料」按鈕（呼叫 `backfillAdminHistory`）                      |
 
 `getAdminUsers` 每列回傳的欄位：`uid, email, displayName, provider, created, lastActive, gearCount, tripCount, tripShareCount, locale`（後四個來自 `userMeta`）。
 

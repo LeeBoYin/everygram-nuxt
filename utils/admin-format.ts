@@ -63,6 +63,15 @@ const LABELS = {
     },
     source: { manual: '手動新增', csv: 'CSV 匯入', lp: 'LighterPack 匯入' },
     dateMode: { single: '單日', multi: '多日' },
+    descriptionLength: {
+        '0': '沒寫',
+        '1-50': '1–50 字',
+        '51-100': '51–100 字',
+        '101-200': '101–200 字',
+        '201-500': '201–500 字',
+        '501-1000': '501–1000 字',
+        '1001-2000': '1001–2000 字',
+    },
     currency: {},
 } satisfies Record<string, Record<string, string>>;
 

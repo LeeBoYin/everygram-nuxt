@@ -55,6 +55,47 @@
                 </AdminCard>
             </div>
             <div class="col-span-12">
+                <AdminCard title="敘述長度">
+                    <template v-if="trips.description">
+                        <div class="grid grid-cols-4 gap-4 mb-4">
+                            <AdminKpiCard
+                                label="有寫敘述"
+                                :value="
+                                    formatAdminRatio(
+                                        trips.description.written,
+                                        trips.total,
+                                    )
+                                "
+                                :detail="`${formatAdminNumber(trips.description.written)} 個行程`"
+                            />
+                            <AdminKpiCard
+                                label="字數中位數"
+                                :value="`${formatAdminNumber(trips.description.median)} 字`"
+                            />
+                            <AdminKpiCard
+                                label="90% 的敘述在此字數以內"
+                                :value="`${formatAdminNumber(trips.description.p90)} 字`"
+                            />
+                            <AdminKpiCard
+                                label="最長"
+                                :value="`${formatAdminNumber(trips.description.max)} 字`"
+                            />
+                        </div>
+                        <AdminBarChart
+                            :items="
+                                toAdminChartItems(
+                                    trips.description.buckets,
+                                    'descriptionLength',
+                                )
+                            "
+                        />
+                    </template>
+                    <p v-else class="m-0 text-muted-color">
+                        還沒有資料，請按「重新計算」。
+                    </p>
+                </AdminCard>
+            </div>
+            <div class="col-span-12">
                 <AdminCard title="瀏覽數 Top 20">
                     <AdminRankTable
                         :columns="VIEWED_COLUMNS"
