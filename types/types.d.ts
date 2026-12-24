@@ -266,6 +266,34 @@ declare global {
     };
     type EditingTrip = Partial<Trip>;
 
+    // position on the photo: 0 ~ 1, relative to its width and height
+    type TripPhotoTag = {
+        id: string;
+        type: 'gear' | 'consumable';
+        itemId: string;
+        x: number;
+        y: number;
+    };
+    type TripPhotoImage = StorageFile & { width: number; height: number };
+    // tripPhoto/{tripId}_{slot}. The slots limit the number of photos of a trip,
+    // as rules can't count docs: `order` decides the display order.
+    type TripPhoto = {
+        id: string;
+        ownerUid: string;
+        tripId: string;
+        order: number;
+        image: TripPhotoImage;
+        thumbnail: TripPhotoImage;
+        tags: TripPhotoTag[];
+        gearIds: string[]; // unique gears of `tags`, to find the photos of a gear
+        created?: Timestamp;
+        updated?: Timestamp;
+    };
+    type TripSharePhoto = Pick<
+        TripPhoto,
+        'id' | 'image' | 'thumbnail' | 'tags'
+    >;
+
     type TripShare = Omit<Trip, 'gears' | 'wornGears' | 'packing'> & {
         gears: Record<string, GearWithQuantity>;
         wornGears: Record<string, GearWithQuantity>;
@@ -278,6 +306,8 @@ declare global {
         // the owner's categories used by this trip, in display order. Missing if
         // the owner never changed them: the default ones apply.
         gearCategories?: GearCategoryConfig[];
+        // in display order, missing without photos
+        photos?: TripSharePhoto[];
         tripShareCreated?: Timestamp;
     };
 

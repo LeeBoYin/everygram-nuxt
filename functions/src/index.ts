@@ -21,6 +21,7 @@ export { onGearUpdated } from './event-handlers/on-gear-updated';
 export { onGearDeleted } from './event-handlers/on-gear-deleted';
 export { onTripUpdated } from './event-handlers/on-trip-updated';
 export { onTripDeleted } from './event-handlers/on-trip-deleted';
+export { onTripPhotoWritten } from './event-handlers/on-trip-photo-written';
 export { onTripShareWritten } from './event-handlers/on-trip-share-written';
 export { onGearCountsChanged } from './event-handlers/on-gear-counts-changed';
 export { onTripCountsChanged } from './event-handlers/on-trip-counts-changed';

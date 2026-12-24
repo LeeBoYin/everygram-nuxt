@@ -1,10 +1,15 @@
 import * as logger from 'firebase-functions/logger';
 import { getAuth } from 'firebase-admin/auth';
-import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import {
+    FieldValue,
+    getFirestore,
+    Transaction,
+} from 'firebase-admin/firestore';
 import _ from 'lodash';
 import { findGearCategory } from '../shared/gear-categories';
 import { getOwnerUid } from './get-owner-uid';
 import { toTripShareGear } from './trip-share-gear';
+import { toTripSharePhotos } from './trip-share-photo';
 import { toTripShareTrip } from './trip-share-trip';
 
 // the owner's categories used by the gears, in the owner's order
@@ -20,7 +25,7 @@ const pickUsedCategories = (
     return categories.filter((category) => usedIds.has(category.id));
 };
 
-// builds the tripShare doc, without `tripShareCreated`
+// builds the tripShare doc, without `photos` and `tripShareCreated`
 const buildTripShare = async (tripId: string): Promise<TripShare | null> => {
     // get trip data from firestore
     const tripDocRef = getFirestore().collection('trip').doc(tripId);
@@ -134,6 +139,49 @@ const buildTripShare = async (tripId: string): Promise<TripShare | null> => {
     return tripShare;
 };
 
+// Photos are read by the transaction which writes the share. Tagging saves many
+// times in a row, so an older run could otherwise overwrite the newer tags.
+const getTripSharePhotos = async (
+    transaction: Transaction,
+    tripId: string,
+    tripShare: TripShare,
+): Promise<TripSharePhoto[]> => {
+    const snapshot = await transaction.get(
+        getFirestore().collection('tripPhoto').where('tripId', '==', tripId),
+    );
+    return toTripSharePhotos(
+        snapshot.docs.map(
+            (doc) => ({ ...doc.data(), id: doc.id }) as TripPhoto,
+        ),
+        tripShare,
+    );
+};
+
+const withPhotos = (
+    tripShare: TripShare,
+    photos: TripSharePhoto[],
+): TripShare => (photos.length ? { ...tripShare, photos } : tripShare);
+
+/** Copies the photos into the trip share, if the trip is published */
+export const syncTripSharePhotos = (tripId: string) =>
+    getFirestore().runTransaction(async (transaction) => {
+        const tripShareDocRef = getFirestore()
+            .collection('tripShare')
+            .doc(tripId);
+        const tripShare = (await transaction.get(tripShareDocRef)).data() as
+            TripShare | undefined;
+        if (!tripShare) {
+            return;
+        }
+        const photos = await getTripSharePhotos(transaction, tripId, tripShare);
+        if (_.isEqual(photos, tripShare.photos ?? [])) {
+            return;
+        }
+        transaction.update(tripShareDocRef, {
+            photos: photos.length ? photos : FieldValue.delete(),
+        });
+    });
+
 export const publishTrip = async (tripId: string) => {
     const tripShare = await buildTripShare(tripId);
     if (!tripShare) {
@@ -143,9 +191,12 @@ export const publishTrip = async (tripId: string) => {
     // write trip share data to firestore in tripShare collection
     const tripShareCollectionRef = getFirestore().collection('tripShare');
     const tripShareDocRef = tripShareCollectionRef.doc(tripId);
-    await tripShareDocRef.set({
-        ...tripShare,
-        tripShareCreated: FieldValue.serverTimestamp(),
+    await getFirestore().runTransaction(async (transaction) => {
+        const photos = await getTripSharePhotos(transaction, tripId, tripShare);
+        transaction.set(tripShareDocRef, {
+            ...withPhotos(tripShare, photos),
+            tripShareCreated: FieldValue.serverTimestamp(),
+        });
     });
 };
 
@@ -155,22 +206,28 @@ export const publishTrip = async (tripId: string) => {
  */
 export const republishTripShareCategories = async (tripId: string) => {
     const tripShareDocRef = getFirestore().collection('tripShare').doc(tripId);
-    const oldTripShare = (await tripShareDocRef.get()).data();
-    // unpublished meanwhile
-    if (!oldTripShare) {
-        return;
-    }
     const tripShare = await buildTripShare(tripId);
-    if (
-        !tripShare ||
-        _.isEqual(tripShare, _.omit(oldTripShare, 'tripShareCreated'))
-    ) {
+    if (!tripShare) {
         return;
     }
-    await tripShareDocRef.set({
-        ...tripShare,
-        tripShareCreated:
-            oldTripShare.tripShareCreated ?? FieldValue.serverTimestamp(),
+    await getFirestore().runTransaction(async (transaction) => {
+        const oldTripShare = (await transaction.get(tripShareDocRef)).data();
+        // unpublished meanwhile
+        if (!oldTripShare) {
+            return;
+        }
+        const newTripShare = withPhotos(
+            tripShare,
+            await getTripSharePhotos(transaction, tripId, tripShare),
+        );
+        if (_.isEqual(newTripShare, _.omit(oldTripShare, 'tripShareCreated'))) {
+            return;
+        }
+        transaction.set(tripShareDocRef, {
+            ...newTripShare,
+            tripShareCreated:
+                oldTripShare.tripShareCreated ?? FieldValue.serverTimestamp(),
+        });
     });
 };
 
