@@ -1,14 +1,16 @@
-<!-- A text input with a small button inside, at its end, on desktop only: on
-     phones the input is used on its own. Everything else is passed to
-     `UInput`. -->
+<!-- A text input with a small button inside, at its end. The button is only
+     there on desktop unless `showOnPhones`, for an action which has no other
+     way on a phone. Everything else is passed to `UInput`. -->
 <template>
     <UInput
         ref="input"
         v-model="value"
         v-bind="$attrs"
         :ui="{
-            base: 'max-lg:pe-3.5 lg:pe-(--button-space)',
-            trailing: 'pe-1 max-lg:hidden',
+            base: showOnPhones
+                ? 'pe-(--button-space)'
+                : 'max-lg:pe-3.5 lg:pe-(--button-space)',
+            trailing: showOnPhones ? 'pe-1' : 'pe-1 max-lg:hidden',
         }"
         :style="{ '--button-space': buttonSpace }"
     >
@@ -33,6 +35,7 @@ defineOptions({ inheritAttrs: false });
 defineProps<{
     buttonLabel: string;
     buttonIcon?: string;
+    showOnPhones?: boolean;
 }>();
 const value = defineModel<string>({ required: true });
 const emit = defineEmits<{ (e: 'button-click'): void }>();
