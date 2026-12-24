@@ -44,3 +44,4 @@ export { backfillAdminHistory } from './admin/backfill-admin-history';
 
 // cron jobs
 export { monthlyAdminSnapshot } from './admin/monthly-admin-snapshot';
+export { aggregateAnalytics } from './analytics/aggregate-analytics';

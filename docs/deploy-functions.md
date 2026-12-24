@@ -4,15 +4,15 @@
 
 ## 運作方式
 
-| 項目                                 | 說明                                                                                                                                                                                                                                                                                                      |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 觸發                                 | push 到 `master`，且變動到 `functions/**`、`functions-vision/**`、`types/types.d.ts`、`utils/constants/gear-brands.ts`、`utils/constants/gear-categories.ts`、`i18n/locales/**`、`public/image/logo-horizontal.svg`、`firebase.json` 或 workflow 本身；也可以在 Actions 頁手動執行（`workflow_dispatch`） |
-| 為什麼只有 master                    | 只有一個正式環境 project。`develop` 也部署的話，沒測完的 function 會直接上線                                                                                                                                                                                                                              |
-| 兩把金鑰                             | `GCP_DEPLOY_SA_KEY`：部署用 SA，只負責部署。`FIREBASE_ADMINSDK_JSON`：runtime 用，CI 寫成 `functions/src/everygram-firebase-adminsdk.json`，`index.ts` 用 `cert()` 載入，`tsc` 會把它複製進 `functions/lib/`，一起被部署                                                                                  |
-| 金鑰沒設定                           | 「Check deploy secrets」step 會印 warning 並跳過部署，job 不會失敗                                                                                                                                                                                                                                        |
-| 不會刪 function                      | 沒有 `--force`。刪除請手動：`firebase functions:delete <name> --region asia-northeast1 --project everygram`                                                                                                                                                                                               |
-| 不要在 CI 跑 `scripts/emulators.mjs` | 它會用假金鑰蓋掉真的                                                                                                                                                                                                                                                                                      |
-| 不跑根目錄 `npm ci`                  | functions build 只複製根目錄的檔案再跑 `tsc`，不需要 root 套件；省掉 `nuxt prepare`                                                                                                                                                                                                                       |
+| 項目                                 | 說明                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 觸發                                 | push 到 `master`，且變動到 `functions/**`、`functions-vision/**`、`types/types.d.ts`、`utils/constants/analytics-schema.ts`、`utils/constants/gear-brands.ts`、`utils/constants/gear-categories.ts`、`i18n/locales/**`、`public/image/logo-horizontal.svg`、`firebase.json` 或 workflow 本身；也可以在 Actions 頁手動執行（`workflow_dispatch`） |
+| 為什麼只有 master                    | 只有一個正式環境 project。`develop` 也部署的話，沒測完的 function 會直接上線                                                                                                                                                                                                                                                                     |
+| 兩把金鑰                             | `GCP_DEPLOY_SA_KEY`：部署用 SA，只負責部署。`FIREBASE_ADMINSDK_JSON`：runtime 用，CI 寫成 `functions/src/everygram-firebase-adminsdk.json`，`index.ts` 用 `cert()` 載入，`tsc` 會把它複製進 `functions/lib/`，一起被部署                                                                                                                         |
+| 金鑰沒設定                           | 「Check deploy secrets」step 會印 warning 並跳過部署，job 不會失敗                                                                                                                                                                                                                                                                               |
+| 不會刪 function                      | 沒有 `--force`。刪除請手動：`firebase functions:delete <name> --region asia-northeast1 --project everygram`                                                                                                                                                                                                                                      |
+| 不要在 CI 跑 `scripts/emulators.mjs` | 它會用假金鑰蓋掉真的                                                                                                                                                                                                                                                                                                                             |
+| 不跑根目錄 `npm ci`                  | functions build 只複製根目錄的檔案再跑 `tsc`，不需要 root 套件；省掉 `nuxt prepare`                                                                                                                                                                                                                                                              |
 
 ### `functions-vision/`（裝備輪廓）
 
@@ -26,6 +26,58 @@
 | 只部署它   | `firebase deploy --only functions:vision --project everygram`                                                                     |
 
 新增 secret（`defineSecret`）或新的 trigger 類型（例如第一次用 Eventarc 事件）時，部署可能需要額外權限或互動確認。遇到時先在本機 `firebase deploy --only functions` 部署一次，之後再交給 CI。
+
+## 事件追蹤（`recordEvents`、`aggregateAnalytics`）
+
+規格在 `docs/plans/event-tracking.md`。這兩個 function 在 `functions/`，跟著一般流程部署。事件清單在 `utils/constants/analytics-schema.ts`，只改它也會觸發部署；**新事件要後端先部署**，否則會被 `recordEvents` 丟掉。
+
+以下指令都在本機執行。
+
+### 第一次部署前
+
+`ANALYTICS_HASH_KEY` 用來把 uid 換成會員代號。沒有這個 secret，部署會失敗。值直接從產生器送進 Secret Manager，不會顯示在畫面上：
+
+```bash
+openssl rand -base64 32 | firebase functions:secrets:set ANALYTICS_HASH_KEY --data-file - --project everygram
+```
+
+**上線後不要更換**，否則同一個會員會被算成兩個人。
+
+部署時 function 的 runtime SA 要能讀這個 secret。CI 的部署 SA 只有 `secretmanager.viewer`，無法自己授權，所以先授權一次：
+
+```bash
+gcloud secrets add-iam-policy-binding ANALYTICS_HASH_KEY --project everygram --role roles/secretmanager.secretAccessor --member "serviceAccount:$(gcloud projects describe everygram --format='value(projectNumber)')-compute@developer.gserviceaccount.com"
+```
+
+> **未驗證**：是依 firebase-tools 的部署流程推斷（已經授權過就不會再寫 IAM），還沒在 CI 實際跑過。CI 若仍出現 `PERMISSION_DENIED`，改在本機部署一次：`firebase deploy --only functions:recordEvents,functions:aggregateAnalytics --project everygram`。
+
+### 部署後
+
+原始事件和會員代號清單靠 Firestore TTL 在約 90 天後刪除。**沒設定就永遠不會刪除**：
+
+```bash
+gcloud firestore fields ttls update expireAt --collection-group=analyticsBatches --enable-ttl --project=everygram
+```
+
+```bash
+gcloud firestore fields ttls update expireAt --collection-group=analyticsDailyMembers --enable-ttl --project=everygram
+```
+
+確認兩個都是啟用狀態（建立中會是 `CREATING`，完成是 `ACTIVE`）：
+
+```bash
+gcloud firestore fields ttls list --project=everygram
+```
+
+`aggregateAnalytics` 每天 03:00（Asia/Taipei）執行。要立刻確認排程能跑，可以手動觸發，再到 Functions log 看有沒有 `aggregateAnalytics saved`：
+
+```bash
+gcloud scheduler jobs run firebase-schedule-aggregateAnalytics-asia-northeast1 --location asia-northeast1 --project everygram
+```
+
+### 本機 emulator
+
+`npm run emulator`、`npm run test:functions` 會自己提供假的 `ANALYTICS_HASH_KEY`，不用設定。`functions/.secret.local` 裡已經有這個值時用你的。
 
 ## 自動部署 Firestore / Storage rules
 

@@ -133,12 +133,15 @@ export const filterEvents = (
     schema: AnalyticsSchema,
 ): FilteredEvent[] =>
     events.flatMap(({ name, ageMs, params }) => {
-        if (!Object.hasOwn(schema.events, name)) return [];
-        const allowed = schema.events[name].params ?? {};
+        const definition = Object.hasOwn(schema.events, name)
+            ? schema.events[name]
+            : undefined;
+        if (!definition) return [];
+        const allowed = definition.params ?? {};
         const kept = Object.entries(params).filter(
             (entry): entry is [string, string] =>
                 Object.hasOwn(allowed, entry[0]) &&
-                allowed[entry[0]].includes(entry[1] as string),
+                !!allowed[entry[0]]?.includes(entry[1] as string),
         );
         return [
             {
