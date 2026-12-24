@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>分享圖風險驗證</title>
+<style>
+body{font:16px/1.5 system-ui;margin:16px;max-width:520px}
+button,input{font:inherit;width:100%;box-sizing:border-box;margin:6px 0;min-height:44px}
+canvas{width:60%;border:1px solid #999}
+pre{white-space:pre-wrap;background:#f2f2f2;padding:8px}
+</style>
+<h3>分享圖風險驗證</h3>
+<input id="url" placeholder="貼上自己行程照片的圖片網址" autocomplete="off">
+<button id="load">1. 讀取 Storage 照片</button>
+<label>或改用手機裡的照片（只測分享）<input id="file" type="file" accept="image/*"></label>
+<button id="share" disabled>2. 分享</button>
+<button id="save" disabled>下載</button>
+<pre id="log"></pre>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const $ = (id) => document.getElementById(id);
+const log = (s) => ($('log').textContent += s + '\n');
+let out;
+const loadImage = (src, cors) => new Promise((ok, fail) => {
+  const i = new Image();
+  if (cors) i.crossOrigin = 'anonymous';
+  i.onload = () => ok(i);
+  i.onerror = () => fail(new Error('load error'));
+  i.src = src;
+});
+function draw(img) {
+  const c = $('c'), g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 1080, 1920);
+  const s = Math.min(1000 / img.naturalWidth, 1200 / img.naturalHeight);
+  const w = img.naturalWidth * s, h = img.naturalHeight * s;
+  g.drawImage(img, (1080 - w) / 2, 310 + (1200 - h) / 2, w, h);
+  g.fillStyle = '#111'; g.font = '600 40px system-ui'; g.textAlign = 'center';
+  // 安全範圍：上 250、下 340。發限動時看這兩行字有沒有被蓋住
+  g.fillText('—— 上緣安全線 250 ——', 540, 290);
+  g.fillText('—— 下緣安全線 340 ——', 540, 1570);
+  out = null; $('share').disabled = $('save').disabled = true;
+  c.toBlob((b) => {
+    out = new File([b], 'everygram.jpg', { type: 'image/jpeg' });
+    const can = !!navigator.canShare?.({ files: [out] });
+    log(`產圖成功 ${Math.round(b.size / 1024)} KB；可分享檔案：${can ? '是' : '否'}`);
+    $('share').disabled = !can; $('save').disabled = false;
+  }, 'image/jpeg', 0.92);
+}
+$('load').onclick = async () => {
+  $('log').textContent = '';
+  const url = $('url').value.trim();
+  if (!url) return log('請先貼上網址');
+  // 模擬燈箱：同一網址先用一般方式載入，再用跨網域方式載入
+  try { await loadImage(url, false); log('一般載入：成功'); } catch { return log('一般載入：失敗（網址不對？）'); }
+  try { draw(await loadImage(url, true)); log('跨網域載入（有快取）：成功'); return; } catch { log('跨網域載入（有快取）：失敗'); }
+  try {
+    const r = await fetch(url, { cache: 'reload' });
+    if (!r.ok) throw new Error(r.status);
+    const o = URL.createObjectURL(await r.blob());
+    draw(await loadImage(o)); log('略過快取重新抓：成功');
+  } catch (e) { log('略過快取重新抓：失敗 ' + e.message); }
+};
+$('file').onchange = async (e) => {
+  if (!e.target.files[0]) return;
+  $('log').textContent = '';
+  try { draw(await loadImage(URL.createObjectURL(e.target.files[0]))); } catch (err) { log(err.message); }
+};
+$('share').onclick = async () => {
+  try { await navigator.share({ files: [out] }); log('分享完成'); }
+  catch (e) { log('分享：' + e.name); }
+};
+$('save').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(out); a.download = out.name; a.click();
+};
+</script>
+</html>
