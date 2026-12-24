@@ -522,9 +522,9 @@ test.describe('Gear panel (Firebase Emulators)', () => {
             'Create Worn Gear',
         );
 
-        // worn gears: wearable categories only
+        // worn gears can be of any category
         await getField(page, 'category').getByRole('combobox').click();
-        await expect(page.getByRole('option')).toHaveCount(4);
+        await expect(page.getByRole('option')).toHaveCount(11);
         // only iPhones have these buttons above their keyboard
         await expect(
             getPanel(page).getByRole('button', { name: 'Next Field' }),

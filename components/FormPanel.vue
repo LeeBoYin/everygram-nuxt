@@ -291,10 +291,11 @@ const restorePageScroll = async () => {
 };
 watch(
     () => props.open,
-    (open) => {
+    (open, wasOpen) => {
         if (isLargeScreen.value || !import.meta.client) return;
         if (open) pageScrollY = window.scrollY;
-        else restorePageScroll();
+        // a panel which is mounted closed has moved nothing
+        else if (wasOpen) restorePageScroll();
     },
     { immediate: true },
 );
