@@ -565,11 +565,11 @@
                             <tr>
                                 <td>2</td>
                                 <td>
-                                    建立裝備體驗（新增／檢視／編輯裝備＋快速建立多件＋自訂分類）
+                                    建立裝備體驗（新增／檢視／編輯裝備＋快速建立多件＋自訂裝備與消耗品分類）
                                 </td>
                                 <td>已定案</td>
                                 <td>
-                                    見「一、2」；三階段各自進
+                                    見「一、2」；四階段各自進
                                     <code>develop</code> 測試，全部完成後一起上
                                     <code>master</code>
                                 </td>
@@ -684,7 +684,7 @@
                                 </td>
                                 <td>☑️ 方向已定案</td>
                                 <td>
-                                    三階段完成後一起上線；2a（含裝備資料頁）、2c
+                                    四階段完成後一起上線；2a（含裝備資料頁）、2c、2d
                                     設計已定案，2b 細節待討論
                                 </td>
                             </tr>
@@ -1072,7 +1072,7 @@
                 </h3>
                 <blockquote>
                     <p>
-                        方向定案日期：2026-12-22；2a「新增、檢視與編輯裝備」、2c「自訂分類」設計定案日期：2026-12-23（2b
+                        方向定案日期：2026-12-22；2a「新增、檢視與編輯裝備」、2c「自訂分類」設計定案日期：2026-12-23；2d「自訂消耗品分類」：2026-12-24（2b
                         細部設計待討論）
                     </p>
                 </blockquote>
@@ -1128,6 +1128,17 @@
                                     >
                                 </td>
                             </tr>
+                            <tr>
+                                <td>2d</td>
+                                <td>
+                                    <strong>自訂消耗品分類</strong
+                                    >：可新增、改名、排序、換圖示、刪除消耗品分類，與裝備分類在同一個管理頁
+                                </td>
+                                <td>
+                                    2c 完成後開發，做法見下方「2d
+                                    自訂消耗品分類」
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -1137,11 +1148,10 @@
                         歸類都會用到使用者自己的分類，分開設計容易重工。
                     </li>
                     <li>
-                        <strong>上線方式</strong>：三個階段依序合併到
-                        <code>develop</code>，各階段先在 develop
-                        測試手機手感；<strong
-                            >三個都完成後再一起上 <code>master</code></strong
-                        >。
+                        <strong>上線方式</strong>：四個階段各自合併到
+                        <code>develop</code>，先在 develop 測試手機手感；<strong
+                            >四個都完成後再一起上 <code>master</code></strong
+                        >（2026-12-24 加入 2d）。
                     </li>
                     <li>
                         <strong>上線順序注意</strong>：等待期間若其他項目要先上
@@ -5121,6 +5131,152 @@
                     <strong>待討論（2b）</strong
                     >：快速建立的輸入與確認畫面、是否同時支援「先選多張照片再填名稱」。
                 </p>
+                <h4 id="2d-自訂消耗品分類-設計">2d 自訂消耗品分類：設計</h4>
+                <blockquote>
+                    <p>
+                        設計定案日期：2026-12-24。在 2c 完成後開發；<strong
+                            >沒有特別寫的地方都比照「2c 自訂分類」</strong
+                        >。畫面還沒做成
+                        prototype，管理頁的切換方式待看過畫面後確認。
+                    </p>
+                </blockquote>
+                <p>
+                    <strong>為什麼要做</strong>：2c
+                    開放自訂裝備分類後，同一個行程頁裡的消耗品卻只能用固定的分類，會顯得不一致。
+                </p>
+                <ol class="decisions">
+                    <li>
+                        <div class="num">1</div>
+                        <div>
+                            <h5>管理位置</h5>
+                            <div>
+                                與裝備共用同一個「管理分類」頁，頁面上方切換「<strong>裝備／消耗品</strong>」。兩份清單<strong>各自獨立</strong>，消耗品分類不會出現在裝備的選單裡，兩邊的分類可以同名
+                            </div>
+                            <p class="reason">
+                                <b>理由／備註</b>不用多一個入口
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="num">2</div>
+                        <div>
+                            <h5>可以修改的內容</h5>
+                            <div>
+                                新增、改名、換圖示、排序、刪除；新增或編輯消耗品時，也能直接「＋新增分類」
+                            </div>
+                            <p class="reason">
+                                <b>理由／備註</b>與裝備分類一致
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="num">3</div>
+                        <div>
+                            <h5>顏色</h5>
+                            <div><strong>不開放選擇，全部維持灰色</strong></div>
+                            <p class="reason">
+                                <b>理由／備註</b
+                                >行程頁會同時出現兩種分類，消耗品也用彩色容易和裝備混淆
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="num">4</div>
+                        <div>
+                            <h5>預設分類與數量上限</h5>
+                            <div>
+                                <strong>預設分類共 6 個</strong
+                                >，與現在相同：食物、飲品、燃料、藥妝、衛生用品、醫藥用品，都可以修改或刪除。<br /><strong
+                                    >上限 14 個</strong
+                                >，額滿時的做法與裝備分類相同。<br />「未分類」不算在預設分類與上限內，也不顯示在管理分類中
+                            </div>
+                            <p class="reason">
+                                <b>理由／備註</b
+                                >與裝備分類同一個數字，好記也好說明
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="num">5</div>
+                        <div>
+                            <h5>圖示</h5>
+                            <div>
+                                從
+                                <strong>31 個精選單色圖示</strong
+                                >選擇，分為食物、飲品、燃料與電力、清潔與護理、醫療
+                            </div>
+                            <p class="reason">
+                                <b>理由／備註</b
+                                >裝備的圖示以登山露營為主，不適合消耗品
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="num">6</div>
+                        <div>
+                            <h5>刪除</h5>
+                            <div>
+                                分類用過時，<strong>讓使用者選擇消耗品要移到哪個分類</strong>，預設為「未分類」；沒用過時只需確認。刪除後可馬上還原。<br /><strong
+                                    >過去的行程也會一起更新</strong
+                                >，確認視窗需寫明影響範圍，例如「5 個行程、12
+                                項消耗品會移到你選的分類」
+                            </div>
+                            <p class="reason">
+                                <b>理由／備註</b
+                                >消耗品存在每個行程裡，不像裝備集中在裝備庫，要讓使用者知道以前的行程也會改變
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="num">7</div>
+                        <div>
+                            <h5>公開行程</h5>
+                            <div>修改分類後，已公開的行程自動更新</div>
+                            <p class="reason">
+                                <b>理由／備註</b>與裝備分類一致
+                            </p>
+                        </div>
+                    </li>
+                </ol>
+                <p><strong>給實作的技術備忘</strong></p>
+                <ul>
+                    <li>
+                        <strong>刪除的範圍</strong>：消耗品存在每個
+                        <code>trip</code> 的
+                        <code>consumables</code>
+                        裡，刪除分類要改到所有用過它的行程。需先確認一次能更新多少行程、是否要設上限（裝備分類的上限是
+                        100 件），以及如何還原。
+                    </li>
+                    <li>
+                        <strong>資料與規則</strong>：分類清單比照裝備存在
+                        <code>userMeta</code>，<code>firestore.rules</code>
+                        需加入驗證；規則與 Cloud Functions 只從
+                        <code>master</code> 部署，需比照 2c
+                        先安排後台更新，才能在 <code>develop</code> 測試。
+                    </li>
+                    <li>
+                        <strong>公開行程</strong>：<code>tripShare</code>
+                        與社群預覽圖需帶入消耗品分類的設定。
+                    </li>
+                    <li>
+                        <strong>找不到的分類</strong
+                        >：與裝備相同，一律當作「未分類」，不能讓頁面出錯。
+                    </li>
+                    <li>
+                        <strong>圖示</strong>（Material Symbols Light，共 31
+                        個，需靜態列入）：食物
+                        <code>restaurant-outline</code
+                        >、<code>rice-bowl-outline</code>、<code>ramen-dining-outline</code>、<code>bakery-dining-outline</code>、<code>egg-outline</code>、<code>nutrition-outline</code>、<code>set-meal-outline</code>、<code>kebab-dining-outline</code>、<code>soup-kitchen-outline</code>、<code>cookie-outline</code>、<code>icecream-outline</code>；飲品
+                        <code>water-drop-outline</code
+                        >、<code>local-drink-outline</code>、<code>coffee-outline</code>、<code>emoji-food-beverage-outline</code>、<code>sports-bar-outline</code>、<code>wine-bar-outline</code>；燃料與電力
+                        <code>local-fire-department-outline</code
+                        >、<code>propane-tank-outline</code>、<code>candle-outline</code>、<code>battery-charging-full-outline</code>；清潔與護理
+                        <code>health-and-beauty-outline</code
+                        >、<code>clean-hands-outline</code>、<code>dentistry-outline</code>、<code>laundry-outline</code>、<code>sunny-outline</code>、<code>pest-control-outline</code>；醫療
+                        <code>medical-services-outline</code
+                        >、<code>pill-outline</code>、<code>healing-outline</code>、<code>medical-mask-outline</code>。
+                    </li>
+                </ul>
                 <hr />
                 <h3
                     id="2-7-自訂裝備分類-排序與自訂標籤-custom-gear-categories-sorting-tags"
@@ -5133,7 +5289,7 @@
                         設計定案日期：2026-12-17（細部技術規格待開發前另案撰寫）。<strong
                             >分類的操作與規則以「一、2」的「2c
                             自訂分類」為準</strong
-                        >，本節保留標籤、排序與消耗品分類的規劃。
+                        >，本節保留標籤與排序的規劃。
                     </p>
                 </blockquote>
                 <h4 id="核心設計決策">核心設計決策</h4>
@@ -5214,14 +5370,15 @@
                     <li>
                         <div class="num">6</div>
                         <div>
-                            <h5>消耗品分類（待數據驗證）</h5>
+                            <h5>消耗品分類</h5>
                             <div>
-                                本次先維持現有 7
-                                個固定消耗品分類；待透過管理後台新增「消耗品使用狀況圖表」查看正式庫各分類使用次數（含未用到之分類與「其他」品項內容）後，再決定調整或開放自訂
+                                <strong>已於 2026-12-24 重新定案</strong
+                                >：開放自訂，詳見「一、2」的「2d
+                                自訂消耗品分類」
                             </div>
                             <p class="reason">
-                                <b>理由／備註</b
-                                >以真實使用者數據決定是否精簡／增補／客製消耗品分類
+                                <b>理由／備註</b>原規劃先維持 7
+                                個固定分類，看過使用數據再決定；裝備分類開放自訂後，兩邊應一致，不再等數據
                             </p>
                         </div>
                     </li>
