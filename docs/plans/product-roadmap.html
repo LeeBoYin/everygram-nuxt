@@ -361,11 +361,6 @@
                     >
                     <a
                         class="d3"
-                        href="#2-7-自訂裝備分類-排序與自訂標籤-custom-gear-categories-sorting-tags"
-                        >2／7. 自訂裝備分類、排序與自訂標籤</a
-                    >
-                    <a
-                        class="d3"
                         href="#3-更詳細的裝備資料頁與被-tag-照片總覽-gear-detail-tagged-photos"
                         >3. 更詳細的裝備資料頁與被 Tag 照片總覽</a
                     >
@@ -376,6 +371,9 @@
                     >
                     <a class="d3" href="#6-裝備願望清單-gear-wishlist"
                         >6. 裝備願望清單</a
+                    >
+                    <a class="d3" href="#7-自訂標籤與裝備排序切換-tags-sorting"
+                        >7. 自訂標籤與裝備排序切換</a
                     >
                     <a
                         class="d3"
@@ -565,13 +563,13 @@
                             <tr>
                                 <td>2</td>
                                 <td>
-                                    建立裝備體驗（新增／檢視／編輯裝備＋快速建立多件＋自訂裝備與消耗品分類）
+                                    建立裝備體驗（新增／檢視／編輯裝備＋自訂裝備與消耗品分類）
                                 </td>
                                 <td>已定案</td>
                                 <td>
-                                    見「一、2」；四階段各自進
+                                    見「一、2」；2a、2c、2d 各自進
                                     <code>develop</code> 測試，全部完成後一起上
-                                    <code>master</code>
+                                    <code>master</code>；2b「快速建立多件」暫緩
                                 </td>
                             </tr>
                             <tr>
@@ -680,21 +678,12 @@
                                 <td>2</td>
                                 <td>個人裝備清單</td>
                                 <td>
-                                    建立裝備體驗（新增裝備頁、快速建立多件、自訂分類）
+                                    建立裝備體驗（新增裝備頁、自訂裝備與消耗品分類）
                                 </td>
                                 <td>☑️ 方向已定案</td>
                                 <td>
-                                    四階段完成後一起上線；2a（含裝備資料頁）、2c、2d
-                                    設計已定案，2b 細節待討論
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>2／7</td>
-                                <td>個人裝備清單</td>
-                                <td>自訂裝備分類、排序與自訂標籤</td>
-                                <td>☑️ 設計已定案</td>
-                                <td>
-                                    一層完全自由分類＋標籤（取消子分類）；<strong>分類併入「建立裝備體驗」（2）</strong>，標籤與排序切換延後（7）；消耗品待後台數據評估
+                                    2a（含裝備資料頁）、2c、2d
+                                    設計已定案，完成後一起上線；2b 暫緩
                                 </td>
                             </tr>
                             <tr>
@@ -753,6 +742,16 @@
                                 <td>裝備願望清單（尚未擁有）</td>
                                 <td>☑️ 設計已定案</td>
                                 <td>獨立子頁，共用裝備資料抽屜／頁面</td>
+                            </tr>
+                            <tr>
+                                <td>7</td>
+                                <td>個人裝備清單</td>
+                                <td>自訂標籤與裝備排序切換</td>
+                                <td>☑️ 設計已定案</td>
+                                <td>
+                                    標籤可跨分類多選；裝備列表可依重量、入手日期等切換排序。分類的規格見
+                                    2
+                                </td>
                             </tr>
                             <tr>
                                 <td>8</td>
@@ -1072,8 +1071,8 @@
                 </h3>
                 <blockquote>
                     <p>
-                        方向定案日期：2026-12-22；2a「新增、檢視與編輯裝備」、2c「自訂分類」設計定案日期：2026-12-23；2d「自訂消耗品分類」：2026-12-24（2b
-                        細部設計待討論）
+                        方向定案日期：2026-12-22；2a「新增、檢視與編輯裝備」、2c「自訂分類」設計定案日期：2026-12-23；2d「自訂消耗品分類」：2026-12-24；2b「快速建立多件」於
+                        2026-12-24 決定暫緩
                     </p>
                 </blockquote>
                 <p>
@@ -1106,13 +1105,13 @@
                             <tr>
                                 <td>2b</td>
                                 <td>
-                                    <strong>快速建立多件</strong
-                                    >：貼上或輸入一串名稱，由 AI
-                                    補上品牌與分類，確認後一次建立
+                                    <strong
+                                        >快速建立多件（2026-12-24 暫緩）</strong
+                                    >
                                 </td>
                                 <td>
-                                    文字輸入為 AI 建議；可參考現有 LighterPack
-                                    匯入的 AI 判斷。重量可先留空，之後再補
+                                    2a 可以連續新增，也能從 LighterPack
+                                    或試算表匯入，先看使用者是否還需要。構想移到「三、延伸產品點子」，編號保留
                                 </td>
                             </tr>
                             <tr>
@@ -1148,10 +1147,10 @@
                         歸類都會用到使用者自己的分類，分開設計容易重工。
                     </li>
                     <li>
-                        <strong>上線方式</strong>：四個階段各自合併到
+                        <strong>上線方式</strong>：2a、2c、2d 各自合併到
                         <code>develop</code>，先在 develop 測試手機手感；<strong
-                            >四個都完成後再一起上 <code>master</code></strong
-                        >（2026-12-24 加入 2d）。
+                            >三個都完成後再一起上 <code>master</code></strong
+                        >（2026-12-24 加入 2d、2b 暫緩）。
                     </li>
                     <li>
                         <strong>上線順序注意</strong>：等待期間若其他項目要先上
@@ -2308,8 +2307,8 @@
                 <blockquote>
                     <p>
                         設計定案日期：2026-12-23，已用可操作的
-                        prototype（電腦與手機）確認操作方式。分類為單層，沒有子分類；標籤與裝備排序切換不在
-                        2c 範圍（見「2／7」）。
+                        prototype（電腦與手機）確認操作方式。分類為單層，沒有子分類，避免與標籤疊成三層、操作太複雜；標籤與裝備排序切換不在
+                        2c 範圍（見「7」）。
                     </p>
                 </blockquote>
                 <p><strong>可操作的 prototype</strong></p>
@@ -6349,10 +6348,6 @@
                         </table>
                     </div>
                 </details>
-                <p>
-                    <strong>待討論（2b）</strong
-                    >：快速建立的輸入與確認畫面、是否同時支援「先選多張照片再填名稱」。
-                </p>
                 <h4 id="2d-自訂消耗品分類-設計">2d 自訂消耗品分類：設計</h4>
                 <blockquote>
                     <p>
@@ -6369,7 +6364,7 @@
                 </p>
                 <p>
                     <strong>為什麼要做</strong>：2c
-                    開放自訂裝備分類後，同一個行程頁裡的消耗品卻只能用固定的分類，會顯得不一致。
+                    開放自訂裝備分類後，同一個行程頁裡的消耗品卻只能用固定的分類，會顯得不一致。原本規劃先維持固定分類、看過使用數據再決定，現在不再等數據。
                 </p>
                 <ol class="decisions">
                     <li>
@@ -6522,153 +6517,6 @@
                 </ul>
                 <hr />
                 <h3
-                    id="2-7-自訂裝備分類-排序與自訂標籤-custom-gear-categories-sorting-tags"
-                >
-                    2／7. 自訂裝備分類、排序與自訂標籤（Custom Gear Categories,
-                    Sorting &amp; Tags）
-                </h3>
-                <blockquote>
-                    <p>
-                        設計定案日期：2026-12-17（細部技術規格待開發前另案撰寫）。<strong
-                            >分類的操作與規則以「一、2」的「2c
-                            自訂分類」為準</strong
-                        >，本節保留標籤與排序的規劃。
-                    </p>
-                </blockquote>
-                <h4 id="核心設計決策">核心設計決策</h4>
-                <ol class="decisions">
-                    <li>
-                        <div class="num">1</div>
-                        <div>
-                            <h5>分類層級（取消子分類）</h5>
-                            <div>
-                                <strong>單層完全自由管理（無子分類）</strong
-                                >＋<strong>自訂標籤（Tags）</strong>；新帳號預設帶入
-                                10 個分類當初始模板，之後皆可自由改名、換
-                                icon／換色、拖曳排序、新增、刪除
-                            </div>
-                            <p class="reason">
-                                <b>理由／備註</b
-                                >簡化心智模型，避免主分類＋子分類＋標籤三層同時存在造成操作負擔
-                            </p>
-                        </div>
-                    </li>
-                    <li>
-                        <div class="num">2</div>
-                        <div>
-                            <h5>刪除防呆與安全網</h5>
-                            <div>
-                                <strong>已於 2026-12-23 重新定案</strong
-                                >：刪除分類時由使用者選擇裝備要移到哪個分類；「未分類」（<code>others</code>）保留作為安全網，但不顯示在管理分類中，詳見「2c
-                                自訂分類」
-                            </div>
-                            <p class="reason">
-                                <b>理由／備註</b>原規劃與變更原因見 2c
-                                的變更紀錄
-                            </p>
-                        </div>
-                    </li>
-                    <li>
-                        <div class="num">3</div>
-                        <div>
-                            <h5>配色、icon 與數量上限</h5>
-                            <div>
-                                <strong>已於 2026-12-23 重新定案</strong>：上限
-                                14 個（不含未分類）、14 色不重複、49
-                                個精選圖示，詳見「2c 自訂分類」
-                            </div>
-                            <p class="reason">
-                                <b>理由／備註</b>原規劃與變更原因見 2c
-                                的變更紀錄
-                            </p>
-                        </div>
-                    </li>
-                    <li>
-                        <div class="num">4</div>
-                        <div>
-                            <h5>自訂標籤（Tags）</h5>
-                            <div>
-                                跨分類多選，支援於個人裝備清單與「行程加入裝備選擇器」快速篩選；<strong>可在公開行程頁（<code>/trip-share/[id]</code>）顯示</strong>（編輯標籤時顯示低調提示「標籤會顯示於公開行程中」）
-                            </div>
-                            <p class="reason">
-                                <b>理由／備註</b>方便橫跨分類的情境整理（如
-                                <code>#雪季</code
-                                >、<code>#UL</code>），並讓公開行程訪客看到裝備屬性
-                            </p>
-                        </div>
-                    </li>
-                    <li>
-                        <div class="num">5</div>
-                        <div>
-                            <h5>裝備排序切換</h5>
-                            <div>
-                                除了分類本身支援拖曳排序外，分類內的裝備列表亦支援<strong>依不同資料欄位切換排序</strong>（如重量重→輕／輕→重、入手日期、價格、使用次數等）
-                            </div>
-                            <p class="reason">
-                                <b>理由／備註</b
-                                >滿足不同檢視目的（檢查最重裝備、回顧最近購入、找最常用裝備）
-                            </p>
-                        </div>
-                    </li>
-                    <li>
-                        <div class="num">6</div>
-                        <div>
-                            <h5>消耗品分類</h5>
-                            <div>
-                                <strong>已於 2026-12-24 重新定案</strong
-                                >：開放自訂，詳見「一、2」的「2d
-                                自訂消耗品分類」
-                            </div>
-                            <p class="reason">
-                                <b>理由／備註</b>原規劃先維持 7
-                                個固定分類，看過使用數據再決定；裝備分類開放自訂後，兩邊應一致，不再等數據
-                            </p>
-                        </div>
-                    </li>
-                </ol>
-                <details>
-                    <summary>
-                        給後續實作規格的技術備忘（實作前需再細化）
-                    </summary>
-                    <ul>
-                        <li>
-                            <strong>老用戶無痛相容</strong>：既有 11 個分類
-                            ID（<code>packs</code>, <code>clothing</code>,
-                            <code>shelter</code>…）直接作為初始模板
-                            ID；使用者未修改分類前沿用系統預設多語系翻譯，客製後將個人分類表存於
-                            <code>userMeta</code
-                            >（或專屬設定文件），不需批量遷移舊裝備文件。
-                        </li>
-                        <li>
-                            <strong
-                                >公開行程快照（<code>tripShare</code>）</strong
-                            >：<code>publishTrip</code>
-                            需將該行程實際使用到的分類設定（<code>id</code>、顯示名稱、<code>icon</code>、<code>color</code>、順序）與裝備標籤（<code>tags</code>）一併寫入
-                            <code>tripShare</code>
-                            白名單，讓訪客能原汁原味看到自訂分類與重量長條圖。
-                        </li>
-                        <li>
-                            <strong>LighterPack AI 匯入相容</strong>：呼叫 AI
-                            分類時改帶入該使用者目前的分類清單，無法對應時歸入
-                            <code>others</code>。
-                        </li>
-                        <li>
-                            <strong>開發拆分建議</strong
-                            >：產品規格一次定案，實作階段因牽涉
-                            <code>firestore.rules</code>、Cloud Functions
-                            快照與多個 UI 元件，可拆為數個安全的小 PR
-                            逐步合併（例如：自訂分類管理與排序 →
-                            標籤與裝備排序切換）。
-                        </li>
-                        <li>
-                            <strong>開發順序更新（2026-12-22）</strong
-                            >：自訂分類提前併入「2.
-                            建立裝備體驗」；標籤與裝備排序切換延後另外開發。
-                        </li>
-                    </ul>
-                </details>
-                <hr />
-                <h3
                     id="3-更詳細的裝備資料頁與被-tag-照片總覽-gear-detail-tagged-photos"
                 >
                     3. 更詳細的裝備資料頁與被 Tag 照片總覽（Gear Detail &amp;
@@ -6684,7 +6532,7 @@
                         一起開發；細節以該處定案為準。
                     </p>
                 </blockquote>
-                <h4 id="核心設計決策-2">核心設計決策</h4>
+                <h4 id="核心設計決策">核心設計決策</h4>
                 <ol class="decisions">
                     <li>
                         <div class="num">1</div>
@@ -6861,7 +6709,7 @@
                         >（2026-12-24，頁頭 Banner 改版分開進行）
                     </p>
                 </blockquote>
-                <h4 id="核心設計決策-3">核心設計決策</h4>
+                <h4 id="核心設計決策-2">核心設計決策</h4>
                 <ol class="decisions">
                     <li>
                         <div class="num">1</div>
@@ -7058,7 +6906,7 @@
                         設計定案日期：2026-12-16（細部技術規格待開發前另案撰寫）
                     </p>
                 </blockquote>
-                <h4 id="核心設計決策-4">核心設計決策</h4>
+                <h4 id="核心設計決策-3">核心設計決策</h4>
                 <ol class="decisions">
                     <li>
                         <div class="num">1</div>
@@ -7210,6 +7058,60 @@
                             <code>userMeta</code> 計數邏輯（確保
                             <code>gearCount</code> 不重複計入願望裝備，或另計
                             <code>wishlistGearCount</code>）。
+                        </li>
+                    </ul>
+                </details>
+                <hr />
+                <h3 id="7-自訂標籤與裝備排序切換-tags-sorting">
+                    7. 自訂標籤與裝備排序切換（Tags &amp; Sorting）
+                </h3>
+                <blockquote>
+                    <p>
+                        設計定案日期：2026-12-17（細部技術規格待開發前另案撰寫）。自訂裝備與消耗品分類的規格統一寫在「一、2」的
+                        2c、2d。
+                    </p>
+                </blockquote>
+                <h4 id="核心設計決策-4">核心設計決策</h4>
+                <ol class="decisions">
+                    <li>
+                        <div class="num">1</div>
+                        <div>
+                            <h5>自訂標籤（Tags）</h5>
+                            <div>
+                                跨分類多選，支援於個人裝備清單與「行程加入裝備選擇器」快速篩選；<strong>可在公開行程頁（<code>/trip-share/[id]</code>）顯示</strong>（編輯標籤時顯示低調提示「標籤會顯示於公開行程中」）
+                            </div>
+                            <p class="reason">
+                                <b>理由／備註</b>方便橫跨分類的情境整理（如
+                                <code>#雪季</code
+                                >、<code>#UL</code>），並讓公開行程訪客看到裝備屬性
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="num">2</div>
+                        <div>
+                            <h5>裝備排序切換</h5>
+                            <div>
+                                除了分類本身支援拖曳排序外，分類內的裝備列表亦支援<strong>依不同資料欄位切換排序</strong>（如重量重→輕／輕→重、入手日期、價格、使用次數等）
+                            </div>
+                            <p class="reason">
+                                <b>理由／備註</b
+                                >滿足不同檢視目的（檢查最重裝備、回顧最近購入、找最常用裝備）
+                            </p>
+                        </div>
+                    </li>
+                </ol>
+                <details>
+                    <summary>
+                        給後續實作規格的技術備忘（實作前需再細化）
+                    </summary>
+                    <ul>
+                        <li>
+                            <strong
+                                >公開行程快照（<code>tripShare</code>）</strong
+                            >：<code>publishTrip</code>
+                            需將裝備標籤（<code>tags</code>）一併寫入
+                            <code>tripShare</code> 白名單，讓訪客能看到標籤。
                         </li>
                     </ul>
                 </details>
@@ -8607,9 +8509,25 @@
                         >：支援列表與圖片卡片兩種瀏覽模式切換。
                     </li>
                     <li>
-                        <strong>一次多筆新增</strong
-                        >：先選多張照片，再逐一輸入名稱等基本資訊。（已納入「2.
-                        建立裝備體驗」2b 一併討論）
+                        <strong
+                            >快速建立多件（原「建立裝備體驗」2b，2026-12-24
+                            暫緩）</strong
+                        >：一次建立多件裝備。
+                        <ul>
+                            <li>
+                                <strong>構想</strong>：貼上或輸入一串名稱，由 AI
+                                補上品牌與分類，確認後一次建立；或先選多張照片，再逐一輸入名稱。重量可先留空。
+                            </li>
+                            <li>
+                                <strong>待討論</strong
+                                >：輸入與確認畫面、兩種方式是否都要支援。AI
+                                判斷可參考現有的 LighterPack 匯入。
+                            </li>
+                            <li>
+                                <strong>重新評估的時機</strong
+                                >：上線後有使用者反映大量登記不方便，或看到很多人一次連續新增好幾件。
+                            </li>
+                        </ul>
                     </li>
                     <li>
                         <strong>無裝備指向的 checklist</strong>：類似旅遊用的
