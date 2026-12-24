@@ -390,6 +390,7 @@
     "ACTION_MOVE_PHOTO_EARLIER": "앞으로 이동",
     "ACTION_MOVE_PHOTO_LATER": "뒤로 이동",
     "ACTION_VIEW_PHOTO_NUM": "사진 보기 {num}/{total}",
+    "ACTION_SHOW_ALL_PHOTOS": "사진 {count}장 모두 보기",
     "INFO_TRIP_PHOTOS_HINT": "최대 {max}장. 사진 속 장비를 태그할 수 있습니다. 일정을 공개하면 사진도 공개됩니다.",
     "INFO_UPLOADING_PHOTO": "사진 업로드 중",
     "INFO_TAG_HINT": "사진 속 장비를 눌러 태그하고, 끌어서 위치를 조정하세요",

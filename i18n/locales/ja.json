@@ -390,6 +390,7 @@
     "ACTION_MOVE_PHOTO_EARLIER": "前へ移動",
     "ACTION_MOVE_PHOTO_LATER": "後ろへ移動",
     "ACTION_VIEW_PHOTO_NUM": "写真を見る {num}/{total}",
+    "ACTION_SHOW_ALL_PHOTOS": "{count}枚すべて表示",
     "INFO_TRIP_PHOTOS_HINT": "最大{max}枚。写真のギアにタグを付けられます。公開トリップでは写真も公開されます。",
     "INFO_UPLOADING_PHOTO": "写真をアップロード中",
     "INFO_TAG_HINT": "写真のギアをタップしてタグ付け。ドラッグで位置を調整できます",

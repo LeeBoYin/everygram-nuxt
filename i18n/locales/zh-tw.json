@@ -390,6 +390,7 @@
     "ACTION_MOVE_PHOTO_EARLIER": "往前移",
     "ACTION_MOVE_PHOTO_LATER": "往後移",
     "ACTION_VIEW_PHOTO_NUM": "查看照片 {num}／{total}",
+    "ACTION_SHOW_ALL_PHOTOS": "顯示全部 {count} 張",
     "INFO_TRIP_PHOTOS_HINT": "最多 {max} 張，可以標註照片裡的裝備。行程公開時，照片也會公開。",
     "INFO_UPLOADING_PHOTO": "照片上傳中",
     "INFO_TAG_HINT": "點照片上的裝備來標註，拖曳可調整位置",
