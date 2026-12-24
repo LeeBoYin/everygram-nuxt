@@ -122,12 +122,7 @@
 
 <script lang="ts" setup>
 import Papa from 'papaparse';
-import {
-    CSV_GEAR_COLUMNS,
-    parseCsvGearRows,
-    type CsvInvalidReason,
-} from '~/utils/csv-gears';
-import { normalizeProductUrl } from '~/utils/product-url';
+import { CSV_TEMPLATE_COLUMNS, type CsvInvalidReason } from '~/utils/csv-gears';
 
 definePageMeta({
     middleware: ['auth-guard'],
@@ -136,6 +131,7 @@ definePageMeta({
 
 const i18n = useI18n();
 const { categoryKeys, getCategoryLabel } = useGearCategoryList();
+const { columnLabels, compareFile, toNewGear } = useGearCsv();
 const userMetaStore = useUserMetaStore();
 const { userMeta } = storeToRefs(userMetaStore);
 
@@ -171,19 +167,6 @@ const onFileSelected = (selected: File) => {
 };
 
 const onDownloadTemplate = () => {
-    const headers: Record<(typeof CSV_GEAR_COLUMNS)[number], string> = {
-        name: i18n.t('LABEL_NAME'),
-        weight: `${i18n.t('LABEL_WEIGHT')} (g)`,
-        category: i18n.t('LABEL_CATEGORY'),
-        description: i18n.t('LABEL_DESCRIPTION'),
-        currency: i18n.t('LABEL_CURRENCY'),
-        price: i18n.t('LABEL_PRICE'),
-        acquiredDate: i18n.t('LABEL_ACQUIRED_DATE'),
-        brand: i18n.t('LABEL_BRAND'),
-        purchasedFrom: i18n.t('LABEL_PURCHASED_FROM'),
-        productUrl: i18n.t('LABEL_PRODUCT_URL'),
-        privateNote: i18n.t('LABEL_PRIVATE_NOTE'),
-    };
     const currency =
         userMeta.value?.currency || constants.DEFAULT_CURRENCY_CODE;
     // one row for every category, so all of their names can be copied
@@ -210,7 +193,9 @@ const onDownloadTemplate = () => {
     });
     if (examples[0]) examples[0][1] = '800';
     const csv = Papa.unparse({
-        fields: CSV_GEAR_COLUMNS.map((column) => headers[column]),
+        fields: CSV_TEMPLATE_COLUMNS.map(
+            (column) => columnLabels.value[column],
+        ),
         data: examples,
     });
     // the mark at the start makes Excel read the file as UTF-8
@@ -238,49 +223,20 @@ const onStart = async () => {
         fileError.value = i18n.t('ERROR_FAILED_TO_READ_CSV');
         return;
     }
-    let rows: string[][];
+    let result: Awaited<ReturnType<typeof compareFile>>;
     try {
-        rows = await (extension === 'xlsx'
-            ? fileUtils.parseXlsxFile(file.value)
-            : fileUtils.parseCsvFile(file.value));
+        result = await compareFile(file.value);
     } catch {
         fileError.value = i18n.t('ERROR_FAILED_TO_READ_CSV');
         return;
     }
-
-    const result = parseCsvGearRows(rows, {
-        categories: categoryKeys.value.map((id) => ({
-            id,
-            label: getCategoryLabel(id),
-        })),
-        currencyFractions: Object.fromEntries(
-            Object.values(constants.CURRENCIES).map(({ code, fraction }) => [
-                code,
-                fraction,
-            ]),
-        ),
-        limit: {
-            rows: constants.LIMIT.importLimit,
-            name: constants.LIMIT.maxNameLength,
-            minWeight: constants.LIMIT.minWeight,
-            maxWeight: constants.LIMIT.maxWeight,
-            weightFractionDigits: constants.LIMIT.maxFractionDigits,
-            description: constants.LIMIT.maxGearDescriptionLength,
-            brand: constants.LIMIT.maxNameLength,
-            purchasedFrom: constants.LIMIT.maxPurchasedFromLength,
-            productUrl: constants.LIMIT.maxProductUrlLength,
-            privateNote: constants.LIMIT.maxGearDescriptionLength,
-        },
-        isValidDate: dataUtils.validateDateString,
-        normalizeProductUrl,
-    });
+    // TODO: show `updates`, and let the user pick which 200 to import
     invalidRows.value = result.invalidRows;
-    importableGears.value = result.gears.map((gear) => ({
-        ...dataUtils.convertedEditingGearToTempGear(
-            dataUtils.formatFormStateToEditingGear(gear),
-        ),
-        source: 'csv',
-    }));
+    importableGears.value = result.creates
+        .slice(0, constants.LIMIT.importLimit)
+        .map((gear) =>
+            dataUtils.convertedEditingGearToTempGear(toNewGear(gear)),
+        );
     analyticsUtils.log(constants.ANALYTICS_EVENTS.UPLOAD_IMPORT_GEARS_DATA);
     hasStarted.value = true;
     router.push({ query: { step: 'select' } });

@@ -51,6 +51,7 @@ const LIMIT = {
     maxTripDescriptionLength: 2000,
     importLimit: 200,
     // gear
+    maxPrice: 1000000000000, // also in firestore.rules
     maxGearDescriptionLength: 200,
     maxGearArchiveNoteLength: 50,
     maxPurchasedFromLength: 100,
