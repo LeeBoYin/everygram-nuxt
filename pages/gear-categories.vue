@@ -22,7 +22,7 @@
         </template>
     </SubPageAppHeader>
     <PageLoading v-if="isLoading" />
-    <div v-else class="max-w-[40rem] mx-auto lg:mx-0 xl:mx-auto">
+    <div v-else class="max-w-[40rem] mx-auto">
         <div
             class="hidden lg:flex items-center justify-between gap-3 pt-1 pb-4"
         >
@@ -114,6 +114,7 @@
                         ...popoverContent,
                         side: 'right',
                         align: 'start',
+                        sideOffset: editPanelOffset,
                     }"
                     :ui="{ content: 'w-74' }"
                     @update:open="
@@ -373,6 +374,21 @@ const popoverContent = {
         if (target.closest('.status-chip, .z-60')) event.preventDefault();
     },
 };
+
+// next to the list, or over its right end where the window has no room for it
+const EDIT_PANEL_WIDTH = 296; // w-74
+const editPanelOffset = ref(popoverContent.sideOffset);
+watch(editingId, (id) => {
+    const list = listRef.value;
+    if (!id || !list) return;
+    const room =
+        document.documentElement.clientWidth -
+        list.getBoundingClientRect().right;
+    editPanelOffset.value = Math.min(
+        popoverContent.sideOffset,
+        Math.floor(room) - EDIT_PANEL_WIDTH - popoverContent.collisionPadding,
+    );
+});
 
 // the title stays while the form closes
 const isShownAsNew = ref(false);

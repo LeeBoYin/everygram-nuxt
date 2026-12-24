@@ -2,7 +2,9 @@
 <template>
     <div class="flex flex-col gap-4">
         <div data-field="name">
-            <div class="flex items-center gap-3">
+            <div
+                class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3"
+            >
                 <CategoryAvatar
                     :icon="draft.icon"
                     :background-color="draft.color"
@@ -19,15 +21,19 @@
                     :aria-invalid="!!nameError"
                     autocomplete="off"
                     enterkeyhint="done"
-                    class="flex-1 min-w-0"
+                    class="w-full"
                     @update:model-value="$emit('input-name')"
                     @blur="$emit('blur-name')"
                     @keydown.enter="onEnter"
                 />
+                <small
+                    v-if="nameError"
+                    role="alert"
+                    class="col-start-2 mt-1 text-danger"
+                >
+                    {{ nameError }}
+                </small>
             </div>
-            <small v-if="nameError" role="alert" class="block mt-1 text-danger">
-                {{ nameError }}
-            </small>
         </div>
 
         <div>
