@@ -1,7 +1,6 @@
 import {
     GEAR_CATEGORIES,
     GEAR_CATEGORY_KEYS,
-    WEARABLE_GEAR_CATEGORY_KEYS,
 } from './constants/gear-categories';
 import {
     CONSUMABLE_CATEGORIES,
@@ -152,7 +151,6 @@ export default {
     getGearBrandSearchTerms,
     EMPTY_GEAR_DATA,
     EMPTY_TRIP_DATA,
-    WEARABLE_GEAR_CATEGORY_KEYS,
     LOCALES,
     LIMIT,
     TRIP_DATE_MODE,

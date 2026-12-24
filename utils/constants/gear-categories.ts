@@ -59,13 +59,6 @@ const GEAR_CATEGORY_KEYS: DefaultGearCategory[] = [
     'others',
 ];
 
-const WEARABLE_GEAR_CATEGORY_KEYS: DefaultGearCategory[] = [
-    'clothing',
-    'accessories',
-    'electronics',
-    'others',
-];
-
 // without `others`
 const GEAR_CATEGORY_LIMIT = 14;
 const GEAR_CATEGORY_NAME_MAX_LENGTH = 20;
@@ -172,7 +165,6 @@ export {
     GEAR_CATEGORY_LIMIT,
     GEAR_CATEGORY_MAX_MOVED_GEARS,
     GEAR_CATEGORY_NAME_MAX_LENGTH,
-    WEARABLE_GEAR_CATEGORY_KEYS,
     findGearCategory,
     getDefaultGearCategories,
     isCustomGearCategoryId,

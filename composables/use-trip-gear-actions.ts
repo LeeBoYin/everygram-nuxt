@@ -33,18 +33,13 @@ export default function useTripGearActions(
         const getIsDisabled = (gear: Gear) => Boolean(selected[gear.id]);
 
         return {
-            categories: isWorn
-                ? constants.WEARABLE_GEAR_CATEGORY_KEYS
-                : undefined,
             dialogTitle: i18n.t(
                 isWorn
                     ? 'ACTION_SELECT_WORN_GEARS'
                     : 'ACTION_SELECT_BASE_GEARS',
             ),
             actionLabel: i18n.t('ACTION_ADD_TO_TRIP'),
-            noGearHint: i18n.t(
-                isWorn ? 'INFO_NO_USER_WEARABLE_GEARS' : 'INFO_NO_USER_GEARS',
-            ),
+            noGearHint: i18n.t('INFO_NO_USER_GEARS'),
             getIsDisabled,
             getGearHint(gear: Gear) {
                 if (getIsDisabled(gear)) return i18n.t('INFO_ADDED');

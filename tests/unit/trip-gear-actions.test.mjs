@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nextTick, ref } from 'vue';
 import useTripGearActions from '../../composables/use-trip-gear-actions.ts';
-import { WEARABLE_GEAR_CATEGORY_KEYS } from '../../utils/constants/gear-categories.ts';
 
 test('gear selection, creation and moves target the active section', async (t) => {
     const tripId = ref('trip-1');
@@ -15,7 +14,6 @@ test('gear selection, creation and moves target the active section', async (t) =
     const createOptions = [];
     const opened = [];
     const imports = {
-        constants: { WEARABLE_GEAR_CATEGORY_KEYS },
         useUserTripsStore: () => ({
             setGearsToTrip: (...args) => writes.push(args),
             moveGearsInTrip: (...args) => moves.push(args),
@@ -51,11 +49,9 @@ test('gear selection, creation and moves target the active section', async (t) =
     ]) {
         const isWorn = section === 'wornGears';
         const candidate = { id: isWorn ? 'base' : 'worn', quantity: 1 };
-        const categories = isWorn ? WEARABLE_GEAR_CATEGORY_KEYS : undefined;
         gearActions.select(section);
         const selector = selectorProps.value;
         assert.equal(isSelectingGears.value, true);
-        assert.deepEqual(selector.categories, categories);
         assert.equal(selector.getIsDisabled(both), true);
         assert.equal(selector.getGearHint(both), 'INFO_ADDED');
         assert.equal(selector.getIsDisabled(candidate), false);

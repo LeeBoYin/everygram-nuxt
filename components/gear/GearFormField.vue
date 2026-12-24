@@ -242,8 +242,6 @@ import {
 const props = defineProps<{
     field: GearFormField;
     form: GearForm;
-    /** Limits the categories to choose from */
-    categories?: GearCategory[];
     /** All fields in the order of the previous / next buttons on a phone */
     order?: GearFormField[];
     /** Reached with these buttons instead of tapping it */
@@ -288,7 +286,7 @@ const onListToggle = (isOpen: boolean) => !isOpen && emit('finish');
 const hasError = computed(() => errors.value.length > 0);
 const color = computed(() => (hasError.value ? 'error' : 'primary'));
 
-const categoryOptions = computed(() => getCategoryOptions(props.categories));
+const categoryOptions = computed(() => getCategoryOptions());
 const { reasonOptions } = useArchiveReasonOptions();
 const currencyOptions = constants.CURRENCY_CODES.map(
     (code) => constants.CURRENCIES[code],

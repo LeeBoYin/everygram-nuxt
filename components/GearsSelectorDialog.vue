@@ -87,7 +87,6 @@ import GearSelectDataTable from './GearSelectDataTable.vue';
 
 const props = defineProps<{
     isOpen: boolean;
-    categories?: GearCategory[];
     dialogTitle?: string;
     actionLabel?: string;
     noGearHint?: string;
@@ -103,14 +102,9 @@ const { formatWeight } = useLangUtils();
 const { categoryKeys } = useGearCategoryList();
 const userGearsStore = useUserGearsStore();
 const { visibleGears } = storeToRefs(userGearsStore);
-const gearsInCategories = computed(() =>
-    visibleGears.value.filter(
-        (gear) => !props.categories || props.categories.includes(gear.category),
-    ),
-);
 const categorySortedGears = computed<Gear[]>(() =>
     _sortBy(
-        gearsInCategories.value,
+        visibleGears.value,
         (gear) => {
             const index = categoryKeys.value.indexOf(gear.category);
             return index < 0 ? categoryKeys.value.length : index;
