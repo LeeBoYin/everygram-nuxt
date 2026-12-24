@@ -21,8 +21,18 @@ const getTitle = (page: Page) => page.getByRole('heading', { level: 1 });
 const getTitleInput = (page: Page) => page.locator('h1 textarea');
 const getDescriptionInput = (page: Page) =>
     page.getByRole('textbox', { name: 'Description' });
-const expectStatus = (page: Page, text: string) =>
-    expect(page.locator('.status-chip')).toContainText(text);
+/**
+ * The chip of the change before is still there while it fades out, and even
+ * takes clicks: waits for it to be gone.
+ */
+const getStatus = async (page: Page) => {
+    await expect(page.locator('.status-chip-leave-active')).toHaveCount(0);
+    return page.locator('.status-chip');
+};
+const expectStatus = async (page: Page, text: string) =>
+    expect(await getStatus(page)).toContainText(text);
+const clickUndo = async (page: Page) =>
+    (await getStatus(page)).getByRole('button').click();
 
 test.use({ actionTimeout: 10_000 });
 
@@ -49,7 +59,7 @@ test.describe('Header of a trip (Firebase Emulators)', () => {
         await page.keyboard.press('Enter');
         await expect(getTitle(page)).toHaveText('Renamed Trip');
         await expectStatus(page, 'Saved');
-        await page.locator('.status-chip').getByRole('button').click();
+        await clickUndo(page);
         await expect(getTitle(page)).toHaveText('Header Trip');
         await getTitle(page).getByRole('button').click();
         await getTitleInput(page).fill(' ');
@@ -87,7 +97,7 @@ test.describe('Header of a trip (Firebase Emulators)', () => {
         await expectStatus(page, 'Saved');
 
         // undoing the first dates removes them
-        await page.locator('.status-chip').getByRole('button').click();
+        await clickUndo(page);
         await expect(
             page.getByRole('button', { name: 'Add Dates' }),
         ).toBeVisible();
@@ -126,7 +136,10 @@ test.describe('Header of a trip (Firebase Emulators)', () => {
             .getByText('10', { exact: true })
             .click();
         await expect(page.locator('.trip-date')).toContainText('/10');
-        await expect(popover).toHaveCount(0);
+        // the calendar would take the key while it closes
+        await expect(
+            page.locator('[data-reka-calendar-cell-trigger]'),
+        ).toHaveCount(0);
         await page.locator('.trip-date').click();
         await popover.getByRole('button', { name: 'Clear date' }).click();
         await page.keyboard.press('Escape');
