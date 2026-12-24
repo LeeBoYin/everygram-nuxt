@@ -4811,7 +4811,8 @@
                         <div>
                             <h5>從 LighterPack 匯入</h5>
                             <div>
-                                匯入頁<strong>建議使用者先建好自己的分類再匯入</strong>，並提供前往「管理分類」的連結；只是建議，不擋匯入
+                                匯入頁<strong>建議使用者先建好自己的分類再匯入</strong>：放在表單卡片最上方的淺底色區塊，附「管理分類」按鈕；只是建議，不擋匯入。從這裡進入「管理分類」後，返回會回到匯入頁。<br />整頁為置中單欄，表單只有「下一步」，其他說明放在下方的
+                                info 區塊
                             </div>
                             <p class="reason">
                                 <b>理由／備註</b
@@ -5879,9 +5880,12 @@
                         用於裝備選單、新增裝備與選擇裝備三處，「你還沒有任何可穿著裝備」的空白提示也要一併處理。
                     </li>
                     <li>
-                        <strong>LighterPack 建議說明</strong>：加在
+                        <strong>LighterPack 建議說明</strong>：在
                         <code>pages/import-gears-from-lighterpack.vue</code>
-                        右側的說明清單（<code>INFO_IMPORT_LIGHTERPACK_GEARS_DESC</code>），四種語言都要更新。
+                        的表單卡片內（<code>INFO_IMPORT_LIGHTERPACK_CATEGORIES</code>、<code>INFO_IMPORT_LIGHTERPACK_CATEGORIES_DESC</code>），下方
+                        info 區塊為
+                        <code>INFO_IMPORT_LIGHTERPACK_GEARS_DESC</code
+                        >，四種語言都有。
                     </li>
                     <li>
                         <strong>匯入與匯出</strong>：LighterPack 匯入的 AI

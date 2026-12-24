@@ -330,13 +330,13 @@ Donate 連結、新功能通知、隱私權政策與說明文件、手機版裝�
 
 **使用分類的地方**
 
-| #   | 項目                     | 定案內容                                                                                                                                                                                                                   | 備註 / 理由                                                                      |
-| --- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| 13  | 新增、編輯裝備時新增分類 | 分類選單最下方固定顯示「＋新增分類」，清單還沒捲到底時上方有分隔線 → 填寫名稱、顏色、圖示 → 建立後自動選取。清單最後（「未分類」之後）說明可到「裝備庫」（手機為「選單」）的「管理分類」編輯、排序或刪除分類，跟著清單捲動 | 不中斷登記裝備                                                                   |
-| 14  | 身上穿著                 | **所有分類都可以**放進「身上穿著」，取消現在只限衣著、配件、電子產品、未分類的限制                                                                                                                                         | 登山杖、頭燈、胸前相機都可能算在身上；系統也無法判斷自訂分類能不能穿             |
-| 15  | 語言                     | 預設分類沒改過名時，跟著語言翻譯；改過名或自行新增的，**每種語言都顯示使用者打的名字**。只改顏色、圖示、順序不算改名；改回預設名稱就恢復翻譯。公開行程的訪客也適用                                                         | 不需要每種語言各填一次，也避免自動翻譯翻錯                                       |
-| 16  | 公開行程                 | 改了分類後，**已公開的行程自動更新**名稱、圖示、顏色與順序；等使用者停止修改後才一次更新                                                                                                                                   | 與現在修改裝備後自動更新的做法一致。已貼到社群的預覽圖由各平台保留，不一定會換新 |
-| 17  | 從 LighterPack 匯入      | 匯入頁**建議使用者先建好自己的分類再匯入**，並提供前往「管理分類」的連結；只是建議，不擋匯入                                                                                                                               | 匯入時會自動歸到使用者現有的分類，先建好就不用匯入後再一件一件改                 |
+| #   | 項目                     | 定案內容                                                                                                                                                                                                                             | 備註 / 理由                                                                      |
+| --- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| 13  | 新增、編輯裝備時新增分類 | 分類選單最下方固定顯示「＋新增分類」，清單還沒捲到底時上方有分隔線 → 填寫名稱、顏色、圖示 → 建立後自動選取。清單最後（「未分類」之後）說明可到「裝備庫」（手機為「選單」）的「管理分類」編輯、排序或刪除分類，跟著清單捲動           | 不中斷登記裝備                                                                   |
+| 14  | 身上穿著                 | **所有分類都可以**放進「身上穿著」，取消現在只限衣著、配件、電子產品、未分類的限制                                                                                                                                                   | 登山杖、頭燈、胸前相機都可能算在身上；系統也無法判斷自訂分類能不能穿             |
+| 15  | 語言                     | 預設分類沒改過名時，跟著語言翻譯；改過名或自行新增的，**每種語言都顯示使用者打的名字**。只改顏色、圖示、順序不算改名；改回預設名稱就恢復翻譯。公開行程的訪客也適用                                                                   | 不需要每種語言各填一次，也避免自動翻譯翻錯                                       |
+| 16  | 公開行程                 | 改了分類後，**已公開的行程自動更新**名稱、圖示、顏色與順序；等使用者停止修改後才一次更新                                                                                                                                             | 與現在修改裝備後自動更新的做法一致。已貼到社群的預覽圖由各平台保留，不一定會換新 |
+| 17  | 從 LighterPack 匯入      | 匯入頁**建議使用者先建好自己的分類再匯入**：放在表單卡片最上方的淺底色區塊，附「管理分類」按鈕；只是建議，不擋匯入。從這裡進入「管理分類」後，返回會回到匯入頁。<br>整頁為置中單欄，表單只有「下一步」，其他說明放在下方的 info 區塊 | 匯入時會自動歸到使用者現有的分類，先建好就不用匯入後再一件一件改                 |
 
 **兩台裝置同時修改分類**
 
@@ -387,7 +387,7 @@ Donate 連結、新功能通知、隱私權政策與說明文件、手機版裝�
 - **刪除與還原**：移動裝備（`gear`、`userGears`）與刪除分類（`userMeta`）放在同一個 transaction，全部成功或全部不變，上限 100 件。裝備的 `updated` 不晚於 `gearCategories.updated` 時，不各自觸發公開行程更新，由 `onUserMetaWritten` 等 10 秒後統一更新一次。
 - **自訂 ID**：`c_` 加 20 碼英數字。
 - **移除穿著限制**：`WEARABLE_GEAR_CATEGORY_KEYS` 用於裝備選單、新增裝備與選擇裝備三處，「你還沒有任何可穿著裝備」的空白提示也要一併處理。
-- **LighterPack 建議說明**：加在 `pages/import-gears-from-lighterpack.vue` 右側的說明清單（`INFO_IMPORT_LIGHTERPACK_GEARS_DESC`），四種語言都要更新。
+- **LighterPack 建議說明**：在 `pages/import-gears-from-lighterpack.vue` 的表單卡片內（`INFO_IMPORT_LIGHTERPACK_CATEGORIES`、`INFO_IMPORT_LIGHTERPACK_CATEGORIES_DESC`），下方 info 區塊為 `INFO_IMPORT_LIGHTERPACK_GEARS_DESC`，四種語言都有。
 - **匯入與匯出**：LighterPack 匯入的 AI 歸類改用使用者自己的分類，無法對應時歸入「未分類」；CSV 匯出與匯回的分類欄位需另外確認。
 - **新增的 4 色**：`#3F8580`（深青）、`#BD5C45`（磚紅）、`#8E64A8`（紫）、`#87792F`（橄欖金）。
 - **圖示**：網站只打包有用到的圖示，49 個需靜態列入（Material Symbols Light）：`backpack-outline`、`apparel-outline`、`camping-outline`、`airline-seat-flat-outline`、`devices-other-outline`、`photo-camera-outline`、`skillet-outline`、`water-bottle-outline`、`hardware-outline`、`atr`、`hiking`、`landscape-outline`、`forest-outline`、`downhill-skiing`、`mountain-flag-outline`、`snowshoeing`、`ac-unit`、`nordic-walking`、`signpost-outline`、`ramen-dining-outline`、`flatware`、`nights-stay-outline`、`bug-report-outline`、`phishing`、`directions-bike-outline`、`pets`、`sunny-outline`、`rainy-outline`、`umbrella-outline`、`flashlight-on-outline`、`battery-charging-full`、`headphones-outline`、`watch-outline`、`explore-outline`、`map-outline`、`medical-services-outline`、`coffee-outline`、`local-fire-department-outline`、`outdoor-grill-outline`、`steps-outline`、`checkroom`、`key-outline`、`luggage`、`handyman-outline`、`radio-outline`、`eyeglasses-outline`、`table-restaurant-outline`、`soap-outline`、`menu-book-outline`。
