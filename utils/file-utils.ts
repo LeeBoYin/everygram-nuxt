@@ -1,42 +1,26 @@
 import Papa from 'papaparse';
-import { toCsvRows } from './csv-gears';
+import { decodeCsv, toCsvRows } from './csv-gears';
 
-/** Rows of the first sheet after the header. The reader is only loaded here. */
+/** Rows of the first sheet, the header first. The reader is only loaded here. */
 const parseXlsxFile = async (file: File): Promise<string[][]> => {
     const { readSheet } = await import('read-excel-file/browser');
-    return toCsvRows(await readSheet(file)).slice(1);
+    return toCsvRows(await readSheet(file));
 };
 
-const parseCsvFile = (file: File): Promise<string[][]> => {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
+/** Rows of the file, the header first. Throws if its text can't be read. */
+const parseCsvFile = async (file: File): Promise<string[][]> =>
+    Papa.parse<string[]>(decodeCsv(await file.arrayBuffer())).data;
 
-        reader.onload = () => {
-            if (reader.result) {
-                Papa.parse(reader.result as string, {
-                    complete: (results: any) => {
-                        const data = results.data as string[][];
-                        if (data.length > 1) {
-                            resolve(data.slice(1)); // Return rows from the second row onward
-                        } else {
-                            resolve([]);
-                        }
-                    },
-                    error: (error: any) => {
-                        reject(error.message);
-                    },
-                });
-            } else {
-                reject('FileReader result is empty');
-            }
-        };
-
-        reader.onerror = () => {
-            reject('Error reading file');
-        };
-
-        reader.readAsText(file);
-    });
+const downloadCsv = (filename: string, csv: string) => {
+    // the mark at the start makes Excel read the file as UTF-8
+    const url = URL.createObjectURL(
+        new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }),
+    );
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
 };
 
 const supportsImage = async (imgSrc: string) => {
@@ -49,6 +33,7 @@ const supportsImage = async (imgSrc: string) => {
 };
 
 export default {
+    downloadCsv,
     parseCsvFile,
     parseXlsxFile,
     supportsImage,

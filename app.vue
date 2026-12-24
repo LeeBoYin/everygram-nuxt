@@ -14,6 +14,7 @@
         <AppStatusChip />
         <AppConfirmDialog />
         <GearCardDialog />
+        <ExportGearsDialog />
     </UApp>
 </template>
 

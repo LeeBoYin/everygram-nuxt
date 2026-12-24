@@ -73,17 +73,84 @@
             <ImportGearsWidget
                 :is-loading="false"
                 :importable-gears="importableGears"
-                :empty-title="$t('INFO_NO_GEARS_IN_CSV')"
+                :updates="updates"
+                :empty-title="
+                    isAllExisting
+                        ? $t('INFO_ALL_GEARS_IN_LIBRARY', {
+                              num: existingCount,
+                          })
+                        : $t('INFO_NO_GEARS_IN_CSV')
+                "
+                :empty-description="
+                    isAllExisting ? $t('INFO_NOTHING_TO_IMPORT') : undefined
+                "
                 @complete="onComplete"
             >
-                <template #message>
-                    {{
-                        $t('INFO_IMPORT_GEARS_FROM_CSV', {
-                            num: importableGears.length,
-                        })
-                    }}
+                <template v-if="isAllExisting" #empty-actions>
+                    <UButton
+                        to="/gears"
+                        color="secondary"
+                        size="lg"
+                        class="justify-center"
+                        :label="$t('ACTION_BACK_TO_GEARS')"
+                    />
                 </template>
                 <template #notice>
+                    <p
+                        v-if="existingCount && !isAllExisting"
+                        class="mb-4 rounded-xl p-4 bg-surface-subtle flex items-center gap-2 text-base font-semibold text-color"
+                    >
+                        <UIcon
+                            name="i-material-symbols-light-info-outline-rounded"
+                            class="size-6 shrink-0 text-color-light"
+                        />
+                        {{
+                            $t('INFO_GEARS_ALREADY_IN_LIBRARY', {
+                                num: existingCount,
+                            })
+                        }}
+                    </p>
+                    <section
+                        v-if="unknownCategories.length"
+                        class="mb-4 rounded-xl p-4 bg-surface-subtle flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-4"
+                    >
+                        <div class="flex-1 min-w-0 flex flex-col gap-2">
+                            <h2 class="text-base font-semibold text-color">
+                                {{ $t('INFO_UNKNOWN_CATEGORIES') }}
+                            </h2>
+                            <ul
+                                class="list-disc list-outside pl-4 text-sm leading-relaxed text-color-light break-all"
+                            >
+                                <li
+                                    v-for="category in unknownCategories"
+                                    :key="category.name"
+                                >
+                                    {{ $t('INFO_UNKNOWN_CATEGORY', category) }}
+                                </li>
+                            </ul>
+                            <p class="text-sm leading-relaxed text-color-light">
+                                {{ $t('INFO_UNKNOWN_CATEGORIES_DESC') }}
+                            </p>
+                        </div>
+                        <UButton
+                            to="/gear-categories"
+                            color="neutral"
+                            variant="outline"
+                            class="shrink-0 self-end lg:self-center"
+                            icon="i-material-symbols-light-folder-managed-outline-rounded"
+                            :label="$t('PAGE_GEAR_CATEGORIES')"
+                        />
+                    </section>
+                    <p
+                        v-if="unreadColumns.length"
+                        class="mb-4 px-1 text-sm leading-relaxed text-color-light break-all"
+                    >
+                        {{
+                            $t('INFO_UNREAD_COLUMNS', {
+                                columns: unreadColumns.join(', '),
+                            })
+                        }}
+                    </p>
                     <section
                         v-if="invalidRows.length"
                         class="mb-4 rounded-xl p-4 bg-surface-subtle flex flex-col gap-2"
@@ -99,18 +166,7 @@
                             class="list-disc list-outside pl-4 text-sm leading-relaxed text-color-light break-all"
                         >
                             <li v-for="row in invalidRows" :key="row.index">
-                                {{
-                                    $t('INFO_INVALID_GEAR_DATA_ROW', {
-                                        // the header is line 1
-                                        index: row.index + 2,
-                                        data: row.data
-                                            .filter(Boolean)
-                                            .join(', '),
-                                        reason: $t(
-                                            `INFO_INVALID_GEAR_REASON_${row.reason}`,
-                                        ),
-                                    })
-                                }}
+                                {{ describeInvalidRow(row) }}
                             </li>
                         </ul>
                     </section>
@@ -123,11 +179,10 @@
 <script lang="ts" setup>
 import Papa from 'papaparse';
 import {
-    CSV_GEAR_COLUMNS,
-    parseCsvGearRows,
+    CSV_TEMPLATE_COLUMNS,
+    CsvEncodingError,
     type CsvInvalidReason,
 } from '~/utils/csv-gears';
-import { normalizeProductUrl } from '~/utils/product-url';
 
 definePageMeta({
     middleware: ['auth-guard'],
@@ -136,6 +191,9 @@ definePageMeta({
 
 const i18n = useI18n();
 const { categoryKeys, getCategoryLabel } = useGearCategoryList();
+const { columnLabels, compareFile, toNewGear, toGearUpdate, describeUpdate } =
+    useGearCsv();
+const userGearsStore = useUserGearsStore();
 const userMetaStore = useUserMetaStore();
 const { userMeta } = storeToRefs(userMetaStore);
 
@@ -156,6 +214,16 @@ const isSelecting = computed(
 const file = ref<File | null>(null);
 const fileError = ref('');
 const importableGears = ref<Gear[]>([]);
+type Comparison = Awaited<ReturnType<typeof compareFile>>;
+type Update = {
+    gear: Gear;
+    changes: ReturnType<typeof describeUpdate>;
+    gearData: EditingGear;
+};
+const updates = ref<Update[]>([]);
+const existingCount = ref(0);
+const unknownCategories = ref<Comparison['unknownCategories']>([]);
+const unreadColumns = ref<string[]>([]);
 const invalidRows = ref<
     { index: number; data: string[]; reason: CsvInvalidReason }[]
 >([]);
@@ -171,19 +239,6 @@ const onFileSelected = (selected: File) => {
 };
 
 const onDownloadTemplate = () => {
-    const headers: Record<(typeof CSV_GEAR_COLUMNS)[number], string> = {
-        name: i18n.t('LABEL_NAME'),
-        weight: `${i18n.t('LABEL_WEIGHT')} (g)`,
-        category: i18n.t('LABEL_CATEGORY'),
-        description: i18n.t('LABEL_DESCRIPTION'),
-        currency: i18n.t('LABEL_CURRENCY'),
-        price: i18n.t('LABEL_PRICE'),
-        acquiredDate: i18n.t('LABEL_ACQUIRED_DATE'),
-        brand: i18n.t('LABEL_BRAND'),
-        purchasedFrom: i18n.t('LABEL_PURCHASED_FROM'),
-        productUrl: i18n.t('LABEL_PRODUCT_URL'),
-        privateNote: i18n.t('LABEL_PRIVATE_NOTE'),
-    };
     const currency =
         userMeta.value?.currency || constants.DEFAULT_CURRENCY_CODE;
     // one row for every category, so all of their names can be copied
@@ -210,22 +265,43 @@ const onDownloadTemplate = () => {
     });
     if (examples[0]) examples[0][1] = '800';
     const csv = Papa.unparse({
-        fields: CSV_GEAR_COLUMNS.map((column) => headers[column]),
+        fields: CSV_TEMPLATE_COLUMNS.map(
+            (column) => columnLabels.value[column],
+        ),
         data: examples,
     });
-    // the mark at the start makes Excel read the file as UTF-8
-    const url = URL.createObjectURL(
-        new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }),
-    );
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'everygram_gears.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+    fileUtils.downloadCsv('everygram_gears.csv', csv);
     analyticsUtils.log(
         constants.ANALYTICS_EVENTS.DOWNLOAD_IMPORT_GEARS_TEMPLATE,
     );
 };
+
+const describeInvalidRow = ({
+    index,
+    data,
+    reason,
+}: (typeof invalidRows.value)[number]) => {
+    const values = {
+        // `index` is two less than the line in the file
+        index: index + 2,
+        reason: i18n.t(`INFO_INVALID_GEAR_REASON_${reason}`),
+    };
+    // without a name, the rest of the row says little about which one it is
+    return reason === 'NAME_REQUIRED'
+        ? i18n.t('INFO_INVALID_GEAR_ROW', values)
+        : i18n.t('INFO_INVALID_GEAR_DATA_ROW', {
+              ...values,
+              data: data.filter(Boolean).join(', '),
+          });
+};
+
+/** The file only has what is in the library already */
+const isAllExisting = computed(
+    () =>
+        existingCount.value > 0 &&
+        !importableGears.value.length &&
+        !updates.value.length,
+);
 
 const onStart = async () => {
     if (!file.value) {
@@ -238,49 +314,37 @@ const onStart = async () => {
         fileError.value = i18n.t('ERROR_FAILED_TO_READ_CSV');
         return;
     }
-    let rows: string[][];
+    let result: Comparison;
     try {
-        rows = await (extension === 'xlsx'
-            ? fileUtils.parseXlsxFile(file.value)
-            : fileUtils.parseCsvFile(file.value));
-    } catch {
-        fileError.value = i18n.t('ERROR_FAILED_TO_READ_CSV');
+        result = await compareFile(file.value);
+    } catch (error) {
+        fileError.value = i18n.t(
+            error instanceof CsvEncodingError
+                ? 'ERROR_CSV_ENCODING'
+                : 'ERROR_FAILED_TO_READ_CSV',
+        );
         return;
     }
-
-    const result = parseCsvGearRows(rows, {
-        categories: categoryKeys.value.map((id) => ({
-            id,
-            label: getCategoryLabel(id),
-        })),
-        currencyFractions: Object.fromEntries(
-            Object.values(constants.CURRENCIES).map(({ code, fraction }) => [
-                code,
-                fraction,
-            ]),
-        ),
-        limit: {
-            rows: constants.LIMIT.importLimit,
-            name: constants.LIMIT.maxNameLength,
-            minWeight: constants.LIMIT.minWeight,
-            maxWeight: constants.LIMIT.maxWeight,
-            weightFractionDigits: constants.LIMIT.maxFractionDigits,
-            description: constants.LIMIT.maxGearDescriptionLength,
-            brand: constants.LIMIT.maxNameLength,
-            purchasedFrom: constants.LIMIT.maxPurchasedFromLength,
-            productUrl: constants.LIMIT.maxProductUrlLength,
-            privateNote: constants.LIMIT.maxGearDescriptionLength,
-        },
-        isValidDate: dataUtils.validateDateString,
-        normalizeProductUrl,
-    });
     invalidRows.value = result.invalidRows;
-    importableGears.value = result.gears.map((gear) => ({
-        ...dataUtils.convertedEditingGearToTempGear(
-            dataUtils.formatFormStateToEditingGear(gear),
-        ),
-        source: 'csv',
-    }));
+    existingCount.value = result.existingCount;
+    unknownCategories.value = result.unknownCategories;
+    unreadColumns.value = result.unreadColumns;
+    importableGears.value = result.creates.map((gear) =>
+        dataUtils.convertedEditingGearToTempGear(toNewGear(gear)),
+    );
+    updates.value = result.updates.map((update) => {
+        const { gearData } = toGearUpdate(update);
+        const before = userGearsStore.getGearById(update.id)!;
+        return {
+            gear: {
+                ...before,
+                name: update.after.name,
+                category: update.after.category as GearCategory,
+            },
+            changes: describeUpdate(update),
+            gearData,
+        };
+    });
     analyticsUtils.log(constants.ANALYTICS_EVENTS.UPLOAD_IMPORT_GEARS_DATA);
     hasStarted.value = true;
     router.push({ query: { step: 'select' } });

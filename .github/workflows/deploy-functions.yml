@@ -9,6 +9,7 @@ on:
             - 'functions/**'
             - 'functions-vision/**'
             - 'types/types.d.ts'
+            - 'utils/constants/analytics-schema.ts'
             - 'utils/constants/gear-brands.ts'
             - 'utils/constants/gear-categories.ts'
             # read by functions/scripts/sync-shared-constants.mjs (OG card text and logo)

@@ -6,7 +6,7 @@
                 {{ $t('ACTION_SELECT_GEARS_TO_IMPORT') }}
             </h1>
             <p
-                v-if="isLoading || importableGears.length"
+                v-if="$slots.message && (isLoading || importableGears.length)"
                 class="text-base text-color-light"
             >
                 <slot name="message" />
@@ -19,22 +19,57 @@
                 <GearCardHorizontalSkeleton />
             </template>
         </GearCardList>
-        <template v-else-if="importableGears.length">
+        <template v-else-if="allGears.length">
+            <p
+                v-if="allGears.length > limit"
+                class="mb-4 px-1 text-sm leading-relaxed text-color-light"
+            >
+                {{ $t('INFO_IMPORT_OVER_LIMIT', { max: limit }) }}
+            </p>
             <div class="flex flex-col gap-5 lg:gap-6">
-                <section v-for="group in groups" :key="group.category">
+                <!-- gears of the library which would be changed -->
+                <section v-if="updates?.length" class="mt-2 lg:mt-4">
+                    <h2 :class="[headingClass, 'mb-2 lg:mb-3']">
+                        {{ $t('LABEL_GEARS_TO_UPDATE') }}
+                        <span :class="countClass">({{ updates.length }})</span>
+                    </h2>
+                    <GearCardList :gears="updateGears">
+                        <template #gear-card="{ gear }">
+                            <ImportUpdateCard
+                                :gear="gear"
+                                :changes="changesById.get(gear.id) ?? []"
+                                :selected="selectedIds.has(gear.id)"
+                                @toggle="toggleAll([gear])"
+                            />
+                        </template>
+                    </GearCardList>
+                </section>
+                <h2
+                    v-if="updates && newGears.length"
+                    :class="[headingClass, 'mt-4 lg:mt-6 -mb-2 lg:-mb-3']"
+                >
+                    {{ $t('LABEL_GEARS_TO_CREATE') }}
+                    <span :class="countClass">({{ newGears.length }})</span>
+                </h2>
+                <section v-for="group in groups" :key="group.key">
                     <div
                         class="flex items-center gap-2 lg:gap-3 h-9 mb-2 lg:mb-3 px-1"
                     >
                         <h2 class="min-w-0 flex">
                             <GearCategorySelectAll
+                                v-if="group.category"
                                 :category="group.category"
                                 :selected="isAllSelected(group.gears)"
                                 @click="toggleAll(group.gears)"
                             />
+                            <span
+                                v-else
+                                class="text-base lg:text-lg font-semibold text-color"
+                            >
+                                {{ $t('INFO_GEAR_ARCHIVED') }}
+                            </span>
                         </h2>
-                        <span
-                            class="shrink-0 text-xs lg:text-sm text-color-lighter tabular-nums"
-                        >
+                        <span :class="countClass">
                             ({{ group.gears.length }})
                         </span>
                     </div>
@@ -75,13 +110,11 @@
                     variant="ghost"
                     class="-ml-3"
                     :label="
-                        isAllSelected(importableGears)
+                        isFull
                             ? $t('ACTION_DESELECT_SHOWN')
-                            : $t('ACTION_SELECT_ALL_NUM', {
-                                  num: importableGears.length,
-                              })
+                            : $t('ACTION_SELECT_ALL_NUM', { num: maxSelected })
                     "
-                    @click="toggleAll(importableGears)"
+                    @click="toggleEverything"
                 />
                 <UButton
                     color="secondary"
@@ -89,12 +122,12 @@
                     :label="
                         $t(
                             'ACTION_IMPORT_SELECTED_NUM',
-                            { num: selectedGears.length },
-                            selectedGears.length,
+                            { num: selectedCount },
+                            selectedCount,
                         )
                     "
                     :loading="isImporting"
-                    :disabled="!selectedGears.length || isImporting"
+                    :disabled="!selectedCount || isImporting"
                     @click="onImport"
                 />
             </div>
@@ -106,7 +139,11 @@
             :title="errorMessage || emptyTitle"
             :description="errorMessage ? undefined : emptyDescription"
             image-src="/image/empty-gear-fade.png"
-        />
+        >
+            <template v-if="$slots['empty-actions']" #actions>
+                <slot name="empty-actions" />
+            </template>
+        </EmptyState>
     </div>
 </template>
 
@@ -115,7 +152,17 @@ const props = defineProps<{
     isLoading: boolean;
     /** Shown instead of the gears */
     errorMessage?: string;
+    /** New gears */
     importableGears: Gear[];
+    /**
+     * Gears of the library to change. `gear` is what it becomes, under its own
+     * id. Left out if the source can only add gears.
+     */
+    updates?: {
+        gear: Gear;
+        changes: { label: string; from: string; to: string }[];
+        gearData: EditingGear;
+    }[];
     emptyTitle: string;
     emptyDescription?: string;
 }>();
@@ -125,67 +172,130 @@ const emit = defineEmits<{
 }>();
 
 const i18n = useI18n();
-const { successToast } = useAppToast();
+const {
+    successToast,
+    errorToast: showErrorToast,
+    offlineToast,
+} = useAppToast();
 const userGearsStore = useUserGearsStore();
 const { errorToast } = useErrorToast();
 const { categoryKeys } = useGearCategoryList();
+
+const headingClass =
+    'flex items-baseline gap-2 px-1 text-lg lg:text-xl font-bold text-color';
+const countClass =
+    'shrink-0 text-xs lg:text-sm font-normal text-color-lighter tabular-nums';
+const limit = constants.LIMIT.importLimit;
 
 const fakeGears = Array.from({ length: 10 }, () =>
     dataUtils.convertedEditingGearToTempGear({}),
 );
 
-const groups = computed(() => {
-    const getCategory = ({ category }: Gear): GearCategory =>
-        categoryKeys.value.includes(category) ? category : 'others';
-    return categoryKeys.value
-        .map((category) => ({
-            category,
-            gears: props.importableGears.filter(
-                (gear) => getCategory(gear) === category,
-            ),
-        }))
-        .filter(({ gears }) => gears.length);
+const getCategory = ({ category }: Gear): GearCategory =>
+    categoryKeys.value.includes(category) ? category : 'others';
+/** In the order of the categories, without sections for them */
+const updateGears = computed(() => {
+    const order = (gear: Gear) => categoryKeys.value.indexOf(getCategory(gear));
+    return (props.updates ?? [])
+        .map(({ gear }) => gear)
+        .sort((a, b) => order(a) - order(b));
 });
+const changesById = computed(
+    () =>
+        new Map(
+            (props.updates ?? []).map(({ gear, changes }) => [
+                gear.id,
+                changes,
+            ]),
+        ),
+);
+
+/** New gears by category, then the archived ones */
+const groups = computed(() => {
+    const inUse = props.importableGears.filter((gear) => !gear.isArchived);
+    const archived = props.importableGears.filter((gear) => gear.isArchived);
+    return [
+        ...categoryKeys.value.map((category) => ({
+            key: category as string,
+            category: category as GearCategory | undefined,
+            gears: inUse.filter((gear) => getCategory(gear) === category),
+        })),
+        { key: 'archived', category: undefined, gears: archived },
+    ].filter(({ gears }) => gears.length);
+});
+const newGears = computed(() => groups.value.flatMap(({ gears }) => gears));
+/** In the order they are shown */
+const allGears = computed(() => [...updateGears.value, ...newGears.value]);
 
 const isImporting = ref(false);
 const selectedIds = ref(new Set<string>());
-const selectedGears = computed(() =>
-    props.importableGears.filter(({ id }) => selectedIds.value.has(id)),
-);
+const selectedCount = computed(() => selectedIds.value.size);
+/** How many can be imported at once */
+const maxSelected = computed(() => Math.min(allGears.value.length, limit));
+const isFull = computed(() => selectedCount.value >= maxSelected.value);
 const isAllSelected = (gears: Gear[]) =>
     gears.every(({ id }) => selectedIds.value.has(id));
+const select = (gears: Gear[]) => {
+    const rest = gears.filter(({ id }) => !selectedIds.value.has(id));
+    const added = rest.slice(0, limit - selectedCount.value);
+    for (const { id } of added) selectedIds.value.add(id);
+    return rest.length - added.length;
+};
+const deselect = (gears: Gear[]) => {
+    for (const { id } of gears) selectedIds.value.delete(id);
+};
 const toggleAll = (gears: Gear[]) => {
-    const isDeselecting = isAllSelected(gears);
-    for (const { id } of gears) {
-        if (isDeselecting) selectedIds.value.delete(id);
-        else selectedIds.value.add(id);
+    const isAtLimit = selectedCount.value >= limit;
+    const hasSelected = gears.some(({ id }) => selectedIds.value.has(id));
+    // at the limit, a group which is partly selected can still be cleared
+    if (isAllSelected(gears) || (isAtLimit && hasSelected)) {
+        deselect(gears);
+    } else if (select(gears)) {
+        showErrorToast(i18n.t('ERROR_IMPORT_LIMIT', { max: limit }));
     }
 };
+const toggleEverything = () => {
+    if (isFull.value) selectedIds.value = new Set();
+    else select(allGears.value);
+};
 
-// everything is selected at first
+// everything is selected at first, as far as the limit allows
 watch(
-    () => props.importableGears,
-    (gears) => {
-        selectedIds.value = new Set(gears.map(({ id }) => id));
+    [() => props.importableGears, () => props.updates],
+    () => {
+        selectedIds.value = new Set(
+            allGears.value.slice(0, limit).map(({ id }) => id),
+        );
     },
     { immediate: true },
 );
 
 const onImport = async () => {
-    const gears = selectedGears.value;
-    if (!gears.length) return;
+    const isSelected = ({ id }: Gear) => selectedIds.value.has(id);
+    const creates = newGears.value.filter(isSelected);
+    const updates = (props.updates ?? [])
+        .filter(({ gear }) => isSelected(gear))
+        .map(({ gear, gearData }) => ({ id: gear.id, gearData }));
+    const num = creates.length + updates.length;
+    if (!num) return;
+    // saving would wait until the connection is back
+    if (!navigator.onLine) {
+        offlineToast();
+        return;
+    }
 
     try {
         isImporting.value = true;
-        await userGearsStore.createGears(gears);
+        await userGearsStore.importGears({ creates, updates });
         successToast(
-            i18n.t(
-                'FEEDBACK_GEARS_IMPORTED',
-                { num: gears.length },
-                gears.length,
-            ),
+            updates.length
+                ? i18n.t('FEEDBACK_GEARS_IMPORTED_AND_UPDATED', {
+                      updated: updates.length,
+                      created: creates.length,
+                  })
+                : i18n.t('FEEDBACK_GEARS_IMPORTED', { num }, num),
         );
-        emit('complete', gears.length);
+        emit('complete', num);
     } catch (error) {
         errorToast('Failed to import gears', error);
     } finally {
