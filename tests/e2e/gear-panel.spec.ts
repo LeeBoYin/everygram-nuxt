@@ -84,6 +84,11 @@ const createGear = async (page: Page, name: string, category?: string) => {
 const getCard = (page: Page, name: string) =>
     page.locator('.gear-card-horizontal', { hasText: name });
 const getChip = (page: Page) => page.locator('.status-chip');
+/** The chip of the change before still takes clicks while it fades out. */
+const clickUndo = async (page: Page) => {
+    await expect(page.locator('.status-chip-leave-active')).toHaveCount(0);
+    await getChip(page).getByRole('button', { name: 'Undo' }).click();
+};
 const getValue = (page: Page, name: string) =>
     getPanel(page).locator(`[data-value="${name}"]`);
 /** On desktop: turns a field into an input. */
@@ -867,7 +872,7 @@ test.describe('Gear panel (Firebase Emulators)', () => {
                 ),
             )
             .toBeLessThanOrEqual(1); // the border of the panel
-        await getChip(page).getByRole('button', { name: 'Undo' }).click();
+        await clickUndo(page);
         await expect(getValue(page, 'name')).toHaveText('Old Tent');
         await expect(getCard(page, 'Old Tent')).toHaveCount(1);
         await expect(getChip(page)).toHaveText('Change undone');
@@ -893,7 +898,7 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await page.getByRole('option', { name: 'Sleeping' }).click();
         await expect(getValue(page, 'category')).toContainText('Sleeping');
         await expect(getField(page, 'category')).toHaveCount(0);
-        await getChip(page).getByRole('button', { name: 'Undo' }).click();
+        await clickUndo(page);
         await expect(getValue(page, 'category')).toContainText('Shelter');
         // the brand and the calendar
         await editField(page, 'brand');
@@ -994,6 +999,8 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await expect(getInput(page, 'privateNote')).toHaveValue(
             'Patched floor',
         );
+        // leaving the field saves once more from a timer: not online before that
+        await page.evaluate(() => new Promise((done) => setTimeout(done)));
         await page.context().setOffline(false);
         await getInput(page, 'privateNote').press('Escape');
         await expect(getValue(page, 'privateNote')).toHaveText('Patched floor');
@@ -1286,6 +1293,8 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         // the menu of the list edits, and the row shows the new name
         await openMenu(getRow('Tarp'));
         await clickMenuItem(page, 'Edit');
+        // it takes the arrow keys below while it fades out
+        await expect(page.getByRole('menu')).toHaveCount(0);
         await expect(getPanel(page)).toContainText('will sync to your Gears');
         await getInput(page, 'name').fill('Big Tarp');
         await page.keyboard.press('Enter');
@@ -1341,7 +1350,7 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await page.keyboard.press('Enter');
         await expect(getValue(page, 'quantity')).toHaveText('4');
         await expect(getRow('Borrowed Stove')).toContainText('× 4');
-        await getChip(page).getByRole('button').click();
+        await clickUndo(page);
         await expect(getRow('Borrowed Stove')).toContainText('× 3');
         await expect(getValue(page, 'quantity')).toHaveText('3');
         await page.setViewportSize(MOBILE);
