@@ -75,30 +75,30 @@ type AnalyticsEventDefinition = {
 ```
 
 - 檔案**不能 import 其他檔案**：它會被複製到 `functions/src/shared/`，路徑別名和 Nuxt auto import 在那裡都不能用。
-- 後端分支會先於前端進 `master`，所以第一版就要列出下面全部 40 個事件。前端的 `ANALYTICS_EVENTS` 等到 P3 才補新的常數。
+- 後端分支會先於前端進 `master`，所以第一版就要列出下面全部 42 個事件。前端的 `ANALYTICS_EVENTS` 等到 P3 才補新的常數。
 - 加單元測試，確認 `ANALYTICS_EVENTS` 的每個值、以及預設的裝備和消耗品類別 key 都在 schema 裡，避免漏加而被後端丟掉。
 
 ### 參數允許的值
 
-| 參數                  | 允許的值                                                        | 說明                                                              |
-| --------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `sign_in_method`      | `google`                                                        | email 登入目前沒有畫面入口，之後開放時再加                        |
-| `page_name`           | `home`、`trip-share`                                            |                                                                   |
-| `container_name`      | `hero`、`key-features`                                          |                                                                   |
-| `locale`              | `en`、`zh-tw`、`ja`、`ko`                                       |                                                                   |
-| `gear_category`       | 預設裝備類別的 key、`custom`                                    | 自訂類別的 ID 一律換成 `custom`，用 `isCustomGearCategoryId` 判斷 |
-| `consumable_category` | 預設消耗品類別的 key、`custom`                                  | 2d 上線後會有自訂分類，同樣換成 `custom`                          |
-| `is_first`            | `true`、`false`                                                 | 是否為裝備庫的第一件。取代 `user_gear_num`                        |
-| `source`              | `gears`、`trip`（打開新增）；`library`、`new`（加入行程）       | 從哪個入口開始                                                    |
-| `import_size`         | `1-10`、`11-30`、`31+`                                          | 取代 `import_gear_num` 的原值                                     |
-| `archive_reason`      | `unused`、`sold`、`given`、`trashed`、`lost`、`broken`、`other` | 只收選項，不收備註文字                                            |
-| `date_mode`           | `single`、`multi`                                               |                                                                   |
+| 參數                  | 允許的值                                                                                         | 說明                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `sign_in_method`      | `google`                                                                                         | email 登入目前沒有畫面入口，之後開放時再加                        |
+| `page_name`           | `home`、`trip-share`                                                                             |                                                                   |
+| `container_name`      | `hero`、`key-features`                                                                           |                                                                   |
+| `locale`              | `en`、`zh-tw`、`ja`、`ko`                                                                        |                                                                   |
+| `gear_category`       | 預設裝備類別的 key、`custom`                                                                     | 自訂類別的 ID 一律換成 `custom`，用 `isCustomGearCategoryId` 判斷 |
+| `consumable_category` | 預設消耗品類別的 key、`custom`                                                                   | 2d 上線後會有自訂分類，同樣換成 `custom`                          |
+| `is_first`            | `true`、`false`                                                                                  | 是否為裝備庫的第一件。取代 `user_gear_num`                        |
+| `source`              | `gears`、`trip`（打開新增）；`library`、`new`（加入行程）；`categories`、`gear-form`（新增分類） | 從哪個入口開始                                                    |
+| `import_size`         | `1-10`、`11-30`、`31+`                                                                           | 取代 `import_gear_num` 的原值                                     |
+| `archive_reason`      | `unused`、`sold`、`given`、`trashed`、`lost`、`broken`、`other`                                  | 只收選項，不收備註文字                                            |
+| `date_mode`           | `single`、`multi`                                                                                |                                                                   |
 
 **移除的參數**：`trip_id`、`user_trip_num`、`user_gear_num`、`import_gear_num`。使用者的行程數和裝備數分佈，`adminStats` 已經有了。
 
-### 全部事件（40 個）
+### 全部事件（42 個）
 
-「新」是這次新增的 12 個；其餘 28 個沿用現有名稱和觸發點，只調整參數。
+「新」是這次新增的 14 個；其餘 28 個沿用現有名稱和觸發點，只調整參數。
 
 | 模組       | 事件                              | 新  | 觸發時機                                                                 | 參數                          |
 | ---------- | --------------------------------- | :-: | ------------------------------------------------------------------------ | ----------------------------- |
@@ -117,6 +117,8 @@ type AnalyticsEventDefinition = {
 | 裝備       | `edit_gear`                       | ✅  | 裝備資料儲存成功，**每次打開裝備最多記一次**                             |                               |
 | 裝備       | `archive_gear`                    | ✅  | 封存成功                                                                 | `archive_reason`              |
 | 裝備       | `delete_gear`                     | ✅  | 從裝備庫刪除成功                                                         |                               |
+| 裝備       | `view_gear_categories_page`       | ✅  | 進入 `/gear-categories`                                                  |                               |
+| 裝備       | `create_gear_category`            | ✅  | 新增自訂分類成功。改名、排序、換圖示和刪除不記                           | `source`                      |
 | 匯入       | `start_import_gears`              |     | 進入 `/import-gears-from-csv`                                            |                               |
 | 匯入       | `download_import_gears_template`  |     | 下載 CSV 範本                                                            |                               |
 | 匯入       | `upload_import_gears_data`        |     | 檔案（CSV 或 XLSX）解析成功、進入選擇步驟                                |                               |
@@ -381,19 +383,20 @@ emulator 算成 `production`，本機才能測整條流程。它用的是 `demo-
 
 ### 埋點修改
 
-| 位置                                                           | 修改                                                                                                                                                                        |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `stores/user.ts` Google 登入（popup、redirect 共 3 處）        | 用 `getAdditionalUserInfo(result)?.isNewUser` 分成 `sign_up` 和 `sign_in`。第 3 處沒有 `result`，改比對 `metadata.creationTime === metadata.lastSignInTime`                 |
-| `stores/user.ts` `signOutUser`                                 | **登出前**記錄並立即送出，之後開新的工作階段。現在是登出後才記，已經沒有會員身分；同一台裝置換人使用時也不會混在一起                                                        |
-| `composables/use-gear-panel.ts` `openCreate`                   | 記 `open_create_gear`。`source` 依有沒有 `section` 判斷                                                                                                                     |
-| `composables/use-create-gear.ts`                               | `create_gear` 改用新參數；有 `trip` 時另外記 `add_gear_to_trip`（`source: 'new'`）                                                                                          |
-| `composables/use-trip-gear-actions.ts` `onCompleteSelectGears` | 寫入成功後記 `add_gear_to_trip`（`source: 'library'`），不要讓關閉視窗等待寫入。不能記在 `setGearsToTrip` 裡，它也用來改數量                                                |
-| `components/gear/GearDetailPanel.vue` `saveGear`               | `updateGear` 成功後記 `edit_gear`，同一次打開只記一次；只改行程內數量不算                                                                                                   |
-| `composables/use-archive-gear.ts`、`use-delete-gear.ts`        | 成功後記錄                                                                                                                                                                  |
-| `pages/import-gears-from-lighterpack.vue`                      | `onStart` 通過驗證後記開始；轉換成功後記轉換，要放在 `request !== lastRequest` 檢查**之後**，避免記到已放棄的那次；`ImportGearsWidget` 的 `complete` 記完成（已帶匯入件數） |
-| `composables/use-pwa-install.ts`                               | `appinstalled` 時記錄                                                                                                                                                       |
-| `pages/trip/[id]/index.vue`、`pages/public-trips.vue`          | `onMounted` 記頁面瀏覽                                                                                                                                                      |
-| 其他現有呼叫點                                                 | 只移除不再允許的參數；`import_gear_num` 換成 `import_size`                                                                                                                  |
+| 位置                                                                               | 修改                                                                                                                                                                        |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stores/user.ts` Google 登入（popup、redirect 共 3 處）                            | 用 `getAdditionalUserInfo(result)?.isNewUser` 分成 `sign_up` 和 `sign_in`。第 3 處沒有 `result`，改比對 `metadata.creationTime === metadata.lastSignInTime`                 |
+| `stores/user.ts` `signOutUser`                                                     | **登出前**記錄並立即送出，之後開新的工作階段。現在是登出後才記，已經沒有會員身分；同一台裝置換人使用時也不會混在一起                                                        |
+| `composables/use-gear-panel.ts` `openCreate`                                       | 記 `open_create_gear`。`source` 依有沒有 `section` 判斷                                                                                                                     |
+| `composables/use-create-gear.ts`                                                   | `create_gear` 改用新參數；有 `trip` 時另外記 `add_gear_to_trip`（`source: 'new'`）                                                                                          |
+| `composables/use-trip-gear-actions.ts` `onCompleteSelectGears`                     | 寫入成功後記 `add_gear_to_trip`（`source: 'library'`），不要讓關閉視窗等待寫入。不能記在 `setGearsToTrip` 裡，它也用來改數量                                                |
+| `components/gear/GearDetailPanel.vue` `saveGear`                                   | `updateGear` 成功後記 `edit_gear`，同一次打開只記一次；只改行程內數量不算                                                                                                   |
+| `composables/use-archive-gear.ts`、`use-delete-gear.ts`                            | 成功後記錄                                                                                                                                                                  |
+| `composables/use-gear-category-editor.ts` `saveNew`                                | `createCategory` 成功後記 `create_gear_category`。`source` 依 `isInPanel` 判斷：分類管理頁是 `categories`，裝備表單是 `gear-form`。不記分類名稱                             |
+| `pages/import-gears-from-lighterpack.vue`                                          | `onStart` 通過驗證後記開始；轉換成功後記轉換，要放在 `request !== lastRequest` 檢查**之後**，避免記到已放棄的那次；`ImportGearsWidget` 的 `complete` 記完成（已帶匯入件數） |
+| `composables/use-pwa-install.ts`                                                   | `appinstalled` 時記錄                                                                                                                                                       |
+| `pages/trip/[id]/index.vue`、`pages/public-trips.vue`、`pages/gear-categories.vue` | `onMounted` 記頁面瀏覽                                                                                                                                                      |
+| 其他現有呼叫點                                                                     | 只移除不再允許的參數；`import_gear_num` 換成 `import_size`                                                                                                                  |
 
 `EventParamKey` 從 `types.d.ts` 移到 `analytics-schema.ts`，由 schema 推導，傳錯參數名稱時 typecheck 會抓到。`pages/gears-editor.vue` 是未完成的頁面，不埋點。`tests/unit/trip-gear-actions.test.mjs` 會自己提供 auto import 的替身，要補上 `analyticsUtils` 和 `constants`。
 
@@ -542,7 +545,7 @@ TTL 通常在到期後一天內刪除，不是準時刪除（[Firestore TTL](htt
 
 ```
 utils/constants/analytics-schema.ts                 新增（前後端共用）
-utils/constants/analytics-events.ts                 + 12 個事件
+utils/constants/analytics-events.ts                 + 14 個事件
 utils/analytics-queue.ts                            新增
 utils/analytics-utils.ts                            改寫
 utils/admin-events.ts                               新增：排行、較前期、趨勢、漏斗的計算
