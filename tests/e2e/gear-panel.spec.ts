@@ -22,6 +22,14 @@ const getInput = (page: Page, name: string) =>
         .first();
 const clickButton = (page: Page, name: string) =>
     getPanel(page).getByRole('button', { name, exact: true }).click();
+/** The text button: the handle of a sheet is named "Close" too. */
+const clickClose = (page: Page) =>
+    getPanel(page).locator('button', { hasText: 'Close' }).click();
+/** On a phone, saving a new one asks which way. */
+const saveNew = async (page: Page, name = 'Save & Close') => {
+    await clickButton(page, 'Save');
+    await page.getByRole('button', { name, exact: true }).click();
+};
 const getConfirm = (page: Page) =>
     page
         .locator('[role="dialog"][data-state="open"]')
@@ -69,7 +77,8 @@ const createGear = async (page: Page, name: string, category?: string) => {
         await getField(page, 'category').getByRole('combobox').click();
         await page.getByRole('option', { name: category }).click();
     }
-    await clickButton(page, 'Save');
+    if (page.viewportSize()!.width < 1024) await saveNew(page);
+    else await clickButton(page, 'Save');
     await expect(getPanel(page)).toHaveCount(0);
 };
 const getCard = (page: Page, name: string) =>
@@ -470,7 +479,7 @@ test.describe('Gear panel (Firebase Emulators)', () => {
             .getByRole('option', { name: 'Food' })
             .click();
         await expect(getInput(page, 'category')).toHaveValue('Food');
-        await clickButton(page, 'Save');
+        await saveNew(page);
         await expect(getPanel(page)).toHaveCount(0);
         await page.setViewportSize({ width: 1440, height: 900 });
 
@@ -541,33 +550,33 @@ test.describe('Gear panel (Firebase Emulators)', () => {
             route.fulfill({ status: 403, body: '{}' }),
         );
         // saved before the photo is ready: waits for it
-        await clickButton(page, 'Save & Add Next');
+        await saveNew(page, 'Save & Add Next');
         await expect(getPanel(page).getByRole('alert')).toBeVisible();
         await expect(getInput(page, 'name')).toHaveValue('Sun Hoody');
         await expect(getInput(page, 'weight')).toHaveValue('150');
         await page.unroute(/:9199\//);
-        await clickButton(page, 'Save & Add Next');
+        await saveNew(page, 'Save & Add Next');
         await expect(getPanel(page)).toContainText('1 saved: Sun Hoody');
         await expect(
-            getPanel(page).getByRole('button', { name: 'Close', exact: true }),
+            getPanel(page).locator('button', { hasText: 'Close' }),
         ).toBeVisible();
 
         // one trip only: stays unchecked for the next one
         const checkbox = getPanel(page).getByRole('checkbox');
         await checkbox.click();
         await getInput(page, 'name').fill('Borrowed Cap');
-        await clickButton(page, 'Save & Add Next');
+        await saveNew(page, 'Save & Add Next');
         await expect(getPanel(page)).toContainText('2 saved: Borrowed Cap');
         await expect(checkbox).not.toBeChecked();
 
         // the prompt shows above the full screen page
         await getInput(page, 'name').fill('Not saved');
-        await clickButton(page, 'Close');
+        await clickClose(page);
         await getConfirm(page)
             .getByRole('button', { name: 'Keep Editing' })
             .click();
         await expect(getInput(page, 'name')).toHaveValue('Not saved');
-        await clickButton(page, 'Close');
+        await clickClose(page);
         await getConfirm(page).getByRole('button', { name: 'Discard' }).click();
         await expect(getPanel(page)).toHaveCount(0);
         expect(page.url()).toBe(tripUrl);
@@ -766,9 +775,15 @@ test.describe('Gear panel (Firebase Emulators)', () => {
 
         // nothing typed: a short drag is undone, a long one closes it, also
         // from the fields when they are at the top
-        await getPanel(page)
-            .locator('.form-panel__body')
-            .evaluate((body) => body.scrollTo(0, 0));
+        // the fling of the swipe above may still be going on
+        await expect
+            .poll(async () => {
+                const body = getPanel(page).locator('.form-panel__body');
+                await body.evaluate((element) => element.scrollTo(0, 0));
+                await page.waitForTimeout(300);
+                return body.evaluate((element) => element.scrollTop);
+            })
+            .toBe(0);
         await swipe(page, [width / 2, 30], [width / 2, 60]);
         await expect.poll(getTop).toBe(TOP);
         await swipe(page, [width / 2, 250], [width / 2, 650]);
@@ -1429,6 +1444,8 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await page.keyboard.press('Enter');
         await expect(getInput(page, 'weight')).toBeFocused();
         await waitForOnlyPanel(page);
+        // touches don't reach the panel while it is still sliding in
+        await expect(page.locator('html')).not.toHaveClass(/eg-vt-/);
         await swipeBack();
         await getConfirm(page)
             .getByRole('button', { name: 'Keep Editing' })

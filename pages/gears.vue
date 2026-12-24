@@ -81,20 +81,30 @@
             v-model="filterValue"
             :count="displayGears.length"
             :is-filtered="isFiltered"
+            v-slot="{ isNarrow }"
         >
-            <!-- view archive -->
-            <NuxtLink to="/archived-gears">
-                <UButton
-                    color="neutral"
-                    :variant="isLargeScreen ? 'ghost' : 'outline'"
-                    size="lg"
-                    icon="i-material-symbols-light-inventory-2-outline-rounded"
-                    :square="!isLargeScreen"
-                    :label="
-                        isLargeScreen ? $t('ACTION_VIEW_ARCHIVES') : undefined
-                    "
-                />
-            </NuxtLink>
+            <!-- view archive: only an icon next to an open gear -->
+            <UTooltip
+                :text="$t('ACTION_VIEW_ARCHIVES')"
+                :content="{ side: 'bottom' }"
+                :disabled="!isNarrow"
+            >
+                <NuxtLink to="/archived-gears">
+                    <UButton
+                        color="neutral"
+                        :variant="isLargeScreen ? 'ghost' : 'outline'"
+                        size="lg"
+                        icon="i-material-symbols-light-inventory-2-outline-rounded"
+                        :square="!isLargeScreen || isNarrow"
+                        :label="
+                            isLargeScreen && !isNarrow
+                                ? $t('ACTION_VIEW_ARCHIVES')
+                                : undefined
+                        "
+                        :aria-label="$t('ACTION_VIEW_ARCHIVES')"
+                    />
+                </NuxtLink>
+            </UTooltip>
             <!-- import gears -->
             <ImportGearsButton
                 @import-csv="isImportDialogOpen = true"

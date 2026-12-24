@@ -267,6 +267,7 @@ test.describe('Android back button (Firebase Emulators)', () => {
             .tap();
         await getField(page, 'name').fill('Tarp');
         await panel.getByRole('button', { name: 'Save', exact: true }).tap();
+        await page.getByRole('button', { name: 'Save & Close' }).tap();
         await expect(panel).toHaveCount(0);
 
         await page.locator('.gear-card-horizontal', { hasText: 'Tarp' }).tap();

@@ -71,7 +71,6 @@
                                 <MoreActionsMenuButton
                                     size="small"
                                     text
-                                    button-class="md:bg-surface-card/85 md:hover:bg-surface-card md:text-color md:backdrop-blur-sm"
                                     :items="getTripMenuItems(trip)"
                                 />
                             </div>

@@ -8,8 +8,13 @@
                     v-if="open"
                     role="status"
                     aria-live="polite"
-                    class="status-chip top-3 left-1/2 -translate-x-1/2 z-[1300] max-w-[calc(100%-2rem)] pointer-events-none"
-                    :class="inPanel ? 'absolute' : 'fixed'"
+                    class="status-chip left-1/2 -translate-x-1/2 z-[1300] max-w-[calc(100%-2rem)] pointer-events-none"
+                    :class="
+                        inPanel
+                            ? 'absolute top-3'
+                            : // on desktop below the header of the app
+                              'fixed top-3 lg:top-[calc(var(--app-header-height)+0.75rem)]'
+                    "
                 >
                     <div
                         :class="

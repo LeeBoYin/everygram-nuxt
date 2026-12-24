@@ -84,7 +84,7 @@ const target = inject<Ref<HTMLElement | null>>('fieldSheetTarget', ref(null));
                 --form-panel-gap,
                 0px
             ) - var(--app-header-height) -
-            5.5rem
+            6rem
     );
     animation: field-sheet-up 250ms cubic-bezier(0.32, 0.72, 0, 1);
 

@@ -232,3 +232,18 @@ svg.iconify[class*='material-symbols-light'] path {
         animation: none;
     }
 }
+
+/*
+ * A menu button stays marked while its menu is open. A layer over the button's
+ * own background, so it works on every button color.
+ */
+:is([aria-haspopup='true'], [aria-haspopup='menu'])[aria-expanded='true'] {
+    background-image: linear-gradient(rgb(61 53 45 / 0.1), rgb(61 53 45 / 0.1));
+}
+.dark
+    :is([aria-haspopup='true'], [aria-haspopup='menu'])[aria-expanded='true'] {
+    background-image: linear-gradient(
+        rgb(255 255 255 / 0.12),
+        rgb(255 255 255 / 0.12)
+    );
+}
