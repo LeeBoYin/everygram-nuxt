@@ -173,7 +173,7 @@
     "INFO_CREATED_THIS_TRIP": "{name}'s trip gear list",
     "INFO_CSV_EXAMPLE_DESCRIPTION": "Example, replace with your own gear",
     "INFO_CSV_TEMPLATE_TITLE": "Download the template and fill it in",
-    "INFO_CSV_TEMPLATE_DESC": "Download the template first, then enter the name, weight, category and more of your gears in its format.",
+    "INFO_CSV_TEMPLATE_DESC": "Download the template first, then enter the name, weight, category and more of your gears in its format. To update gears in your library, you can also edit an exported file and import it instead of using the template.",
     "INFO_CSV_TAP_TO_UPLOAD": "Tap to upload a .csv or .xlsx file",
     "INFO_CSV_EXAMPLE_NAME": "{category} example",
     "INFO_CSV_CLICK_OR_DROP": "Click to upload, or drop a .csv or .xlsx file here",

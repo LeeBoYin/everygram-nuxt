@@ -173,7 +173,7 @@
     "INFO_CREATED_THIS_TRIP": "{name}님의 일정 장비 목록",
     "INFO_CSV_EXAMPLE_DESCRIPTION": "예시입니다. 내 장비로 바꿔 주세요",
     "INFO_CSV_TEMPLATE_TITLE": "템플릿을 내려받아 작성하기",
-    "INFO_CSV_TEMPLATE_DESC": "먼저 템플릿을 내려받아 형식에 맞춰 장비의 이름, 무게, 카테고리 등을 입력하세요.",
+    "INFO_CSV_TEMPLATE_DESC": "먼저 템플릿을 다운로드한 뒤, 파일의 형식에 맞춰 장비 이름, 무게, 카테고리 등을 입력해 주세요. 보관함의 장비를 업데이트하려면 템플릿 대신 내보낸 파일을 수정해 가져와도 됩니다.",
     "INFO_CSV_TAP_TO_UPLOAD": "눌러서 .csv 또는 .xlsx 파일 업로드",
     "INFO_CSV_EXAMPLE_NAME": "{category} 예시",
     "INFO_CSV_CLICK_OR_DROP": "클릭해서 업로드하거나 .csv, .xlsx 파일을 여기에 끌어다 놓으세요",

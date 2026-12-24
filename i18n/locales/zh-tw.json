@@ -173,7 +173,7 @@
     "INFO_CREATED_THIS_TRIP": "{name}的行程裝備清單",
     "INFO_CSV_EXAMPLE_DESCRIPTION": "範例，請改成你的裝備",
     "INFO_CSV_TEMPLATE_TITLE": "下載模板並填寫",
-    "INFO_CSV_TEMPLATE_DESC": "請先下載模板，依照檔案提供的格式輸入裝備名稱、重量及分類等等。",
+    "INFO_CSV_TEMPLATE_DESC": "請先下載模板，依照檔案提供的格式輸入裝備名稱、重量及分類等等。如果是要更新裝備庫，也可以直接修改匯出的檔案再匯入，不一定要用模板。",
     "INFO_CSV_TAP_TO_UPLOAD": "點擊上傳 .csv 或 .xlsx 檔案",
     "INFO_CSV_EXAMPLE_NAME": "{category}範例",
     "INFO_CSV_CLICK_OR_DROP": "點擊上傳或拖曳 .csv、.xlsx 檔案到此處",

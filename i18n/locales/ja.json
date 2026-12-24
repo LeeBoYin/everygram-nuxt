@@ -173,7 +173,7 @@
     "INFO_CREATED_THIS_TRIP": "{name}のトリップギアリスト",
     "INFO_CSV_EXAMPLE_DESCRIPTION": "記入例です。ご自身のギアに置き換えてください",
     "INFO_CSV_TEMPLATE_TITLE": "テンプレートをダウンロードして記入",
-    "INFO_CSV_TEMPLATE_DESC": "まずテンプレートをダウンロードし、その形式に沿ってギアの名前・重量・カテゴリなどを入力してください。",
+    "INFO_CSV_TEMPLATE_DESC": "まずテンプレートをダウンロードし、その形式に沿って装備の名前、重量、カテゴリーなどを入力してください。ライブラリの装備を更新する場合は、テンプレートを使わずに、書き出したファイルを編集してインポートすることもできます。",
     "INFO_CSV_TAP_TO_UPLOAD": "タップして.csvまたは.xlsxファイルをアップロード",
     "INFO_CSV_EXAMPLE_NAME": "{category}の例",
     "INFO_CSV_CLICK_OR_DROP": "クリックしてアップロード、または.csv・.xlsxファイルをここにドロップ",
