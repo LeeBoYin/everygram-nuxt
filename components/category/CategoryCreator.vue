@@ -1,5 +1,5 @@
 <!--
-    Creates a gear category from the category field of a form: next to the field
+    Creates a category from the category field of a form: next to the field
     on desktop, a sheet on mobile.
 -->
 <template>
@@ -16,7 +16,8 @@
     >
         <template #content>
             <div class="p-4 pb-3 min-h-0 overflow-y-auto">
-                <GearCategoryForm
+                <CategoryForm
+                    :kind="kind"
                     v-bind="formProps"
                     compact
                     v-on="formListeners"
@@ -69,20 +70,21 @@
                 @click="onSave"
             />
         </template>
-        <GearCategoryForm v-bind="formProps" v-on="formListeners" />
+        <CategoryForm :kind="kind" v-bind="formProps" v-on="formListeners" />
     </FormPanel>
 </template>
 
 <script setup lang="ts">
 const open = defineModel<boolean>('open', { required: true });
-defineProps<{
+const props = defineProps<{
+    kind: CategoryKind;
     /** The field, to show the form next to it */
     reference?: HTMLElement;
     /** Where it opens on desktop */
     side?: 'bottom' | 'left';
 }>();
 const emit = defineEmits<{
-    created: [id: GearCategoryId];
+    created: [id: string];
     /** Return to the list of categories */
     back: [];
     /** Closed without creating one */
@@ -102,7 +104,8 @@ const {
     hasChanges,
     pickColor,
     saveAndClose,
-} = useGearCategoryEditor({
+} = useCategoryEditor({
+    kind: props.kind,
     createdMessage: 'FEEDBACK_CATEGORY_CREATED_AND_SELECTED',
     isInPanel: true,
 });
@@ -112,9 +115,7 @@ watch(isCreating, (isOpen) => {
 });
 
 const focusName = () =>
-    document
-        .getElementById('gear-category-name')
-        ?.focus({ preventScroll: true });
+    document.getElementById('category-name')?.focus({ preventScroll: true });
 
 const { confirmLeave } = useUnsavedGuard({
     isActive: () => isCreating.value,

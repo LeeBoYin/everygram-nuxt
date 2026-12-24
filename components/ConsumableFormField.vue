@@ -53,44 +53,7 @@
             @keypress.enter="$emit('enter')"
         />
 
-        <OptionSheetInput
-            v-else-if="hasSheet"
-            v-model="state.category"
-            :options="categoryOptions"
-            :placeholder="$t('ACTION_SELECT_A_CATEGORY')"
-        >
-            <template #icon="{ value }">
-                <ConsumableCategoryAvatar :category="value" size="small" />
-            </template>
-            <template #option="{ value }">
-                <CategoryLabel :category="value" />
-            </template>
-        </OptionSheetInput>
-        <USelect
-            v-else
-            v-model="state.category"
-            v-model:open="isListOpen"
-            :items="categoryOptions"
-            value-key="value"
-            label-key="label"
-            :placeholder="$t('ACTION_SELECT_A_CATEGORY')"
-            :content="{ onCloseAutoFocus }"
-            class="w-full"
-            @focusin="onFocus"
-        >
-            <template #default="{ modelValue }">
-                <CategoryLabel
-                    v-if="modelValue"
-                    :category="modelValue as ConsumableCategory"
-                />
-                <span v-else class="text-color-lighter">
-                    {{ $t('ACTION_SELECT_A_CATEGORY') }}
-                </span>
-            </template>
-            <template #item-label="{ item }">
-                <CategoryLabel :category="item.value" />
-            </template>
-        </USelect>
+        <CategoryField v-else v-model="state.category" kind="consumable" />
         <FieldStop
             v-if="next && hasStops"
             :index="stopIndex + 1"
@@ -127,7 +90,6 @@ const emit = defineEmits<{
 }>();
 
 const { isLargeScreen } = useDeviceMeta();
-const { consumableCategoryToLabel } = useLangUtils();
 
 const state = props.form.state;
 const errors = computed(() => props.form.getErrors(props.field));
@@ -135,17 +97,6 @@ const hasError = computed(() => errors.value.length > 0);
 const color = computed(() => (hasError.value ? 'error' : 'primary'));
 const hasSheet = computed(() => !isLargeScreen.value);
 
-const categoryOptions = computed(() =>
-    constants.CONSUMABLE_CATEGORY_KEYS.map((category) => ({
-        value: category,
-        label: consumableCategoryToLabel(category),
-    })),
-);
-const isListOpen = ref(false);
-const { onFocus, onCloseAutoFocus } = useOpenOnTab(
-    isListOpen,
-    () => props.field === 'category',
-);
 const { previous, next, hasStops, stopIndex } = useStepsOfField(
     props,
     (field) => emit('step', field),

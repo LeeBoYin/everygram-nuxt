@@ -5,7 +5,7 @@
 <template>
     <div class="w-full">
         <UInput
-            :model-value="category && gearCategoryToLabel(category)"
+            :model-value="category && getCategoryLabel(category)"
             readonly
             inputmode="none"
             role="combobox"
@@ -27,7 +27,7 @@
             @keydown.esc="closeOnEscape"
         >
             <template v-if="category" #leading>
-                <GearCategoryAvatar :category="category" size="small" />
+                <CategoryAvatar v-bind="getAvatar(category)" size="small" />
             </template>
         </UInput>
         <FieldSheet v-if="isOpen" has-buttons>
@@ -51,7 +51,7 @@
                     ]"
                     @click="select(option.value)"
                 >
-                    <CategoryLabel :category="option.value" />
+                    <CategoryLabel :kind="kind" :category="option.value" />
                     <UIcon
                         v-if="option.value === category"
                         name="i-material-symbols-light-check-rounded"
@@ -90,16 +90,19 @@
     </div>
 </template>
 
-<script setup lang="ts">
-const category = defineModel<GearCategory | undefined>({ required: true });
+<script setup lang="ts" generic="T extends GearCategory | ConsumableCategory">
+const category = defineModel<T | undefined>({ required: true });
 const props = defineProps<{
-    options: { value: GearCategory; label: string }[];
+    kind: CategoryKind;
+    options: { value: T; label: string }[];
     /** Ends with "+ New category" */
     canCreate?: boolean;
 }>();
 const emit = defineEmits<{ create: [] }>();
 
-const { gearCategoryToLabel } = useLangUtils();
+const { getAvatar } = useCategoryKind(props.kind);
+const { getCategoryLabel } =
+    props.kind === 'gear' ? useGearCategoryList() : useConsumableCategoryList();
 const steps = useFieldSteps();
 const { isOpen, open, close, closeOnBlur, closeOnEscape } = useFieldList(
     () => true,
@@ -108,7 +111,7 @@ const { isOpen, open, close, closeOnBlur, closeOnEscape } = useFieldList(
 const list = useTemplateRef<HTMLElement>('list');
 const hasMore = useHasMoreBelow(() => list.value);
 
-const select = (value: GearCategory) => {
+const select = (value: T) => {
     category.value = value;
     close();
     steps?.onPicked();

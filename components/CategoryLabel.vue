@@ -19,18 +19,11 @@
 <script lang="ts" setup>
 const props = defineProps<{
     category: GearCategory | ConsumableCategory;
+    /** Gears if left out. The id alone doesn't tell. */
+    kind?: CategoryKind;
 }>();
 
-// an unknown category is a gear one the user created, or deleted
-const isGearCategory = computed(
-    () =>
-        constants.GEAR_CATEGORY_KEYS.includes(
-            props.category as DefaultGearCategory,
-        ) ||
-        !constants.CONSUMABLE_CATEGORY_KEYS.includes(
-            props.category as ConsumableCategory,
-        ),
-);
+const isGearCategory = computed(() => props.kind !== 'consumable');
 const gearCategory = computed(() => props.category as GearCategory);
 const consumableCategory = computed(() => props.category as ConsumableCategory);
 

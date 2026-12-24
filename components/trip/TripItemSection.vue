@@ -31,7 +31,7 @@
             :key="category"
             class="flex flex-col gap-4 last:[&_tr:last-child]:border-b-0"
         >
-            <CategoryHeader :category="category" :weight="weight">
+            <CategoryHeader :kind="kind" :category="category" :weight="weight">
                 <template #actions>
                     <slot name="category-actions" :category="category" />
                 </template>
@@ -56,6 +56,8 @@ import type { TripSection } from '~/composables/use-trip-sections';
 defineProps<{
     title: string;
     summary: TripSection<T>;
+    /** Gears if left out */
+    kind?: CategoryKind;
     compactTitle?: boolean;
 }>();
 

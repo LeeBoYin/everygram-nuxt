@@ -62,6 +62,7 @@ if (!tripShare) {
     throw createError({ statusCode: 404, fatal: true });
 }
 provideGearCategories(tripShare.gearCategories);
+provideConsumableCategories(tripShare.consumableCategories);
 const sections = useTripShareSections(tripShare);
 
 // set locale

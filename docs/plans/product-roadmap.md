@@ -315,7 +315,7 @@ Donate 連結、新功能通知、隱私權政策與說明文件、手機版裝�
 | --- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | 1   | 管理頁與入口 | 「管理分類」是**獨立的內頁**；選分類的選單只負責選擇與新增。<br>**桌機入口**：裝備庫分類側欄下方的外框按鈕，一直顯示；分類太多放不下時，分類清單自己捲動，按鈕固定在下方。<br>**手機入口**：底部 Dock 的「選單」頁，帳號下方第一項 | 分類不常變動，不需要像 Notion 那樣在選單裡直接改；手機也不適合太複雜的操作。入口圖示為資料夾加齒輪，桌機、手機相同 |
 | 2   | 頁首         | 比照行程內頁：桌機頂部列顯示「← 回到裝備庫」；手機只有返回箭頭，回到「選單」                                                                                                                                                       | 這是內頁，返回應放在頁首                                                                                           |
-| 3   | 分類清單     | 每列有拖曳把手、圖示、名稱、件數；拖曳即可排序。不寫操作說明                                                                                                                                                                       | 使用者看得懂把手                                                                                                   |
+| 3   | 分類清單     | 每列有拖曳把手、圖示、名稱、件數；拖曳即可排序（手機長按把手約 0.3 秒、那一列浮起後才能拖，直接滑過把手是捲動頁面；電腦按下就能拖）。不寫操作說明                                                                                  | 使用者看得懂把手                                                                                                   |
 | 4   | 修改分類     | **桌機**：點分類後在旁邊開小面板，**自動儲存**，提示上可「還原」；點其他分類直接切換。<br>**手機**：底部面板，上方為「取消」「儲存」；改過內容沒存時先提醒                                                                         | 桌機與 2a 編輯裝備的做法一致                                                                                       |
 
 **分類規則**
@@ -436,7 +436,7 @@ Donate 連結、新功能通知、隱私權政策與說明文件、手機版裝�
 - **刪除與還原**：消耗品存在每個 `trip` 的 `consumables` 裡，刪除分類要改到所有用過它的行程。比照 2c 放在同一個 transaction，全部成功或全部不變，上限 100 項，因此最多更新 100 個行程；還原也一樣。
 - **切換按鈕**：使用現有的 `SegmentedSelect`；手機放在 `SubPageAppHeader` 的 `navigation`，頁首自動收起沿用現有做法。英文等較長的語言在手機需用較短的文字。
 - **資料與規則**：分類清單比照裝備存在 `userMeta`，`firestore.rules` 需加入驗證；規則與 Cloud Functions 只從 `master` 部署，需比照 2c 先安排後台更新，才能在 `develop` 測試。
-- **公開行程**：`tripShare` 與社群預覽圖需帶入消耗品分類的設定。
+- **公開行程**：`tripShare` 需帶入消耗品分類的設定。社群預覽圖只顯示消耗品的總重量，不分分類，畫面不受影響。
 - **找不到的分類**：與裝備相同，一律當作「未分類」，不能讓頁面出錯。
 - **圖示**（Material Symbols Light，共 31 個，需靜態列入）：食物 `restaurant-outline`、`rice-bowl-outline`、`ramen-dining-outline`、`bakery-dining-outline`、`egg-outline`、`nutrition-outline`、`set-meal-outline`、`kebab-dining-outline`、`soup-kitchen-outline`、`cookie-outline`、`icecream-outline`；飲品 `water-drop-outline`、`local-drink-outline`、`coffee-outline`、`emoji-food-beverage-outline`、`sports-bar-outline`、`wine-bar-outline`；燃料與電力 `local-fire-department-outline`、`propane-tank-outline`、`candle-outline`、`battery-charging-full-outline`；清潔與護理 `health-and-beauty-outline`、`clean-hands-outline`、`dentistry-outline`、`laundry-outline`、`sunny-outline`、`pest-control-outline`；醫療 `medical-services-outline`、`pill-outline`、`healing-outline`、`medical-mask-outline`。
 

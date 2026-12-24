@@ -3,6 +3,8 @@ export default function () {
     const i18n = useI18n();
     const userMetaStore = useUserMetaStore();
     const { getCategoryLabel } = useGearCategoryList();
+    const { getCategoryLabel: getConsumableCategoryLabel } =
+        useConsumableCategoryList();
     const { errorToast } = useErrorToast();
 
     return {
@@ -154,11 +156,7 @@ export default function () {
         },
         gearCategoryToLabel: (category: GearCategory) =>
             getCategoryLabel(category),
-        consumableCategoryToLabel: (category: ConsumableCategory) => {
-            if (!constants.CONSUMABLE_CATEGORY_KEYS.includes(category)) {
-                return i18n.t('CONSUMABLE_CATEGORY_OTHERS');
-            }
-            return i18n.t(`CONSUMABLE_CATEGORY_${category.toUpperCase()}`);
-        },
+        consumableCategoryToLabel: (category: ConsumableCategory) =>
+            getConsumableCategoryLabel(category),
     };
 }

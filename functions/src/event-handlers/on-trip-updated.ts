@@ -2,6 +2,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import _ from 'lodash';
+import { isMovedWithConsumableCategories } from '../utils/category-republish';
 import { publishTrip, unpublishTrip } from '../utils/trip-publish-unpublish';
 import {
     generateThumbnails,
@@ -43,6 +44,11 @@ export const onTripUpdated = onDocumentUpdated(
                     _.omit(newTrip, ['updated', 'packing']),
                 );
                 if (!isTripChanged || hasNewBannerImageFile) {
+                    return;
+                }
+                // left to onUserMetaWritten, which keeps the trip at its place
+                // in the public trips
+                if (isMovedWithConsumableCategories(oldTrip, newTrip)) {
                     return;
                 }
             }

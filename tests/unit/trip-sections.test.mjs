@@ -125,3 +125,32 @@ test('a weight is read only once for both the category subtotal and the section 
     assert.equal(sections.value.packWeight, 300);
     assert.equal(reads, 1);
 });
+
+test('consumables follow the published categories, unknown ones are uncategorized', () => {
+    const consumable = (id, category) => ({
+        id,
+        name: id,
+        weight: 1,
+        category,
+    });
+    const share = {
+        consumables: {
+            a: consumable('a', 'food'),
+            b: consumable('b', 'c_snacks'),
+            c: consumable('c', 'c_deleted'),
+        },
+        consumableCategories: [
+            { id: 'c_snacks', name: 'Snacks', icon: 'cookie' },
+            { id: 'food', icon: 'egg' },
+        ],
+    };
+    const getCategories = (value) =>
+        useTripShareSections(value).value.consumables.categories.map(
+            ({ category }) => category,
+        );
+    assert.deepEqual(getCategories(share), ['c_snacks', 'food', 'others']);
+    assert.deepEqual(
+        getCategories({ ...share, consumableCategories: undefined }),
+        ['food', 'others'],
+    );
+});

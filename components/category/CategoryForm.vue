@@ -1,4 +1,7 @@
-<!-- Name, color and icon of a gear category. The parent saves them. -->
+<!--
+    Name, color and icon of a category. The parent saves them. Categories of
+    consumables have no color to pick.
+-->
 <template>
     <div class="flex flex-col gap-4">
         <div data-field="name">
@@ -7,13 +10,13 @@
             >
                 <CategoryAvatar
                     :icon="draft.icon"
-                    :background-color="draft.color"
+                    :background-color="getColor(draft.color)"
                     size="medium"
                 />
                 <UInput
-                    id="gear-category-name"
+                    id="category-name"
                     v-model="draft.name"
-                    :maxlength="GEAR_CATEGORY_NAME_MAX_LENGTH"
+                    :maxlength="CATEGORY_NAME_MAX_LENGTH"
                     :aria-label="$t('LABEL_CATEGORY_NAME')"
                     :placeholder="$t('LABEL_CATEGORY_NAME')"
                     :color="nameError ? 'error' : undefined"
@@ -36,7 +39,7 @@
             </div>
         </div>
 
-        <div>
+        <div v-if="hasColor">
             <div class="text-sm text-color-light">
                 {{ $t('LABEL_CATEGORY_COLOR') }}
             </div>
@@ -110,7 +113,7 @@
                 ]"
             >
                 <button
-                    v-for="(icon, index) in GEAR_CATEGORY_ICONS"
+                    v-for="(icon, index) in icons"
                     :key="icon"
                     type="button"
                     :class="[
@@ -121,7 +124,7 @@
                     ]"
                     :style="
                         icon === draft.icon
-                            ? { backgroundColor: draft.color }
+                            ? { backgroundColor: getColor(draft.color) }
                             : undefined
                     "
                     :aria-pressed="icon === draft.icon"
@@ -140,11 +143,11 @@
 <script setup lang="ts">
 import {
     GEAR_CATEGORY_COLORS,
-    GEAR_CATEGORY_ICONS,
-    GEAR_CATEGORY_NAME_MAX_LENGTH,
+    CATEGORY_NAME_MAX_LENGTH,
 } from '~/utils/constants/gear-categories';
 
 const props = defineProps<{
+    kind: CategoryKind;
     draft: { name: string; icon: string; color: string };
     /** The edited category, none for a new one */
     categoryId?: string;
@@ -162,8 +165,8 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const store = useUserGearCategoriesStore();
-const { categories } = storeToRefs(store);
+const { store, hasColor, icons, getColor } = useCategoryKind(props.kind);
+const categories = computed<CategoryConfig[]>(() => store.categories);
 const { getLabel } = store;
 
 const isNew = computed(() => !props.categoryId);

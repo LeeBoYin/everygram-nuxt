@@ -491,5 +491,12 @@
     "MESSAGE_CATEGORY_LIMIT": "他の端末でカテゴリが追加されました。追加するには、不要なカテゴリを削除してください。",
     "TITLE_CATEGORY_CANNOT_RESTORE": "「{name}」を元に戻せません",
     "MESSAGE_CATEGORY_RESTORE_LIMIT": "カテゴリが上限の{num}個に達しています。",
-    "MESSAGE_CATEGORY_RESTORE_NAME": "同じ名前のカテゴリがあります。"
+    "MESSAGE_CATEGORY_RESTORE_NAME": "同じ名前のカテゴリがあります。",
+    "LABEL_GEAR_CATEGORIES_SHORT": "ギア",
+    "LABEL_CONSUMABLE_CATEGORIES_SHORT": "消耗品",
+    "INFO_CATEGORY_CONSUMABLE_NUM": "{num}件",
+    "FEEDBACK_CONSUMABLE_CATEGORY_DELETED_MOVED": "「{name}」を削除し、消耗品{num}件を「{target}」に移しました",
+    "MESSAGE_DELETE_CONSUMABLE_CATEGORY_MOVE": "{trips}件のトリップにある{num}件の消耗品を、選んだカテゴリに移します。過去のトリップも更新されます。消耗品は削除されません。",
+    "MESSAGE_DELETE_CONSUMABLE_CATEGORY_EMPTY": "このカテゴリを使っているトリップはありません。",
+    "MESSAGE_CATEGORY_TOO_MANY_CONSUMABLES": "すべてのトリップを合わせて、このカテゴリには{total}件の消耗品があり、一度に移動できる{limit}件を超えています。先に{num}件以上を別のカテゴリに移してください。"
 }

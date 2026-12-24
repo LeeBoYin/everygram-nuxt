@@ -22,6 +22,11 @@ declare global {
             list: GearCategoryConfig[];
             updated: Timestamp;
         };
+        // the same for consumables. Moving them leaves `trip.updated` unchanged.
+        consumableCategories?: {
+            list: ConsumableCategoryConfig[];
+            updated: Timestamp;
+        };
         // counts are written by functions, missing until the first one
         gearCount?: number;
         archivedGearCount?: number;
@@ -323,6 +328,7 @@ declare global {
         // the owner's categories used by this trip, in display order. Missing if
         // the owner never changed them: the default ones apply.
         gearCategories?: GearCategoryConfig[];
+        consumableCategories?: ConsumableCategoryConfig[];
         // in display order, missing without photos
         photos?: TripSharePhoto[];
         tripShareCreated?: Timestamp;
@@ -341,7 +347,7 @@ declare global {
 
     type UserAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
-    type ConsumableCategory =
+    type DefaultConsumableCategory =
         | 'food'
         | 'drinks'
         | 'fuel'
@@ -349,6 +355,19 @@ declare global {
         | 'sanitary'
         | 'medical'
         | 'others';
+    type ConsumableCategory =
+        DefaultConsumableCategory | CustomConsumableCategoryId;
+    // like `GearCategoryConfig`, but always gray. `icon` is a key of
+    // CONSUMABLE_CATEGORY_ICONS.
+    type ConsumableCategoryConfig = {
+        id:
+            | Exclude<DefaultConsumableCategory, 'others'>
+            | CustomConsumableCategoryId;
+        name?: string;
+        icon: string;
+    };
+    // same format as `CustomGearCategoryId`
+    type CustomConsumableCategoryId = `c_${string}`;
     type Consumable = {
         id: string;
         name: string;
