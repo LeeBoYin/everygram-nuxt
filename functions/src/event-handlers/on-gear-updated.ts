@@ -5,6 +5,7 @@ import _ from 'lodash';
 import { isLeftToCategoryRepublish } from '../utils/category-republish';
 import { publishTrip } from '../utils/trip-publish-unpublish';
 import {
+    deleteThumbnails,
     generateThumbnails,
     GEAR_THUMBNAIL_SIZES,
 } from '../utils/generate-thumbnails';
@@ -116,9 +117,10 @@ export const onGearUpdated = onDocumentUpdated(
             // Timing: this run does not publish. Writing the thumbnails back
             // triggers this function again, and that run publishes the new photo
             // together with its thumbnails (step 1). If nothing is written back
-            // (skipped, failed or thrown), publish here instead, so trip shares
-            // don't keep the old data. A timeout or crash of the instance skips
-            // this fallback: they stay stale until the next publish.
+            // (photo changed again, skipped, failed or thrown), publish here
+            // instead, so trip shares don't keep the old data. A timeout or
+            // crash of the instance skips this fallback: they stay stale until
+            // the next publish.
             if (newPhotoFileName) {
                 const saveThumbnails = async (): Promise<boolean> => {
                     if (!isSafeStorageFileName(newPhotoFileName)) {
@@ -137,44 +139,65 @@ export const onGearUpdated = onDocumentUpdated(
                     }
 
                     // 2.2.1. generate thumbnails
+                    const photoPath = `gear/${gearId}/${newPhotoFileName}`;
                     const generatedThumbnails = await generateThumbnails({
-                        imagePath: `gear/${gearId}/${newPhotoFileName}`,
-                        targetPath: `gear/${gearId}/${newPhotoFileName}`,
+                        imagePath: photoPath,
+                        targetPath: photoPath,
                         sizes: GEAR_THUMBNAIL_SIZES,
                     });
                     if (!generatedThumbnails) {
                         return false;
                     }
 
-                    // 2.2.2. use transaction to update gear with thumbnails and userGears with thumbnails
-                    return getFirestore().runTransaction(
-                        async (transaction) => {
-                            // Get references to the documents
-                            const gearDocRef = getFirestore()
-                                .collection('gear')
-                                .doc(gearId);
-                            const userGearsDocRef = getFirestore()
-                                .collection('userGears')
-                                .doc(ownerUid);
-                            // Read the documents
-                            const [gearDoc, userGearsDoc] = await Promise.all([
-                                transaction.get(gearDocRef),
-                                transaction.get(userGearsDocRef),
-                            ]);
-                            if (!gearDoc.exists || !userGearsDoc.exists) {
-                                return false;
-                            }
-                            // Perform the updates
-                            transaction.update(gearDocRef, {
-                                'photo.thumbnails': generatedThumbnails,
-                            });
-                            transaction.update(userGearsDocRef, {
-                                [`gears.${gearId}.photo.thumbnails`]:
-                                    generatedThumbnails,
-                            });
-                            return true;
-                        },
-                    );
+                    // 2.2.2. use transaction to update gear with thumbnails and userGears with thumbnails.
+                    // The photo may have been removed or replaced while they
+                    // were generated: each doc is only written if it still has
+                    // this photo.
+                    const { isGearSaved, isUserGearSaved } =
+                        await getFirestore().runTransaction(
+                            async (transaction) => {
+                                // Get references to the documents
+                                const gearDocRef = getFirestore()
+                                    .collection('gear')
+                                    .doc(gearId);
+                                const userGearsDocRef = getFirestore()
+                                    .collection('userGears')
+                                    .doc(ownerUid);
+                                // Read the documents
+                                const [gearDoc, userGearsDoc] =
+                                    await Promise.all([
+                                        transaction.get(gearDocRef),
+                                        transaction.get(userGearsDocRef),
+                                    ]);
+                                const isGearSaved =
+                                    gearDoc.data()?.photo?.fileName ===
+                                    newPhotoFileName;
+                                const isUserGearSaved =
+                                    userGearsDoc.data()?.gears?.[gearId]?.photo
+                                        ?.fileName === newPhotoFileName;
+                                // Perform the updates
+                                if (isGearSaved) {
+                                    transaction.update(gearDocRef, {
+                                        'photo.thumbnails': generatedThumbnails,
+                                    });
+                                }
+                                if (isUserGearSaved) {
+                                    transaction.update(userGearsDocRef, {
+                                        [`gears.${gearId}.photo.thumbnails`]:
+                                            generatedThumbnails,
+                                    });
+                                }
+                                return { isGearSaved, isUserGearSaved };
+                            },
+                        );
+
+                    // 2.2.3. nothing uses the thumbnails. The run that deletes
+                    // the old photo may have finished before they were saved.
+                    if (!isGearSaved && !isUserGearSaved) {
+                        await deleteThumbnails(photoPath);
+                    }
+                    // only writing the gear triggers this function again
+                    return isGearSaved;
                 };
 
                 subPromises.push(
