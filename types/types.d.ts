@@ -305,7 +305,10 @@ declare global {
     type TripSharePhoto = Pick<
         TripPhoto,
         'id' | 'image' | 'thumbnail' | 'tags'
-    >;
+    > & {
+        // by the id of the tag, only the ones that match it
+        shapes?: Record<string, Omit<TripPhotoShape, 'model'>>;
+    };
 
     type TripShare = Omit<Trip, 'gears' | 'wornGears' | 'packing'> & {
         gears: Record<string, GearWithQuantity>;
