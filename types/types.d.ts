@@ -449,4 +449,69 @@ declare global {
         label: string;
         fraction: 0 | 2;
     };
+
+    // event tracking, see utils/constants/analytics-schema.ts
+    type AnalyticsEnv = 'production' | 'staging';
+    type AnalyticsPlatform = 'desktop' | 'mobile' | 'pwa';
+    type AnalyticsReferrer =
+        'search' | 'social' | 'other' | 'direct' | 'internal';
+    type AnalyticsModule =
+        | 'acquisition' // 獲客與帳號
+        | 'gear' // 裝備
+        | 'import' // 匯入
+        | 'trip' // 行程
+        | 'packing' // 打包
+        | 'sharing' // 分享
+        | 'other'; // 其他
+    type AnalyticsEventDefinition = {
+        module: AnalyticsModule;
+        label: string; // shown in /admin, Traditional Chinese only
+        isOneTime?: true; // no repeat rate
+        isGuestFacing?: true; // no member or repeat rate
+        params?: Record<string, readonly string[]>; // name → allowed values
+    };
+    type AnalyticsFunnelStep = {
+        events: readonly string[]; // any of them
+        params?: Record<string, string>; // all of them have to match
+    };
+    type AnalyticsFunnelDefinition = {
+        label: string;
+        steps: readonly AnalyticsFunnelStep[];
+        // only sessions which never signed in, or signed up
+        isNewVisitorOnly?: true;
+    };
+
+    // body of `recordEvents`, sent as `text/plain`
+    type EventBatchRequest = {
+        batchId: string; // UUID, kept when a batch is sent again
+        sessionId: string; // UUID
+        sessionAgeMs: number;
+        appCheckToken: string;
+        idToken?: string;
+        platform: AnalyticsPlatform;
+        referrer: AnalyticsReferrer;
+        events: {
+            name: string;
+            ageMs: number;
+            params?: Record<string, string>;
+        }[];
+    };
+
+    // `analyticsBatches/{batchId}`, kept for about 90 days
+    type AnalyticsBatch = {
+        env: AnalyticsEnv;
+        sessionId: string;
+        sessionStartedAt: Timestamp;
+        memberKey?: string; // signed in only, a hash of the uid
+        isExcluded?: true; // admins: `events` is empty, the session is ignored
+        platform: AnalyticsPlatform;
+        referrer: AnalyticsReferrer;
+        events: {
+            name: string;
+            at: Timestamp;
+            params?: Record<string, string>;
+        }[];
+        receivedAt: Timestamp;
+        expireAt: Timestamp; // TTL field
+    };
 }
