@@ -33,42 +33,39 @@
     <TripPageLayout v-if="trip">
         <template #header>
             <div ref="tripHeaderWrapRef">
-                <TripHeader :trip="trip">
-                    <template #banner-actions>
-                        <ImageUploadButton
-                            ref="bannerUploadRef"
-                            :path="`${constants.STORAGE_PATH.TRIP}/${trip.id}`"
-                            :label="
-                                trip.bannerImage
-                                    ? $t('ACTION_CHANGE_PHOTO')
-                                    : $t('ACTION_UPLOAD_PHOTO')
-                            "
+                <TripDesktopHeader
+                    v-if="isLargeScreen"
+                    :key="trip.id"
+                    :trip="trip"
+                    class="mb-6"
+                >
+                    <template #actions>
+                        <TripShareButton
+                            :trip="trip"
                             severity="contrast"
                             outlined
-                            button-class="hidden lg:inline-flex"
-                            @upload-complete="onUploadBannerImage"
+                            raised
+                        />
+                        <MoreActionsMenuButton
+                            severity="contrast"
+                            outlined
+                            raised
+                            button-class="px-2!"
+                            :items="moreActionsMenuItems"
                         />
                     </template>
-                    <template #actions>
-                        <div v-if="isLargeScreen" class="flex gap-2">
-                            <TripShareButton
-                                :trip="trip"
-                                severity="contrast"
-                                outlined
-                                raised
-                            />
-                            <MoreActionsMenuButton
-                                severity="contrast"
-                                outlined
-                                raised
-                                size="large"
-                                :items="moreActionsMenuItems"
-                            />
-                        </div>
+                    <template #photos>
+                        <TripPhotoSection :trip="trip" compact />
                     </template>
-                </TripHeader>
+                </TripDesktopHeader>
+                <TripHeader v-else :trip="trip" />
             </div>
-            <TripPhotoSection :key="trip.id" :trip="trip" class="mb-6" />
+            <TripPhotoSection
+                v-if="!isLargeScreen"
+                :key="trip.id"
+                :trip="trip"
+                class="mb-6"
+            />
         </template>
         <template #side>
             <TripWeightInfo
@@ -246,10 +243,9 @@ const hasPackableItems = computed(
         consumablesInTrip.value.length > 0,
 );
 
-const bannerUploadRef = ref<{ openFilePicker: () => void } | null>(null);
-
 const moreActionsMenuItems = computed<AppMenuItem[]>(() => [
-    ...(hasPackableItems.value
+    // on desktop the card next to the list leads there
+    ...(hasPackableItems.value && !isLargeScreen.value
         ? [
               {
                   icon: 'i-material-symbols-light-checklist-rounded',
@@ -263,18 +259,15 @@ const moreActionsMenuItems = computed<AppMenuItem[]>(() => [
     ...(!isLargeScreen.value
         ? [
               {
-                  icon: 'i-material-symbols-light-image-outline-rounded',
-                  label: i18n.t('ACTION_CHANGE_COVER_PHOTO'),
-                  command: () => bannerUploadRef.value?.openFilePicker(),
+                  icon: 'i-material-symbols-light-edit-outline-rounded',
+                  label: i18n.t('ACTION_EDIT_TRIP'),
+                  command: () =>
+                      closeGearPanelThen(
+                          () => trip.value && onEditTrip(trip.value),
+                      ),
               },
           ]
         : []),
-    {
-        icon: 'i-material-symbols-light-edit-outline-rounded',
-        label: i18n.t('ACTION_EDIT_TRIP'),
-        command: () =>
-            closeGearPanelThen(() => trip.value && onEditTrip(trip.value)),
-    },
     {
         icon: 'i-material-symbols-light-content-copy-outline-rounded',
         label: i18n.t('ACTION_CLONE_TRIP'),
@@ -288,32 +281,6 @@ const moreActionsMenuItems = computed<AppMenuItem[]>(() => [
         command: () => trip.value && confirmDeleteTrip(trip.value),
     },
 ]);
-
-const onUploadBannerImage = ({
-    downloadUrl,
-    fileName,
-}: {
-    downloadUrl: string;
-    fileName: string;
-}) => {
-    if (trip.value) {
-        userTripsStore.updateTrip({
-            id: trip.value.id,
-            tripData: {
-                bannerImage: {
-                    url: downloadUrl,
-                    fileName,
-                },
-            },
-        });
-        analyticsUtils.log(
-            constants.ANALYTICS_EVENTS.UPLOAD_TRIP_BANNER_IMAGE,
-            {
-                trip_id: trip.value.id,
-            },
-        );
-    }
-};
 
 useHead({
     title: () => {
