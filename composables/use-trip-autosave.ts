@@ -181,22 +181,6 @@ export default function useTripAutosave(trip: Ref<Trip>) {
             return;
         }
         const hasChanges = isChanged(field);
-        // longer ones were allowed before: they stay until they are edited
-        const max = constants.LIMIT.maxTripDescriptionLength;
-        if (
-            field === 'description' &&
-            hasChanges &&
-            draft.description.length > max
-        ) {
-            setError(
-                field,
-                t('VALIDATION.maxLength', {
-                    label: t('LABEL_DESCRIPTION'),
-                    max,
-                }),
-            );
-            return;
-        }
         closeField(field);
         if (hasChanges) saveField(field);
     };

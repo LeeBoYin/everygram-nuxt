@@ -66,7 +66,6 @@
 
 <script setup lang="ts">
 import useVuelidate from '@vuelidate/core';
-import { helpers } from '@vuelidate/validators';
 import { deleteField } from 'firebase/firestore';
 
 const {
@@ -78,7 +77,6 @@ const {
     editingTrip,
 } = useEditTrip();
 const { errorToast } = useErrorToast();
-const { t } = useI18n();
 const { isLargeScreen } = useDeviceMeta();
 
 const isOpen = computed(() => isAddingTrip.value || isEditingTrip.value);
@@ -115,16 +113,8 @@ const formRules = {
         maxLength: formValidators.maxLength(constants.LIMIT.maxNameLength),
     },
     description: {
-        // longer ones were allowed before: they stay until they are edited
-        maxLength: helpers.withMessage(
-            () =>
-                t('VALIDATION.maxLength', {
-                    label: t('LABEL_DESCRIPTION'),
-                    max: constants.LIMIT.maxTripDescriptionLength,
-                }),
-            (value: string) =>
-                value.length <= constants.LIMIT.maxTripDescriptionLength ||
-                value === editingTrip.value?.description,
+        maxLength: formValidators.maxLength(
+            constants.LIMIT.maxTripDescriptionLength,
         ),
     },
 };

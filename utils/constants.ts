@@ -48,7 +48,7 @@ const LIMIT = {
     maxWeight: 100000,
     minNameLength: 1,
     maxNameLength: 100,
-    maxTripDescriptionLength: 500,
+    maxTripDescriptionLength: 2000,
     importLimit: 200,
     // gear
     maxGearDescriptionLength: 200,
