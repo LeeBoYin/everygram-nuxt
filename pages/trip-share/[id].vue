@@ -163,6 +163,11 @@
             </div>
         </div>
 
+        <TripSharePhotos
+            v-if="tripShare.photos?.length"
+            :trip-share="tripShare"
+        />
+
         <!-- Switchable Weight Distribution Chart (Ranked Bar / Treemap) -->
         <TripShareWeightChart
             v-if="sections.packWeight > 0"
