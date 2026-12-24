@@ -169,6 +169,38 @@ service cloud.firestore {
 			&& isGearCategoryConfigAt(list, 13);
 	}
 
+	// An item of `userMeta.consumableCategories.list`: like the ones above, without
+	// a color. The icons are the ones of utils/constants/consumable-categories.ts.
+	function isConsumableCategoryConfig(value) {
+		return value.keys().hasOnly(['id', 'name', 'icon'])
+			&& value.get('name', '').size() <= 20
+			&& (value.icon + ' ' + value.id + ' ' + value.get('name', ''))
+				.matches('^(restaurant|rice_bowl|ramen_dining|bakery_dining|egg|nutrition|set_meal|kebab_dining|soup_kitchen|cookie|icecream|water_drop|local_drink|coffee|emoji_food_beverage|sports_bar|wine_bar|local_fire_department|propane_tank|candle|battery_charging_full_outline|health_and_beauty|clean_hands|dentistry|laundry|sunny|pest_control|medical_services|pill|healing|medical_mask) ((food|drinks|fuel|cosmetics|sanitary|medical) (.*\\S.*)?|c_[A-Za-z0-9]{20} .*\\S.*)$');
+	}
+
+	function isConsumableCategoryConfigAt(list, index) {
+		return index >= list.size() || isConsumableCategoryConfig(list[index]);
+	}
+
+	function isConsumableCategoryList(list) {
+		return list is list
+			&& list.size() <= 14
+			&& isConsumableCategoryConfigAt(list, 0)
+			&& isConsumableCategoryConfigAt(list, 1)
+			&& isConsumableCategoryConfigAt(list, 2)
+			&& isConsumableCategoryConfigAt(list, 3)
+			&& isConsumableCategoryConfigAt(list, 4)
+			&& isConsumableCategoryConfigAt(list, 5)
+			&& isConsumableCategoryConfigAt(list, 6)
+			&& isConsumableCategoryConfigAt(list, 7)
+			&& isConsumableCategoryConfigAt(list, 8)
+			&& isConsumableCategoryConfigAt(list, 9)
+			&& isConsumableCategoryConfigAt(list, 10)
+			&& isConsumableCategoryConfigAt(list, 11)
+			&& isConsumableCategoryConfigAt(list, 12)
+			&& isConsumableCategoryConfigAt(list, 13);
+	}
+
 	// functions compare `updated` with the one of gears: it has to be the commit
 	// time (`serverTimestamp()`)
 	function hasValidGearCategories() {
@@ -177,6 +209,15 @@ service cloud.firestore {
 			hasOnlyKeys(data.gearCategories, ['list', 'updated'])
 			&& data.gearCategories.updated == request.time
 			&& isGearCategoryList(data.gearCategories.list)
+		);
+	}
+
+	function hasValidConsumableCategories() {
+		let data = request.resource.data;
+		return !('consumableCategories' in writtenKeys()) || (
+			hasOnlyKeys(data.consumableCategories, ['list', 'updated'])
+			&& data.consumableCategories.updated == request.time
+			&& isConsumableCategoryList(data.consumableCategories.list)
 		);
 	}
 
@@ -345,10 +386,12 @@ service cloud.firestore {
 			allow read: if isAuthenticated() && userID == request.auth.uid;
 			allow create: if isAuthenticated() && userID == request.auth.uid
 				&& !request.resource.data.keys().hasAny(userMetaCountFields())
-				&& hasValidGearCategories();
+				&& hasValidGearCategories()
+				&& hasValidConsumableCategories();
 			allow update: if isAuthenticated() && userID == request.auth.uid
 				&& !request.resource.data.diff(resource.data).affectedKeys().hasAny(userMetaCountFields())
-				&& hasValidGearCategories();
+				&& hasValidGearCategories()
+				&& hasValidConsumableCategories();
 			// no delete: deleting and creating again would reset the counts
 		}
 

@@ -2,14 +2,15 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { getFirestore } from 'firebase-admin/firestore';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import _ from 'lodash';
-import { isGearCategoriesChanged } from '../utils/category-republish';
+import { isCategoriesChanged } from '../utils/category-republish';
 import { republishTripShareCategories } from '../utils/trip-publish-unpublish';
 import { waitAll } from '../utils/wait-all';
 
 const DEBOUNCE_MS = 10_000;
 const PUBLISH_CHUNK_SIZE = 10;
 
-// Publishes the user's trip shares again after the gear categories changed.
+// Publishes the user's trip shares again after the gear or consumable
+// categories changed.
 // Every change waits first, then only the run of the last one publishes.
 export const onUserMetaWritten = onDocumentWritten(
     { document: 'userMeta/{userId}', timeoutSeconds: 180 },
@@ -19,7 +20,7 @@ export const onUserMetaWritten = onDocumentWritten(
         // most writes are the counts, locale or currency
         if (
             !newUserMeta ||
-            !isGearCategoriesChanged(event.data?.before.data(), newUserMeta)
+            !isCategoriesChanged(event.data?.before.data(), newUserMeta)
         ) {
             return;
         }
@@ -29,7 +30,7 @@ export const onUserMetaWritten = onDocumentWritten(
         const latestUserMeta = (
             await db.collection('userMeta').doc(userId).get()
         ).data();
-        if (isGearCategoriesChanged(newUserMeta, latestUserMeta)) {
+        if (isCategoriesChanged(newUserMeta, latestUserMeta)) {
             return;
         }
 
