@@ -70,6 +70,19 @@
             <span>{{ $t('PAGE_GEAR_CATEGORIES') }}</span>
         </NuxtLink>
 
+        <button
+            v-if="user"
+            type="button"
+            class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors cursor-pointer"
+            @click="onOpenExport"
+        >
+            <UIcon
+                name="i-material-symbols-light-file-export-outline-rounded"
+                class="size-6 text-color-lighter shrink-0"
+            />
+            <span>{{ $t('ACTION_EXPORT_GEARS') }}</span>
+        </button>
+
         <!-- Language switcher -->
         <button
             type="button"
@@ -234,6 +247,7 @@ const userInfo = computed<UserInfo | null>(() =>
 const { currentThemeLabel, currentThemeIcon } = useThemeMenuItems();
 const { openUserSettingsDialog } = useUserSettingsDialog();
 const { isAdmin } = useAdminRole();
+const { openExportGearsDialog } = useExportGearsDialog();
 const { onSignInWithGoogle, isSigningIn } = useSignIn();
 const { canInstall, hasNativePrompt, triggerNativeInstall } = usePwaInstall();
 
@@ -254,6 +268,11 @@ const onSignIn = async () => {
 const onOpenSettings = () => {
     emit('close');
     openUserSettingsDialog();
+};
+
+const onOpenExport = () => {
+    emit('close');
+    openExportGearsDialog();
 };
 
 const onOpenAdmin = () => {
