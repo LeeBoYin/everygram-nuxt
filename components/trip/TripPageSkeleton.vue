@@ -1,42 +1,65 @@
 <template>
     <TripPageLayout class="trip-page-skeleton animate-eg-skeleton">
         <template #header>
-            <div class="trip-header">
+            <!-- phones -->
+            <div class="trip-header lg:hidden">
                 <div class="trip-header__banner">
                     <USkeleton
-                        class="trip-page-skeleton__banner w-full rounded-xl animate-none bg-surface-subtle"
+                        class="aspect-2/1 w-full rounded-xl animate-none bg-surface-subtle"
                     />
                 </div>
-                <div class="grid grid-cols-12 gap-4 py-6">
-                    <div class="col-span-12 lg:col-span-8 flex flex-col gap-2.5">
-                        <USkeleton
-                            class="h-8 w-56 rounded-md animate-none bg-surface-subtle"
-                        />
-                        <div class="flex items-center gap-2">
+                <div class="py-6 flex flex-col gap-2.5">
+                    <USkeleton
+                        class="h-8 w-56 rounded-md animate-none bg-surface-subtle"
+                    />
+                    <USkeleton
+                        class="h-6 w-44 rounded-md animate-none bg-surface-subtle"
+                    />
+                    <USkeleton
+                        class="h-4 w-72 rounded-md mt-1 animate-none bg-surface-subtle"
+                    />
+                </div>
+            </div>
+            <!-- desktop -->
+            <div
+                class="hidden lg:grid grid-cols-12 gap-4 mb-6 bg-surface-card rounded-xl"
+            >
+                <div class="col-span-8 flex flex-col justify-between gap-5 p-5">
+                    <div class="flex flex-col gap-3">
+                        <div class="flex items-center gap-2 h-10">
                             <USkeleton
-                                class="h-6 w-44 rounded-md animate-none bg-surface-subtle"
+                                class="h-8 w-56 mr-auto rounded-md animate-none bg-surface-subtle"
+                            />
+                            <USkeleton
+                                class="h-10 w-24 rounded-lg animate-none bg-surface-subtle"
+                            />
+                            <USkeleton
+                                class="size-10 rounded-lg animate-none bg-surface-subtle"
                             />
                         </div>
                         <USkeleton
-                            class="h-4 w-72 rounded-md animate-none bg-surface-subtle mt-1"
-                        />
-                    </div>
-                    <div
-                        class="hidden lg:flex col-span-4 items-start justify-end gap-2"
-                    >
-                        <USkeleton
-                            class="h-10 w-24 rounded-lg animate-none bg-surface-subtle"
+                            class="h-6 w-44 rounded-md animate-none bg-surface-subtle"
                         />
                         <USkeleton
-                            class="size-10 rounded-lg animate-none bg-surface-subtle"
+                            class="h-4 w-72 rounded-md animate-none bg-surface-subtle"
                         />
                     </div>
+                    <USkeleton
+                        class="size-18 rounded-xl animate-none bg-surface-subtle"
+                    />
+                </div>
+                <div class="col-span-4 py-3 pr-3">
+                    <USkeleton
+                        class="aspect-video max-h-60 w-full rounded-lg animate-none bg-surface-subtle"
+                    />
                 </div>
             </div>
         </template>
 
         <template #side>
-            <div class="bg-surface-card rounded-xl p-4 lg:p-5 flex flex-col gap-4">
+            <div
+                class="bg-surface-card rounded-xl p-4 lg:p-5 flex flex-col gap-4"
+            >
                 <div class="flex items-center justify-between">
                     <USkeleton
                         class="h-6 w-24 rounded-md animate-none bg-surface-subtle"
@@ -72,7 +95,9 @@
         </template>
 
         <template #main>
-            <div class="bg-surface-card rounded-xl p-4 lg:p-5 flex flex-col gap-5">
+            <div
+                class="bg-surface-card rounded-xl p-4 lg:p-5 flex flex-col gap-5"
+            >
                 <div class="flex items-center justify-between">
                     <USkeleton
                         class="h-6 w-20 rounded-md animate-none bg-surface-subtle"
@@ -81,7 +106,11 @@
                         class="h-6 w-16 rounded-md animate-none bg-surface-subtle"
                     />
                 </div>
-                <div v-for="group in 2" :key="group" class="flex flex-col gap-3">
+                <div
+                    v-for="group in 2"
+                    :key="group"
+                    class="flex flex-col gap-3"
+                >
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
                             <USkeleton
@@ -95,7 +124,9 @@
                             class="h-4 w-14 rounded-md animate-none bg-surface-subtle"
                         />
                     </div>
-                    <div class="lg:pl-12 flex flex-col divide-y divide-surface-border">
+                    <div
+                        class="lg:pl-12 flex flex-col divide-y divide-surface-border"
+                    >
                         <div
                             v-for="row in 3"
                             :key="row"
@@ -124,16 +155,3 @@
         </template>
     </TripPageLayout>
 </template>
-
-<style lang="scss">
-@import '~/assets/theme/_breakpoints.scss';
-
-.trip-page-skeleton {
-    &__banner {
-        aspect-ratio: 2 / 1;
-        @media (min-width: $lg) {
-            aspect-ratio: 3 / 1;
-        }
-    }
-}
-</style>

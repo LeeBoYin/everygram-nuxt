@@ -82,6 +82,11 @@ const getWornGearsInTrip = (
     );
 };
 
+const getTripShareIcon = ({ isPublished }: Trip) =>
+    isPublished
+        ? 'i-material-symbols-light-link-2-rounded'
+        : 'i-material-symbols-light-ios-share-rounded';
+
 const formatDateToString = (date: Date): string => {
     const d = new Date(date);
     const year = d.getFullYear();
@@ -347,6 +352,7 @@ export default {
     getTripWeightTotal,
     getGearsInTrip,
     getWornGearsInTrip,
+    getTripShareIcon,
     formatDateToString,
     formatDateString,
     validateDateString,

@@ -18,7 +18,7 @@
                         size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'lg'
                     "
                     :icon="shareIcon"
-                    :label="$t('ACTION_SHARE')"
+                    :label="shareLabel"
                 />
                 <template #content>
                     <TripShareContent :trip="trip" />
@@ -41,7 +41,7 @@
                 :size="size === 'large' ? 'lg' : size === 'small' ? 'sm' : 'lg'"
                 :icon="shareIcon"
                 square
-                :aria-label="$t('ACTION_SHARE')"
+                :aria-label="shareLabel"
                 aria-haspopup="true"
                 @click="isOpenBottomMenu = true"
             />
@@ -65,10 +65,10 @@ const props = defineProps<{
     size?: 'small' | 'large';
 }>();
 
-const shareIcon = computed(() =>
-    props.trip.isPublished
-        ? 'i-material-symbols-light-link-2-rounded'
-        : 'i-material-symbols-light-ios-share-rounded',
+const { t } = useI18n();
+const shareIcon = computed(() => dataUtils.getTripShareIcon(props.trip));
+const shareLabel = computed(() =>
+    t(props.trip.isPublished ? 'LABEL_PUBLISHED' : 'ACTION_SHARE'),
 );
 
 const { isLargeScreen } = useDeviceMeta();

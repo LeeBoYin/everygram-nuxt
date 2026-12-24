@@ -68,10 +68,7 @@
             <!-- Author, Weight Summary Strip & Description -->
             <div class="p-3 lg:p-5 flex flex-col gap-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <TripShareOwnerLabel
-                        :tripShare="tripShare"
-                        :is-self="isOwnerViewing"
-                    />
+                    <TripShareOwnerLabel :tripShare="tripShare" />
                     <div
                         class="grid w-full gap-y-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4 text-xs bg-surface-subtle/80 rounded-xl px-3.5 py-2"
                         :class="
@@ -160,13 +157,12 @@
                     :trip="tripShare"
                     class="[--trip-description-fade:var(--surface-card)]"
                 />
+                <TripSharePhotos
+                    v-if="tripShare.photos?.length"
+                    :trip-share="tripShare"
+                />
             </div>
         </div>
-
-        <TripSharePhotos
-            v-if="tripShare.photos?.length"
-            :trip-share="tripShare"
-        />
 
         <!-- Switchable Weight Distribution Chart (Ranked Bar / Treemap) -->
         <TripShareWeightChart

@@ -4,6 +4,7 @@
         <PhotoGrid
             v-if="photos.length || uploadingIds.length"
             :photos="photos"
+            :size="compact ? 'sm' : 'lg'"
             @open="openPhoto"
         >
             <div
@@ -22,19 +23,23 @@
                 v-if="freeCount"
                 type="button"
                 class="flex flex-col items-center justify-center gap-1 aspect-square rounded-lg lg:rounded-xl border border-dashed border-surface-border text-sm text-color-light cursor-pointer outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-primary transition-colors"
+                :aria-label="$t('ACTION_ADD_PHOTO')"
                 @click="openFilePicker"
             >
                 <UIcon
                     name="i-material-symbols-light-add-photo-alternate-outline-rounded"
                     class="size-8 text-color-lighter"
                 />
-                {{ $t('ACTION_ADD_PHOTO') }}
+                <template v-if="!compact">{{
+                    $t('ACTION_ADD_PHOTO')
+                }}</template>
             </button>
         </PhotoGrid>
         <button
             v-else
             type="button"
-            class="flex items-center gap-3 w-full px-4 py-3 rounded-xl border border-dashed border-surface-border text-left cursor-pointer outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-primary transition-colors"
+            :class="compact ? 'w-fit' : 'w-full'"
+            class="flex items-center gap-3 px-4 py-3 rounded-xl border border-dashed border-surface-border text-left cursor-pointer outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-primary transition-colors"
             @click="openFilePicker"
         >
             <UIcon
@@ -126,7 +131,11 @@ import type { ViewerTag } from '~/composables/use-photo-tag-labels';
 
 type Position = { x: number; y: number };
 
-const props = defineProps<{ trip: Trip }>();
+const props = defineProps<{
+    trip: Trip;
+    /** Small thumbnails, inside of the header */
+    compact?: boolean;
+}>();
 
 const { t } = useI18n();
 const { gearMap } = storeToRefs(useUserGearsStore());

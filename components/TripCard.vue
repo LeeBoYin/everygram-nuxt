@@ -45,10 +45,10 @@
                     ]"
                 >
                     <UIcon
-                        name="i-material-symbols-light-language"
+                        name="i-material-symbols-light-link-2-rounded"
                         class="size-4 shrink-0"
                     />
-                    <span>{{ $t('LABEL_PUBLIC') }}</span>
+                    <span>{{ $t('LABEL_PUBLISHED') }}</span>
                 </span>
             </picture>
             <div
@@ -122,10 +122,10 @@
                     class="md:hidden inline-flex items-center gap-1 text-sm text-color-light"
                 >
                     <UIcon
-                        name="i-material-symbols-light-language"
+                        name="i-material-symbols-light-link-2-rounded"
                         class="size-4 shrink-0"
                     />
-                    <span>{{ $t('LABEL_PUBLIC') }}</span>
+                    <span>{{ $t('LABEL_PUBLISHED') }}</span>
                 </span>
                 <!-- as tall as the text, so the row does not grow -->
                 <div v-if="$slots.actions" class="-my-1.5 -mr-1.5">
