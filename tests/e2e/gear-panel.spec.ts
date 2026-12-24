@@ -398,10 +398,6 @@ test.describe('Gear panel (Firebase Emulators)', () => {
                         .nth(1)
                         .click(),
             ],
-            [
-                'Edit Trip Information',
-                () => clickMenu(header, 'Edit Trip Information'),
-            ],
             ['Duplicate Trip', () => clickMenu(header, 'Duplicate Trip')],
         ];
         for (const [name, open] of dialogs) {

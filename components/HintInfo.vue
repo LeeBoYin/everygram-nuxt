@@ -1,7 +1,8 @@
 <template>
     <div
         :class="[
-            'flex gap-2 items-start text-color-light',
+            'flex items-start text-color-light',
+            props.size === 'xs' ? 'gap-1' : 'gap-2',
             {
                 'text-xs': props.size === 'xs',
                 'text-sm': props.size === 'sm',
@@ -11,7 +12,10 @@
     >
         <UIcon
             name="i-material-symbols-light-info-outline-rounded"
-            class="size-6 shrink-0 mt-0.5 text-color-lighter"
+            :class="[
+                'shrink-0 mt-0.5 text-color-lighter',
+                props.size === 'xs' ? 'size-4' : 'size-6',
+            ]"
         />
         <p class="leading-relaxed">
             {{ props.description }}

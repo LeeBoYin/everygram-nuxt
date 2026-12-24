@@ -4,6 +4,7 @@
         <PhotoGrid
             v-if="photos.length || uploadingIds.length"
             :photos="photos"
+            :size="compact ? 'sm' : 'lg'"
             @open="openPhoto"
         >
             <div
@@ -22,19 +23,23 @@
                 v-if="freeCount"
                 type="button"
                 class="flex flex-col items-center justify-center gap-1 aspect-square rounded-lg lg:rounded-xl border border-dashed border-surface-border text-sm text-color-light cursor-pointer outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-primary transition-colors"
+                :aria-label="$t('ACTION_ADD_PHOTO')"
                 @click="openFilePicker"
             >
                 <UIcon
                     name="i-material-symbols-light-add-photo-alternate-outline-rounded"
                     class="size-8 text-color-lighter"
                 />
-                {{ $t('ACTION_ADD_PHOTO') }}
+                <template v-if="!compact">{{
+                    $t('ACTION_ADD_PHOTO')
+                }}</template>
             </button>
         </PhotoGrid>
         <button
             v-else
             type="button"
-            class="flex items-center gap-3 w-full px-4 py-3 rounded-xl border border-dashed border-surface-border text-left cursor-pointer outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-primary transition-colors"
+            :class="compact ? 'w-fit' : 'w-full'"
+            class="flex items-center gap-3 px-4 py-3 rounded-xl border border-dashed border-surface-border text-left cursor-pointer outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-primary transition-colors"
             @click="openFilePicker"
         >
             <UIcon
@@ -85,13 +90,28 @@
                     :label="$t('ACTION_DONE')"
                     @click="isEditing = false"
                 />
-                <MoreActionsMenuButton
-                    v-else
-                    text
-                    size="large"
-                    is-flat
-                    :items="menuItems"
-                />
+                <template v-else>
+                    <UTooltip
+                        v-if="viewerPhoto?.tags.length"
+                        :text="$t('ACTION_SHARE_PHOTO')"
+                    >
+                        <UButton
+                            color="neutral"
+                            variant="ghost"
+                            size="lg"
+                            square
+                            icon="i-material-symbols-light-ios-share-rounded"
+                            :aria-label="$t('ACTION_SHARE_PHOTO')"
+                            @click="isSharing = true"
+                        />
+                    </UTooltip>
+                    <MoreActionsMenuButton
+                        text
+                        size="large"
+                        is-flat
+                        :items="menuItems"
+                    />
+                </template>
             </template>
             <template #footer>
                 <UButton
@@ -112,6 +132,13 @@
                 <template v-else>{{ $t('INFO_TAG_HINT') }}</template>
             </template>
         </PhotoLightbox>
+        <LazyPhotoShareEditor
+            v-if="isSharing && viewerPhoto"
+            :photo="viewerPhoto"
+            :details="shareDetails"
+            :title="trip.title"
+            @close="isSharing = false"
+        />
         <TripPhotoTagPicker
             :open="!!pendingPosition"
             :trip="trip"
@@ -126,7 +153,11 @@ import type { ViewerTag } from '~/composables/use-photo-tag-labels';
 
 type Position = { x: number; y: number };
 
-const props = defineProps<{ trip: Trip }>();
+const props = defineProps<{
+    trip: Trip;
+    /** Small thumbnails, inside of the header */
+    compact?: boolean;
+}>();
 
 const { t } = useI18n();
 const { gearMap } = storeToRefs(useUserGearsStore());
@@ -239,6 +270,33 @@ const menuItems = computed<AppMenuItem[]>(() => [
         command: confirmDelete,
     },
 ]);
+
+const isSharing = ref(false);
+const viewerPhoto = computed(() => photos.value[index.value]);
+/** What the share image shows of each tag */
+const shareDetails = computed(() =>
+    Object.fromEntries(
+        (viewerPhoto.value?.tags ?? []).map(({ id, type, itemId, name }) => {
+            const { gears, wornGears, consumables } = props.trip;
+            const item =
+                type === 'gear' ? gearMap.value[itemId] : consumables[itemId];
+            const quantity =
+                type === 'gear'
+                    ? (gears[itemId]?.quantity ?? 0) +
+                      (wornGears[itemId]?.quantity ?? 0)
+                    : (consumables[itemId]?.quantity ?? 1);
+            return [
+                id,
+                {
+                    name,
+                    weight: Number(item?.weight) || 0,
+                    quantity,
+                    itemKey: `${type}:${itemId}`,
+                },
+            ];
+        }),
+    ),
+);
 
 const pendingPosition = ref<Position>();
 const onPlace = (position: Position) => {

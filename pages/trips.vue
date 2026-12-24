@@ -108,6 +108,7 @@
     </div>
     <TripInfoEditorDialog />
     <TripCloneDialog />
+    <TripShareDialog :trip="sharingTrip" @close="sharingTripId = undefined" />
     <input
         ref="bannerFileInput"
         type="file"
@@ -189,7 +190,18 @@ const onChangeTripCoverPhoto = (trip: Trip) => {
     openBannerFilePicker();
 };
 
+const sharingTripId = ref<string>();
+// from the store: it changes when the trip is published
+const sharingTrip = computed(() =>
+    trips.value.find(({ id }) => id === sharingTripId.value),
+);
+
 const getTripMenuItems = (trip: Trip): AppMenuItem[] => [
+    {
+        icon: dataUtils.getTripShareIcon(trip),
+        label: i18n.t(trip.isPublished ? 'LABEL_PUBLISHED' : 'ACTION_SHARE'),
+        command: () => (sharingTripId.value = trip.id),
+    },
     ...(!tripPacking.getTripPackingSummary(trip, gearMap.value).isEmpty
         ? [
               {
