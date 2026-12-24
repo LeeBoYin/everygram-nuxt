@@ -1,12 +1,14 @@
 <!-- One field of the gear form, so each layout can order the fields freely -->
 <template>
     <FormField
+        ref="formField"
         :label="$t(GEAR_FIELD_LABELS[field])"
         :errors="errors"
         :required="field === 'name'"
         :is-inline="isInline"
         :data-field="field"
         :data-keeps-escape="isAutosaved ? '' : undefined"
+        :data-popup-open="isCreatingCategory ? '' : undefined"
     >
         <FieldStop
             v-if="previous && hasStops"
@@ -44,21 +46,32 @@
             <WeightUnitAddon />
         </UFieldGroup>
 
-        <!-- "+ New category" goes to the bottom of both lists later (2c) -->
         <GearCategoryInput
             v-else-if="field === 'category' && !isLargeScreen"
             v-model="state.category"
             :options="categoryOptions"
+            :can-create="!isFull"
+            @create="openCategoryCreator"
         />
         <USelect
             v-else-if="field === 'category'"
+            ref="categorySelect"
             v-model="state.category"
-            :items="categoryOptions"
+            :items="categoryItems"
             value-key="value"
             label-key="label"
             :placeholder="$t('ACTION_SELECT_A_CATEGORY')"
             v-model:open="isListOpen"
-            :content="{ onCloseAutoFocus }"
+            :content="{ onCloseAutoFocus: onCategoryListClosed }"
+            :ui="{
+                viewport: 'divide-y-0',
+                // the last group, to create a category, stays in view
+                group:
+                    'last:not-first:sticky last:not-first:bottom-0 last:not-first:bg-surface-overlay last:not-first:border-t! ' +
+                    (hasMoreCategories
+                        ? 'last:not-first:border-surface-border!'
+                        : 'last:not-first:border-transparent!'),
+            }"
             class="w-full"
             @focusin="onFocus"
             @update:open="onListToggle"
@@ -73,7 +86,17 @@
                 </span>
             </template>
             <template #item-label="{ item }">
-                <CategoryLabel :category="item.value" />
+                <span
+                    v-if="item.value === NEW_CATEGORY"
+                    class="flex items-center gap-2"
+                >
+                    <UIcon
+                        name="i-material-symbols-light-add-rounded"
+                        class="size-6 shrink-0"
+                    />
+                    {{ item.label }}
+                </span>
+                <CategoryLabel v-else :category="item.value as GearCategory" />
             </template>
         </USelect>
 
@@ -227,12 +250,22 @@
             :index="stopIndex + 1"
             @focus="$emit('step', next)"
         />
+        <GearCategoryCreator
+            v-if="field === 'category'"
+            v-model:open="isCreatingCategory"
+            :reference="categoryInput"
+            :side="isAutosaved ? 'left' : 'bottom'"
+            @created="onCategoryCreated"
+            @back="reopenCategoryList"
+            @cancel="$emit('finish')"
+        />
     </FormField>
 </template>
 
 <script setup lang="ts">
 import type { ErrorObject } from '@vuelidate/core';
 import { countBy as _countBy } from 'lodash-es';
+import type { ComponentPublicInstance } from 'vue';
 import {
     GEAR_FIELD_LABELS,
     type GearForm,
@@ -242,8 +275,6 @@ import {
 const props = defineProps<{
     field: GearFormField;
     form: GearForm;
-    /** Limits the categories to choose from */
-    categories?: GearCategory[];
     /** All fields in the order of the previous / next buttons on a phone */
     order?: GearFormField[];
     /** Reached with these buttons instead of tapping it */
@@ -284,11 +315,78 @@ const { onFocus, onCloseAutoFocus } = useOpenOnTab(
     isListOpen,
     () => props.field === 'category' && !props.isAutosaved,
 );
-const onListToggle = (isOpen: boolean) => !isOpen && emit('finish');
+const onListToggle = (isOpen: boolean) =>
+    !isOpen && !isCreatorNext && emit('finish');
 const hasError = computed(() => errors.value.length > 0);
 const color = computed(() => (hasError.value ? 'error' : 'primary'));
 
-const categoryOptions = computed(() => getCategoryOptions(props.categories));
+const categoryOptions = computed(() => getCategoryOptions());
+
+// creating a category from the list
+const NEW_CATEGORY = 'new';
+const { isFull } = storeToRefs(useUserGearCategoriesStore());
+const isCreatingCategory = ref(false);
+const categorySelect = useTemplateRef<{ viewportRef?: HTMLElement }>(
+    'categorySelect',
+);
+const hasMoreCategories = useHasMoreBelow(
+    () => categorySelect.value?.viewportRef,
+);
+const formField = useTemplateRef<ComponentPublicInstance>('formField');
+const getCategoryInput = () =>
+    (
+        formField.value?.$el as HTMLElement | undefined
+    )?.querySelector<HTMLElement>('[role="combobox"]') ?? undefined;
+const categoryInput = shallowRef<HTMLElement>();
+const openCategoryCreator = () => {
+    categoryInput.value = getCategoryInput();
+    isCreatingCategory.value = true;
+};
+let isCreatorNext = false;
+const categoryItems = computed(() => [
+    [
+        ...categoryOptions.value,
+        {
+            type: 'label' as const,
+            value: undefined,
+            label: t('INFO_MANAGE_CATEGORIES_HINT', { page: t('PAGE_GEARS') }),
+            // wraps instead of making the list wider
+            class: 'w-0 min-w-full px-3 py-2 text-sm font-normal text-color-light',
+        },
+    ],
+    ...(!isFull.value
+        ? [
+              [
+                  {
+                      value: NEW_CATEGORY,
+                      label: t('ACTION_CREATE_CATEGORY'),
+                      onSelect: (event: Event) => {
+                          event.preventDefault(); // it isn't a category
+                          isCreatorNext = true;
+                          isListOpen.value = false;
+                      },
+                  },
+              ],
+          ]
+        : []),
+]);
+const onCategoryListClosed = (event: Event) => {
+    if (!isCreatorNext) return onCloseAutoFocus(event);
+    isCreatorNext = false;
+    event.preventDefault();
+    openCategoryCreator();
+};
+const onCategoryCreated = (id: GearCategoryId) => {
+    state.category = id;
+    // go on from here with the keyboard. On a phone it would open the list.
+    if (isLargeScreen.value) categoryInput.value?.focus();
+    emit('finish');
+};
+const reopenCategoryList = async () => {
+    await nextTick();
+    if (isLargeScreen.value) isListOpen.value = true;
+    else getCategoryInput()?.focus(); // opens it
+};
 const { reasonOptions } = useArchiveReasonOptions();
 const currencyOptions = constants.CURRENCY_CODES.map(
     (code) => constants.CURRENCIES[code],

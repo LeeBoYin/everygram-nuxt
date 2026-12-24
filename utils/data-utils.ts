@@ -7,13 +7,13 @@ import {
     uniqueId as _uniqueId,
     isNaN,
 } from 'lodash-es';
+import { isCustomGearCategoryId } from './constants/gear-categories.ts';
 const groupGearsByCategory = <T extends Gear>(
     gears: T[],
+    categoryKeys: GearCategory[],
 ): Partial<Record<GearCategory, T[]>> =>
     _groupBy(gears, (gear) =>
-        constants.GEAR_CATEGORY_KEYS.includes(gear.category)
-            ? gear.category
-            : 'others',
+        categoryKeys.includes(gear.category) ? gear.category : 'others',
     );
 
 const groupConsumablesByCategory = <T extends Consumable>(
@@ -220,7 +220,10 @@ const formatFormStateToEditingGear = (formState: any): EditingGear => {
     if ('category' in formState) {
         gearData.category =
             typeof formState?.category === 'string' &&
-            constants.GEAR_CATEGORY_KEYS.includes(formState.category)
+            (constants.GEAR_CATEGORY_KEYS.includes(
+                formState.category as DefaultGearCategory,
+            ) ||
+                isCustomGearCategoryId(formState.category))
                 ? formState.category
                 : 'others';
     }

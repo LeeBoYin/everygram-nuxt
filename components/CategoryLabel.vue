@@ -21,10 +21,12 @@ const props = defineProps<{
     category: GearCategory | ConsumableCategory;
 }>();
 
-// an unknown category is a gear one the user created: shown as uncategorized
+// an unknown category is a gear one the user created, or deleted
 const isGearCategory = computed(
     () =>
-        constants.GEAR_CATEGORY_KEYS.includes(props.category as GearCategory) ||
+        constants.GEAR_CATEGORY_KEYS.includes(
+            props.category as DefaultGearCategory,
+        ) ||
         !constants.CONSUMABLE_CATEGORY_KEYS.includes(
             props.category as ConsumableCategory,
         ),

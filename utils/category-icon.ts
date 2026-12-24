@@ -12,7 +12,7 @@ const CATEGORY_ICON_MAP: Record<string, string> = {
     camping: 'i-material-symbols-light-camping-outline',
     airline_seat_flat: 'i-material-symbols-light-airline-seat-flat-outline',
     hardware: 'i-material-symbols-light-hardware-outline',
-    more_horiz: 'i-material-symbols-light-more-horiz',
+    label_off: 'i-material-symbols-light-label-off-outline-rounded',
     // More icons for gear categories (GEAR_CATEGORY_ICONS)
     hiking: 'i-material-symbols-light-hiking',
     landscape: 'i-material-symbols-light-landscape-outline',

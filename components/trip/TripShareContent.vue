@@ -8,18 +8,18 @@
             }}
         </h3>
         <template v-if="trip.isPublished">
-            <UFieldGroup size="lg" class="w-full">
-                <UInput :model-value="tripShareLink" readonly class="w-full" />
-                <UButton
-                    color="neutral"
-                    variant="outline"
-                    :icon="copyIcon"
-                    square
-                    class="shrink-0"
-                    aria-label="Copy share link"
-                    @click="onCopyLink"
-                />
-            </UFieldGroup>
+            <InputWithButton
+                :model-value="tripShareLink"
+                readonly
+                size="lg"
+                class="w-full"
+                show-on-phones
+                :button-icon="copyIcon"
+                :button-label="
+                    copied ? $t('FEEDBACK_LINK_COPIED') : $t('ACTION_COPY_LINK')
+                "
+                @button-click="onCopyLink"
+            />
             <div class="flex flex-col lg:flex-row-reverse gap-2.5">
                 <UButton
                     :to="
@@ -65,7 +65,12 @@ const props = defineProps<{
     trip: Trip;
 }>();
 
-const copyIcon = ref('i-material-symbols-light-content-copy-outline-rounded');
+const copied = ref(false);
+const copyIcon = computed(() =>
+    copied.value
+        ? 'i-material-symbols-light-check-rounded'
+        : 'i-material-symbols-light-content-copy-outline-rounded',
+);
 
 const tripShareLink = computed(() => {
     const origin = import.meta.client ? window.location.origin : '';
@@ -80,10 +85,9 @@ const isUnpublishing = computed(() => isUnpublishingTrip(props.trip.id));
 
 const onCopyLink = () => {
     utils.copyToClipboard(tripShareLink.value);
-    copyIcon.value = 'i-material-symbols-light-check-rounded';
+    copied.value = true;
     setTimeout(() => {
-        copyIcon.value =
-            'i-material-symbols-light-content-copy-outline-rounded';
+        copied.value = false;
     }, 1000);
     analyticsUtils.log(constants.ANALYTICS_EVENTS.COPY_SHARE_TRIP_LINK, {
         trip_id: props.trip.id,

@@ -352,6 +352,7 @@ const { data: shareData } = await useAsyncData(
 );
 const tripShare: TripShare | null = shareData.value?.tripShare ?? null;
 const tripMeta: TripMeta | null = shareData.value?.tripMeta ?? null;
+provideGearCategories(tripShare?.gearCategories);
 const sections = useTripShareSections(tripShare);
 
 const mobileBannerImage = computed(() =>

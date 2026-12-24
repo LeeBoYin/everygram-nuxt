@@ -16,7 +16,6 @@
                 <GearFormField
                     :field="field"
                     :form="form"
-                    :categories="categories"
                     :order="stepOrder"
                     :is-stepped="steppedField === field"
                     @step="stepTo"
@@ -131,10 +130,6 @@ const section = ref<TripGearType>('gears');
 const isWorn = computed(() => !!props.tripId && section.value === 'wornGears');
 const isMoreOpen = ref(false);
 
-const categories = computed(() =>
-    isWorn.value ? constants.WEARABLE_GEAR_CATEGORY_KEYS : undefined,
-);
-
 const { stepOrder, steppedField, focusField, stepTo } =
     useFormSteps<GearFormField>(formRef, () => [
         ...MAIN_FIELDS,
@@ -156,11 +151,7 @@ watch(
         if (!options) return;
         const { category } = options;
         section.value = options.section ?? 'gears';
-        const isAllowed =
-            !category ||
-            !categories.value ||
-            categories.value.includes(category);
-        form.reset({ category: isAllowed ? category : undefined });
+        form.reset({ category });
         isMoreOpen.value = false;
         focusName();
     },

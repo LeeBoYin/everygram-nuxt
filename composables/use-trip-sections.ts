@@ -1,5 +1,8 @@
 import { computed, unref, type MaybeRef } from 'vue';
-import { GEAR_CATEGORY_KEYS } from '../utils/constants/gear-categories.ts';
+import {
+    GEAR_CATEGORY_KEYS,
+    resolveGearCategories,
+} from '../utils/constants/gear-categories.ts';
 import { CONSUMABLE_CATEGORY_KEYS } from '../utils/constants/consumable-categories.ts';
 import dataUtils from '../utils/data-utils.ts';
 
@@ -51,12 +54,13 @@ export default function useTripSections(
     gears: MaybeRef<GearWithQuantity[]>,
     wornGears: MaybeRef<GearWithQuantity[]>,
     consumables: MaybeRef<Consumable[]>,
+    categoryKeys: MaybeRef<GearCategory[]> = GEAR_CATEGORY_KEYS,
 ) {
     const gearSection = (items: MaybeRef<GearWithQuantity[]>) =>
         computed(() =>
             summarize(
                 unref(items),
-                GEAR_CATEGORY_KEYS,
+                unref(categoryKeys),
                 (gear) => (+gear.weight || 0) * gear.quantity,
             ),
         );
@@ -87,5 +91,9 @@ export function useTripShareSections(share: TripShare | null) {
         Object.values(share?.gears ?? {}),
         Object.values(share?.wornGears ?? {}),
         Object.values(share?.consumables ?? {}),
+        [
+            ...resolveGearCategories(share?.gearCategories).map(({ id }) => id),
+            'others',
+        ],
     );
 }

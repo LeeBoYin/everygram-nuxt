@@ -227,6 +227,7 @@ const props = defineProps<{
 const i18n = useI18n();
 const { formatWeight, gearCategoryToLabel, consumableCategoryToLabel } =
     useLangUtils();
+const { getCategoryStyle } = useGearCategoryList();
 
 const chartMode = ref<'bar' | 'treemap'>('bar');
 const chartOptions = computed(() => [
@@ -260,7 +261,7 @@ const sortedItems = computed<ChartCategoryItem[]>(() => {
             id: `gear-${category}`,
             label: gearCategoryToLabel(category),
             weight,
-            color: constants.GEAR_CATEGORIES[category].color,
+            color: getCategoryStyle(category).color,
         }),
     );
     if (consumables.weight > 0) {

@@ -4,6 +4,8 @@ export interface ConfirmDialogOptions {
     icon?: string;
     acceptLabel?: string;
     rejectLabel?: string;
+    /** Only informs: there is nothing to choose */
+    hideReject?: boolean;
     acceptColor?:
         | 'primary'
         | 'secondary'

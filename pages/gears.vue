@@ -34,12 +34,7 @@
                         :aria-label="$t('ACTION_VIEW_ARCHIVES')"
                     />
                 </NuxtLink>
-                <ImportGearsButton
-                    @import-csv="isImportDialogOpen = true"
-                    type="icon"
-                    variant="ghost"
-                    size="lg"
-                />
+                <ImportGearsButton type="icon" variant="ghost" size="lg" />
                 <UButton
                     color="secondary"
                     size="lg"
@@ -106,10 +101,7 @@
                 </NuxtLink>
             </UTooltip>
             <!-- import gears -->
-            <ImportGearsButton
-                @import-csv="isImportDialogOpen = true"
-                :type="isLargeScreen ? 'text' : 'icon'"
-            />
+            <ImportGearsButton :type="isLargeScreen ? 'text' : 'icon'" />
             <!-- create gear (Primary CTA: Sky Blue) -->
             <UButton
                 color="secondary"
@@ -130,6 +122,7 @@
             :is-mobile-search-active="isMobileSearchActive"
             :usage-counts="usageCounts"
             sticky-toolbar
+            can-manage-categories
             :active-gear-id="gearId"
             @gear-click="toggleGear"
             @gear-edit="openGear($event, { edit: true })"
@@ -168,16 +161,9 @@
                 :label="$t('ACTION_CREATE_GEAR')"
                 @click="onCreateGear()"
             />
-            <ImportGearsButton
-                @import-csv="isImportDialogOpen = true"
-                type="text"
-            />
+            <ImportGearsButton type="text" />
         </template>
     </EmptyState>
-    <ImportGearsDialog
-        :is-open="isImportDialogOpen"
-        @close="isImportDialogOpen = false"
-    />
     <GearPanel ref="gearPanel" docked />
     <GearArchiveDialog />
 </template>
@@ -188,7 +174,6 @@ definePageMeta({
     layout: 'user-page',
 });
 
-const isImportDialogOpen = ref(false);
 const usageCounts = useGearUsageCounts();
 const { isLargeScreen } = useDeviceMeta();
 const i18n = useI18n();

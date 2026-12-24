@@ -21,6 +21,7 @@
         <template #footer>
             <div class="flex justify-end gap-2.5 w-full">
                 <UButton
+                    v-if="!options?.hideReject"
                     color="neutral"
                     variant="ghost"
                     :disabled="isAccepting"

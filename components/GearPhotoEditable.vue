@@ -95,12 +95,9 @@ const {
         }
     },
 });
+const { getCategoryStyle } = useGearCategoryList();
 const gearCategoryIcon = computed(
-    () =>
-        (
-            constants.GEAR_CATEGORIES[props.gear.category] ??
-            constants.GEAR_CATEGORIES.others
-        ).icon,
+    () => getCategoryStyle(props.gear.category).icon,
 );
 const displayImageUrl = computed(() => {
     if (selectedFilePath.value) {

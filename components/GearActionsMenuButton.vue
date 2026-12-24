@@ -21,14 +21,11 @@
                     label: $t('ACTION_MOVE_TO_GEARS'),
                     command: () => emit('gear-move-to-gears', props.gear),
                 },
-                props.actions.includes('move-to-worn') &&
-                    constants.WEARABLE_GEAR_CATEGORY_KEYS.includes(
-                        props.gear.category,
-                    ) && {
-                        icon: 'i-material-symbols-light-arrow-downward-rounded',
-                        label: $t('ACTION_MOVE_TO_WORN'),
-                        command: () => emit('gear-move-to-worn', props.gear),
-                    },
+                props.actions.includes('move-to-worn') && {
+                    icon: 'i-material-symbols-light-arrow-downward-rounded',
+                    label: $t('ACTION_MOVE_TO_WORN'),
+                    command: () => emit('gear-move-to-worn', props.gear),
+                },
                 props.actions.includes('remove') && {
                     // a gear of only this trip is deleted with it
                     ...(props.gear.isForOneTrip

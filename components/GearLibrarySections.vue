@@ -9,40 +9,55 @@
             <!-- left category index sidebar -->
             <aside class="hidden lg:@min-[60rem]:block col-span-2 pr-6">
                 <nav
-                    class="flex flex-col gap-0.5 sticky z-10"
+                    class="library-index flex flex-col sticky z-10"
                     :style="{
-                        top: stickyToolbar
+                        '--index-top': stickyToolbar
                             ? 'calc(var(--app-header-height) + 4.5rem)'
                             : 'calc(var(--app-header-height) + 1rem)',
                     }"
                 >
-                    <button
-                        v-for="{ category, gears } in sections"
-                        :key="category"
-                        type="button"
-                        :class="[
-                            'flex items-center justify-between gap-2 w-full px-2.5 py-2 rounded-lg text-left text-base transition-colors duration-150 cursor-pointer',
-                            'text-color hover:bg-eg-brown-200/60 dark:hover:bg-surface-hover',
-                            { 'opacity-45': !gears.length },
-                        ]"
-                        @click="scrollToCategory(category)"
+                    <!-- scrolls on its own when the screen is too low -->
+                    <div
+                        class="library-index__list min-h-0 flex flex-col gap-0.5 overflow-y-auto overscroll-contain"
                     >
-                        <span class="flex items-center gap-3 min-w-0">
-                            <GearCategoryAvatar
-                                :category="category"
-                                size="medium"
-                                class="shrink-0"
-                            />
-                            <span class="truncate">
-                                {{ gearCategoryToLabel(category) }}
-                            </span>
-                        </span>
-                        <span
-                            class="text-sm text-color-lighter tabular-nums shrink-0"
+                        <button
+                            v-for="{ category, gears } in sections"
+                            :key="category"
+                            type="button"
+                            :class="[
+                                'flex items-center justify-between gap-2 w-full shrink-0 px-2.5 py-2 rounded-lg text-left text-base transition-colors duration-150 cursor-pointer',
+                                'text-color hover:bg-eg-brown-200/60 dark:hover:bg-surface-hover',
+                                { 'opacity-45': !gears.length },
+                            ]"
+                            @click="scrollToCategory(category)"
                         >
-                            {{ gears.length }}
-                        </span>
-                    </button>
+                            <span class="flex items-center gap-3 min-w-0">
+                                <GearCategoryAvatar
+                                    :category="category"
+                                    size="medium"
+                                    class="shrink-0"
+                                />
+                                <span class="truncate">
+                                    {{ gearCategoryToLabel(category) }}
+                                </span>
+                            </span>
+                            <span
+                                class="text-sm text-color-lighter tabular-nums shrink-0"
+                            >
+                                {{ gears.length }}
+                            </span>
+                        </button>
+                    </div>
+                    <UButton
+                        v-if="canManageCategories"
+                        to="/gear-categories"
+                        color="neutral"
+                        variant="outline"
+                        block
+                        class="mt-4 shrink-0"
+                        icon="i-material-symbols-light-folder-managed-outline-rounded"
+                        :label="$t('PAGE_GEAR_CATEGORIES')"
+                    />
                 </nav>
             </aside>
 
@@ -216,6 +231,7 @@ const props = withDefaults(
         idPrefix?: string;
         stickyToolbar?: boolean;
         isMobileSearchActive?: boolean;
+        canManageCategories?: boolean;
         /** The gear that is open in the docked panel */
         activeGearId?: string;
     }>(),
@@ -252,6 +268,16 @@ const scrollToCategory = (category: GearCategory) => {
 </script>
 
 <style scoped>
+.library-index {
+    top: var(--index-top);
+    /* it starts a bit lower before the page is scrolled */
+    max-height: calc(100dvh - var(--index-top) - 2.5rem);
+}
+
+.library-index__list {
+    scrollbar-width: thin;
+}
+
 .gears-category-sticky {
     top: var(--sticky-header-offset, var(--app-header-height));
 }

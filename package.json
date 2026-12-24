@@ -58,6 +58,7 @@
         "marked": "^18.3.0",
         "papaparse": "^5.7.1",
         "pinia": "^4.0.3",
+        "read-excel-file": "^9.3.32",
         "ua-parser-js": "^2.0.10"
     },
     "lint-staged": {

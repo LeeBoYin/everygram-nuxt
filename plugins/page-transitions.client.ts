@@ -12,7 +12,9 @@ const getRouteDepth = (name: string | symbol | null | undefined): number => {
         case 'trip-share-id':
         case 'archived-gears':
         case 'gears-editor':
+        case 'gear-categories':
         case 'import-gears-from-lighterpack':
+        case 'import-gears-from-csv':
         case 'release-notes':
         case 'privacy-locale':
         case 'terms-locale':
