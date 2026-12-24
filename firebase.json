@@ -11,6 +11,21 @@
                 "*.local"
             ],
             "predeploy": ["npm --prefix \"$RESOURCE_DIR\" run build"]
+        },
+        {
+            "source": "functions-vision",
+            "codebase": "vision",
+            "ignore": [
+                "node_modules",
+                ".git",
+                "firebase-debug.log",
+                "firebase-debug.*.log",
+                "*.local"
+            ],
+            "predeploy": [
+                "npm --prefix \"$RESOURCE_DIR\" run models",
+                "npm --prefix \"$RESOURCE_DIR\" run build"
+            ]
         }
     ],
     "emulators": {

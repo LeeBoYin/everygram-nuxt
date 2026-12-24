@@ -78,12 +78,14 @@ try {
     if (isOwnSrcKey) {
         writeFileSync(srcKey, createFakeKey());
     }
-    process.exitCode = await run('npm', [
-        '--prefix',
-        'functions',
-        'run',
-        'build',
-    ]);
+    for (const [dir, script] of [
+        ['functions', 'build'],
+        ['functions-vision', 'models'],
+        ['functions-vision', 'build'],
+    ]) {
+        process.exitCode = await run('npm', ['--prefix', dir, 'run', script]);
+        if (process.exitCode !== 0 || isStopping) break;
+    }
     if (process.exitCode === 0 && !isStopping) {
         writeFileSync(libKey, createFakeKey());
         process.exitCode = await run('firebase', [
