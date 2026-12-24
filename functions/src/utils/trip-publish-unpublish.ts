@@ -6,23 +6,18 @@ import {
     Transaction,
 } from 'firebase-admin/firestore';
 import _ from 'lodash';
-import { findGearCategory } from '../shared/gear-categories';
 import { getOwnerUid } from './get-owner-uid';
 import { toTripShareGear } from './trip-share-gear';
 import { toTripSharePhotos } from './trip-share-photo';
 import { toTripShareTrip } from './trip-share-trip';
 
-// the owner's categories used by the gears, in the owner's order
-const pickUsedCategories = (
-    categories: GearCategoryConfig[],
-    gears: Partial<Gear>[],
-): GearCategoryConfig[] => {
-    const usedIds = new Set(
-        gears.map(
-            (gear) => findGearCategory(categories, gear.category)?.id ?? null,
-        ),
-    );
-    return categories.filter((category) => usedIds.has(category.id));
+// the owner's categories used by the items, in the owner's order
+const pickUsedCategories = <T extends { id: string }>(
+    categories: T[],
+    items: { category?: string }[],
+): T[] => {
+    const usedIds = new Set(items.map(({ category }) => category));
+    return categories.filter(({ id }) => usedIds.has(id));
 };
 
 // builds the tripShare doc, without `photos` and `tripShareCreated`
@@ -128,12 +123,19 @@ const buildTripShare = async (tripId: string): Promise<TripShare | null> => {
     }
 
     // left out if the owner never changed the categories
-    const categoryList = userMetaData?.gearCategories?.list;
-    if (Array.isArray(categoryList)) {
-        tripShare.gearCategories = pickUsedCategories(categoryList, [
-            ..._.values(tripShareGears),
-            ..._.values(tripShareWornGears),
-        ]);
+    const gearCategoryList = userMetaData?.gearCategories?.list;
+    if (Array.isArray(gearCategoryList)) {
+        tripShare.gearCategories = pickUsedCategories(
+            gearCategoryList as GearCategoryConfig[],
+            [..._.values(tripShareGears), ..._.values(tripShareWornGears)],
+        );
+    }
+    const consumableCategoryList = userMetaData?.consumableCategories?.list;
+    if (Array.isArray(consumableCategoryList)) {
+        tripShare.consumableCategories = pickUsedCategories(
+            consumableCategoryList as ConsumableCategoryConfig[],
+            _.values(trip.consumables),
+        );
     }
 
     return tripShare;
