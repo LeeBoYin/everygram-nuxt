@@ -387,6 +387,11 @@ export default function useGearCategoryEditor({
     const moveTo = ref<GearCategoryId | 'others'>();
     const moveToError = ref('');
     const isDeleting = ref(false);
+    // another device may delete it, and the list no longer has its name then
+    let moveToName = '';
+    watch(moveTo, (id) => {
+        if (id) moveToName = getLabel(findCategory(id) ?? { id: 'others' });
+    });
 
     const informTooManyGears = (
         category: GearCategoryConfig,
@@ -427,7 +432,7 @@ export default function useGearCategoryEditor({
         const target = moveTo.value;
         if (!category || !target || isDeleting.value) return;
         const name = getLabel(category);
-        const targetName = getLabel(findCategory(target) ?? { id: 'others' });
+        const targetName = moveToName;
         isDeleting.value = true;
         try {
             const result = await store.deleteCategory(category.id, target);
