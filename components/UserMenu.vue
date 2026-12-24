@@ -88,6 +88,17 @@
                         />
                         <span>{{ $t('ACTION_USER_SETTINGS') }}</span>
                     </button>
+                    <button
+                        type="button"
+                        class="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-md text-left text-color hover:bg-surface-hover transition-colors cursor-pointer"
+                        @click="onOpenExport"
+                    >
+                        <UIcon
+                            name="i-material-symbols-light-file-export-outline-rounded"
+                            class="size-6 text-color-lighter shrink-0"
+                        />
+                        <span>{{ $t('ACTION_EXPORT_GEARS') }}</span>
+                    </button>
                 </template>
                 <!-- Guest sign-in -->
                 <button
@@ -264,6 +275,7 @@ const {
 } = useThemeMenuItems();
 const { openUserSettingsDialog } = useUserSettingsDialog();
 const { isAdmin } = useAdminRole();
+const { openExportGearsDialog } = useExportGearsDialog();
 
 const isOpen = ref(false);
 const expandedSection = ref<'locale' | 'theme' | null>(null);
@@ -306,6 +318,11 @@ const onOpenAdmin = () => {
 const onOpenSettings = () => {
     isOpen.value = false;
     openUserSettingsDialog();
+};
+
+const onOpenExport = () => {
+    isOpen.value = false;
+    openExportGearsDialog();
 };
 
 const onSignIn = async () => {

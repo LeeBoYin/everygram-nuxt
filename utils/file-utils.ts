@@ -11,6 +11,18 @@ const parseXlsxFile = async (file: File): Promise<string[][]> => {
 const parseCsvFile = async (file: File): Promise<string[][]> =>
     Papa.parse<string[]>(decodeCsv(await file.arrayBuffer())).data;
 
+const downloadCsv = (filename: string, csv: string) => {
+    // the mark at the start makes Excel read the file as UTF-8
+    const url = URL.createObjectURL(
+        new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }),
+    );
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+};
+
 const supportsImage = async (imgSrc: string) => {
     return new Promise<boolean>((resolve) => {
         const img = new Image();
@@ -21,6 +33,7 @@ const supportsImage = async (imgSrc: string) => {
 };
 
 export default {
+    downloadCsv,
     parseCsvFile,
     parseXlsxFile,
     supportsImage,
