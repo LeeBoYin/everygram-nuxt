@@ -12,7 +12,8 @@
                 ? 'border-primary ring-3 ring-primary/12 outline-none'
                 : 'border-surface-border hover:border-surface-border-strong',
             'hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors duration-300 ease-out',
-            'p-2 lg:p-4 gap-2.5 lg:gap-3',
+            // as much room under the bottom row as above it
+            'p-2 lg:p-4 lg:pb-2.5 gap-2.5 lg:gap-3',
         ]"
         :role="clickable ? 'button' : undefined"
         :tabindex="clickable ? 0 : undefined"
@@ -27,28 +28,36 @@
                 :size="isLargeScreen ? 'lg' : 'md'"
                 :photoClickable="false"
             />
-            <div @click.stop>
-                <slot name="actions">
-                    <GearActionsMenuButton
-                        v-if="actionItems?.length"
-                        :gear="gear"
-                        :actions="actionItems"
-                        @gear-edit="$emit('gear-edit', $event)"
-                        @gear-add-to-gears="$emit('gear-add-to-gears', $event)"
-                        @gear-archive="$emit('gear-archive', $event)"
-                        @gear-unarchive="$emit('gear-unarchive', $event)"
-                        @gear-delete="$emit('gear-delete', $event)"
-                        @gear-remove="$emit('gear-remove', $event)"
-                        class="gear-card-horizontal__actions shrink-0"
-                    />
-                </slot>
+            <div v-if="$slots.actions" @click.stop>
+                <slot name="actions" />
             </div>
         </div>
+        <!-- the line goes from edge to edge of the card -->
         <div
-            class="flex items-center justify-between gap-2 pt-2.5 border-t border-surface-border/60"
+            class="flex items-center gap-2 pt-2 lg:pt-2.5 border-t border-surface-border/60 -mx-2 px-2 lg:-mx-4 lg:px-4"
         >
             <slot name="info-left"></slot>
-            <slot name="info-right"></slot>
+            <div class="ml-auto min-w-0">
+                <slot name="info-right"></slot>
+            </div>
+            <!-- as tall as the text, so the row does not grow -->
+            <div
+                v-if="!$slots.actions && actionItems?.length"
+                class="shrink-0 -my-1.5 -mr-1.5"
+                @click.stop
+                @keydown.enter.stop
+            >
+                <GearActionsMenuButton
+                    :gear="gear"
+                    :actions="actionItems"
+                    @gear-edit="$emit('gear-edit', $event)"
+                    @gear-add-to-gears="$emit('gear-add-to-gears', $event)"
+                    @gear-archive="$emit('gear-archive', $event)"
+                    @gear-unarchive="$emit('gear-unarchive', $event)"
+                    @gear-delete="$emit('gear-delete', $event)"
+                    @gear-remove="$emit('gear-remove', $event)"
+                />
+            </div>
         </div>
     </div>
 </template>
@@ -75,18 +84,3 @@ defineEmits<{
 
 const { isLargeScreen } = useDeviceMeta();
 </script>
-
-<style lang="scss">
-@import '~/assets/theme/_breakpoints.scss';
-.gear-card-horizontal {
-    &__actions {
-        position: relative;
-        top: -0.25rem;
-        right: -0.25rem;
-        @media (min-width: $lg) {
-            top: -0.35rem;
-            right: -0.35rem;
-        }
-    }
-}
-</style>
