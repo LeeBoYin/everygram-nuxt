@@ -405,18 +405,6 @@ declare global {
         aliases?: string[];
     };
 
-    type EventParamKey =
-        | 'consumable_category'
-        | 'container_name'
-        | 'date_mode'
-        | 'gear_category'
-        | 'import_gear_num'
-        | 'locale'
-        | 'page_name'
-        | 'sign_in_method'
-        | 'trip_id'
-        | 'user_trip_num'
-        | 'user_gear_num';
     // archived: user_num, trip_num
 
     type PhotoCompressorOptions = {

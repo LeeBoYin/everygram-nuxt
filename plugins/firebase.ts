@@ -83,7 +83,6 @@ export default defineNuxtPlugin({
             messagingSenderId: config.public
                 .FIREBASE_MESSAGING_SENDER_ID as string,
             appId: config.public.FIREBASE_APP_ID as string,
-            measurementId: config.public.FIREBASE_MEASUREMENT_ID as string,
         };
 
         const app = initializeApp(
@@ -97,7 +96,7 @@ export default defineNuxtPlugin({
         // run only in client side, not on server side render
         if (process.client) {
             // Initialize App Check
-            initializeAppCheck(app, {
+            const appCheck = initializeAppCheck(app, {
                 provider: useEmulator
                     ? createEmulatorAppCheckProvider()
                     : new ReCaptchaV3Provider(
@@ -105,6 +104,7 @@ export default defineNuxtPlugin({
                       ),
                 isTokenAutoRefreshEnabled: true, // Optional: enables auto-refresh of tokens
             });
+            analyticsUtils.setAppCheck(appCheck);
         }
     },
     hooks: {

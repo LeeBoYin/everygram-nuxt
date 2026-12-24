@@ -32,5 +32,8 @@ const index = ref(0);
 const openPhoto = (photoIndex: number) => {
     index.value = photoIndex;
     isOpen.value = true;
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.OPEN_TRIP_PHOTO, {
+        source: 'trip-share',
+    });
 };
 </script>

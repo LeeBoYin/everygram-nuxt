@@ -282,6 +282,10 @@ const moreActionsMenuItems = computed<AppMenuItem[]>(() => [
     },
 ]);
 
+onMounted(() => {
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_TRIP_PAGE);
+});
+
 useHead({
     title: () => {
         if (isFetchingTrips.value) return null;

@@ -1,5 +1,5 @@
 <template>
-    <p v-if="!months.length" class="m-0 text-muted-color">沒有資料</p>
+    <p v-if="!labels.length" class="m-0 text-muted-color">沒有資料</p>
     <div v-else class="h-60" role="img" :aria-label="description">
         <AdminBaseChart
             type="line"
@@ -39,24 +39,24 @@ const chartOptions = computed(() => ({
     },
 }));
 
-// a `null` value is a month without data, shown as a gap
+// months or days. A `null` value is one without data, shown as a gap
 const props = defineProps<{
     label: string;
-    months: string[];
+    labels: string[];
     values: (number | null)[];
 }>();
 
 const description = computed(
     () =>
-        `${props.label}：${props.months
-            .map((month, index) => {
+        `${props.label}：${props.labels
+            .map((name, index) => {
                 const value = props.values[index];
-                return `${month} ${value == null ? '沒有資料' : formatAdminNumber(value)}`;
+                return `${name} ${value == null ? '沒有資料' : formatAdminNumber(value)}`;
             })
             .join('、')}`,
 );
 const chartData = computed(() => ({
-    labels: props.months,
+    labels: props.labels,
     datasets: [
         {
             label: props.label,
@@ -64,7 +64,8 @@ const chartData = computed(() => ({
             borderColor: lineColor.value,
             backgroundColor: lineColor.value,
             borderWidth: 2,
-            pointRadius: 4,
+            // smaller when there are many, such as 90 days
+            pointRadius: props.labels.length > 31 ? 2 : 4,
             pointHoverRadius: 6,
         },
     ],

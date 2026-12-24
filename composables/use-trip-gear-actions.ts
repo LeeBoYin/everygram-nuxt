@@ -52,13 +52,20 @@ export default function useTripGearActions(
         };
     });
 
-    const onCompleteSelectGears = (selectedGears: TripGear[]) => {
-        userTripsStore.setGearsToTrip(
+    const onCompleteSelectGears = async (selectedGears: TripGear[]) => {
+        const saving = userTripsStore.setGearsToTrip(
             tripId.value,
             selectedGears,
             selectingGearType.value,
         );
+        // closed at once, without waiting for the write
         isSelectingGears.value = false;
+        await saving;
+        if (selectedGears.length) {
+            analyticsUtils.log(constants.ANALYTICS_EVENTS.ADD_GEAR_TO_TRIP, {
+                source: 'library',
+            });
+        }
     };
 
     const onRemoveGear = async (gear: Gear, type: TripGearType) => {

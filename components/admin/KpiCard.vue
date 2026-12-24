@@ -8,16 +8,20 @@
             {{ detail }}
         </div>
         <div v-if="change" class="text-sm text-color-light mt-2 tabular-nums">
-            比上月 {{ change }}
+            {{ changeLabel }} {{ change }}
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-defineProps<{
-    label: string;
-    value: string;
-    detail?: string;
-    change?: string;
-}>();
+withDefaults(
+    defineProps<{
+        label: string;
+        value: string;
+        detail?: string;
+        change?: string;
+        changeLabel?: string;
+    }>(),
+    { detail: undefined, change: undefined, changeLabel: '比上月' },
+);
 </script>

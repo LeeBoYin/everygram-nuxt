@@ -109,7 +109,7 @@ const submit = async () => {
     }
     await addConsumableToTrip({ tripId: props.tripId, consumable });
     analyticsUtils.log(constants.ANALYTICS_EVENTS.CREATE_CONSUMABLE, {
-        consumable_category: consumable.category,
+        consumable_category: toConsumableCategoryParam(consumable.category),
     });
     startOver(form.state.category);
     return consumable.name;

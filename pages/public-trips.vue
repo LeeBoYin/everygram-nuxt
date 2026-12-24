@@ -92,6 +92,7 @@ function onLoadMore() {
 }
 
 onMounted(() => {
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_PUBLIC_TRIPS_PAGE);
     publicTripsStore.setSearchParams({
         sort: sortValue.value,
         order: orderValue.value,

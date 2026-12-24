@@ -223,10 +223,7 @@
                     () =>
                         analyticsUtils.log(
                             constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
-                            {
-                                trip_id: tripShare?.id,
-                                page_name: 'trip-share',
-                            },
+                            { page_name: 'trip-share' },
                         )
                 "
             >
@@ -271,10 +268,7 @@
                     () =>
                         analyticsUtils.log(
                             constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
-                            {
-                                trip_id: tripShare?.id,
-                                page_name: 'trip-share',
-                            },
+                            { page_name: 'trip-share' },
                         )
                 "
             >
@@ -295,10 +289,7 @@
                     () =>
                         analyticsUtils.log(
                             constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
-                            {
-                                trip_id: tripShare?.id,
-                                page_name: 'trip-share',
-                            },
+                            { page_name: 'trip-share' },
                         )
                 "
             >
@@ -462,9 +453,7 @@ useSeoMeta({
 onMounted(() => {
     if (!tripShare) return;
 
-    analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_TRIP_SHARE_PAGE, {
-        trip_id: tripId,
-    });
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_TRIP_SHARE_PAGE);
     incrementTripShareViewIfFirstVisit(tripId);
 });
 

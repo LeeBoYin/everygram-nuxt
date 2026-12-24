@@ -78,6 +78,12 @@ const LABELS = {
 
 export type AdminLabelType = keyof typeof LABELS;
 
+// unknown keys are shown as they are
+export const formatAdminLabel = (type: AdminLabelType, key: string) => {
+    const labels: Record<string, string> = LABELS[type];
+    return labels[key] ?? key;
+};
+
 export const formatAdminLocale = (locale: Locale | null) =>
     locale ? (LABELS.locale[locale] ?? locale) : '未設定';
 

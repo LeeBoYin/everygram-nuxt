@@ -75,9 +75,7 @@ const onUpload = ({
         id: props.trip.id,
         tripData: { bannerImage: { url: downloadUrl, fileName } },
     });
-    analyticsUtils.log(constants.ANALYTICS_EVENTS.UPLOAD_TRIP_BANNER_IMAGE, {
-        trip_id: props.trip.id,
-    });
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.UPLOAD_TRIP_BANNER_IMAGE);
 };
 
 const isRemoving = ref(false);

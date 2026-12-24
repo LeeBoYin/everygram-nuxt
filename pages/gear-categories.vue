@@ -97,6 +97,10 @@ const switchKind = (value: CategoryKind) => {
     window.scrollTo({ top: 0 });
 };
 
+onMounted(() => {
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_GEAR_CATEGORIES_PAGE);
+});
+
 useHead({
     title: () => t('PAGE_GEAR_CATEGORIES'),
 });

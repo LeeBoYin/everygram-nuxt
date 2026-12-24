@@ -28,6 +28,9 @@ export default function () {
             id: gear.id,
             gearData: updateData,
         });
+        analyticsUtils.log(constants.ANALYTICS_EVENTS.ARCHIVE_GEAR, {
+            archive_reason: archiveReason,
+        });
     };
 
     const unarchiveGear = async (gear: Gear) => {

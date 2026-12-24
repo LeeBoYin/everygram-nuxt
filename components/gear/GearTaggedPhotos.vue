@@ -84,6 +84,9 @@ const current = computed(() => items.value[index.value]);
 const openPhoto = (photoIndex: number) => {
     index.value = photoIndex;
     isOpen.value = true;
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.OPEN_TRIP_PHOTO, {
+        source: 'gear',
+    });
 };
 watch(
     () => props.gearId,

@@ -99,8 +99,6 @@ const onCopyLink = () => {
     setTimeout(() => {
         copied.value = false;
     }, 1500);
-    analyticsUtils.log(constants.ANALYTICS_EVENTS.COPY_SHARE_TRIP_LINK, {
-        trip_id: props.tripId,
-    });
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.COPY_SHARE_TRIP_LINK);
 };
 </script>

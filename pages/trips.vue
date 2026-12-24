@@ -173,9 +173,6 @@ const {
                 });
                 analyticsUtils.log(
                     constants.ANALYTICS_EVENTS.UPLOAD_TRIP_BANNER_IMAGE,
-                    {
-                        trip_id: tripId,
-                    },
                 );
             }
         } catch (error) {

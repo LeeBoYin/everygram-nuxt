@@ -63,9 +63,7 @@ export default function useTripPhotoUpload(tripId: Ref<string>) {
             image: uploadedImage,
             thumbnail: uploadedThumbnail,
         });
-        analyticsUtils.log(constants.ANALYTICS_EVENTS.UPLOAD_TRIP_PHOTO, {
-            trip_id: currentTripId,
-        });
+        analyticsUtils.log(constants.ANALYTICS_EVENTS.UPLOAD_TRIP_PHOTO);
     };
 
     const uploadPhotos = async (files: File[]) => {

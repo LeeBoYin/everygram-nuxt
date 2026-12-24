@@ -812,11 +812,13 @@
                                     自家事件追蹤與 Admin 事件分析（Event
                                     Tracking）
                                 </td>
-                                <td>☑️ 設計已定案</td>
+                                <td>🚧 已實作，待上線</td>
                                 <td>
                                     徹底移除 GA4，改由自家收集並於
-                                    <code>/admin</code>
-                                    檢視熱度與漏斗；排在核心新功能之後統一建置
+                                    <code>/admin</code> 檢視熱度與漏斗；見<a
+                                        href="./event-tracking.md"
+                                        >實作規格</a
+                                    >
                                 </td>
                             </tr>
                             <tr>
@@ -7562,7 +7564,9 @@
                 </h3>
                 <blockquote>
                     <p>
-                        設計定案日期：2026-12-18（細部技術規格待開發前另案撰寫；開發順序排在「行程多圖與裝備標註」等優先新功能之後統一建置）
+                        設計定案日期：2026-12-18；實作規格定案日期：2026-12-24，見
+                        <a href="./event-tracking.md">event-tracking.md</a
+                        >。以下決策已依規格修正，細節以規格為準。
                     </p>
                 </blockquote>
                 <h4 id="核心設計決策-6">核心設計決策</h4>
@@ -7608,7 +7612,7 @@
                                 <strong
                                     >功能熱度與趨勢＋精準多步驟轉換漏斗</strong
                                 >：<br />-
-                                熱度與趨勢：各事件「總觸發次數」與「不重複人數」的時間趨勢<br />-
+                                熱度與趨勢：各事件「觸發次數」「不重複會員數」與「訪客工作階段數」的時間趨勢（訪客不跨天識別，所以不計人數）<br />-
                                 轉換漏斗：追蹤同一工作階段（Session）從開始到完成的精準轉換比例（如「開始匯入
                                 → 上傳 → 完成匯入」）
                             </div>
@@ -7623,8 +7627,10 @@
                         <div>
                             <h5>追蹤對象範圍</h5>
                             <div>
-                                同時涵蓋<strong>已登入會員</strong>與<strong>未登入訪客</strong>（配發隨機匿名工作階段
-                                ID，不記錄個人識別資訊）
+                                同時涵蓋<strong>已登入會員</strong>與<strong>未登入訪客</strong>：會員存雜湊後的代號、不存
+                                uid；訪客只配發隨機工作階段
+                                ID，不跨天識別。不計管理者的操作；瀏覽器開啟 GPC
+                                時不收集
                             </div>
                             <p class="reason">
                                 <b>理由／備註</b>完整掌握首頁 CTA →
@@ -7638,11 +7644,11 @@
                         <div>
                             <h5>埋點粒度（精實核心版）</h5>
                             <div>
-                                僅追蹤具產品決策價值的<strong>核心行為、關鍵流程漏斗與主要頁面瀏覽</strong>（排除搜尋、排序切換等高頻雜訊），並補齊既有
-                                26 個事件以外的缺口（如行程內頁
+                                僅追蹤具產品決策價值的<strong>核心行為、關鍵流程漏斗與主要頁面瀏覽</strong>（排除搜尋、排序切換等高頻雜訊），並在既有
+                                28 個事件外補上 17 個（註冊、行程內頁
                                 <code>/trip/[id]</code>、公開行程廣場
                                 <code>/public-trips</code>、LighterPack AI
-                                匯入、裝備編輯／封存等）
+                                匯入、裝備編輯／封存、自訂分類、查看裝備與照片、開始打包等）
                             </div>
                             <p class="reason">
                                 <b>理由／備註</b
@@ -7658,14 +7664,19 @@
                                 於
                                 <code>/admin</code>
                                 新增獨立「<strong>事件分析</strong>」分頁，提供時間區間切換（近
-                                7 / 30 / 90 天）與三個區塊：<br />1.
+                                7 / 30 / 90 天）與五個區塊：<br />1.
+                                <strong>摘要</strong
+                                >：活躍會員、活躍訪客階段、使用平台（桌機／手機／PWA）<br />2.
                                 <strong>功能熱度排行表</strong
-                                >：事件總次數、不重複人數、較前期變化
-                                %，支援依模組篩選<br />2.
+                                >：觸發次數、會員使用率、重複使用率、訪客工作階段數、較前期變化
+                                %，支援依模組篩選，點開可看入口與類別分佈<br />3.
                                 <strong>事件趨勢折線圖</strong
-                                >：可勾選多個事件對比每日／每月趨勢<br />3.
+                                >：可勾選多個事件看每日／每月趨勢，每個事件各一張小圖（量級差很多，不共用
+                                Y 軸）<br />4.
                                 <strong>關鍵漏斗卡片</strong
-                                >：以橫向步驟長條圖呈現各步驟人數與轉換率 %
+                                >：以橫向步驟長條圖呈現各步驟人數與轉換率 %<br />5.
+                                <strong>訪客來源</strong
+                                >：各來源（搜尋、社群、其他、直接）的階段數與註冊率，只存分類不存網址
                             </div>
                             <p class="reason">
                                 <b>理由／備註</b
@@ -7682,7 +7693,10 @@
                                 <strong
                                     >先開發「行程多圖與裝備標註」等優先新功能</strong
                                 >，之後再回來統一建置自家事件追蹤引擎與
-                                <code>/admin</code> 事件分析頁
+                                <code>/admin</code> 事件分析頁；後端先進
+                                <code>master</code>，前端進
+                                <code>develop</code
+                                >，跟「建立裝備體驗」（2a、2c、2d）一起上線
                             </div>
                             <p class="reason">
                                 <b>理由／備註</b
@@ -7691,61 +7705,37 @@
                         </div>
                     </li>
                 </ol>
-                <details>
-                    <summary>
-                        給後續實作規格的技術備忘（實作前需再細化）
-                    </summary>
-                    <ul>
-                        <li>
-                            <strong
-                                >資料保留與成本控管（90
-                                天原始事件＋永久彙總）</strong
-                            >：
-                            <ul>
-                                <li>
-                                    原始細部事件（含匿名
-                                    <code>sessionId</code
-                                    >、事件名稱與精簡參數）保留
-                                    <strong>90 天</strong>（搭配 Firestore TTL
-                                    自動過期），供
-                                    <code>/admin</code>
-                                    精準計算多步驟轉換漏斗；每日／每月彙總統計永久保留，供長期趨勢折線圖使用，避免資料庫隨時間無限膨脹。
-                                </li>
-                            </ul>
-                        </li>
-                        <li>
-                            <strong>既有追蹤入口統一抽換</strong>：
-                            <ul>
-                                <li>
-                                    保留並重構現有
-                                    <code
-                                        >analyticsUtils.log(name, params)</code
-                                    >
-                                    統一入口與
-                                    <code>ANALYTICS_EVENTS</code>
-                                    常數表；實作時移除
-                                    <code>firebase/analytics</code> 初始化與
-                                    <code>FIREBASE_MEASUREMENT_ID</code>
-                                    設定，改為背景批次／非同步寫入自家追蹤端點（可評估搭配
-                                    Cloud Function HTTP endpoint 或受限寫入的
-                                    Firestore
-                                    集合，並加上基本速率限制與參數白名單防呆）。
-                                </li>
-                            </ul>
-                        </li>
-                        <li>
-                            <strong>隱私權政策同步更新</strong>：
-                            <ul>
-                                <li>
-                                    正式移除 GA4
-                                    並啟用自家事件追蹤時，須同步更新四語言隱私權政策（移除
-                                    Google Analytics 第三方服務說明，改為說明
-                                    Everygram 自家匿名使用統計用途）。
-                                </li>
-                            </ul>
-                        </li>
-                    </ul>
-                </details>
+                <h4 id="技術摘要-細節見-event-tracking-md-event-tracking-md">
+                    技術摘要（細節見
+                    <a href="./event-tracking.md">event-tracking.md</a>）
+                </h4>
+                <ul>
+                    <li>
+                        <strong>收集</strong>：保留
+                        <code>analyticsUtils.log(name, params)</code>
+                        入口，事件分批送到 Cloud Function，驗證 App Check
+                        並用白名單過濾後才寫入。參數只收固定選項，不收
+                        <code>trip_id</code>、名稱等內容。
+                    </li>
+                    <li>
+                        <strong>保留</strong>：原始事件與每日會員代號清單約 90
+                        天（Firestore TTL），每日／每月統計永久保留。
+                    </li>
+                    <li>
+                        <strong>彙總</strong>：每天凌晨先算好近 7／30／90
+                        天的人數與漏斗。不重複人數不能用每日數字相加，所以要事先算好，「較前期」也直接拿
+                        N 天前的結果來比。
+                    </li>
+                    <li>
+                        <strong>移除 GA4</strong
+                        >：和前端同一次上線，在那之前照常收集，留作改版前的參考。
+                    </li>
+                    <li>
+                        <strong>隱私權政策</strong>：四語言政策原本就沒有提到
+                        Google
+                        Analytics，所以是新增自家使用統計的說明，和前端同一次上線。
+                    </li>
+                </ul>
                 <hr />
                 <h3 id="穿插-donate-連結-贊助支持">
                     穿插：Donate 連結（贊助支持）
@@ -8451,7 +8441,9 @@
                                 <td>🟡 待進行</td>
                                 <td>
                                     已有四語言版本，但內容尚未補充 UGC
-                                    上傳內容、事件追蹤與退訂說明；事件追蹤與退訂說明隨對應功能上線時補上
+                                    上傳內容、事件追蹤與退訂說明，也沒提到目前使用中的
+                                    Google
+                                    Analytics；事件追蹤與退訂說明隨對應功能上線時補上
                                 </td>
                             </tr>
                             <tr>
