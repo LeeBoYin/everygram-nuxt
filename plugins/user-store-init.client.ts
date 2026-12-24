@@ -4,6 +4,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         const userMetaStore = useUserMetaStore();
         const userGearsStore = useUserGearsStore();
         const userTripsStore = useUserTripsStore();
+        const userTripPhotosStore = useUserTripPhotosStore();
         const { user } = storeToRefs(userStore);
 
         const { errorToast } = useErrorToast();
@@ -32,6 +33,7 @@ export default defineNuxtPlugin((nuxtApp) => {
                     userMetaStore.destroy();
                     userGearsStore.destroy();
                     userTripsStore.destroy();
+                    userTripPhotosStore.destroy();
                 }
             },
             { immediate: true },
