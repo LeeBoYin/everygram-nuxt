@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>從裝備庫加入 示意圖</title>
+        <style>
+            :root {
+                color-scheme: light dark;
+                --ground: light-dark(#f7f6f3, #141210);
+                --card: light-dark(#fff, #262320);
+                --over: light-dark(#fff, #2a2622);
+                --subtle: light-dark(#f2f0ec, #2f2b27);
+                --line: light-dark(#eeebe7, #3e3934);
+                --line2: light-dark(#b8aea0, #575049);
+                --ink: light-dark(#2b2622, #f2efe9);
+                --ink2: light-dark(#665f58, #c2bbb2);
+                --ink3: light-dark(#8f877e, #918980);
+                --photo: light-dark(#b8b0a6, #918980);
+                --tag: light-dark(#fbfaf9, #2f2b27);
+                --tagink: light-dark(#544236, #c4b299);
+                --blue: light-dark(#5e7087, #9eb2c9);
+                --onblue: light-dark(#fff, #141210);
+                --stage: light-dark(#e4dfd6, #0b0a09);
+            }
+            * {
+                box-sizing: border-box;
+                min-width: 0;
+            }
+            [hidden] {
+                display: none !important;
+            }
+            html,
+            body {
+                height: 100%;
+            }
+            body {
+                margin: 0;
+                display: flex;
+                flex-direction: column;
+                background: var(--stage);
+                color: var(--ink);
+                font:
+                    16px/1.5 -apple-system,
+                    BlinkMacSystemFont,
+                    'SF Pro Text',
+                    'PingFang TC',
+                    'Noto Sans TC',
+                    'Helvetica Neue',
+                    'Segoe UI',
+                    Roboto,
+                    sans-serif;
+            }
+            button,
+            input {
+                font: inherit;
+                color: inherit;
+            }
+            button {
+                border: 0;
+                background: none;
+                padding: 0;
+                cursor: pointer;
+            }
+            :focus-visible {
+                outline: 2px solid var(--blue);
+                outline-offset: 2px;
+            }
+            svg {
+                display: block;
+                width: 1em;
+                height: 1em;
+                fill: currentColor;
+            }
+            .switch {
+                align-self: center;
+                display: flex;
+                margin: 12px;
+                padding: 3px;
+                border-radius: 10px;
+                background: var(--card);
+            }
+            .switch button {
+                padding: 4px 18px;
+                border-radius: 8px;
+                color: var(--ink2);
+            }
+            .switch [aria-pressed='true'] {
+                background: var(--subtle);
+                color: var(--ink);
+                font-weight: 500;
+            }
+            .stage {
+                flex: 1;
+                min-height: 0;
+                display: flex;
+                justify-content: center;
+                padding: 0 16px 16px;
+            }
+            .panel {
+                container-type: inline-size;
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                max-width: 1200px;
+                background: var(--over);
+                border-radius: 12px;
+                overflow: hidden;
+            }
+            .head {
+                padding: 16px 24px 12px;
+                border-bottom: 1px solid transparent;
+            }
+            .scrolled .head {
+                border-color: var(--line);
+            }
+            .title {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                font-size: 20px;
+                font-weight: 600;
+                margin-bottom: 14px;
+            }
+            .title svg {
+                font-size: 24px;
+            }
+            .find {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                height: 40px;
+                padding: 0 12px;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                background: var(--card);
+                color: var(--ink3);
+            }
+            .find input {
+                flex: 1;
+                border: 0;
+                background: none;
+                outline: 0;
+                color: var(--ink);
+            }
+            .find svg {
+                font-size: 20px;
+            }
+            .filter {
+                display: flex;
+                align-items: flex-start;
+                gap: 8px;
+                margin-top: 10px;
+            }
+            .chips {
+                flex: 1;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .chip {
+                flex: none;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                height: 36px;
+                padding: 0 12px 0 6px;
+                border: 1px solid var(--line);
+                border-radius: 18px;
+                font-size: 14px;
+                white-space: nowrap;
+            }
+            .dot {
+                flex: none;
+                display: grid;
+                place-items: center;
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                background: var(--c);
+                color: #fff;
+            }
+            .on {
+                background: color-mix(
+                    in srgb,
+                    var(--c) 13%,
+                    var(--card)
+                ) !important;
+                border-color: color-mix(
+                    in srgb,
+                    var(--c) 80%,
+                    transparent
+                ) !important;
+                font-weight: 500;
+            }
+            .text {
+                flex: none;
+                height: 36px;
+                color: var(--ink2);
+            }
+            .filter .text {
+                font-size: 14px;
+            }
+            .body {
+                flex: 1;
+                overflow-y: auto;
+                padding: 8px 24px 24px;
+            }
+            .cat {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin: 16px 0 12px;
+                font-size: 18px;
+                font-weight: 600;
+            }
+            .cat small {
+                font-size: 14px;
+                font-weight: 400;
+                color: var(--ink3);
+                margin-left: 2px;
+            }
+            .all {
+                flex: none;
+                display: grid;
+                place-items: center;
+                width: 35px;
+                height: 35px;
+                border: 1.5px solid var(--c);
+                border-radius: 50%;
+                color: var(--c);
+                font-size: 20px;
+            }
+            .all > * {
+                grid-area: 1 / 1;
+            }
+            .all .tick {
+                opacity: 0;
+                font-size: 24px;
+            }
+            .all:disabled {
+                opacity: 0.5;
+                cursor: default;
+            }
+            .all[aria-checked='true'] {
+                background: var(--c);
+                color: #fff;
+            }
+            .all[aria-checked='true'] .tick {
+                opacity: 1;
+            }
+            .all[aria-checked='true'] .icon {
+                opacity: 0;
+            }
+            .grid {
+                display: grid;
+                gap: 12px;
+            }
+            @container (min-width: 620px) {
+                .grid {
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 16px;
+                }
+            }
+            @container (min-width: 1040px) {
+                .grid {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+            }
+            .gear {
+                position: relative;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                height: 82px;
+                padding: 8px;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                background: var(--card);
+                text-align: left;
+            }
+            .photo {
+                flex: none;
+                display: grid;
+                place-items: center;
+                width: 64px;
+                height: 64px;
+                border-radius: 8px;
+                background: var(--subtle);
+                color: var(--photo);
+                font-size: 28px;
+            }
+            .on .photo {
+                background: var(--card);
+            }
+            .info {
+                flex: 1;
+                padding-right: 24px;
+                font-weight: 400;
+            }
+            .brand {
+                font-size: 14px;
+                line-height: 18px;
+                color: var(--ink2);
+            }
+            .name {
+                line-height: 22px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .on .name {
+                font-weight: 500;
+            }
+            .weight {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-top: 2px;
+                font-size: 14px;
+                line-height: 16px;
+                color: var(--ink2);
+            }
+            .weight b {
+                padding: 2px 6px;
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                background: var(--tag);
+                color: var(--tagink);
+                font-size: 12px;
+                font-weight: 500;
+            }
+            .gear > .tick {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                display: grid;
+                place-items: center;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: var(--line);
+                color: var(--ink2);
+                opacity: 0;
+            }
+            .gear.on > .tick {
+                opacity: 1;
+                background: var(--c);
+                color: #fff;
+            }
+            .gear:disabled {
+                cursor: default;
+                border-style: dashed;
+                background: color-mix(in srgb, var(--card) 50%, transparent);
+            }
+            .gear:disabled .photo,
+            .gear:disabled .brand,
+            .gear:disabled .name {
+                opacity: 0.5;
+            }
+            @media (hover: hover) {
+                .gear:hover:not(:disabled) {
+                    border-color: var(--line2);
+                }
+                .gear:hover:not(:disabled) > .tick {
+                    opacity: 1;
+                }
+                .all:hover:not(:disabled) .tick {
+                    opacity: 1;
+                }
+                .all:hover:not(:disabled) .icon {
+                    opacity: 0;
+                }
+            }
+            .none {
+                padding: 64px 16px;
+                text-align: center;
+                color: var(--ink2);
+            }
+            .none button {
+                display: block;
+                margin: 12px auto 0;
+                padding: 8px 16px;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                background: var(--card);
+                color: var(--ink);
+            }
+            .foot {
+                display: flex;
+                align-items: center;
+                gap: 24px;
+                padding: 14px 24px;
+                border-top: 1px solid var(--line);
+                font-variant-numeric: tabular-nums;
+            }
+            .add {
+                margin-left: auto;
+                height: 44px;
+                padding: 0 16px;
+                border-radius: 8px;
+                background: var(--blue);
+                color: var(--onblue);
+            }
+            .add:disabled,
+            .bar button:disabled {
+                opacity: 0.55;
+                cursor: default;
+            }
+            .bar,
+            .grip {
+                display: none;
+            }
+            .phone .panel {
+                max-width: 390px;
+                background: var(--ground);
+                border-radius: 24px 24px 12px 12px;
+            }
+            .phone .title,
+            .phone .add {
+                display: none;
+            }
+            .phone .grip {
+                display: block;
+                width: 36px;
+                height: 5px;
+                margin: 0 auto 4px;
+                border-radius: 3px;
+                background: var(--line2);
+            }
+            .phone .bar {
+                display: grid;
+                grid-template-columns: 1fr auto 1fr;
+                align-items: center;
+                height: 44px;
+                margin-bottom: 8px;
+            }
+            .phone .bar b {
+                font-weight: 600;
+            }
+            .phone .bar button {
+                justify-self: start;
+                color: var(--ink2);
+            }
+            .phone .bar .ok {
+                justify-self: end;
+                color: var(--blue);
+                font-weight: 600;
+            }
+            .phone .head {
+                padding: 8px 16px 12px;
+            }
+            .phone .chips {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+            .phone .body {
+                padding: 0 16px 24px;
+            }
+            .phone .cat {
+                gap: 8px;
+                font-size: 16px;
+                margin-bottom: 8px;
+            }
+            .phone .cat small {
+                font-size: 12px;
+            }
+            .phone .all {
+                width: 22px;
+                height: 22px;
+                font-size: 16px;
+            }
+            .phone .all .tick {
+                font-size: 18px;
+            }
+            .phone .foot {
+                justify-content: space-between;
+                padding: 8px 16px 12px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="switch" role="group" aria-label="裝置">
+            <button data-phone="" aria-pressed="true">電腦</button
+            ><button data-phone="1" aria-pressed="false">手機</button>
+        </div>
+        <div class="stage">
+            <div class="panel">
+                <div class="head">
+                    <div class="grip"></div>
+                    <div class="bar">
+                        <button class="reset">取消</button><b>選取背負裝備</b
+                        ><button class="ok">加入</button>
+                    </div>
+                    <div class="title">
+                        選取背負裝備<button class="reset" aria-label="關閉">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    fill="currentColor"
+                                    d="m12 12.708l-5.246 5.246q-.14.14-.344.15t-.364-.15t-.16-.354t.16-.354L11.292 12L6.046 6.754q-.14-.14-.15-.344t.15-.364t.354-.16t.354.16L12 11.292l5.246-5.246q.14-.14.345-.15q.203-.01.363.15t.16.354t-.16.354L12.708 12l5.246 5.246q.14.14.15.345q.01.203-.15.363t-.354.16t-.354-.16z"
+                                />
+                            </svg>
+                        </button>
+                    </div>
+                    <label class="find"
+                        ><svg viewBox="0 0 24 24">
+                            <path
+                                fill="currentColor"
+                                d="M9.539 15.23q-2.398 0-4.065-1.666Q3.808 11.899 3.808 9.5t1.666-4.065T9.539 3.77t4.064 1.666T15.269 9.5q0 1.042-.369 2.017t-.97 1.668l5.909 5.907q.14.14.15.345q.009.203-.15.363q-.16.16-.354.16t-.354-.16l-5.908-5.908q-.75.639-1.725.989t-1.96.35m0-1q1.99 0 3.361-1.37q1.37-1.37 1.37-3.361T12.9 6.14T9.54 4.77q-1.991 0-3.361 1.37T4.808 9.5t1.37 3.36t3.36 1.37"
+                            /></svg
+                        ><input placeholder="搜尋" aria-label="搜尋"
+                    /></label>
+                    <div class="filter">
+                        <div class="chips" role="group" aria-label="分類"></div>
+                        <button class="text clear"></button>
+                    </div>
+                </div>
+                <div class="body"></div>
+                <div class="foot">
+                    <button class="text every"></button><span class="sum"></span
+                    ><button class="add">加入行程</button>
+                </div>
+            </div>
+        </div>
+        <script>
+            const ICON = {
+                packs: '<path fill="currentColor" d="M6.616 21q-.672 0-1.144-.462Q5 20.075 5 19.442V8.404q0-1.265.85-2.22q.85-.953 2.15-1.13V3h2v2h4V3h2v2.054q1.3.177 2.15 1.13q.85.955.85 2.22v11.038q0 .633-.472 1.096q-.472.462-1.144.462zm0-1h10.769q.269 0 .442-.163q.173-.164.173-.395V8.404q0-.998-.732-1.701T15.5 6h-7q-1.036 0-1.768.703T6 8.403v11.04q0 .23.173.393q.173.164.443.164m8.5-4.423h1v-2.923H7.885v1h7.23zM12 13"/>',
+                clothing:
+                    '<path fill="currentColor" d="m7 9.277l-1.789.992q-.292.162-.577.09q-.284-.07-.446-.363l-1.23-2.154q-.162-.292-.09-.586q.07-.295.363-.456L7.98 4h1.211q.283 0 .45.166q.166.167.166.45v.192q0 .882.655 1.537T12 7t1.538-.655t.654-1.537v-.192q0-.283.167-.45q.166-.166.449-.166h1.211l4.75 2.8q.293.162.364.456q.07.294-.09.586l-1.231 2.154q-.162.292-.444.36t-.58-.092L17 9.283v9.948q0 .328-.22.549t-.55.22H7.77q-.33 0-.55-.22T7 19.23zM8 7.6V19h8V7.6l3.062 1.68l1.011-1.73l-4.28-2.538h-.635q-.087 1.255-.98 2.122Q13.285 8 12 8t-2.178-.866t-.98-2.123h-.634L3.927 7.55l1.012 1.73zm4 4.406"/>',
+                shelter:
+                    '<path fill="currentColor" d="M3 21.5v-3.842l8.385-11.281l-1.135-1.504l.812-.604L12 5.548l.958-1.279l.792.604l-1.115 1.504L21 17.657V21.5zm9-14.275L4 17.981V20.5h3.25L12 13.866l4.75 6.634H20v-2.52zM8.489 20.5h7.023L12 15.585zM12 13.866l4.75 6.634zL7.25 20.5z"/>',
+                sleep: '<path fill="currentColor" d="M9.539 13V8h7.923q1.237 0 2.118.881T20.462 11v2zm1-4v3zm-7 6.77v-1h16.923v1zm.605-3.376q-.605-.606-.605-1.51q0-.903.605-1.509t1.51-.606t1.51.606t.605 1.51t-.605 1.51t-1.51.605t-1.51-.606m2.309-.71q.316-.317.316-.8q0-.482-.316-.799q-.316-.316-.8-.316q-.482 0-.798.316q-.317.317-.317.8q0 .482.317.799q.316.316.799.316t.799-.316m4.086.316h8.923v-1q0-.825-.588-1.412T17.462 9h-6.923zm-4.885-1.115"/>',
+                electronics:
+                    '<path fill="currentColor" d="M4.616 19q-.691 0-1.153-.462T3 17.384V6.616q0-.691.463-1.153T4.615 5h15.116q.517 0 .912.28t.55.72H4.615q-.231 0-.424.192T4 6.616v10.769q0 .23.192.423t.423.192H7v1zm15.576-1.327v-7.577q0-.134-.096-.23q-.096-.097-.23-.097h-3.732q-.134 0-.23.096t-.096.231v7.577q0 .135.096.23q.096.097.23.097h3.731q.135 0 .231-.096t.096-.231M16.02 19q-.504 0-.858-.353q-.353-.354-.353-.858V9.98q0-.505.353-.858q.353-.354.858-.354h3.962q.504 0 .858.353q.353.354.353.859v7.807q0 .505-.353.859q-.353.353-.858.353zm1.978-6.5q.29 0 .483-.2q.193-.202.193-.47q0-.29-.193-.483t-.488-.193q-.273 0-.469.193t-.196.488q0 .273.2.469q.201.196.47.196M9.806 19l-.441-1.538q-.437-.348-.69-.857t-.253-1.106t.253-1.105t.69-.856L9.808 12h2.23l.443 1.539q.436.347.69.856q.252.509.252 1.106t-.253 1.105t-.69.855L12.04 19zm1.116-1.884q.7 0 1.158-.476t.458-1.14t-.489-1.14t-1.127-.475t-1.127.453t-.488 1.162t.458 1.162q.457.454 1.157.454M18 13.885"/>',
+                cooking:
+                    '<path fill="currentColor" d="M5.483 10.616q.119-.824-.1-1.504T4.534 7.5q-.672-.98-.905-1.763q-.235-.78-.156-1.737h1.008q-.085.835.11 1.492q.196.658.828 1.589q.7 1.015.934 1.797t.138 1.738zm3.923 0q.119-.824-.096-1.504q-.216-.681-.848-1.612q-.671-.98-.908-1.762T7.396 4h1.008q-.085.835.11 1.492q.196.658.828 1.589q.7 1.015.934 1.797t.138 1.738zm4 0q.119-.824-.106-1.504T12.442 7.5q-.67-.98-.898-1.763T11.396 4h1.008q-.085.835.11 1.492q.196.658.828 1.589q.7 1.015.934 1.797t.138 1.738zM5 19q-.846 0-1.423-.577T3 17v-4h13.006q.028-.754.473-1.353t1.167-.836l4.202-1.415l.318.938l-4.203 1.416q-.434.139-.699.516q-.264.378-.264.838V17q0 .827-.577 1.414Q15.846 19 15 19zm0-1h10q.425 0 .713-.288T16 17v-3H4v3q0 .425.288.713T5 18m5-2"/>',
+                water: '<path fill="currentColor" d="M15.04 10.5H9.96q-.068.454-.29.857q-.224.403-.57.718l.667 7.367q.039.231.202.395t.414.163h4.234q.25 0 .414-.163t.202-.395l.667-7.367q-.346-.321-.57-.721t-.29-.854M9.55 7l-.275 1.1q.252.316.438.666t.247.734h5.08q.062-.385.238-.744q.176-.36.447-.656L15.45 7zm.826 14q-.614 0-1.081-.414t-.528-1.04l-.698-7.573q-.025-.186.059-.344t.232-.283q.296-.26.456-.608q.159-.348.159-.73q0-.343-.12-.665q-.118-.322-.357-.562q-.154-.125-.221-.31q-.067-.187-.011-.365l.361-1.49q.056-.274.284-.445T9.429 6H12V4.539h-1.5v-1h4v1H13V6h2.571q.286 0 .501.164t.276.452l.368 1.451q.055.18-.012.365q-.068.185-.221.31q-.239.235-.361.554t-.122.66q0 .39.157.741q.156.351.44.61q.147.126.234.284t.061.343l-.66 7.587q-.06.628-.524 1.053q-.465.426-1.09.426zM12.5 9.5"/>',
+                tools: '<path fill="currentColor" d="M11.039 20q-.31 0-.54-.23t-.23-.54V7H5.846q.289-1.325 1.357-2.162Q8.27 4 9.653 4h4.616v2.885L17.154 4h1v6.77h-1l-2.885-2.885V19.23q0 .31-.23.54q-.23.229-.539.229zm.23-1h2v-6.48h-2zm0-7.5h2V5H9.654q-.657 0-1.238.253T7.41 6h3.86zm1 .5"/>',
+                extra: '<path fill="currentColor" d="M6.923 18.654q-1.01 0-1.716-.707q-.707-.706-.707-1.716t.707-1.717t1.716-.706t1.717.707t.706 1.716q0 1.01-.707 1.716q-.706.707-1.716.707m10.154 0q-1.01 0-1.716-.707q-.707-.707-.707-1.716q0-1.01.707-1.717t1.716-.706t1.716.707t.707 1.716t-.707 1.716q-.706.707-1.716.707m-6.789-9.168q-.711-.707-.711-1.717t.712-1.716T12 5.346t1.712.707q.711.707.711 1.716q0 1.01-.711 1.717T12 10.192t-1.711-.706"/>',
+                check: '<path fill="currentColor" d="m9.55 15.88l8.802-8.801q.146-.146.344-.156t.363.156t.166.357t-.165.356l-8.944 8.95q-.243.243-.566.243t-.566-.243l-4.05-4.05q-.146-.146-.152-.347t.158-.366t.357-.165t.357.165z"/>',
+                search: '<path fill="currentColor" d="M9.539 15.23q-2.398 0-4.065-1.666Q3.808 11.899 3.808 9.5t1.666-4.065T9.539 3.77t4.064 1.666T15.269 9.5q0 1.042-.369 2.017t-.97 1.668l5.909 5.907q.14.14.15.345q.009.203-.15.363q-.16.16-.354.16t-.354-.16l-5.908-5.908q-.75.639-1.725.989t-1.96.35m0-1q1.99 0 3.361-1.37q1.37-1.37 1.37-3.361T12.9 6.14T9.54 4.77q-1.991 0-3.361 1.37T4.808 9.5t1.37 3.36t3.36 1.37"/>',
+                close: '<path fill="currentColor" d="m12 12.708l-5.246 5.246q-.14.14-.344.15t-.364-.15t-.16-.354t.16-.354L11.292 12L6.046 6.754q-.14-.14-.15-.344t.15-.364t.354-.16t.354.16L12 11.292l5.246-5.246q.14-.14.345-.15q.203-.01.363.15t.16.354t-.16.354L12.708 12l5.246 5.246q.14.14.15.345q.01.203-.15.363t-.354.16t-.354-.16z"/>',
+            };
+            const icon = (name, cls = '') =>
+                '<svg class="' +
+                cls +
+                '" viewBox="0 0 24 24" aria-hidden="true">' +
+                ICON[name] +
+                '</svg>';
+            // category: name, color, gears [name, weight in g, brand, already in the trip]
+            const CATS = {
+                packs: [
+                    '包包',
+                    '#7C909B',
+                    [
+                        ['55L 登山背包', 1650, '5050 WORKSHOP'],
+                        ['攻頂包', 420],
+                    ],
+                ],
+                clothing: [
+                    '衣著',
+                    '#C78954',
+                    [
+                        ['防水外套', 380, '4T2'],
+                        ['羽絨外套', 310],
+                        ['排汗衣', 150],
+                    ],
+                ],
+                shelter: ['遮蔽系統', '#A48D77', [['雙人帳', 1800, '', 1]]],
+                sleep: [
+                    '睡眠系統',
+                    '#6B77A2',
+                    [
+                        ['羽絨睡袋', 950],
+                        ['充氣睡墊', 480],
+                    ],
+                ],
+                electronics: [
+                    '電子產品',
+                    '#D2C47C',
+                    [
+                        ['行動電源', 230],
+                        ['頭燈', 85],
+                    ],
+                ],
+                cooking: [
+                    '炊事系統',
+                    '#B18688',
+                    [
+                        ['攻頂爐', 73],
+                        ['鈦鍋', 128],
+                    ],
+                ],
+                water: [
+                    '飲水裝備',
+                    '#7CB0C1',
+                    [['水袋', 160, '100mountain', 1]],
+                ],
+                tools: ['工具配備', '#848A7A', [['登山杖', 440]]],
+                extra: ['配件', '#A795B9', [['防水袋', 60]]],
+            };
+            const GEARS = Object.entries(CATS).flatMap(([cat, [, , list]]) =>
+                list.map(([name, weight, brand, added]) => ({
+                    id: cat + name,
+                    cat,
+                    name,
+                    weight,
+                    brand,
+                    added,
+                })),
+            );
+            const $ = (selector) => document.querySelector(selector);
+            const format = (g) =>
+                g < 1000 ? g + ' g' : +(g / 1000).toFixed(2) + ' kg';
+            let ticked = new Set([
+                'packs55L 登山背包',
+                'packs攻頂包',
+                'sleep羽絨睡袋',
+            ]);
+            let picked = new Set();
+            let shown = [];
+            const free = (list) => list.filter((gear) => !gear.added);
+            const isAll = (list) =>
+                list.length > 0 && list.every(({ id }) => ticked.has(id));
+            const flip = (set, key) => set.delete(key) || set.add(key);
+            const flipAll = (list) => {
+                const off = isAll(list);
+                list.forEach(({ id }) =>
+                    off ? ticked.delete(id) : ticked.add(id),
+                );
+            };
+            const render = () => {
+                const query = $('input').value.trim().toLowerCase();
+                shown = GEARS.filter(
+                    (gear) =>
+                        (!picked.size || picked.has(gear.cat)) &&
+                        (gear.name + ' ' + (gear.brand ?? ''))
+                            .toLowerCase()
+                            .includes(query),
+                );
+                $('.chips').innerHTML = Object.entries(CATS)
+                    .map(
+                        ([key, [name, color]]) =>
+                            '<button class="chip ' +
+                            (picked.has(key) ? 'on' : '') +
+                            '" style="--c:' +
+                            color +
+                            '" data-chip="' +
+                            key +
+                            '" aria-pressed="' +
+                            picked.has(key) +
+                            '"><span class="dot">' +
+                            icon(key) +
+                            '</span>' +
+                            name +
+                            '</button>',
+                    )
+                    .join('');
+                $('.clear').hidden = !picked.size;
+                $('.clear').textContent = '清除（' + picked.size + '）';
+                $('.body').innerHTML =
+                    Object.entries(CATS)
+                        .map(([key, [name, color]]) => {
+                            const list = shown.filter(
+                                (gear) => gear.cat === key,
+                            );
+                            if (!list.length) return '';
+                            return (
+                                '<section style="--c:' +
+                                color +
+                                '"><div class="cat"><button class="all" role="checkbox" data-all="' +
+                                key +
+                                '" aria-checked="' +
+                                isAll(free(list)) +
+                                '" aria-label="全選 ' +
+                                name +
+                                '" title="全選"' +
+                                (free(list).length ? '' : ' disabled') +
+                                '>' +
+                                icon(key, 'icon') +
+                                icon('check', 'tick') +
+                                '</button><span>' +
+                                name +
+                                ' <small>(' +
+                                list.length +
+                                ')</small></span></div><div class="grid">' +
+                                list
+                                    .map(
+                                        (gear) =>
+                                            '<button class="gear ' +
+                                            (ticked.has(gear.id) ? 'on' : '') +
+                                            '" role="checkbox" aria-checked="' +
+                                            ticked.has(gear.id) +
+                                            '" data-gear="' +
+                                            gear.id +
+                                            '"' +
+                                            (gear.added ? ' disabled' : '') +
+                                            '><span class="photo">' +
+                                            icon(key) +
+                                            '</span><span class="info">' +
+                                            (gear.brand
+                                                ? '<div class="brand">' +
+                                                  gear.brand +
+                                                  '</div>'
+                                                : '') +
+                                            '<div class="name">' +
+                                            gear.name +
+                                            '</div><div class="weight"><b>' +
+                                            format(gear.weight) +
+                                            '</b>' +
+                                            (gear.added ? '已加入' : '') +
+                                            '</div></span>' +
+                                            (gear.added
+                                                ? ''
+                                                : '<span class="tick">' +
+                                                  icon('check') +
+                                                  '</span>') +
+                                            '</button>',
+                                    )
+                                    .join('') +
+                                '</div></section>'
+                            );
+                        })
+                        .join('') ||
+                    '<div class="none">找不到符合的裝備' +
+                        (picked.size
+                            ? '<button data-clear>清除篩選</button>'
+                            : '') +
+                        '</div>';
+                const list = free(shown);
+                $('.every').hidden = !list.length;
+                $('.every').textContent = isAll(list)
+                    ? '取消全選'
+                    : '全選（' + list.length + '）';
+                const total = GEARS.filter(({ id }) => ticked.has(id));
+                $('.sum').textContent =
+                    '已選取 ' +
+                    total.length +
+                    ' 件 · ' +
+                    format(total.reduce((sum, { weight }) => sum + weight, 0));
+                $('.add').disabled = $('.ok').disabled = !total.length;
+                fade();
+            };
+            const fade = () => {
+                const row = $('.chips');
+                const left =
+                    row.scrollLeft > 1 ? 'transparent, black 3rem' : 'black';
+                const right =
+                    row.scrollWidth - row.clientWidth - row.scrollLeft > 1
+                        ? 'black calc(100% - 3rem), transparent'
+                        : 'black';
+                row.style.maskImage =
+                    'linear-gradient(to right, ' + left + ', ' + right + ')';
+            };
+            document.addEventListener('click', ({ target }) => {
+                const button = target.closest('button');
+                if (!button) return;
+                const { chip, all, gear, phone } = button.dataset;
+                const row = $('.chips').scrollLeft;
+                if (chip) flip(picked, chip);
+                else if (all)
+                    flipAll(free(shown.filter(({ cat }) => cat === all)));
+                else if (gear) flip(ticked, gear);
+                else if (phone !== undefined) {
+                    document.body.classList.toggle('phone', !!phone);
+                    document
+                        .querySelectorAll('.switch button')
+                        .forEach((item) =>
+                            item.setAttribute('aria-pressed', item === button),
+                        );
+                } else if (button.matches('.clear, [data-clear]'))
+                    picked.clear();
+                else if (button.matches('.every')) flipAll(free(shown));
+                else if (button.matches('.reset, .add, .ok')) ticked.clear();
+                render();
+                $('.chips').scrollLeft = row;
+                fade();
+            });
+            $('input').addEventListener('input', render);
+            $('.chips').addEventListener('scroll', fade, { passive: true });
+            $('.body').addEventListener(
+                'scroll',
+                ({ target }) =>
+                    $('.panel').classList.toggle(
+                        'scrolled',
+                        target.scrollTop > 0,
+                    ),
+                { passive: true },
+            );
+            addEventListener('resize', fade);
+            render();
+        </script>
+    </body>
+</html>
