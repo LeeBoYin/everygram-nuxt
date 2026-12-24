@@ -38,11 +38,11 @@
         <template #mobile-right>
             <!-- the text lines up with the fields -->
             <UButton
-                v-if="isEditing"
+                v-if="isSingle"
                 color="secondary"
                 variant="ghost"
                 class="-mr-4 font-semibold"
-                :label="$t('ACTION_SAVE')"
+                :label="saveLabel"
                 :loading="!!savingMode"
                 :disabled="isSaving"
                 @mousedown.prevent
@@ -107,7 +107,7 @@
                 @click="requestClose"
             />
             <UButton
-                v-if="!isEditing"
+                v-if="!isSingle"
                 color="neutral"
                 variant="outline"
                 :label="$t('ACTION_SAVE_AND_CREATE_NEXT')"
@@ -117,7 +117,7 @@
             />
             <UButton
                 color="secondary"
-                :label="$t('ACTION_SAVE')"
+                :label="saveLabel"
                 :loading="savingMode === 'close'"
                 :disabled="isSaving"
                 @click="saveAndClose"
@@ -133,6 +133,8 @@ const props = defineProps<{
     isDirty: boolean;
     /** Changes something: there is no next one */
     isEditing?: boolean;
+    /** Creates only one: closes after saving, without asking which way */
+    isCreatingOne?: boolean;
     /**
      * Saves the fields and empties them for the next one. Returns the name of
      * what was saved, or nothing when a field is invalid.
@@ -150,6 +152,11 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const { showStatus } = useStatusChip();
+
+const isSingle = computed(() => props.isEditing || props.isCreatingOne);
+const saveLabel = computed(() =>
+    t(props.isCreatingOne ? 'ACTION_CREATE' : 'ACTION_SAVE'),
+);
 
 const savingMode = ref<'close' | 'next' | null>(null);
 const isSaving = computed(() => !!savingMode.value);
