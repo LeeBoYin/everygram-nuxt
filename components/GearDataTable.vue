@@ -5,7 +5,9 @@
                 v-for="data in sortedGears"
                 :key="data.id"
                 :class="[
-                    'border-b border-surface-border last:border-b-0',
+                    'border-b border-surface-border',
+                    // on phones the last row of a menu list keeps its line
+                    hasMenu ? 'sm:last:border-b-0' : 'last:border-b-0',
                     // the background goes past the row, which stays lined up
                     {
                         'group relative cursor-pointer scroll-mt-50 scroll-mb-8 outline-none focus-visible:before:bg-eg-brown-200/45 dark:focus-visible:before:bg-surface-hover before:absolute before:-z-1 before:inset-y-0 before:-inset-x-2 lg:before:-inset-x-3 before:rounded-lg before:transition-colors hover:before:bg-eg-brown-200/45 active:before:bg-eg-brown-200/80 dark:hover:before:bg-surface-hover dark:active:before:bg-surface-subtle':
@@ -61,11 +63,38 @@
                             × {{ data.quantity }}
                         </span>
                         <GearWeightTag
-                            v-if="data.weight"
-                            :weight="getRowWeight(data)"
+                            :weight="getRowWeight(data) || 0"
                             size="responsive"
                         />
-                        <span v-else class="text-sm text-color-lighter">-</span>
+                        <div
+                            class="ml-auto -my-1.5 -mr-2 cursor-default"
+                            @click.stop
+                            @keydown.enter.stop
+                        >
+                            <GearActionsMenuButton
+                                :actions="actions ?? []"
+                                :gear="data"
+                                @gear-edit="(gear) => emit('gear-edit', gear)"
+                                @gear-add-to-gears="
+                                    (gear) => emit('gear-add-to-gears', gear)
+                                "
+                                @gear-archive="
+                                    (gear) => emit('gear-archive', gear)
+                                "
+                                @gear-delete="
+                                    (gear) => emit('gear-delete', gear)
+                                "
+                                @gear-remove="
+                                    (gear) => emit('gear-remove', gear)
+                                "
+                                @gear-move-to-gears="
+                                    (gear) => emit('gear-move-to-gears', gear)
+                                "
+                                @gear-move-to-worn="
+                                    (gear) => emit('gear-move-to-worn', gear)
+                                "
+                            />
+                        </div>
                     </div>
                 </td>
 
@@ -85,18 +114,16 @@
                             × {{ data.quantity }}
                         </span>
                         <GearWeightTag
-                            v-if="data.weight"
-                            :weight="getRowWeight(data)"
+                            :weight="getRowWeight(data) || 0"
                             size="responsive"
                         />
-                        <span v-else class="text-color-lighter">-</span>
                     </div>
                 </td>
 
                 <!-- actions -->
                 <td
                     v-if="hasMenu"
-                    class="py-3 w-8 sm:w-12 text-right px-0 lg:pl-2 align-top sm:align-middle cursor-default"
+                    class="hidden sm:table-cell py-3 sm:w-12 text-right px-0 lg:pl-2 align-middle cursor-default"
                     @click.stop
                 >
                     <GearActionsMenuButton
