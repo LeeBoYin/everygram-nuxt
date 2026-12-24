@@ -3,14 +3,12 @@
     `highlight`, they show this item instead of the whole photo.
 -->
 <template>
-    <div
-        class="grid grid-cols-3 lg:grid-cols-[repeat(3,minmax(0,12rem))] gap-2 lg:gap-3"
-    >
+    <div :class="['grid', GRID_CLASSES[size]]">
         <button
             v-for="({ photo, crop }, index) in tiles"
             :key="photo.id"
             type="button"
-            class="relative aspect-square rounded-lg lg:rounded-xl overflow-hidden bg-surface-subtle cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            class="relative aspect-square rounded-lg lg:rounded-xl overflow-hidden bg-surface-subtle after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-black/10 dark:after:ring-white/15 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             :aria-label="
                 $t('ACTION_VIEW_PHOTO_NUM', {
                     num: index + 1,
@@ -38,7 +36,10 @@
             />
             <span
                 v-if="!highlight && photo.tags.length"
-                class="absolute bottom-1.5 right-1.5 flex items-center gap-0.5 rounded-full bg-black/60 pl-1 pr-1.5 py-0.5 text-xs text-white tabular-nums"
+                :class="
+                    size === 'sm' ? 'bottom-1 right-1' : 'bottom-1.5 right-1.5'
+                "
+                class="absolute flex items-center gap-0.5 rounded-full bg-black/60 pl-1 pr-1.5 py-0.5 text-xs text-white tabular-nums"
             >
                 <UIcon
                     name="i-material-symbols-light-sell-outline"
@@ -56,14 +57,25 @@ import type { ViewerPhoto } from '~/composables/use-photo-tag-labels';
 import { getItemCrop } from '~/utils/photo-shapes';
 import { isTagOf } from '~/utils/photo-tags';
 
-const props = defineProps<{
-    photos: ViewerPhoto[];
-    /** Crops the photos to this item */
-    highlight?: Pick<TripPhotoTag, 'type' | 'itemId'>;
-    /** Shows only the first ones */
-    limit?: number;
-}>();
+const props = withDefaults(
+    defineProps<{
+        photos: ViewerPhoto[];
+        /** `sm` and `md` stay small on every screen */
+        size?: 'sm' | 'md' | 'lg';
+        /** Crops the photos to this item */
+        highlight?: Pick<TripPhotoTag, 'type' | 'itemId'>;
+        /** Shows only the first ones */
+        limit?: number;
+    }>(),
+    { size: 'lg' },
+);
 defineEmits<{ open: [index: number] }>();
+
+const GRID_CLASSES = {
+    sm: 'grid-cols-[repeat(3,4.5rem)] gap-2',
+    md: 'grid-cols-[repeat(3,6rem)] gap-2',
+    lg: 'grid-cols-3 lg:grid-cols-[repeat(3,minmax(0,12rem))] gap-2 lg:gap-3',
+};
 
 // of the photo: a smaller part of the thumbnail would be blurry
 const MIN_THUMBNAIL_CROP = 0.5;

@@ -1,7 +1,7 @@
 <!-- The photos of a public trip -->
 <template>
     <div>
-        <PhotoGrid :photos="photos" @open="openPhoto" />
+        <PhotoGrid :photos="photos" size="md" @open="openPhoto" />
         <PhotoLightbox
             v-model:index="index"
             :open="isOpen"
