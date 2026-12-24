@@ -200,6 +200,14 @@
                         />
                     </template>
                 </div>
+                <GearTaggedPhotos
+                    v-if="group.isPrivate && !isEditing"
+                    :gear-id="gear.id"
+                    :trips="usedInTrips"
+                    :trip-id="tripId"
+                    :class="CARD_CLASS"
+                    @close="closeInstead"
+                />
                 <div v-if="group.isPrivate && !isEditing" :class="CARD_CLASS">
                     <FormField
                         :label="$t('LABEL_USED_IN_TRIPS')"
