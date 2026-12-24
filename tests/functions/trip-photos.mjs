@@ -130,6 +130,30 @@ describe('trip photos', { timeout: 300_000 }, () => {
         assert.ok(value.tripShareCreated.isEqual(published.tripShareCreated));
     });
 
+    test('shapes are published once they are computed', async () => {
+        const shape = {
+            x: 0.5,
+            y: 0.25,
+            score: 0.97,
+            box: [0.4, 0.1, 0.6, 0.4],
+            outline: [0.4, 0.1, 0.6, 0.1, 0.5, 0.4],
+        };
+        const { box: _box, outline: _outline, ...nothingFound } = shape;
+        await db.doc('tripPhoto/tp1_0').update({
+            shapes: {
+                a: { ...shape, model: 'm' },
+                b: { ...shape, x: 0.1, model: 'm' }, // the tag moved
+                c: { ...nothingFound, model: 'm' },
+                notInTrip: { ...shape, model: 'm' },
+            },
+        });
+        const getShapes = (value) =>
+            value.photos.find(({ id }) => id === 'tp1_0').shapes;
+        const value = await waitFor(share, getShapes);
+        assert.deepEqual(getShapes(value), { a: shape });
+        assert.ok(value.tripShareCreated.isEqual(published.tripShareCreated));
+    });
+
     test('tags saved in a row end with the last ones', async () => {
         for (let i = 0; i < 6; i++) {
             await db

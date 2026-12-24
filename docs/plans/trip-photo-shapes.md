@@ -30,7 +30,7 @@ type TripPhotoShape = {
 - **輪廓是平的陣列**：Firestore 不能存巢狀陣列。最多 100 個點。
 - **低可信度也存**：門檻等做畫面時再決定，不用重算。
 - **使用者不能寫 `shapes`**：`firestore.rules` 只允許改 `order`、`tags`、`gearIds`、`updated`，規則不用改。
-- **還沒放進公開的 `tripShare`**：等公開頁要用時再加。
+- **公開行程也有**：`onTripPhotoWritten` 把 `shapes` 帶進 `tripShare`，只留位置和標註相同、而且有找到物件的，不含 `model`。之前已公開的行程，要等照片變動或重新發布才會有。
 
 ### 可信度參考
 
@@ -81,4 +81,3 @@ type TripPhotoShape = {
 
 - 燈箱畫出輪廓、裝備頁「實戰照片」放大到裝備的位置。
 - 讓使用者隱藏不準的輪廓。
-- 公開頁需要時，把 `shapes` 加進 `tripShare`。

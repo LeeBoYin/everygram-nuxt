@@ -5,7 +5,7 @@ import { isSafeStorageFileName } from '../utils/storage-file-name';
 import { syncTripSharePhotos } from '../utils/trip-publish-unpublish';
 import { waitAll } from '../utils/wait-all';
 
-const SHARED_FIELDS = ['order', 'image', 'thumbnail', 'tags'];
+const SHARED_FIELDS = ['order', 'image', 'thumbnail', 'tags', 'shapes'];
 
 export const onTripPhotoWritten = onDocumentWritten(
     'tripPhoto/{photoId}',
