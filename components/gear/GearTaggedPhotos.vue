@@ -2,14 +2,27 @@
 <template>
     <div v-if="items.length">
         <FormField :label="$t('LABEL_TAGGED_PHOTOS')" is-inline is-stacked>
-            <PhotoGrid :photos="photos" @open="openPhoto" />
+            <PhotoGrid
+                :photos="photos"
+                :highlight="highlight"
+                :limit="isExpanded ? undefined : MAX_COLLAPSED"
+                @open="openPhoto"
+            />
+            <UButton
+                v-if="!isExpanded && photos.length > MAX_COLLAPSED"
+                color="neutral"
+                variant="ghost"
+                class="mt-1 -ml-4"
+                :label="$t('ACTION_SHOW_ALL_PHOTOS', { count: photos.length })"
+                @click="isExpanded = true"
+            />
         </FormField>
         <PhotoLightbox
             v-model:index="index"
             :open="isOpen"
             :title="current?.trip.title ?? ''"
             :photos="photos"
-            :highlight="{ type: 'gear', itemId: gearId }"
+            :highlight="highlight"
             @close="isOpen = false"
         >
             <template v-if="current" #footer>
@@ -45,15 +58,20 @@ const { gearMap } = storeToRefs(useUserGearsStore());
 const store = useUserTripPhotos();
 const { toViewerPhoto, getTaggableItems } = usePhotoTagLabels();
 
+const MAX_COLLAPSED = 6; // two rows
+const isExpanded = ref(false);
+const highlight = computed(() => ({
+    type: 'gear' as const,
+    itemId: props.gearId,
+}));
+
 const items = computed(() =>
     props.trips.flatMap((trip) => {
         const taggable = getTaggableItems(trip, gearMap.value);
         return store
             .getPhotosOfTrip(trip.id)
             .filter(({ tags }) =>
-                tags.some((tag) =>
-                    isTagOf(tag, { type: 'gear', itemId: props.gearId }),
-                ),
+                tags.some((tag) => isTagOf(tag, highlight.value)),
             )
             .map((photo) => ({ trip, photo: toViewerPhoto(photo, taggable) }));
     }),
@@ -69,7 +87,10 @@ const openPhoto = (photoIndex: number) => {
 };
 watch(
     () => props.gearId,
-    () => (isOpen.value = false),
+    () => {
+        isOpen.value = false;
+        isExpanded.value = false;
+    },
 );
 const onOpenTrip = (event: Event) => {
     isOpen.value = false;

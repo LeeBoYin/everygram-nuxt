@@ -390,6 +390,7 @@
     "ACTION_MOVE_PHOTO_EARLIER": "Move Earlier",
     "ACTION_MOVE_PHOTO_LATER": "Move Later",
     "ACTION_VIEW_PHOTO_NUM": "View photo {num} of {total}",
+    "ACTION_SHOW_ALL_PHOTOS": "Show All {count} Photos",
     "INFO_TRIP_PHOTOS_HINT": "Up to {max} photos. Tag the gears in them. If the trip is public, its photos are too.",
     "INFO_UPLOADING_PHOTO": "Uploading photo",
     "INFO_TAG_HINT": "Tap a gear in the photo to tag it. Drag a tag to move it.",

@@ -104,6 +104,32 @@ const createPhotoFile = async (
     };
 };
 
+// two objects which are easy to outline, positions relative to the photo
+const BAG = { x: 0.3, y: 0.5, size: 0.3 };
+const CUP = { x: 0.8, y: 0.6 };
+const createObjectsFile = async (page: Page) => {
+    const dataUrl = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1600;
+        canvas.height = 1200;
+        const context = canvas.getContext('2d')!;
+        context.fillStyle = '#8a9a6b';
+        context.fillRect(0, 0, 1600, 1200);
+        context.fillStyle = '#c0392b';
+        context.fillRect(240, 360, 480, 480);
+        context.fillStyle = '#1b2a49';
+        context.beginPath();
+        context.arc(1280, 720, 90, 0, Math.PI * 2);
+        context.fill();
+        return canvas.toDataURL('image/png');
+    });
+    return {
+        name: 'objects.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(dataUrl.split(',')[1]!, 'base64'),
+    };
+};
+
 // one missing element should not use up the time of the whole test
 test.use({ actionTimeout: 10_000 });
 
@@ -325,6 +351,150 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await expect(
             page.getByRole('button', { name: 'Add Photo', exact: true }),
         ).toBeVisible();
+
+        expect(pageErrors).toEqual([]);
+    });
+
+    // the outlines come from the real model in functions-vision
+    test('outline of a tagged gear, and photos cropped to it', async ({
+        page,
+        browser,
+    }) => {
+        test.setTimeout(150_000);
+        await signInWithEmulator(page);
+        const pageErrors: string[] = [];
+        page.on('pageerror', (error) => pageErrors.push(error.message));
+        await createGear(page, 'Outline Bag', '850');
+        await createGear(page, 'Outline Cup', '90');
+        await createTrip(page);
+        const tripId = page.url().split('/trip/')[1]!;
+        await page
+            .getByTestId('trip-photo-input')
+            .setInputFiles(await createObjectsFile(page));
+        await expect(getThumbnails(page)).toHaveCount(1, { timeout: 30_000 });
+        await getThumbnails(page).first().click();
+        await getLightbox(page)
+            .getByRole('button', { name: 'Tag Gears' })
+            .click();
+        for (const [name, x, y] of [
+            ['Outline Bag', BAG.x, BAG.y],
+            ['Outline Cup', CUP.x, CUP.y],
+        ] as const) {
+            await clickPhoto(page, x, y);
+            await getOpenDialog(page).getByText(name).click();
+            await getOpenDialog(page)
+                .getByRole('button', { name: 'Base Gears' })
+                .click();
+            await expect(getLabel(page, name)).toBeVisible();
+        }
+
+        // 1. not while editing, then for the item under the mouse
+        const outline = getSlide(page).locator('.photo-tag__outline');
+        await expect(outline).toHaveCount(0);
+        await getLightbox(page).getByRole('button', { name: 'Done' }).click();
+        const box = await getPhotoBox(page);
+        const hover = (x: number, y: number) =>
+            page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+        await expect(async () => {
+            await hover(0.02, 0.02);
+            await hover(BAG.x - 0.1, BAG.y - 0.15); // far from its dot
+            await expect(outline).toBeVisible({ timeout: 500 });
+        }).toPass({ timeout: 40_000 });
+        const shape = (await outline.locator('polygon').last().boundingBox())!;
+        expect(
+            Math.abs(shape.x + shape.width / 2 - (box.x + box.width * BAG.x)),
+        ).toBeLessThan(box.width * 0.03);
+        expect(Math.abs(shape.width - box.width * BAG.size)).toBeLessThan(
+            box.width * 0.04,
+        );
+        const isDimmed = (scope: Page, name: string) =>
+            getSlide(scope)
+                .locator('.photo-tag--dimmed', { hasText: name })
+                .count();
+        expect(await isDimmed(page, 'Outline Cup')).toBe(1);
+        expect(await isDimmed(page, 'Outline Bag')).toBe(0);
+        await hover(0.02, 0.02);
+        await expect(outline).toHaveCount(0);
+        expect(await isDimmed(page, 'Outline Cup')).toBe(0);
+
+        // 2. the photos of the gear are cropped to it, its outline shows at once
+        await page.goto('/gears');
+        await page
+            .locator('.gear-card-horizontal', { hasText: 'Outline Bag' })
+            .click();
+        const tile = getThumbnails(
+            page.locator('.form-panel[data-state="open"]'),
+        );
+        await tile.scrollIntoViewIfNeeded();
+        const tileBox = (await tile.boundingBox())!;
+        const imageBox = (await tile.locator('img').boundingBox())!;
+        // the bag is in the middle of the tile, and fills most of it
+        expect(
+            Math.abs(
+                imageBox.x +
+                    imageBox.width * BAG.x -
+                    (tileBox.x + tileBox.width / 2),
+            ),
+        ).toBeLessThan(tileBox.width * 0.05);
+        const bagWidth = imageBox.width * BAG.size;
+        expect(bagWidth / tileBox.width).toBeGreaterThan(0.65);
+        expect(bagWidth / tileBox.width).toBeLessThan(0.9);
+        expect(imageBox.width / imageBox.height).toBeCloseTo(4 / 3, 1);
+        await tile.click();
+        await expect(outline).toBeVisible();
+        expect(await isDimmed(page, 'Outline Cup')).toBe(1);
+
+        // 3. visitors get the outline as well
+        await page.goto(`/trip/${tripId}`);
+        await page.getByRole('button', { name: /\bShare$/i }).click();
+        await page.getByRole('button', { name: /^Publish$/i }).click();
+        await expect(
+            page.getByRole('button', { name: /Unpublish/i }),
+        ).toBeVisible({ timeout: 20_000 });
+        const visitor = await browser.newPage({ locale: 'en-US' });
+        await expect
+            .poll(
+                async () =>
+                    (await visitor.goto(`/trip-share/${tripId}`))?.status(),
+                { timeout: 20_000 },
+            )
+            .toBe(200);
+        await visitor.waitForLoadState('networkidle');
+        await getThumbnails(visitor).first().click();
+        const visitorBox = await getPhotoBox(visitor);
+        await visitor.mouse.move(
+            visitorBox.x + visitorBox.width * (BAG.x - 0.1),
+            visitorBox.y + visitorBox.height * (BAG.y - 0.15),
+        );
+        await expect(
+            getSlide(visitor).locator('.photo-tag__outline'),
+        ).toBeVisible();
+        await visitor.close();
+
+        // 4. on a phone, a tap on the gear shows its tag without the outline
+        const phoneContext = await browser.newContext({
+            ...devices['Pixel 7'],
+            locale: 'en-US',
+        });
+        const phone = await phoneContext.newPage();
+        await phone.goto(`/trip-share/${tripId}`);
+        await phone.waitForLoadState('networkidle');
+        await getThumbnails(phone).first().tap();
+        const phoneBox = await getPhotoBox(phone);
+        const tapBag = () =>
+            phone.touchscreen.tap(
+                phoneBox.x + phoneBox.width * (BAG.x - 0.1),
+                phoneBox.y + phoneBox.height * (BAG.y - 0.15),
+            );
+        await tapBag();
+        await expect.poll(() => isDimmed(phone, 'Outline Cup')).toBe(1);
+        expect(await isDimmed(phone, 'Outline Bag')).toBe(0);
+        await expect(
+            getSlide(phone).locator('.photo-tag__outline'),
+        ).toBeHidden();
+        await tapBag();
+        await expect.poll(() => isDimmed(phone, 'Outline Cup')).toBe(0);
+        await phoneContext.close();
 
         expect(pageErrors).toEqual([]);
     });

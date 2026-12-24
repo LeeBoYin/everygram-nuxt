@@ -1,9 +1,31 @@
 <!--
     The tags on top of a photo, which has the size of `width` and `height`.
     While editing, tags can be dragged, moved with the arrow keys and removed.
+    Otherwise the tag of the item at the mouse stands out, with its outline.
+    A tap does the same on a phone, without the outline.
 -->
 <template>
-    <div class="absolute inset-0 pointer-events-none">
+    <div
+        class="absolute inset-0"
+        :class="{ 'pointer-events-none': isEditing }"
+        @pointerdown="pointerType = $event.pointerType"
+        @pointermove="onPointermove"
+        @pointerleave="onPointerleave"
+        @click="onTap"
+    >
+        <svg
+            v-if="outlines.length"
+            class="photo-tag__outline absolute inset-0 size-full pointer-events-none fill-white/10"
+            aria-hidden="true"
+        >
+            <template v-for="{ id, points } in outlines" :key="id">
+                <polygon
+                    :points="points"
+                    class="fill-none stroke-black/35 stroke-6"
+                />
+                <polygon :points="points" class="stroke-white stroke-2" />
+            </template>
+        </svg>
         <div
             v-for="tag in shownTags"
             :key="tag.id"
@@ -67,9 +89,13 @@
 
 <script setup lang="ts">
 import type { ViewerTag } from '~/composables/use-photo-tag-labels';
+import { findTagAt, getOutline, toPolygonPoints } from '~/utils/photo-shapes';
 import { isTagOf, layoutTagLabels, toTagPosition } from '~/utils/photo-tags';
 
 const DRAG_DISTANCE = 6;
+// how close to an item counts, for thin ones. A finger is less exact.
+const HOVER_TOLERANCE = 8;
+const TAP_TOLERANCE = 16;
 const KEY_STEP = 0.01;
 const ARROW_KEYS: Record<string, [number, number]> = {
     ArrowLeft: [-KEY_STEP, 0],
@@ -96,8 +122,31 @@ const editingClass = computed(() =>
         ? 'pointer-events-auto touch-none select-none cursor-grab active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-white'
         : '',
 );
+
+// the tag of the item at the mouse, or tapped
+const activeId = ref<string>();
+const activeTag = computed(() =>
+    props.isEditing
+        ? undefined
+        : props.tags.find(({ id }) => id === activeId.value),
+);
+const isEmphasized = (tag: ViewerTag) =>
+    activeTag.value
+        ? tag.id === activeTag.value.id
+        : !!props.highlight && isTagOf(tag, props.highlight);
 const isDimmed = (tag: ViewerTag) =>
-    !!props.highlight && !isTagOf(tag, props.highlight);
+    (!!activeTag.value || !!props.highlight) && !isEmphasized(tag);
+
+const outlines = computed(() =>
+    props.isEditing
+        ? []
+        : props.tags.filter(isEmphasized).flatMap(({ id, shape }) => {
+              const outline = getOutline(shape);
+              return outline
+                  ? [{ id, points: toPolygonPoints(outline, props) }]
+                  : [];
+          }),
+);
 
 // the tag being dragged is only saved when it is dropped
 const dragged = ref<{ id: string; x: number; y: number }>();
@@ -136,6 +185,46 @@ const positions = computed(() =>
         }),
         props,
     ),
+);
+
+const findTag = (event: MouseEvent, tolerance: number) => {
+    const { left, top } = (
+        event.currentTarget as HTMLElement
+    ).getBoundingClientRect();
+    const point = { x: event.clientX - left, y: event.clientY - top };
+    // the labels are on top
+    const labelledTag = props.tags.find(({ id }) => {
+        const position = positions.value[id];
+        const size = labelSizes.value[id];
+        return (
+            position &&
+            size &&
+            point.x >= position.left &&
+            point.x <= position.left + size.width &&
+            point.y >= position.top &&
+            point.y <= position.top + size.height
+        );
+    });
+    return labelledTag ?? findTagAt(point, props.tags, props, { tolerance });
+};
+// not every browser has it on the click event
+const pointerType = ref('mouse');
+const onPointermove = (event: PointerEvent) => {
+    if (props.isEditing || event.pointerType === 'touch') return;
+    activeId.value = findTag(event, HOVER_TOLERANCE)?.id;
+};
+const onPointerleave = (event: PointerEvent) => {
+    // a finger always leaves
+    if (event.pointerType !== 'touch') activeId.value = undefined;
+};
+const onTap = (event: MouseEvent) => {
+    if (props.isEditing || pointerType.value !== 'touch') return;
+    const id = findTag(event, TAP_TOLERANCE)?.id;
+    activeId.value = id === activeId.value ? undefined : id;
+};
+watch(
+    () => props.isEditing,
+    () => (activeId.value = undefined),
 );
 
 const getDragListeners = (tag: ViewerTag) => {
@@ -210,5 +299,14 @@ const onKeydown = (event: KeyboardEvent, tag: ViewerTag) => {
 }
 .photo-tag--dimmed .photo-tag__part {
     opacity: 0.35;
+}
+/* only with a mouse */
+.photo-tag__outline {
+    display: none;
+}
+@media (hover: hover) {
+    .photo-tag__outline {
+        display: block;
+    }
 }
 </style>

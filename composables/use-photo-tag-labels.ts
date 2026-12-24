@@ -1,8 +1,12 @@
+import { getCurrentShape, type TagShape } from '~/utils/photo-shapes';
+
 export type ViewerTag = TripPhotoTag & {
     /** Name of the item */
     name: string;
     /** Brand (the name without one) and weight */
     label: string;
+    /** Where the item is on the photo, once it is known */
+    shape?: TagShape;
 };
 export type ViewerPhoto = Pick<TripPhoto, 'id' | 'image' | 'thumbnail'> & {
     tags: ViewerTag[];
@@ -22,7 +26,7 @@ export default function usePhotoTagLabels() {
 
     /** Leaves out the tags of items which are not in `items` */
     const toViewerPhoto = (
-        { id, image, thumbnail, tags }: TripSharePhoto,
+        { id, image, thumbnail, tags, shapes }: TripSharePhoto,
         items: TaggableItems,
     ): ViewerPhoto => ({
         id,
@@ -34,7 +38,14 @@ export default function usePhotoTagLabels() {
                     ? items.gears[tag.itemId]
                     : items.consumables[tag.itemId];
             return item
-                ? [{ ...tag, name: item.name, label: getLabel(item) }]
+                ? [
+                      {
+                          ...tag,
+                          name: item.name,
+                          label: getLabel(item),
+                          shape: getCurrentShape(tag, shapes),
+                      },
+                  ]
                 : [];
         }),
     });
