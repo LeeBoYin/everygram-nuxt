@@ -78,6 +78,13 @@ const backButton = computed<{ label: string; parent: string }>(() => {
                 parent: '/gears',
             };
         case 'gear-categories':
+            // back to the import which suggests to set up categories first
+            if (previousRoutePath.value === '/import-gears-from-lighterpack') {
+                return {
+                    label: i18n.t('ACTION_BACK'),
+                    parent: previousRoutePath.value,
+                };
+            }
             // from the menu tab on mobile, from the gears on desktop
             return isLargeScreen.value
                 ? { label: i18n.t('ACTION_BACK_TO_GEARS'), parent: '/gears' }
