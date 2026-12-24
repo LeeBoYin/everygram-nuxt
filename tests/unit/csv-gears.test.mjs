@@ -595,6 +595,26 @@ describe('new gears', () => {
     });
 });
 
+describe('rows above the titles', () => {
+    test('are skipped, and lines are still counted from the top', () => {
+        const [header, ...rows] = exportRows();
+        for (const above of [[''], ['表格 1']]) {
+            const result = parseCsvGearRows(
+                [above, header, ...rows, header.map(() => 'x')],
+                library,
+                rules,
+            );
+            assert.equal(result.existingCount, 3);
+            assert.equal(result.creates.length, 0);
+            // the line in the file is the index plus 2
+            assert.deepEqual(
+                result.invalidRows.map(({ index }) => index + 2),
+                [rows.length + 3],
+            );
+        }
+    });
+});
+
 describe('older files', () => {
     const cells = [
         'Tent',

@@ -41,8 +41,8 @@ const OLD_TITLES: Partial<Record<CsvColumn, string[]>> = {
 export default function useGearCsv() {
     const { t, locale, loadLocaleMessages } = useI18n();
     const { categoryKeys, getCategoryLabel } = useGearCategoryList();
-    const { formatBrand } = useLangUtils();
-    const { reasonOptions } = useArchiveReasonOptions();
+    const { formatBrand, formatPrice } = useLangUtils();
+    const { reasonOptions, reasonToLabel } = useArchiveReasonOptions();
     const userGearsStore = useUserGearsStore();
     const { gears } = storeToRefs(userGearsStore);
 
@@ -172,6 +172,49 @@ export default function useGearCsv() {
         source: 'csv',
     });
 
+    /** A field of a gear the way it is shown, empty if it has none */
+    const formatField = (gear: CsvGear, field: CsvField) => {
+        if (field === 'weight') return `${gear.weight} g`;
+        if (field === 'category') return getCategoryLabel(gear.category);
+        if (field === 'price') {
+            return gear.currency && gear.price !== undefined
+                ? formatPrice(gear.currency as CurrencyCode, gear.price)
+                : '';
+        }
+        if (field === 'isArchived') {
+            return t(
+                gear.isArchived
+                    ? 'INFO_GEAR_ARCHIVED'
+                    : 'LABEL_GEAR_STATUS_ACTIVE',
+            );
+        }
+        if (field === 'archiveReason') {
+            return gear.archiveReason
+                ? reasonToLabel(gear.archiveReason as GearArchiveReason)
+                : '';
+        }
+        return String(gear[field] ?? '');
+    };
+
+    /** What an update would change, field by field */
+    const describeUpdate = ({ before, after, changed }: CsvGearUpdate) =>
+        changed
+            // taking a gear back from the archive removes the rest with it
+            .filter(
+                (field) =>
+                    !(before.isArchived && !after.isArchived) ||
+                    !['archivedDate', 'archiveReason', 'archiveNote'].includes(
+                        field,
+                    ),
+            )
+            .map((field) => ({
+                label: t(
+                    COLUMN_KEYS[field === 'isArchived' ? 'status' : field],
+                ),
+                from: formatField(before, field),
+                to: formatField(after, field),
+            }));
+
     /** Only the changed fields, for `importGears` of the store */
     const toGearUpdate = ({
         id,
@@ -210,5 +253,6 @@ export default function useGearCsv() {
         compareFile,
         toNewGear,
         toGearUpdate,
+        describeUpdate,
     };
 }

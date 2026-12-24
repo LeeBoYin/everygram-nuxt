@@ -41,16 +41,26 @@ export const toCsvRows = (sheet: unknown[][]): string[][] =>
         }),
     );
 
+/** The text of a CSV file can't be read, see `decodeCsv` */
+export class CsvEncodingError extends Error {}
+
 /**
  * The text of a CSV file. Throws if it isn't UTF-8: some versions of Excel save
  * a CSV in the encoding of the system, and guessing it wrong would replace the
  * names of all gears with garbage.
  */
 export const decodeCsv = (data: ArrayBuffer | Uint8Array): string => {
-    // the mark at the start is left out
-    const text = new TextDecoder('utf-8', { fatal: true }).decode(data);
+    let text: string;
+    try {
+        // the mark at the start is left out
+        text = new TextDecoder('utf-8', { fatal: true }).decode(data);
+    } catch {
+        throw new CsvEncodingError('Text is not UTF-8');
+    }
     // was already read wrong by another app, which then saved it
-    if (text.includes('\uFFFD')) throw new Error('Text is damaged');
+    if (text.includes('\uFFFD')) {
+        throw new CsvEncodingError('Text is damaged');
+    }
     return text;
 };
 
@@ -333,6 +343,28 @@ const readHeader = (header: string[], rules: CsvGearRules) => {
     return { indexes, unreadColumns };
 };
 
+/** How far down the titles of the columns are looked for */
+const HEADER_SEARCH_ROWS = 5;
+
+/**
+ * Which row has the titles. It is not always the first one: Numbers puts the
+ * name of the table, or an empty row, above them.
+ */
+const findHeader = (sheet: string[][], rules: CsvGearRules) => {
+    const titles = new Set(
+        Object.values(rules.columns).flat().map(toColumnKey),
+    );
+    const titled = sheet
+        .slice(0, HEADER_SEARCH_ROWS)
+        .findIndex(
+            (row) =>
+                row.filter((cell) => titles.has(toColumnKey(cell))).length >= 2,
+        );
+    if (titled >= 0) return titled;
+    const filled = sheet.findIndex((row) => row.some((cell) => cell.trim()));
+    return Math.max(filled, 0);
+};
+
 /** Thrown for a cell with something that can't be saved */
 class InvalidCell extends Error {
     reason: CsvInvalidReason;
@@ -383,15 +415,18 @@ const isSameField = (
 };
 
 /**
- * Compares a file with the library. `rows` starts with the header, `index` of
- * an invalid row counts from the one after it. How many can be imported at once
+ * Compares a file with the library. `sheet` is the whole file. `index` of an
+ * invalid row is two less than its line in it. How many can be imported at once
  * is not checked here: it only counts what the user selects.
  */
 export const parseCsvGearRows = (
-    [header = [], ...rows]: string[][],
+    sheet: string[][],
     library: CsvLibraryGear[],
     rules: CsvGearRules,
 ) => {
+    const headerIndex = findHeader(sheet, rules);
+    const header = sheet[headerIndex] ?? [];
+    const rows = sheet.slice(headerIndex + 1);
     const { limit } = rules;
     const { indexes, unreadColumns } = readHeader(header, rules);
     const categoryLabels = toCategoryLabels(rules);
@@ -680,7 +715,9 @@ export const parseCsvGearRows = (
         updates,
         /** In the file and in the library, without any difference */
         existingCount,
-        invalidRows: invalidRows.sort((a, b) => a.index - b.index),
+        invalidRows: invalidRows
+            .sort((a, b) => a.index - b.index)
+            .map((row) => ({ ...row, index: row.index + headerIndex })),
         unknownCategories: [...unknownCategories].map(([name, count]) => ({
             name,
             count,
