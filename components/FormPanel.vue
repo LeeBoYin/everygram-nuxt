@@ -147,18 +147,6 @@
                 >
                     <slot name="footer" />
                 </footer>
-                <!-- stays right above the keyboard -->
-                <footer
-                    v-else-if="!isLargeScreen && $slots['mobile-bottom']"
-                    :class="[
-                        'shrink-0 px-4 pt-2 border-t border-surface-border bg-surface-ground',
-                        isKeyboardOpen
-                            ? 'pb-2'
-                            : 'pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]',
-                    ]"
-                >
-                    <slot name="mobile-bottom" />
-                </footer>
                 <!-- something to know about the content, always in view -->
                 <footer
                     v-else-if="$slots.note && !isKeyboardOpen"

@@ -33,6 +33,12 @@
                     class="size-4.5 shrink-0"
                 />
             </a>
+            <!-- like `ArchivedGearTag` in the list -->
+            <span
+                v-else-if="field === 'archiveReason' && text"
+                class="inline-block rounded-md px-1.5 py-0.5 text-sm leading-5 bg-surface-subtle text-color-light"
+                >{{ text }}</span
+            >
             <!-- one line: `whitespace-pre-line` keeps line breaks -->
             <template v-else-if="field === 'acquiredDate' && text"
                 >{{ text

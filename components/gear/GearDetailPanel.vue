@@ -40,15 +40,6 @@
                 />
             </template>
             <template v-else>
-                <UButton
-                    v-if="!isLargeScreen"
-                    color="secondary"
-                    variant="ghost"
-                    class="font-semibold"
-                    :label="$t('ACTION_EDIT')"
-                    :disabled="isSaving || form.isPreparingPhoto.value"
-                    @click="startEditing"
-                />
                 <GearActionsMenuButton
                     :gear="gear"
                     :actions="menuActions"
@@ -60,6 +51,18 @@
                     @gear-archive="onArchiveGear"
                     @gear-unarchive="unarchive"
                     @gear-delete="confirmDeleteGear"
+                />
+                <!-- like the add button of the pages, in line with the cards -->
+                <UButton
+                    v-if="!isLargeScreen"
+                    color="secondary"
+                    size="lg"
+                    square
+                    class="rounded-full mr-2"
+                    icon="i-material-symbols-light-edit-outline-rounded"
+                    :aria-label="$t('ACTION_EDIT')"
+                    :disabled="isSaving || form.isPreparingPhoto.value"
+                    @click="startEditing"
                 />
             </template>
         </template>
@@ -160,25 +163,10 @@
                 </h3>
                 <div
                     v-for="box in group.boxes"
-                    :key="box.title"
-                    :class="
-                        box.title &&
-                        // on desktop the fields stay lined up with the others.
-                        // See-through: as much darker on any background.
-                        'lg:-mx-3 px-3 pt-3 pb-1 mb-3 rounded-xl bg-eg-brown-500/6 dark:bg-white/5'
-                    "
+                    :key="box[0]"
+                    :class="CARD_CLASS"
                 >
-                    <h4
-                        v-if="box.title"
-                        class="flex items-center gap-1.5 mb-1 text-sm font-medium text-color"
-                    >
-                        <UIcon
-                            name="i-material-symbols-light-inventory-2-outline-rounded"
-                            class="size-4.5 shrink-0 text-color-light"
-                        />
-                        {{ $t(box.title) }}
-                    </h4>
-                    <template v-for="field in box.fields" :key="field">
+                    <template v-for="field in box" :key="field">
                         <GearFormField
                             v-if="isEditing"
                             :field="field"
@@ -212,46 +200,80 @@
                         />
                     </template>
                 </div>
-                <FormField
-                    v-if="group.isPrivate && !isEditing"
-                    :label="$t('LABEL_USED_IN_TRIPS')"
-                    is-inline
-                >
-                    <p
-                        v-if="!usedInTrips.length"
-                        class="lg:px-3.5 lg:py-2 text-color-lighter"
+                <div v-if="group.isPrivate && !isEditing" :class="CARD_CLASS">
+                    <FormField
+                        :label="$t('LABEL_USED_IN_TRIPS')"
+                        is-inline
+                        is-stacked
                     >
-                        {{ $t('INFO_GEAR_USED_COUNT', 0) }}
-                    </p>
-                    <!-- on desktop in a new tab: the list and the gear stay -->
-                    <NuxtLink
-                        v-for="trip in usedInTrips"
-                        :key="trip.id"
-                        :to="`/trip/${trip.id}`"
-                        :target="
-                            isLargeScreen && trip.id !== tripId
-                                ? '_blank'
-                                : undefined
-                        "
-                        class="flex items-center justify-between gap-2 -mx-3 px-3 lg:mx-0 lg:px-3.5 py-2 rounded-lg hover:bg-eg-brown-200/45 dark:hover:bg-surface-hover transition-colors"
-                        @click="trip.id === tripId && closeInstead($event)"
-                    >
-                        <span class="min-w-0">
-                            <span class="block truncate text-color">
-                                {{ trip.title }}
-                            </span>
+                        <p
+                            v-if="!usedInTrips.length"
+                            class="text-color-lighter"
+                        >
+                            {{ $t('INFO_GEAR_USED_COUNT', 0) }}
+                        </p>
+                        <!-- on desktop in a new tab: the list and the gear stay -->
+                        <NuxtLink
+                            v-for="trip in usedInTrips"
+                            :key="trip.id"
+                            :to="`/trip/${trip.id}`"
+                            :target="
+                                isLargeScreen && trip.id !== tripId
+                                    ? '_blank'
+                                    : undefined
+                            "
+                            class="flex items-center gap-3 -mx-3 px-3 py-2 rounded-lg hover:bg-eg-brown-200/45 dark:hover:bg-surface-hover transition-colors"
+                            @click="trip.id === tripId && closeInstead($event)"
+                        >
+                            <!-- the same shape as on the trip cards of phones -->
                             <span
-                                class="block text-sm text-color-light tabular-nums"
+                                class="w-20 h-14 shrink-0 overflow-hidden rounded-md bg-surface-subtle"
                             >
-                                {{ dataUtils.formatTripDate(trip) }}
+                                <img
+                                    v-if="trip.bannerImage"
+                                    :src="
+                                        dataUtils.getTripBannerImageUrl(
+                                            trip,
+                                            'sm',
+                                        )
+                                    "
+                                    alt=""
+                                    class="size-full object-cover"
+                                />
+                                <template v-else>
+                                    <img
+                                        :src="
+                                            constants.DEFAULT_TRIP_BANNER_IMAGE_PATH
+                                        "
+                                        alt=""
+                                        class="size-full object-cover dark:hidden"
+                                    />
+                                    <img
+                                        :src="
+                                            constants.DEFAULT_TRIP_BANNER_IMAGE_DARK_PATH
+                                        "
+                                        alt=""
+                                        class="hidden size-full object-cover dark:block"
+                                    />
+                                </template>
                             </span>
-                        </span>
-                        <UIcon
-                            name="i-material-symbols-light-chevron-right-rounded"
-                            class="size-5 shrink-0 text-color-lighter"
-                        />
-                    </NuxtLink>
-                </FormField>
+                            <span class="flex-1 min-w-0">
+                                <span class="block truncate text-color">
+                                    {{ trip.title }}
+                                </span>
+                                <span
+                                    class="block text-sm text-color-light tabular-nums"
+                                >
+                                    {{ dataUtils.formatTripDate(trip) }}
+                                </span>
+                            </span>
+                            <UIcon
+                                name="i-material-symbols-light-chevron-right-rounded"
+                                class="size-5 shrink-0 text-color-lighter"
+                            />
+                        </NuxtLink>
+                    </FormField>
+                </div>
             </section>
         </div>
         <div v-else class="flex flex-col gap-4">
@@ -308,6 +330,9 @@ const PRIVATE_FIELDS: DetailField[] = [
     'privateNote',
 ];
 const ARCHIVE_FIELDS: DetailField[] = ['archiveReason', 'archiveNote'];
+// on mobile every group of fields is a white card
+const CARD_CLASS =
+    'flow-root lg:block px-4 pt-4 mb-3 rounded-xl bg-surface-card lg:bg-transparent lg:p-0 lg:mb-0';
 
 const { t } = useI18n();
 const { isLargeScreen } = useDeviceMeta();
@@ -451,34 +476,27 @@ watch(
     },
 );
 
+// a box is a card of its own on mobile; on desktop they look like one list
 const fieldGroups = computed(() => [
     {
         key: 'main',
         isPrivate: false,
         boxes: [
-            {
-                title: '',
-                fields: tripSection.value
-                    ? [...MAIN_FIELDS, 'quantity' as const]
-                    : MAIN_FIELDS,
-            },
+            tripSection.value
+                ? [...MAIN_FIELDS, 'quantity' as const]
+                : MAIN_FIELDS,
         ],
     },
     {
         key: 'private',
         isPrivate: true,
-        boxes: [
-            ...(gear.value?.isArchived
-                ? [{ title: 'LABEL_ARCHIVED_GEAR', fields: ARCHIVE_FIELDS }]
-                : []),
-            { title: '', fields: PRIVATE_FIELDS },
-        ],
+        boxes: gear.value?.isArchived
+            ? [ARCHIVE_FIELDS, PRIVATE_FIELDS]
+            : [PRIVATE_FIELDS],
     },
 ]);
 const fields = computed(() =>
-    fieldGroups.value.flatMap(({ boxes }) =>
-        boxes.flatMap(({ fields }) => fields),
-    ),
+    fieldGroups.value.flatMap(({ boxes }) => boxes.flat()),
 );
 
 const note = computed(() => {

@@ -25,7 +25,7 @@
             </FormStatus>
         </template>
 
-        <template v-if="isEditing" #mobile-left>
+        <template #mobile-left>
             <UButton
                 color="neutral"
                 variant="ghost"
@@ -34,42 +34,57 @@
                 @click="requestClose"
             />
         </template>
-        <template v-if="isEditing" #mobile-right>
+        <!-- mousedown.prevent: tapping these must not close the keyboard -->
+        <template #mobile-right>
             <!-- the text lines up with the fields -->
             <UButton
+                v-if="isEditing"
                 color="secondary"
                 variant="ghost"
                 class="-mr-4 font-semibold"
                 :label="$t('ACTION_SAVE')"
-                :loading="savingMode === 'close'"
+                :loading="!!savingMode"
                 :disabled="isSaving"
+                @mousedown.prevent
                 @click="saveAndClose"
             />
-        </template>
-        <!-- mousedown.prevent: tapping it must not close the keyboard -->
-        <template v-if="!isEditing" #mobile-bottom>
-            <div class="grid grid-cols-2 gap-2.5">
-                <UButton
-                    color="neutral"
-                    variant="outline"
-                    size="lg"
-                    block
-                    class="px-2"
-                    :label="$t('ACTION_SAVE_AND_CREATE_NEXT')"
-                    :loading="savingMode === 'next'"
-                    @mousedown.prevent
-                    @click="saveAndCreateNext"
-                />
+            <!-- asks which way, right where it was tapped -->
+            <UPopover
+                v-else
+                :open="isMenuOpen"
+                :content="menuContent"
+                @update:open="onMenuToggle"
+            >
                 <UButton
                     color="secondary"
-                    size="lg"
-                    block
+                    variant="ghost"
+                    class="-mr-4 font-semibold"
                     :label="$t('ACTION_SAVE')"
-                    :loading="savingMode === 'close'"
+                    :loading="!!savingMode"
+                    :disabled="isSaving"
                     @mousedown.prevent
-                    @click="saveAndClose"
                 />
-            </div>
+                <template #content>
+                    <div class="flex flex-col p-1 min-w-48">
+                        <UButton
+                            color="neutral"
+                            variant="ghost"
+                            size="lg"
+                            :label="$t('ACTION_SAVE_AND_CLOSE')"
+                            @mousedown.prevent
+                            @click="onMenuSelect(saveAndClose)"
+                        />
+                        <UButton
+                            color="neutral"
+                            variant="ghost"
+                            size="lg"
+                            :label="$t('ACTION_SAVE_AND_CREATE_NEXT')"
+                            @mousedown.prevent
+                            @click="onMenuSelect(saveAndCreateNext)"
+                        />
+                    </div>
+                </template>
+            </UPopover>
         </template>
 
         <!-- Fields stay enabled while saving, as disabling them closes the
@@ -123,6 +138,8 @@ const props = defineProps<{
      * what was saved, or nothing when a field is invalid.
      */
     submit: () => Promise<string | undefined>;
+    /** Shows what is wrong with the fields. Returns whether they can be saved. */
+    validate: () => Promise<boolean>;
 }>();
 const emit = defineEmits<{
     close: [];
@@ -148,6 +165,7 @@ watch(
     (open) => {
         if (!open) return;
         hasSaveError.value = false;
+        isMenuOpen.value = false;
         savedCount.value = 0;
         lastSavedName.value = '';
     },
@@ -184,6 +202,21 @@ const save = async (mode: 'close' | 'next') => {
     } finally {
         savingMode.value = null;
     }
+};
+
+const isMenuOpen = ref(false);
+// the focus stays in the field, and so does the keyboard
+const menuContent = {
+    align: 'end' as const,
+    onOpenAutoFocus: (event: Event) => event.preventDefault(),
+    onCloseAutoFocus: (event: Event) => event.preventDefault(),
+};
+const onMenuToggle = async (open: boolean) => {
+    isMenuOpen.value = open && !isSaving.value && (await props.validate());
+};
+const onMenuSelect = (action: () => void) => {
+    isMenuOpen.value = false;
+    action();
 };
 
 const saveAndCreateNext = async () => {

@@ -6,28 +6,30 @@
         :title="$t(isWorn ? 'ACTION_CREATE_WORN_GEAR' : 'ACTION_CREATE_GEAR')"
         :is-dirty="form.isDirty.value || hasUnfinished"
         :submit="submit"
+        :validate="validate"
         @focus-first="focusName"
         @discard="discard"
         @close="closeCreate"
     >
         <div ref="formRef" @focusin="steppedField = undefined">
-            <GearFormField
-                v-for="field in MAIN_FIELDS"
-                :key="field"
-                :field="field"
-                :form="form"
-                :categories="categories"
-                :order="stepOrder"
-                :is-stepped="steppedField === field"
-                @step="stepTo"
-                @enter="onEnter(field, saveAndClose)"
-            />
-            <UCheckbox
-                v-if="tripId"
-                v-model="form.state.addToGears"
-                :label="$t('LABEL_ADD_TO_GEARS')"
-                class="mb-4 py-1"
-            />
+            <template v-for="field in MAIN_FIELDS" :key="field">
+                <GearFormField
+                    :field="field"
+                    :form="form"
+                    :categories="categories"
+                    :order="stepOrder"
+                    :is-stepped="steppedField === field"
+                    @step="stepTo"
+                    @enter="onEnter(field, saveAndClose)"
+                />
+                <!-- up here: it is easy to save without scrolling down -->
+                <UCheckbox
+                    v-if="tripId && field === 'name'"
+                    v-model="form.state.addToGears"
+                    :label="$t('LABEL_ADD_TO_GEARS')"
+                    class="-mt-1 mb-4 py-1"
+                />
+            </template>
             <section
                 class="rounded-xl bg-eg-brown-200/45 dark:bg-surface-subtle"
             >
@@ -174,15 +176,17 @@ const onEnter = (field: GearFormField, saveAndClose: () => void) => {
     }
 };
 
-const submit = async () => {
-    if (!(await form.validate())) {
-        if (form.getErrors('name').length) {
-            focusName();
-        } else if (MORE_FIELDS.some((field) => form.getErrors(field).length)) {
-            isMoreOpen.value = true;
-        }
-        return undefined;
+const validate = async () => {
+    if (await form.validate()) return true;
+    if (form.getErrors('name').length) {
+        focusName();
+    } else if (MORE_FIELDS.some((field) => form.getErrors(field).length)) {
+        isMoreOpen.value = true;
     }
+    return false;
+};
+const submit = async () => {
+    if (!(await validate())) return undefined;
     await form.waitForPhoto();
     const gearData = form.toGearData();
     const trip = props.tripId

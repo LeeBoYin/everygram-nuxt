@@ -3,14 +3,20 @@
         :class="[
             'form-field',
             isInline
-                ? 'mb-4 lg:mb-2 lg:grid grid-cols-[7rem_minmax(0,1fr)] gap-x-2 items-start'
+                ? [
+                      'mb-4 lg:mb-2 gap-x-2 items-start grid-cols-[7rem_minmax(0,1fr)]',
+                      { grid: !isStacked },
+                  ]
                 : 'mb-4',
         ]"
     >
         <label
             :class="
                 isInline
-                    ? 'block mb-0.5 lg:mb-0 lg:py-2.5 text-sm leading-5 text-color-light'
+                    ? [
+                          'block lg:py-2.5 text-sm leading-5 text-color-light',
+                          isStacked ? 'mb-0.5' : 'pt-0.5',
+                      ]
                     : 'inline-block mb-2'
             "
         >
@@ -36,7 +42,9 @@ const props = defineProps<{
     label: string;
     required?: boolean;
     errors?: ErrorObject[];
-    /** For showing values: a small label, on the left on desktop */
+    /** For showing values: a small label, on the left */
     isInline?: boolean;
+    /** With `isInline`: the label above the value */
+    isStacked?: boolean;
 }>();
 </script>

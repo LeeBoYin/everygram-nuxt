@@ -13,6 +13,7 @@
         :is-editing="isEditing"
         :is-dirty="form.isDirty.value"
         :submit="submit"
+        :validate="validate"
         @focus-first="onFocusFirst"
         @close="onCloseConsumable"
     >
@@ -89,11 +90,13 @@ const onEnter = (field: ConsumableFormField, save: () => void) => {
     }
 };
 
+const validate = async () => {
+    if (await form.validate()) return true;
+    if (form.getErrors('name').length) focusName();
+    return false;
+};
 const submit = async () => {
-    if (!(await form.validate())) {
-        if (form.getErrors('name').length) focusName();
-        return undefined;
-    }
+    if (!(await validate())) return undefined;
     const consumable = form.toConsumable(id);
     if (isEditing.value) {
         await updateConsumableInTrip({
