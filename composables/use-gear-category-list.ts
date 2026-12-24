@@ -42,10 +42,25 @@ export default function useGearCategoryList() {
     const getCategoryStyle = (id?: string): { icon: string; color: string } =>
         findGearCategory(categories.value, id) ?? GEAR_CATEGORIES.others;
 
+    /** Of something selected, in the color of its category */
+    const getSelectedStyle = (id?: string) => {
+        const { color } = getCategoryStyle(id);
+        return {
+            backgroundColor: `color-mix(in srgb, ${color} 13%, var(--surface-card))`,
+            borderColor: `color-mix(in srgb, ${color} 80%, transparent)`,
+        };
+    };
+
     const getCategoryLabel = (id?: string) =>
         store.getLabel(
             findGearCategory(categories.value, id) ?? { id: 'others' },
         );
 
-    return { categories, categoryKeys, getCategoryStyle, getCategoryLabel };
+    return {
+        categories,
+        categoryKeys,
+        getCategoryStyle,
+        getSelectedStyle,
+        getCategoryLabel,
+    };
 }

@@ -33,6 +33,7 @@ export default function useTripGearActions(
         const getIsDisabled = (gear: Gear) => Boolean(selected[gear.id]);
 
         return {
+            section,
             dialogTitle: i18n.t(
                 isWorn
                     ? 'ACTION_SELECT_WORN_GEARS'

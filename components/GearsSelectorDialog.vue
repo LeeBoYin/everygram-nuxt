@@ -1,92 +1,167 @@
+<!-- Picks gears of the library: a wide dialog on desktop, a sheet on mobile -->
 <template>
-    <div>
-        <UModal
-            :open="isOpen"
-            :title="dialogTitle || $t('ACTION_SELECT_GEARS')"
-            :ui="{
-                content: 'w-full h-full sm:max-w-[800px]',
-                body: 'p-0 sm:p-0 flex-1 overflow-y-auto',
-            }"
-            @update:open="(value: boolean) => !value && $emit('cancel')"
+    <FormPanel
+        ref="panel"
+        :open="isOpen"
+        is-dialog
+        is-large
+        :title="dialogTitle || $t('ACTION_SELECT_GEARS')"
+        @ready="focusSearch"
+        @close="$emit('cancel')"
+    >
+        <template #mobile-left>
+            <UButton
+                color="neutral"
+                variant="ghost"
+                :label="$t('ACTION_CANCEL')"
+                @click="$emit('cancel')"
+            />
+        </template>
+        <template v-if="gears.length" #mobile-right>
+            <UButton
+                color="secondary"
+                variant="ghost"
+                class="-mr-4 font-semibold"
+                :label="$t('ACTION_ADD_SELECTED')"
+                :disabled="!selectedGears.length"
+                @click="onSubmit"
+            />
+        </template>
+
+        <template v-if="gears.length" #toolbar>
+            <div
+                ref="toolbar"
+                class="flex flex-col gap-2.5 max-lg:pt-3 px-4 pb-3 lg:px-0"
+            >
+                <SearchTextInput
+                    v-model="searchText"
+                    @update:model-value="scrollToTop"
+                />
+                <GearCategoryFilter
+                    :options="categoryOptions"
+                    :selected="selectedCategories"
+                    @toggle="onToggleCategory"
+                    @clear="onClearCategories"
+                />
+            </div>
+        </template>
+
+        <EmptyState
+            v-if="!gears.length"
+            :title="$t('INFO_NO_GEARS_TO_SELECT')"
+            :description="noGearHint"
+            image-src="/image/empty-gear.png"
         >
-            <template #body>
-                <EmptyState
-                    v-if="!categorySortedGears.length"
-                    :title="$t('INFO_NO_GEARS_TO_SELECT')"
-                    :description="noGearHint"
-                    image-src="/image/empty-gear.png"
-                >
-                    <template v-if="!visibleGears.length" #actions>
-                        <NuxtLink to="/gears">
-                            <UButton
-                                color="neutral"
-                                variant="outline"
-                                trailing
-                                icon="i-material-symbols-light-arrow-forward-rounded"
-                                :label="$t('ACTION_CREATE_GEAR_IN_GEARS')"
-                            />
-                        </NuxtLink>
-                    </template>
-                </EmptyState>
-                <template v-else>
-                    <div
-                        class="bg-surface-overlay border-b border-surface-border sticky top-0 z-10 px-4 py-3 lg:px-6"
-                    >
-                        <SearchTextInput v-model="filterValue" />
-                    </div>
-                    <GearSelectDataTable
-                        :show-photo="true"
-                        :selectableGears="categorySortedGears"
-                        :selectedIndices="selectedIndices"
-                        :filters="filters"
-                        dataKey="id"
-                        :getIsDisabled="getIsDisabled"
-                        :getGearHint="getGearHint"
-                        @update="
-                            (newSelectedIndices) => {
-                                selectedIndices = newSelectedIndices;
-                            }
-                        "
+            <template #actions>
+                <NuxtLink to="/gears">
+                    <UButton
+                        color="neutral"
+                        variant="outline"
+                        trailing
+                        icon="i-material-symbols-light-arrow-forward-rounded"
+                        :label="$t('ACTION_CREATE_GEAR_IN_GEARS')"
                     />
-                </template>
+                </NuxtLink>
             </template>
-            <template v-if="categorySortedGears.length" #footer>
-                <div class="flex justify-between items-center gap-4 w-full">
-                    <div class="flex-1 text-base tabular-nums">
-                        {{
-                            $t(
-                                'INFO_SELECTED_GEAR_NUM',
-                                {
-                                    num: selectedIndices.length,
-                                },
-                                selectedIndices.length,
-                            )
-                        }}
-                        ·
-                        <span class="whitespace-nowrap">
-                            {{ formatWeight(weightOfSelectedGears) }}
-                        </span>
-                    </div>
-                    <div class="flex flex-row gap-2">
-                        <UButton
-                            color="secondary"
-                            :label="actionLabel || $t('ACTION_ADD')"
-                            :disabled="!selectedIndices.length"
-                            @click="onSubmit()"
+        </EmptyState>
+        <div
+            v-else-if="!groups.length"
+            class="flex flex-col items-center gap-3 px-4 py-16 text-center text-color-light"
+        >
+            {{ $t('INFO_NO_GEARS_FOUND') }}
+            <UButton
+                v-if="selectedCategories.length"
+                color="neutral"
+                variant="outline"
+                :label="$t('ACTION_CLEAR_FILTER')"
+                @click="onClearCategories"
+            />
+        </div>
+        <!-- scrolling the gears closes the keyboard -->
+        <div
+            v-else
+            class="flex flex-col gap-5 lg:gap-6"
+            @touchmove.passive="closeKeyboard"
+        >
+            <section v-for="group in groups" :key="group.category">
+                <div class="flex items-center gap-2 lg:gap-3 h-9 mb-2 lg:mb-3">
+                    <h3 class="min-w-0 flex">
+                        <GearCategorySelectAll
+                            :category="group.category"
+                            :selected="
+                                group.selectable.length > 0 &&
+                                isAllSelected(group.selectable)
+                            "
+                            :disabled="!group.selectable.length"
+                            @click="toggleAll(group.selectable)"
                         />
-                    </div>
+                    </h3>
+                    <span
+                        class="shrink-0 text-xs lg:text-sm text-color-lighter tabular-nums"
+                    >
+                        ({{ group.gears.length }})
+                    </span>
                 </div>
-            </template>
-        </UModal>
-    </div>
+                <GearCardList :gears="group.gears" min-card-width="20rem">
+                    <template #gear-card="{ gear }">
+                        <GearCardSm
+                            :gear="gear"
+                            :selected="selectedIds.has(gear.id)"
+                            :disabled="getIsDisabled?.(gear)"
+                            :hint="getGearHint?.(gear)"
+                            @toggle="toggleGear(gear)"
+                        />
+                    </template>
+                </GearCardList>
+            </section>
+        </div>
+
+        <template v-if="gears.length" #footer>
+            <div class="mr-auto flex items-center gap-3">
+                <UButton
+                    v-if="selectableGears.length"
+                    color="neutral"
+                    variant="ghost"
+                    class="-ml-4"
+                    :label="selectAllLabel"
+                    @click="toggleAll(selectableGears)"
+                />
+                <span class="text-base text-color tabular-nums">
+                    {{ summary }}
+                </span>
+            </div>
+            <UButton
+                color="secondary"
+                :label="actionLabel || $t('ACTION_ADD')"
+                :disabled="!selectedGears.length"
+                @click="onSubmit"
+            />
+        </template>
+        <template v-if="gears.length" #mobile-bottom>
+            <div class="flex items-center justify-between gap-3 min-h-10">
+                <UButton
+                    v-if="selectableGears.length"
+                    color="neutral"
+                    variant="ghost"
+                    class="-ml-4"
+                    :label="selectAllLabel"
+                    @click="toggleAll(selectableGears)"
+                />
+                <span class="ml-auto text-base text-color tabular-nums">
+                    {{ summary }}
+                </span>
+            </div>
+        </template>
+    </FormPanel>
 </template>
 
 <script setup lang="ts">
-import { sortBy as _sortBy, sum as _sum } from 'lodash-es';
-import GearSelectDataTable from './GearSelectDataTable.vue';
+import { sortBy as _sortBy, sumBy as _sumBy } from 'lodash-es';
 
 const props = defineProps<{
     isOpen: boolean;
+    /** Has its own remembered filter */
+    section: TripGearType;
     dialogTitle?: string;
     actionLabel?: string;
     noGearHint?: string;
@@ -98,56 +173,118 @@ const emit = defineEmits<{
     cancel: [];
 }>();
 
-const { formatWeight } = useLangUtils();
+const { t } = useI18n();
+const { formatWeight, formatBrand } = useLangUtils();
+const { isLargeScreen } = useDeviceMeta();
 const { categoryKeys } = useGearCategoryList();
-const userGearsStore = useUserGearsStore();
-const { visibleGears } = storeToRefs(userGearsStore);
-const categorySortedGears = computed<Gear[]>(() =>
-    _sortBy(
-        visibleGears.value,
-        (gear) => {
-            const index = categoryKeys.value.indexOf(gear.category);
-            return index < 0 ? categoryKeys.value.length : index;
-        },
-        (gear) => -gear.weight,
-    ),
+const { visibleGears } = storeToRefs(useUserGearsStore());
+
+const gears = computed<Gear[]>(() =>
+    _sortBy(visibleGears.value, (gear) => -gear.weight),
 );
-const selectedIndices = ref<number[]>([]);
-const weightOfSelectedGears = computed(() =>
-    _sum(
-        selectedIndices.value.map(
-            (index) => +(categorySortedGears.value[index]?.weight ?? 0) || 0,
-        ),
-    ),
+
+const searchText = ref('');
+const {
+    options: categoryOptions,
+    selected: selectedCategories,
+    load: loadCategories,
+    toggle: toggleCategory,
+    clear: clearCategories,
+    getCategory,
+    isShown: isInCategories,
+} = useGearCategoryFilter(
+    () => props.section,
+    () => visibleGears.value,
 );
-const filterValue = ref<string>('');
+const shownGears = computed(() => {
+    const query = searchText.value.trim().toLowerCase();
+    return gears.value.filter(
+        (gear) =>
+            isInCategories(gear) &&
+            (!query ||
+                gear.name.toLowerCase().includes(query) ||
+                (gear.brand &&
+                    formatBrand(gear.brand).toLowerCase().includes(query))),
+    );
+});
+const getSelectable = (list: Gear[]) =>
+    list.filter((gear) => !props.getIsDisabled?.(gear));
+const selectableGears = computed(() => getSelectable(shownGears.value));
+const groups = computed(() =>
+    categoryKeys.value
+        .map((category) => {
+            const list = shownGears.value.filter(
+                (gear) => getCategory(gear) === category,
+            );
+            return { category, gears: list, selectable: getSelectable(list) };
+        })
+        .filter((group) => group.gears.length),
+);
+
+// gears that are filtered out stay selected
+const selectedIds = ref(new Set<string>());
+const selectedGears = computed(() =>
+    getSelectable(gears.value).filter((gear) => selectedIds.value.has(gear.id)),
+);
+const toggleGear = (gear: Gear) => {
+    if (!selectedIds.value.delete(gear.id)) selectedIds.value.add(gear.id);
+};
+const isAllSelected = (list: Gear[]) =>
+    list.every((gear) => selectedIds.value.has(gear.id));
+const toggleAll = (list: Gear[]) => {
+    const isDeselecting = isAllSelected(list);
+    for (const gear of list) {
+        if (isDeselecting) selectedIds.value.delete(gear.id);
+        else selectedIds.value.add(gear.id);
+    }
+};
+const selectAllLabel = computed(() =>
+    isAllSelected(selectableGears.value)
+        ? t('ACTION_DESELECT_SHOWN')
+        : t('ACTION_SELECT_ALL_NUM', { num: selectableGears.value.length }),
+);
+const summary = computed(() => {
+    const num = selectedGears.value.length;
+    const weight = _sumBy(selectedGears.value, (gear) => +gear.weight || 0);
+    return `${t('INFO_SELECTED_GEAR_NUM', { num }, num)} · ${formatWeight(weight)}`;
+});
+
+const panel = useTemplateRef<{ scrollToTop: () => void }>('panel');
+const toolbar = useTemplateRef<HTMLElement>('toolbar');
+const scrollToTop = () => panel.value?.scrollToTop();
+const onToggleCategory = (category: GearCategory) => {
+    toggleCategory(category);
+    scrollToTop();
+};
+const onClearCategories = () => {
+    clearCategories();
+    scrollToTop();
+};
+// on mobile it would open the keyboard over the gears
+const focusSearch = () => {
+    if (isLargeScreen.value) toolbar.value?.querySelector('input')?.focus();
+};
+const closeKeyboard = () => {
+    const field = document.activeElement;
+    if (field instanceof HTMLInputElement) field.blur();
+};
 
 watch(
     () => props.isOpen,
     (isOpen) => {
-        if (isOpen) {
-            selectedIndices.value = [];
-            filterValue.value = '';
-        }
+        if (!isOpen) return;
+        selectedIds.value.clear();
+        searchText.value = '';
+        loadCategories();
     },
 );
 
-const filters = computed(() => ({
-    global: { value: filterValue.value },
-}));
 const onSubmit = () => {
     emit(
         'complete',
-        selectedIndices.value
-            .map((index) => categorySortedGears.value[index])
-            .filter((gear): gear is Gear => Boolean(gear))
-            .map(
-                (gear) =>
-                    ({
-                        id: gear.id,
-                        quantity: 1,
-                    }) as TripGear,
-            ),
+        selectedGears.value.map(
+            (gear) => ({ id: gear.id, quantity: 1 }) as TripGear,
+        ),
     );
 };
 </script>
