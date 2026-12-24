@@ -1,11 +1,15 @@
-<!-- A text input with a small button inside, at its end. Everything but the
-     button is passed to `UInput`. -->
+<!-- A text input with a small button inside, at its end, on desktop only: on
+     phones the input is used on its own. Everything else is passed to
+     `UInput`. -->
 <template>
     <UInput
         ref="input"
         v-model="value"
         v-bind="$attrs"
-        :ui="{ base: 'pe-(--button-space)', trailing: 'pe-1' }"
+        :ui="{
+            base: 'max-lg:pe-3.5 lg:pe-(--button-space)',
+            trailing: 'pe-1 max-lg:hidden',
+        }"
         :style="{ '--button-space': buttonSpace }"
     >
         <template #trailing>
@@ -16,7 +20,6 @@
                     size="sm"
                     class="h-8"
                     :icon="buttonIcon"
-                    :ui="{ leadingIcon: 'max-lg:hidden' }"
                     :label="buttonLabel"
                     @click="emit('button-click')"
                 />
@@ -29,7 +32,6 @@
 defineOptions({ inheritAttrs: false });
 defineProps<{
     buttonLabel: string;
-    /** Hidden on phones, to leave more room for the text */
     buttonIcon?: string;
 }>();
 const value = defineModel<string>({ required: true });
