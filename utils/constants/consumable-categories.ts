@@ -24,7 +24,7 @@ const CONSUMABLE_CATEGORIES: Record<ConsumableCategory, CategoryData> = {
         color: '#A7A4A2',
     },
     others: {
-        icon: 'more_horiz',
+        icon: 'label_off',
         color: '#BBBBBB',
     },
 };

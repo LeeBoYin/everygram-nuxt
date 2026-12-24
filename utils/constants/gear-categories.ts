@@ -40,7 +40,7 @@ const GEAR_CATEGORIES: Record<DefaultGearCategory, CategoryData> = {
         color: '#848A7A',
     },
     others: {
-        icon: 'more_horiz',
+        icon: 'label_off',
         color: '#BDC1C3',
     },
 };
