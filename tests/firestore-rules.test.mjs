@@ -985,3 +985,40 @@ describe('tripPhoto', () => {
         });
     });
 });
+
+describe('analytics', () => {
+    const asRole = (adminRole) =>
+        testEnv
+            .authenticatedContext(ALICE, adminRole ? { adminRole } : {})
+            .firestore();
+    const VISITORS = {
+        guest: () => testEnv.unauthenticatedContext().firestore(),
+        member: () => asRole(),
+        admin: () => asRole('admin'),
+        owner: () => asRole('owner'),
+    };
+    // the statistics are for admins, the raw data is for nobody
+    const COLLECTIONS = {
+        analyticsDaily: true,
+        analyticsMonthly: true,
+        analyticsBatches: false,
+        analyticsDailyMembers: false,
+    };
+
+    for (const [name, isAdminReadable] of Object.entries(COLLECTIONS)) {
+        test(`${name}: who can read and write`, async () => {
+            await seed(`${name}/doc1`, { memberKey: 'abc' });
+            for (const [visitor, getDb] of Object.entries(VISITORS)) {
+                const db = getDb();
+                const canRead =
+                    isAdminReadable && ['admin', 'owner'].includes(visitor);
+                const check = canRead ? assertSucceeds : assertFails;
+                await check(getDoc(doc(db, `${name}/doc1`)));
+                await check(getDocs(collection(db, name)));
+                await assertFails(setDoc(doc(db, `${name}/doc2`), {}));
+                await assertFails(updateDoc(doc(db, `${name}/doc1`), { a: 1 }));
+                await assertFails(deleteDoc(doc(db, `${name}/doc1`)));
+            }
+        });
+    }
+});

@@ -33,6 +33,9 @@ export { onUserProfileUpdated } from './callable-functions/on-user-profile-updat
 export { getLighterPackPackData } from './callable-functions/get-lighter-pack-data';
 export { convertLighterpackGears } from './callable-functions/convert-lighterpack-gears';
 
+// event tracking
+export { recordEvents } from './analytics/record-events';
+
 // admin dashboard
 export { setAdminRole } from './admin/set-admin-role';
 export { refreshAdminStats } from './admin/refresh-admin-stats';
@@ -41,3 +44,4 @@ export { backfillAdminHistory } from './admin/backfill-admin-history';
 
 // cron jobs
 export { monthlyAdminSnapshot } from './admin/monthly-admin-snapshot';
+export { aggregateAnalytics } from './analytics/aggregate-analytics';

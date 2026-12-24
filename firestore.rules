@@ -401,6 +401,19 @@ service cloud.firestore {
 			allow write: if false;
 		}
 
+		// event statistics, only the admin SDK is allowed to write. The raw
+		// `analyticsBatches` and `analyticsDailyMembers` have no rule on
+		// purpose: nobody can read them from the app.
+		match /analyticsDaily/{doc} {
+			allow read: if isAdmin();
+			allow write: if false;
+		}
+
+		match /analyticsMonthly/{doc} {
+			allow read: if isAdmin();
+			allow write: if false;
+		}
+
 		match /adminSnapshots/{doc} {
 			allow read: if isAdmin();
 			allow write: if false;
