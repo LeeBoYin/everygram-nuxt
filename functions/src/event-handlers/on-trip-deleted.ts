@@ -2,6 +2,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { onDocumentDeleted } from 'firebase-functions/v2/firestore';
 import { unpublishTrip } from '../utils/trip-publish-unpublish';
+import { waitAll } from '../utils/wait-all';
 
 export const onTripDeleted = onDocumentDeleted(
     'trip/{tripId}',
@@ -25,10 +26,20 @@ export const onTripDeleted = onDocumentDeleted(
             .doc(tripId)
             .delete();
 
-        return Promise.all([
+        // 4. delete the photo docs
+        const deletePhotosPromise = (async () => {
+            const photos = await getFirestore()
+                .collection('tripPhoto')
+                .where('tripId', '==', tripId)
+                .get();
+            await waitAll(photos.docs.map((doc) => doc.ref.delete()));
+        })();
+
+        await waitAll([
             deleteStoragePromise,
             unpublishTripPromise,
             deleteTripMetaPromise,
+            deletePhotosPromise,
         ]);
     },
 );

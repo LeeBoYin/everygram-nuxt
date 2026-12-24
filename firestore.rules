@@ -247,6 +247,33 @@ service cloud.firestore {
 			&& (!('packing' in keys) || isTripPacking(data.packing));
 	}
 
+	// Photo and thumbnail of `tripPhoto`: uploaded once and never changed
+	function isTripPhotoImage(image) {
+		return hasOnlyKeys(image, ['url', 'fileName', 'width', 'height'])
+			&& isShortString(image.url, 2048)
+			&& isSafeFileName(image.fileName)
+			&& image.width is int && image.width > 0 && image.width <= 10000
+			&& image.height is int && image.height > 0 && image.height <= 10000;
+	}
+
+	// Rules can't loop over the tags: functions check each of them before copying
+	// them into the public `tripShare`.
+	function hasValidTripPhotoFields() {
+		let data = request.resource.data;
+		let keys = writtenKeys();
+		return keys.hasOnly([
+				'ownerUid', 'tripId', 'order', 'image', 'thumbnail', 'tags',
+				'gearIds', 'created', 'updated'
+			])
+			&& validNumber(keys, 'order', 0, 1000000)
+			&& (!('image' in keys) || isTripPhotoImage(data.image))
+			&& (!('thumbnail' in keys) || isTripPhotoImage(data.thumbnail))
+			&& (!('tags' in keys) || (data.tags is list && data.tags.size() <= 20))
+			&& (!('gearIds' in keys) || (data.gearIds is list && data.gearIds.size() <= 20))
+			&& validTimestamp(keys, 'created')
+			&& validTimestamp(keys, 'updated');
+	}
+
 	match /databases/{database}/documents {
 		// gear
 		match /gear/{gearID} {
@@ -272,6 +299,35 @@ service cloud.firestore {
 			allow update: if isOwner() && isRoleUnchanged() && hasValidTripFields();
 		}
 		
+		// Trip photos. The id is one of 3 slots of the trip, as rules can't count
+		// docs. A taken slot can't be overwritten: the images never change.
+		match /tripPhoto/{photoID} {
+			function isTripOwner(tripId) {
+				return get(/databases/$(database)/documents/trip/$(tripId)).data.role[request.auth.uid] == 'owner';
+			}
+
+			allow read, delete: if isAuthenticated()
+				&& resource.data.ownerUid == request.auth.uid;
+			allow create: if isAuthenticated()
+				&& request.resource.data.ownerUid == request.auth.uid
+				&& request.resource.data.tripId is string
+				&& photoID in [
+					request.resource.data.tripId + '_0',
+					request.resource.data.tripId + '_1',
+					request.resource.data.tripId + '_2'
+				]
+				&& request.resource.data.keys().hasAll([
+					'order', 'image', 'thumbnail', 'tags', 'gearIds'
+				])
+				&& hasValidTripPhotoFields()
+				&& isTripOwner(request.resource.data.tripId);
+			allow update: if isAuthenticated()
+				&& resource.data.ownerUid == request.auth.uid
+				&& request.resource.data.diff(resource.data).affectedKeys()
+					.hasOnly(['order', 'tags', 'gearIds', 'updated'])
+				&& hasValidTripPhotoFields();
+		}
+
 		// trip share, only admin is allowed to write
 		match /tripShare/{tripID} {
 			allow read: if true;
