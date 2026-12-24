@@ -13,6 +13,7 @@ export default function useCreateGear() {
     const { uploadFile } = useStorage();
 
     const unfinishedGear = shallowRef<Gear | null>(null);
+    let isFirstGear = false;
     let uploadedPhoto: { file: Blob; photo: StorageImage } | null = null;
 
     const reset = () => {
@@ -65,6 +66,7 @@ export default function useCreateGear() {
                 gearData,
             });
         } else {
+            isFirstGear = isFirstLibraryGear(gears.value);
             const gear = await userGearsStore.createGear(gearData);
             if (!gear) throw new Error('Not signed in');
             unfinishedGear.value = gear;
@@ -82,9 +84,14 @@ export default function useCreateGear() {
         reset();
 
         analyticsUtils.log(constants.ANALYTICS_EVENTS.CREATE_GEAR, {
-            gear_category: gearData.category,
-            user_gear_num: gears.value.length,
+            gear_category: toGearCategoryParam(gearData.category!),
+            is_first: String(isFirstGear),
         });
+        if (trip) {
+            analyticsUtils.log(constants.ANALYTICS_EVENTS.ADD_GEAR_TO_TRIP, {
+                source: 'new',
+            });
+        }
         // the default for the next gear, not worth failing for
         if (
             gearData.currency &&

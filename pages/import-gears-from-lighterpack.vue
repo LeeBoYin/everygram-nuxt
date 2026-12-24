@@ -70,7 +70,7 @@
                 :importable-gears="importableGears"
                 :empty-title="$t('INFO_NO_GEARS_FROM_LIGHTERPACK')"
                 :empty-description="$t('INFO_NO_GEARS_FROM_LIGHTERPACK_DESC')"
-                @complete="$router.push('/gears')"
+                @complete="onComplete"
             >
                 <template #message>
                     {{
@@ -170,6 +170,13 @@ onMounted(async () => {
         userMeta.value?.currency || constants.DEFAULT_CURRENCY_CODE;
 });
 
+const onComplete = (num: number) => {
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.COMPLETE_LIGHTERPACK_IMPORT, {
+        import_size: toImportSize(num),
+    });
+    router.push('/gears');
+};
+
 let lastRequest = 0;
 const onStart = async () => {
     const valid = await vuelidate.value.$validate();
@@ -182,6 +189,7 @@ const onStart = async () => {
     isLoading.value = true;
     hasStarted.value = true;
     router.push({ query: { step: 'select' } });
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.START_LIGHTERPACK_IMPORT);
     // going back and starting again ignores the previous link
     const request = ++lastRequest;
     try {
@@ -214,6 +222,11 @@ const onStart = async () => {
             return;
         }
 
+        if (gears.length) {
+            analyticsUtils.log(
+                constants.ANALYTICS_EVENTS.CONVERT_LIGHTERPACK_GEARS,
+            );
+        }
         // Update the reactive state with converted gears
         convertedGears.value = gears;
         importableGears.value = gears.map((gear) => ({

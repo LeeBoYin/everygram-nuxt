@@ -324,6 +324,13 @@ export default function useCategoryEditor({
                 },
             );
             createdId.value = result.category.id;
+            // consumable categories have no event
+            if (kind === 'gear') {
+                analyticsUtils.log(
+                    constants.ANALYTICS_EVENTS.CREATE_GEAR_CATEGORY,
+                    { source: isInPanel ? 'gear-form' : 'categories' },
+                );
+            }
             showSaved(
                 result,
                 t(createdMessage, { name: result.category.name }),

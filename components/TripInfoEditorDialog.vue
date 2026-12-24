@@ -104,7 +104,6 @@ const emit = defineEmits<{
 }>();
 
 const userTripsStore = useUserTripsStore();
-const { trips } = storeToRefs(userTripsStore);
 
 // form state and validation rules
 const initialFormState = {
@@ -206,7 +205,6 @@ const onSubmit = async () => {
             onCompleteCreateTrip();
             analyticsUtils.log(constants.ANALYTICS_EVENTS.CREATE_TRIP, {
                 date_mode: tripData.dateMode,
-                user_trip_num: trips.value.length,
             });
         }
     } catch (error) {

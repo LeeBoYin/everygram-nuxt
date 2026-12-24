@@ -306,14 +306,13 @@ const onUploadBannerImage = ({
                 },
             },
         });
-        analyticsUtils.log(
-            constants.ANALYTICS_EVENTS.UPLOAD_TRIP_BANNER_IMAGE,
-            {
-                trip_id: trip.value.id,
-            },
-        );
+        analyticsUtils.log(constants.ANALYTICS_EVENTS.UPLOAD_TRIP_BANNER_IMAGE);
     }
 };
+
+onMounted(() => {
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_TRIP_PAGE);
+});
 
 useHead({
     title: () => {

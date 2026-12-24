@@ -7,6 +7,7 @@ export const useDeleteGear = () => {
     const onDeleteGear = async (gear: Gear) => {
         try {
             await userGearsStore.deleteGear(gear.id);
+            analyticsUtils.log(constants.ANALYTICS_EVENTS.DELETE_GEAR);
         } catch (error) {
             errorToast('Failed to delete gear', error);
         }

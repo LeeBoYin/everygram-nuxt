@@ -66,7 +66,7 @@ const ARCHIVE_REASONS = [
 ];
 const DATE_MODES = ['single', 'multi'];
 
-const ANALYTICS_EVENT_DEFINITIONS: Record<string, AnalyticsEventDefinition> = {
+const ANALYTICS_EVENT_DEFINITIONS = {
     // acquisition and account
     view_landing_page: {
         module: 'acquisition',
@@ -225,7 +225,17 @@ const ANALYTICS_EVENT_DEFINITIONS: Record<string, AnalyticsEventDefinition> = {
         params: { locale: LOCALES },
     },
     click_feedback_button: { module: 'other', label: '點擊意見回饋' },
-};
+} satisfies Record<string, AnalyticsEventDefinition>;
+
+type Definitions = typeof ANALYTICS_EVENT_DEFINITIONS;
+export type AnalyticsEventName = keyof Definitions;
+export type EventParamKey = {
+    [Name in AnalyticsEventName]: Definitions[Name] extends {
+        params: infer Params;
+    }
+        ? keyof Params
+        : never;
+}[AnalyticsEventName];
 
 // Counted per session, each step after the one before it. Results are kept
 // forever by key: change the steps only together with a new key.

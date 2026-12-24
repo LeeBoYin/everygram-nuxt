@@ -385,6 +385,28 @@ watch(
     },
     { immediate: true },
 );
+// what was counted since the panel opened, however many gears it showed
+let opening = { hasViewed: false, hasEdited: false };
+const route = useRoute();
+const getOpenSource = () => {
+    if (props.tripId) return 'trip';
+    return route.path === '/archived-gears' ? 'archived' : 'gears';
+};
+watch(
+    [isOpen, () => gear.value?.id],
+    ([open, id], [wasOpen]) => {
+        if (open && !wasOpen) {
+            opening = { hasViewed: false, hasEdited: false };
+        }
+        // not before the gear is loaded, or for one which doesn't exist
+        if (!open || opening.hasViewed || !id || id !== gearId.value) return;
+        opening.hasViewed = true;
+        analyticsUtils.log(constants.ANALYTICS_EVENTS.OPEN_GEAR, {
+            source: getOpenSource(),
+        });
+    },
+    { immediate: true },
+);
 // where it is in the trip of the page
 const trip = computed(() => trips.value.find(({ id }) => id === props.tripId));
 const getTripSection = (id?: string): TripGearType | undefined => {
@@ -416,6 +438,8 @@ const saveGear = async (
     if (!navigator.onLine) throw new Error('Offline');
     const { id } = savedGear;
     const section = getTripSection(id);
+    // the save may only finish after the panel closed and opened again
+    const savedIn = opening;
     if (props.tripId && section && quantity !== undefined) {
         await userTripsStore.setGearsToTrip(
             props.tripId,
@@ -425,6 +449,10 @@ const saveGear = async (
         if (!Object.keys(gearData).length) return;
     }
     await updateGear(savedGear, { gearData, ...photo });
+    if (!savedIn.hasEdited) {
+        savedIn.hasEdited = true;
+        analyticsUtils.log(constants.ANALYTICS_EVENTS.EDIT_GEAR);
+    }
 };
 
 const {

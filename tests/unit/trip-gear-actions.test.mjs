@@ -13,7 +13,12 @@ test('gear selection, creation and moves target the active section', async (t) =
     const moves = [];
     const createOptions = [];
     const opened = [];
+    const logs = [];
     const imports = {
+        constants: {
+            ANALYTICS_EVENTS: { ADD_GEAR_TO_TRIP: 'add_gear_to_trip' },
+        },
+        analyticsUtils: { log: (...args) => logs.push(args) },
         useUserTripsStore: () => ({
             setGearsToTrip: (...args) => writes.push(args),
             moveGearsInTrip: (...args) => moves.push(args),
@@ -64,9 +69,15 @@ test('gear selection, creation and moves target the active section', async (t) =
         trip.value[section].new = { id: 'new', quantity: 1 };
         assert.equal(selector.getIsDisabled({ id: 'new' }), true);
         delete trip.value[section].new;
-        onCompleteSelectGears([candidate]);
+        const completing = onCompleteSelectGears([candidate]);
         assert.deepEqual(writes.pop(), ['trip-1', [candidate], section]);
+        // closed without waiting for the write
         assert.equal(isSelectingGears.value, false);
+        await completing;
+        assert.deepEqual(logs.pop(), [
+            'add_gear_to_trip',
+            { source: 'library' },
+        ]);
         gearActions.create(section);
         assert.deepEqual(createOptions.pop(), { section });
         await gearActions.move(both, section);

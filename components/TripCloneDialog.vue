@@ -239,7 +239,6 @@ const { errorToast } = useErrorToast();
 const { successToast } = useAppToast();
 const i18n = useI18n();
 const userTripsStore = useUserTripsStore();
-const { trips } = storeToRefs(userTripsStore);
 const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 
@@ -434,9 +433,7 @@ const onSubmit = async () => {
             throw new Error('Failed to clone trip');
         }
         analyticsUtils.log(constants.ANALYTICS_EVENTS.CLONE_TRIP, {
-            trip_id: sourceTrip.id,
             date_mode: clonedTripData.dateMode,
-            user_trip_num: trips.value.length,
         });
         successToast(
             i18n.t('FEEDBACK_TRIP_CLONED', {

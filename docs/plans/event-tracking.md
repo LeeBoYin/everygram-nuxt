@@ -401,7 +401,7 @@ emulator 算成 `production`，本機才能測整條流程。它用的是 `demo-
 設定：`timeoutSeconds: 300`、`memory: '512MiB'`、`retryCount: 3`。
 
 1. 用 `event.scheduleTime` 決定統計日（前一天），延遲執行時日期才不會錯。
-2. 檢查最近 7 天有沒有缺 `analyticsDaily`，缺的由舊到新補算。最早只補到第一份原始資料那天。
+2. 檢查最近 7 天有沒有缺 `analyticsDaily`，缺的由舊到新補算。最早只補到第一份原始資料那天。第一個有正式站資料的日子之前，什麼都不寫：後端比前端早上線，不然上線前的日子會永久存成 0。
 3. 對每個統計日：
     1. 讀 `receivedAt` 從當天 00:00 起到隔天 03:00 的批次，只留 `env: 'production'`。只用到單一欄位索引，不需要複合索引。
     2. 依 `sessionId` 合併。任何一批有 `isExcluded` 就排除整個階段；任何一批有 `memberKey` 就整個階段都算那位會員。平台和來源取最早的一批。
@@ -456,24 +456,24 @@ emulator 算成 `production`，本機才能測整條流程。它用的是 `demo-
 
 ### 埋點修改
 
-| 位置                                                                                 | 修改                                                                                                                                                                                                     |
-| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `stores/user.ts` Google 登入（popup、redirect 共 3 處）                              | 用 `getAdditionalUserInfo(result)?.isNewUser` 分成 `sign_up` 和 `sign_in`。第 3 處沒有 `result`，改比對 `metadata.creationTime === metadata.lastSignInTime`                                              |
-| `stores/user.ts` `signOutUser`                                                       | **登出前**記錄並立即送出，之後開新的工作階段。現在是登出後才記，已經沒有會員身分；同一台裝置換人使用時也不會混在一起                                                                                     |
-| `composables/use-gear-panel.ts` `openCreate`                                         | 記 `open_create_gear`。`source` 依有沒有 `section` 判斷                                                                                                                                                  |
-| `composables/use-create-gear.ts`                                                     | `create_gear` 改用新參數；有 `trip` 時另外記 `add_gear_to_trip`（`source: 'new'`）                                                                                                                       |
-| `composables/use-trip-gear-actions.ts` `onCompleteSelectGears`                       | 寫入成功後記 `add_gear_to_trip`（`source: 'library'`），不要讓關閉視窗等待寫入。不能記在 `setGearsToTrip` 裡，它也用來改數量                                                                             |
-| `components/gear/GearDetailPanel.vue` `saveGear`                                     | `updateGear` 成功後記 `edit_gear`，同一次打開只記一次；只改行程內數量不算                                                                                                                                |
-| `components/gear/GearDetailPanel.vue`                                                | 面板從關閉變成打開、而且找得到裝備時記 `open_gear`，直接用網址打開也算。`source` 依所在頁面：`/gears`、`/trip/[id]`、`/archived-gears`                                                                   |
-| `composables/use-trip-packing.ts` `toggleItem`                                       | 進入頁面後第一次勾選（不是取消勾選）時記 `start_trip_packing`。打包是先顯示、再批次儲存，所以和 `complete_trip_packing` 一樣在勾選當下記，不等寫入                                                       |
-| `components/trip/TripPhotoSection.vue` `onSelectItem`                                | `tag_trip_photo` 移到 `save()` 回傳 `true` 之後才記，現在是儲存完成前就記；有 `section`（裝備原本不在行程裡）時另外記 `add_gear_to_trip`（`source: 'photo'`）。復原已移除的標註也會呼叫 `addTag`，不能記 |
-| `TripPhotoSection.vue`、`TripSharePhotos.vue`、`GearTaggedPhotos.vue` 的 `openPhoto` | 記 `open_trip_photo`，`source` 依序是 `trip`、`trip-share`、`gear`                                                                                                                                       |
-| `composables/use-archive-gear.ts`、`use-delete-gear.ts`                              | 成功後記錄                                                                                                                                                                                               |
-| `composables/use-gear-category-editor.ts` `saveNew`                                  | `createCategory` 成功後記 `create_gear_category`。`source` 依 `isInPanel` 判斷：分類管理頁是 `categories`，裝備表單是 `gear-form`。不記分類名稱                                                          |
-| `pages/import-gears-from-lighterpack.vue`                                            | `onStart` 通過驗證後記開始；轉換成功後記轉換，要放在 `request !== lastRequest` 檢查**之後**，避免記到已放棄的那次；`ImportGearsWidget` 的 `complete` 記完成（已帶匯入件數）                              |
-| `composables/use-pwa-install.ts`                                                     | `appinstalled` 時記錄                                                                                                                                                                                    |
-| `pages/trip/[id]/index.vue`、`pages/public-trips.vue`、`pages/gear-categories.vue`   | `onMounted` 記頁面瀏覽                                                                                                                                                                                   |
-| 其他現有呼叫點                                                                       | 只移除不再允許的參數；`import_gear_num` 換成 `import_size`                                                                                                                                               |
+| 位置                                                                                 | 修改                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stores/user.ts` Google 登入（popup、redirect 共 3 處）                              | 用 `getAdditionalUserInfo(result)?.isNewUser` 分成 `sign_up` 和 `sign_in`。第 3 處沒有 `result`，改比對 `metadata.creationTime === metadata.lastSignInTime`                                                 |
+| `stores/user.ts` `signOutUser`                                                       | **登出前**記錄並立即送出，之後開新的工作階段。現在是登出後才記，已經沒有會員身分；同一台裝置換人使用時也不會混在一起                                                                                        |
+| `composables/use-gear-panel.ts` `openCreate`                                         | 記 `open_create_gear`。`source` 依有沒有 `section` 判斷                                                                                                                                                     |
+| `composables/use-create-gear.ts`                                                     | `create_gear` 改用新參數；有 `trip` 時另外記 `add_gear_to_trip`（`source: 'new'`）                                                                                                                          |
+| `composables/use-trip-gear-actions.ts` `onCompleteSelectGears`                       | 寫入成功後記 `add_gear_to_trip`（`source: 'library'`），不要讓關閉視窗等待寫入。不能記在 `setGearsToTrip` 裡，它也用來改數量                                                                                |
+| `components/gear/GearDetailPanel.vue` `saveGear`                                     | `updateGear` 成功後記 `edit_gear`，同一次打開只記一次；只改行程內數量不算                                                                                                                                   |
+| `components/gear/GearDetailPanel.vue`                                                | 面板從關閉變成打開、而且找得到裝備時記 `open_gear`，直接用網址打開也算。`source` 依所在頁面：`/gears`、`/trip/[id]`、`/archived-gears`                                                                      |
+| `composables/use-trip-packing.ts` `toggleItem`                                       | 進入頁面後第一次勾選（不是取消勾選）時記 `start_trip_packing`。打包是先顯示、再批次儲存，所以和 `complete_trip_packing` 一樣在勾選當下記，不等寫入                                                          |
+| `components/trip/TripPhotoSection.vue` `onSelectItem`                                | `tag_trip_photo` 移到 `save()` 回傳 `true` 之後才記，現在是儲存完成前就記；有 `section`（裝備原本不在行程裡）時另外記 `add_gear_to_trip`（`source: 'photo'`）。復原已移除的標註也會呼叫 `addTag`，不能記    |
+| `TripPhotoSection.vue`、`TripSharePhotos.vue`、`GearTaggedPhotos.vue` 的 `openPhoto` | 記 `open_trip_photo`，`source` 依序是 `trip`、`trip-share`、`gear`                                                                                                                                          |
+| `composables/use-archive-gear.ts`、`use-delete-gear.ts`                              | 成功後記錄                                                                                                                                                                                                  |
+| `composables/use-category-editor.ts` `saveNew`                                       | `createCategory` 成功後記 `create_gear_category`，**只有裝備分類記**（消耗品分類共用這個檔案，沒有對應事件）。`source` 依 `isInPanel` 判斷：分類管理頁是 `categories`，裝備表單是 `gear-form`。不記分類名稱 |
+| `pages/import-gears-from-lighterpack.vue`                                            | `onStart` 通過驗證後記開始；轉換成功後記轉換，要放在 `request !== lastRequest` 檢查**之後**，避免記到已放棄的那次；`ImportGearsWidget` 的 `complete` 記完成（已帶匯入件數）                                 |
+| `plugins/analytics.client.ts`（新增）                                                | `appinstalled` 時記錄。不放在 `use-pwa-install.ts`：它只有手機選單會用到，其他頁面的安裝會漏記                                                                                                              |
+| `pages/trip/[id]/index.vue`、`pages/public-trips.vue`、`pages/gear-categories.vue`   | `onMounted` 記頁面瀏覽                                                                                                                                                                                      |
+| 其他現有呼叫點                                                                       | 只移除不再允許的參數；`import_gear_num` 換成 `import_size`。`ConsumablePanel.vue` 的自訂分類換成 `custom`                                                                                                   |
 
 `EventParamKey` 從 `types.d.ts` 移到 `analytics-schema.ts`，由 schema 推導，傳錯參數名稱時 typecheck 會抓到。`pages/gears-editor.vue` 是未完成的頁面，不埋點。`tests/unit/trip-gear-actions.test.mjs` 會自己提供 auto import 的替身，要補上 `analyticsUtils` 和 `constants`。
 
@@ -635,6 +635,8 @@ utils/constants/analytics-schema.ts                 新增（前後端共用）
 utils/constants/analytics-events.ts                 + 17 個事件
 utils/analytics-queue.ts                            新增
 utils/analytics-session.ts                          新增：平台與來源
+utils/analytics-params.ts                           新增：app 的值 → 固定參數
+plugins/analytics.client.ts                         新增：安裝 App
 utils/analytics-utils.ts                            改寫
 utils/admin-events.ts                               新增：使用率、排行、較前期、趨勢、漏斗的計算
 types/types.d.ts                                    + Analytics*，移除 EventParamKey

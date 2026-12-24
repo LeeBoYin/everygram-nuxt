@@ -249,9 +249,7 @@ const filterOptions = computed(() => [
 ]);
 
 onMounted(() => {
-    analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_TRIP_PACKING_PAGE, {
-        trip_id: tripId.value,
-    });
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_TRIP_PACKING_PAGE);
 });
 
 useHead({

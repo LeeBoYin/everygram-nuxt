@@ -9,10 +9,19 @@ import {
     getRedirectResult,
     GoogleAuthProvider,
     updateProfile,
+    getAdditionalUserInfo,
 } from 'firebase/auth';
 import type { User } from 'firebase/auth';
 
 export type GoogleSignInResult = 'signed_in' | 'redirect' | 'cancelled';
+
+// email sign-in has no screen yet
+const logGoogleSignIn = (isNewUser: boolean) => {
+    const { SIGN_IN, SIGN_UP } = constants.ANALYTICS_EVENTS;
+    analyticsUtils.log(isNewUser ? SIGN_UP : SIGN_IN, {
+        sign_in_method: 'google',
+    });
+};
 
 export const useUserStore = defineStore('userStore', () => {
     const auth = getAuth();
@@ -77,9 +86,11 @@ export const useUserStore = defineStore('userStore', () => {
             }
         },
         signOutUser: async () => {
+            // before signing out, while it still counts as this user
+            analyticsUtils.log(constants.ANALYTICS_EVENTS.SIGN_OUT);
+            analyticsUtils.endSession();
             try {
                 await signOut(auth);
-                analyticsUtils.log(constants.ANALYTICS_EVENTS.SIGN_OUT);
             } catch (error) {
                 console.error(error);
                 throw error;
@@ -95,10 +106,8 @@ export const useUserStore = defineStore('userStore', () => {
             }
 
             try {
-                await signInWithPopup(auth, provider);
-                analyticsUtils.log(constants.ANALYTICS_EVENTS.SIGN_IN, {
-                    sign_in_method: 'google',
-                });
+                const result = await signInWithPopup(auth, provider);
+                logGoogleSignIn(!!getAdditionalUserInfo(result)?.isNewUser);
                 return 'signed_in';
             } catch (error) {
                 if (shouldFallbackToRedirect(error)) {
@@ -118,9 +127,7 @@ export const useUserStore = defineStore('userStore', () => {
                 const result = await getRedirectResult(auth);
                 const wasRedirectPending = consumeGoogleRedirectPending();
                 if (result?.user) {
-                    analyticsUtils.log(constants.ANALYTICS_EVENTS.SIGN_IN, {
-                        sign_in_method: 'google',
-                    });
+                    logGoogleSignIn(!!getAdditionalUserInfo(result)?.isNewUser);
                     return true;
                 }
                 // Some browsers restore the session via onAuthStateChanged even
@@ -128,9 +135,11 @@ export const useUserStore = defineStore('userStore', () => {
                 if (wasRedirectPending) {
                     const authUser = await waitForAuthReady();
                     if (authUser) {
-                        analyticsUtils.log(constants.ANALYTICS_EVENTS.SIGN_IN, {
-                            sign_in_method: 'google',
-                        });
+                        // no result to ask: a new account signed in
+                        // for the first time when it was created
+                        const { creationTime, lastSignInTime } =
+                            authUser.metadata;
+                        logGoogleSignIn(creationTime === lastSignInTime);
                         return true;
                     }
                 }

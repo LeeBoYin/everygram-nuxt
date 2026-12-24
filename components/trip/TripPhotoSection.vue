@@ -164,6 +164,9 @@ const openPhoto = (photoIndex: number) => {
     index.value = photoIndex;
     isEditing.value = false;
     isOpen.value = true;
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.OPEN_TRIP_PHOTO, {
+        source: 'trip',
+    });
 };
 const photo = computed(() => tripPhotos.value[index.value]);
 const isFull = computed(
@@ -263,10 +266,16 @@ const onSelectItem = (
                 { isInPanel: true },
             );
         }
-        analyticsUtils.log(constants.ANALYTICS_EVENTS.TAG_TRIP_PHOTO, {
-            trip_id: props.trip.id,
-        });
         return saving;
+    }).then((isSaved) => {
+        if (!isSaved) return;
+        analyticsUtils.log(constants.ANALYTICS_EVENTS.TAG_TRIP_PHOTO);
+        // the gear wasn't in the trip before
+        if (section) {
+            analyticsUtils.log(constants.ANALYTICS_EVENTS.ADD_GEAR_TO_TRIP, {
+                source: 'photo',
+            });
+        }
     });
 };
 const onMoveTag = (tag: ViewerTag, position: Position) => {

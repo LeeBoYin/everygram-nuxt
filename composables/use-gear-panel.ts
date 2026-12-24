@@ -18,6 +18,7 @@ const editRequestId = ref<string>();
 export default function useGearPanel() {
     const route = useRoute();
     const router = useRouter();
+    const userGearsStore = useUserGearsStore();
     const { isLargeScreen, isTouchDevice } = useDeviceMeta();
 
     const isCreating = computed(() => !!createOptions.value);
@@ -39,6 +40,13 @@ export default function useGearPanel() {
     const openCreate = (options: CreateOptions = {}) => {
         if (!isLargeScreen.value && isTouchDevice.value) keepKeyboardOpen();
         createOptions.value = options;
+        analyticsUtils.log(constants.ANALYTICS_EVENTS.OPEN_CREATE_GEAR, {
+            source: options.section ? 'trip' : 'gears',
+            // unknown until the gears are loaded
+            ...(!userGearsStore.isFetchingGears && {
+                is_first: String(isFirstLibraryGear(userGearsStore.gears)),
+            }),
+        });
     };
     const closeCreate = () => {
         createOptions.value = undefined;

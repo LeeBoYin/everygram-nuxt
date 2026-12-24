@@ -288,7 +288,7 @@ const onStart = async () => {
 
 const onComplete = (num: number) => {
     analyticsUtils.log(constants.ANALYTICS_EVENTS.COMPLETE_IMPORT_GEARS, {
-        import_gear_num: num,
+        import_size: toImportSize(num),
     });
     router.push('/gears');
 };
