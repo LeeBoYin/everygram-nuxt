@@ -86,6 +86,7 @@
             <TripItemSection
                 :title="$t('LABEL_CONSUMABLES')"
                 :summary="sections.consumables"
+                kind="consumable"
             >
                 <template #header-actions>
                     <ActionButtonsGroup
@@ -187,6 +188,7 @@ const sections = useTripSections(
     wornGearsInTrip,
     consumablesInTrip,
     useGearCategoryList().categoryKeys,
+    useConsumableCategoryList().categoryKeys,
 );
 const gearPanel = useTemplateRef('gearPanel');
 /** Every dialog of this page opens through it: never on top of the panel */

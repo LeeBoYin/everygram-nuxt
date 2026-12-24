@@ -189,6 +189,7 @@
                 compact-title
                 :title="$t('LABEL_CONSUMABLES')"
                 :summary="sections.consumables"
+                kind="consumable"
             >
                 <template #category-body="{ items }">
                     <ConsumableDataTable :consumables="items" />
@@ -353,6 +354,7 @@ const { data: shareData } = await useAsyncData(
 const tripShare: TripShare | null = shareData.value?.tripShare ?? null;
 const tripMeta: TripMeta | null = shareData.value?.tripMeta ?? null;
 provideGearCategories(tripShare?.gearCategories);
+provideConsumableCategories(tripShare?.consumableCategories);
 const sections = useTripShareSections(tripShare);
 
 const mobileBannerImage = computed(() =>

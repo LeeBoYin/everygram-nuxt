@@ -9,12 +9,15 @@
         <template #body>
             <p class="text-base text-color leading-relaxed">
                 {{
-                    count
-                        ? $t('MESSAGE_DELETE_CATEGORY_MOVE', { num: count })
-                        : $t('MESSAGE_DELETE_CATEGORY_EMPTY')
+                    count.total
+                        ? $t(texts.deleteMove, {
+                              num: count.total,
+                              trips: count.trips ?? 0,
+                          })
+                        : $t(texts.deleteEmpty)
                 }}
             </p>
-            <div v-if="count" class="mt-4">
+            <div v-if="count.total" class="mt-4">
                 <label for="category-move-to" class="inline-block mb-2">
                     {{ $t('LABEL_MOVE_TO') }}
                 </label>
@@ -29,11 +32,14 @@
                     class="w-full"
                 >
                     <template v-if="moveTo" #leading>
-                        <GearCategoryAvatar :category="moveTo" size="small" />
+                        <CategoryAvatar
+                            v-bind="getAvatar(moveTo)"
+                            size="small"
+                        />
                     </template>
                     <template #item-leading="{ item }">
-                        <GearCategoryAvatar
-                            :category="item.value"
+                        <CategoryAvatar
+                            v-bind="getAvatar(item.value)"
                             size="small"
                         />
                     </template>
@@ -56,7 +62,7 @@
                     color="error"
                     variant="outline"
                     :loading="isDeleting"
-                    :disabled="!!count && !moveTo"
+                    :disabled="!!count.total && !moveTo"
                     :label="$t('ACTION_DELETE')"
                     @click="$emit('confirm')"
                 />
@@ -67,16 +73,17 @@
 
 <script setup lang="ts">
 const props = defineProps<{
-    category?: GearCategoryConfig;
-    count: number;
+    kind: CategoryKind;
+    category?: CategoryConfig;
+    count: CategoryCount;
     error?: string;
     isDeleting: boolean;
 }>();
-const moveTo = defineModel<GearCategory>('moveTo');
+const moveTo = defineModel<string>('moveTo');
 defineEmits<{ cancel: []; confirm: [] }>();
 
-const { getLabel } = useUserGearCategoriesStore();
-const { getCategoryOptions } = useGearCategoryOptions();
+const { store, getAvatar, texts } = useCategoryKind(props.kind);
+const { getLabel } = store;
 
 const shownName = ref('');
 watch(
@@ -86,13 +93,16 @@ watch(
     },
 );
 const options = computed(() => {
-    const all = getCategoryOptions().filter(
-        ({ value }) => value !== props.category?.id,
-    );
     // the preselected one first
-    return [
-        ...all.filter(({ value }) => value === 'others'),
-        ...all.filter(({ value }) => value !== 'others'),
+    const all: { id: string; name?: string }[] = [
+        { id: 'others' },
+        ...store.categories,
     ];
+    return all
+        .filter(({ id }) => id !== props.category?.id)
+        .map((category) => ({
+            value: category.id,
+            label: getLabel(category),
+        }));
 });
 </script>

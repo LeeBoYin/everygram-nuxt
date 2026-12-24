@@ -491,5 +491,12 @@
     "MESSAGE_CATEGORY_LIMIT": "A category was just added on another device. Delete one you no longer need to add another.",
     "TITLE_CATEGORY_CANNOT_RESTORE": "Can’t restore “{name}”",
     "MESSAGE_CATEGORY_RESTORE_LIMIT": "You already have {num} categories, which is the limit.",
-    "MESSAGE_CATEGORY_RESTORE_NAME": "A category with this name already exists."
+    "MESSAGE_CATEGORY_RESTORE_NAME": "A category with this name already exists.",
+    "LABEL_GEAR_CATEGORIES_SHORT": "Gear",
+    "LABEL_CONSUMABLE_CATEGORIES_SHORT": "Consumables",
+    "INFO_CATEGORY_CONSUMABLE_NUM": "{num}",
+    "FEEDBACK_CONSUMABLE_CATEGORY_DELETED_MOVED": "“{name}” deleted, consumables moved to “{target}” ({num})",
+    "MESSAGE_DELETE_CONSUMABLE_CATEGORY_MOVE": "Consumables to move: {num}, in trips: {trips}. Choose a category for them. Past trips are updated, too. No consumables will be deleted.",
+    "MESSAGE_DELETE_CONSUMABLE_CATEGORY_EMPTY": "No trip uses this category.",
+    "MESSAGE_CATEGORY_TOO_MANY_CONSUMABLES": "Across all trips, this category has {total} consumables, more than the {limit} that can be moved at once. Move at least {num} to other categories first."
 }

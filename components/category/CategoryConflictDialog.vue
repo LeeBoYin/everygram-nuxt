@@ -67,7 +67,7 @@
 
 <script setup lang="ts">
 const props = defineProps<{
-    conflicts?: GearCategoryConflict[];
+    conflicts?: CategoryConflict[];
     /** Shown for a name that was reset */
     defaultName: string;
 }>();
@@ -75,7 +75,7 @@ defineEmits<{ choose: [isMine: boolean] }>();
 
 const { t } = useI18n();
 const sides = ['mine', 'latest'] as const;
-const shown = shallowRef<GearCategoryConflict[]>([]);
+const shown = shallowRef<CategoryConflict[]>([]);
 watch(
     () => props.conflicts,
     (conflicts) => {

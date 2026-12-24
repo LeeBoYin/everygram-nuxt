@@ -1,77 +1,87 @@
 import { isEqual as _isEqual } from 'lodash-es';
 import {
+    CATEGORY_LIMIT,
     GEAR_CATEGORY_COLORS,
-    GEAR_CATEGORY_LIMIT,
 } from './constants/gear-categories.ts';
 
-export type GearCategoryFields = Pick<
-    GearCategoryConfig,
-    'name' | 'icon' | 'color'
->;
-export type GearCategoryId = GearCategoryConfig['id'];
+/** A category of gears or, without a color, of consumables */
+export type CategoryConfig = {
+    id: string;
+    name?: string;
+    icon: string;
+    color?: string;
+};
+export type CategoryFields = Pick<CategoryConfig, 'name' | 'icon' | 'color'>;
 
 /**
  * One change of the user, applied to the latest saved list: it may have been
  * changed on another device since it was shown.
  */
-export type GearCategoryChange =
-    | { type: 'create'; category: GearCategoryConfig }
+export type CategoryChange =
+    | { type: 'create'; category: CategoryConfig }
     | {
           type: 'update';
-          id: GearCategoryId;
+          id: string;
           /** The changed fields only. `name: undefined` is the default name. */
-          fields: Partial<GearCategoryFields>;
+          fields: Partial<CategoryFields>;
           /** What the user saw before changing it, to find conflicts */
-          base: GearCategoryFields;
+          base: CategoryFields;
           /** The category which had the picked color, to swap the colors */
-          swapWith?: GearCategoryId;
+          swapWith?: string;
       }
-    | { type: 'reorder'; ids: GearCategoryId[] }
-    | { type: 'delete'; id: GearCategoryId; moveTo: GearCategoryId | 'others' }
-    | { type: 'restore'; category: GearCategoryConfig; index: number };
+    | { type: 'reorder'; ids: string[] }
+    | { type: 'delete'; id: string; moveTo: string }
+    | { type: 'restore'; category: CategoryConfig; index: number };
 
-export type GearCategoryConflict = {
-    [Field in keyof GearCategoryFields]-?: {
+export type CategoryConflict = {
+    [Field in keyof CategoryFields]-?: {
         field: Field;
-        mine: GearCategoryFields[Field];
-        latest: GearCategoryFields[Field];
+        mine: CategoryFields[Field];
+        latest: CategoryFields[Field];
     };
-}[keyof GearCategoryFields];
+}[keyof CategoryFields];
 
-export type GearCategoryErrorDetails = {
+export type CategoryErrorDetails = {
     /** The same field was changed on another device */
-    conflict: { conflicts: GearCategoryConflict[]; latest: GearCategoryConfig };
+    conflict: { conflicts: CategoryConflict[]; latest: CategoryConfig };
     /** The category itself was deleted */
     deleted: {};
     limit: {};
     'name-taken': {};
-    'color-taken': { by: GearCategoryConfig };
-    /** The category to move the gears to was deleted */
+    'color-taken': { by: CategoryConfig };
+    /** The category to move the items to was deleted */
     'target-deleted': {};
-    'too-many-gears': GearCategoryCount;
+    'too-many-items': CategoryCount;
 };
-export type GearCategoryCount = { total: number; archived: number };
-export type GearCategoryErrorCode = keyof GearCategoryErrorDetails;
+/** Gears or consumables in a category */
+export type CategoryCount = {
+    total: number;
+    /** Archived gears */
+    archived?: number;
+    /** Trips with these consumables */
+    trips?: number;
+};
+export type CategoryErrorCode = keyof CategoryErrorDetails;
 
 /** The change can't be saved, and the user has to decide what to do. */
-export class GearCategoryError<
-    Code extends GearCategoryErrorCode = GearCategoryErrorCode,
+export class CategoryError<
+    Code extends CategoryErrorCode = CategoryErrorCode,
 > extends Error {
     code: Code;
-    details: GearCategoryErrorDetails[Code];
-    constructor(code: Code, details: GearCategoryErrorDetails[Code]) {
-        super(`Gear category: ${code}`);
-        this.name = 'GearCategoryError';
+    details: CategoryErrorDetails[Code];
+    constructor(code: Code, details: CategoryErrorDetails[Code]) {
+        super(`Category: ${code}`);
+        this.name = 'CategoryError';
         this.code = code;
         this.details = details;
     }
 }
 
-export const isGearCategoryError = <Code extends GearCategoryErrorCode>(
+export const isCategoryError = <Code extends CategoryErrorCode>(
     error: unknown,
     code: Code,
-): error is GearCategoryError<Code> =>
-    error instanceof GearCategoryError && error.code === code;
+): error is CategoryError<Code> =>
+    error instanceof CategoryError && error.code === code;
 
 const FIELDS = ['name', 'icon', 'color'] as const;
 
@@ -81,11 +91,11 @@ const toComparableName = (name: string) => name.trim().toLocaleLowerCase();
  * Whether another category is shown with this name.
  * `getLabel` gives the shown name, which is translated for default categories.
  */
-export const isGearCategoryNameTaken = (
-    list: GearCategoryConfig[],
+export const isCategoryNameTaken = (
+    list: CategoryConfig[],
     name: string,
     getLabel: (category: { id: string; name?: string }) => string,
-    ownId?: GearCategoryId,
+    ownId?: string,
 ): boolean =>
     [...list, { id: 'others' }].some(
         (category) =>
@@ -93,29 +103,30 @@ export const isGearCategoryNameTaken = (
             toComparableName(getLabel(category)) === toComparableName(name),
     );
 
-export const getFreeGearCategoryColors = (
-    list: GearCategoryConfig[],
-): string[] =>
+export const getFreeGearCategoryColors = (list: CategoryConfig[]): string[] =>
     GEAR_CATEGORY_COLORS.filter(
         (color) => !list.some((category) => category.color === color),
     );
 
+const findColorOwner = (list: CategoryConfig[], color: string | undefined) =>
+    color ? list.find((category) => category.color === color) : undefined;
+
 // Firestore rejects undefined
 const withFields = (
-    category: GearCategoryConfig,
-    fields: Partial<GearCategoryFields>,
-): GearCategoryConfig => {
+    category: CategoryConfig,
+    fields: Partial<CategoryFields>,
+): CategoryConfig => {
     const result = { ...category, ...fields };
     if (result.name === undefined) delete result.name;
     return result;
 };
 
 const applyUpdate = (
-    list: GearCategoryConfig[],
-    { id, fields, base, swapWith }: GearCategoryChange & { type: 'update' },
-): GearCategoryConfig[] => {
+    list: CategoryConfig[],
+    { id, fields, base, swapWith }: CategoryChange & { type: 'update' },
+): CategoryConfig[] => {
     const latest = list.find((category) => category.id === id);
-    if (!latest) throw new GearCategoryError('deleted', {});
+    if (!latest) throw new CategoryError('deleted', {});
 
     const conflicts = FIELDS.filter(
         (field) =>
@@ -128,10 +139,10 @@ const applyUpdate = (
                 field,
                 mine: fields[field],
                 latest: latest[field],
-            }) as GearCategoryConflict,
+            }) as CategoryConflict,
     );
     if (conflicts.length) {
-        throw new GearCategoryError('conflict', { conflicts, latest });
+        throw new CategoryError('conflict', { conflicts, latest });
     }
 
     const colorOwner = fields.color
@@ -141,7 +152,7 @@ const applyUpdate = (
           )
         : undefined;
     if (colorOwner && colorOwner.id !== swapWith) {
-        throw new GearCategoryError('color-taken', { by: colorOwner });
+        throw new CategoryError('color-taken', { by: colorOwner });
     }
     return list.map((category) => {
         if (category.id === id) return withFields(category, fields);
@@ -154,38 +165,31 @@ const applyUpdate = (
 
 /**
  * Applies a change to the latest list and returns the new one, or throws a
- * `GearCategoryError`. Gears are left to `saveGearCategoryChange`.
+ * `CategoryError`. Moving items is left to `saveCategoryChange`.
  */
-export const applyGearCategoryChange = (
-    list: GearCategoryConfig[],
-    change: GearCategoryChange,
+export const applyCategoryChange = (
+    list: CategoryConfig[],
+    change: CategoryChange,
     getLabel: (category: { id: string; name?: string }) => string,
-): GearCategoryConfig[] => {
-    const assertNameIsFree = (category: GearCategoryConfig) => {
+): CategoryConfig[] => {
+    const assertNameIsFree = (category: CategoryConfig) => {
         if (
-            isGearCategoryNameTaken(
-                list,
-                getLabel(category),
-                getLabel,
-                category.id,
-            )
+            isCategoryNameTaken(list, getLabel(category), getLabel, category.id)
         ) {
-            throw new GearCategoryError('name-taken', {});
+            throw new CategoryError('name-taken', {});
         }
     };
 
     switch (change.type) {
         case 'create': {
             const { category } = change;
-            if (list.length >= GEAR_CATEGORY_LIMIT) {
-                throw new GearCategoryError('limit', {});
+            if (list.length >= CATEGORY_LIMIT) {
+                throw new CategoryError('limit', {});
             }
             assertNameIsFree(category);
-            const colorOwner = list.find(
-                ({ color }) => color === category.color,
-            );
+            const colorOwner = findColorOwner(list, category.color);
             if (colorOwner) {
-                throw new GearCategoryError('color-taken', { by: colorOwner });
+                throw new CategoryError('color-taken', { by: colorOwner });
             }
             return [...list, category];
         }
@@ -209,14 +213,14 @@ export const applyGearCategoryChange = (
         case 'delete': {
             const { id, moveTo } = change;
             if (!list.some((category) => category.id === id)) {
-                throw new GearCategoryError('deleted', {});
+                throw new CategoryError('deleted', {});
             }
             if (
                 moveTo !== 'others' &&
                 (moveTo === id ||
                     !list.some((category) => category.id === moveTo))
             ) {
-                throw new GearCategoryError('target-deleted', {});
+                throw new CategoryError('target-deleted', {});
             }
             return list.filter((category) => category.id !== id);
         }
@@ -224,14 +228,11 @@ export const applyGearCategoryChange = (
             const { category, index } = change;
             if (list.some(({ id }) => id === category.id)) return list;
             const [freeColor] = getFreeGearCategoryColors(list);
-            if (list.length >= GEAR_CATEGORY_LIMIT || !freeColor) {
-                throw new GearCategoryError('limit', {});
+            if (list.length >= CATEGORY_LIMIT || !freeColor) {
+                throw new CategoryError('limit', {});
             }
             assertNameIsFree(category);
-            const isColorTaken = list.some(
-                ({ color }) => color === category.color,
-            );
-            const restored = isColorTaken
+            const restored = findColorOwner(list, category.color)
                 ? { ...category, color: freeColor }
                 : category;
             return [...list.slice(0, index), restored, ...list.slice(index)];
@@ -240,7 +241,7 @@ export const applyGearCategoryChange = (
 };
 
 /** Whether another device changed the list since it was shown. */
-export const isGearCategoryListChanged = (
-    shown: GearCategoryConfig[],
-    latest: GearCategoryConfig[],
+export const isCategoryListChanged = (
+    shown: CategoryConfig[],
+    latest: CategoryConfig[],
 ): boolean => !_isEqual(shown, latest);

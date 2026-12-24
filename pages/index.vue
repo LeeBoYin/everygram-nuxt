@@ -144,6 +144,7 @@ import type { HomeHero } from '#build/components';
 
 // the previews show the default categories, not the ones of the user
 provideGearCategories(undefined);
+provideConsumableCategories(undefined);
 const i18n = useI18n();
 const colorMode = useColorMode();
 const userStore = useUserStore();

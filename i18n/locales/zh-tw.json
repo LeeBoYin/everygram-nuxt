@@ -491,5 +491,12 @@
     "MESSAGE_CATEGORY_LIMIT": "其他裝置剛新增了分類。刪除不需要的分類後才能新增。",
     "TITLE_CATEGORY_CANNOT_RESTORE": "無法還原「{name}」",
     "MESSAGE_CATEGORY_RESTORE_LIMIT": "分類已達上限 {num} 個。",
-    "MESSAGE_CATEGORY_RESTORE_NAME": "已經有同名的分類。"
+    "MESSAGE_CATEGORY_RESTORE_NAME": "已經有同名的分類。",
+    "LABEL_GEAR_CATEGORIES_SHORT": "裝備分類",
+    "LABEL_CONSUMABLE_CATEGORIES_SHORT": "消耗品分類",
+    "INFO_CATEGORY_CONSUMABLE_NUM": "{num} 項",
+    "FEEDBACK_CONSUMABLE_CATEGORY_DELETED_MOVED": "已刪除「{name}」，{num} 項消耗品移到「{target}」",
+    "MESSAGE_DELETE_CONSUMABLE_CATEGORY_MOVE": "{trips} 個行程、{num} 項消耗品會移到你選的分類，過去的行程也會一起更新。消耗品不會被刪除。",
+    "MESSAGE_DELETE_CONSUMABLE_CATEGORY_EMPTY": "沒有行程用到這個分類。",
+    "MESSAGE_CATEGORY_TOO_MANY_CONSUMABLES": "所有行程加起來，這個分類有 {total} 項消耗品，超過一次能移動的 {limit} 項。請先把至少 {num} 項移到其他分類，再刪除。"
 }

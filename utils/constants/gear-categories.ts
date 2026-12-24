@@ -60,10 +60,10 @@ const GEAR_CATEGORY_KEYS: DefaultGearCategory[] = [
 ];
 
 // without `others`
-const GEAR_CATEGORY_LIMIT = 14;
-const GEAR_CATEGORY_NAME_MAX_LENGTH = 20;
+const CATEGORY_LIMIT = 14;
+const CATEGORY_NAME_MAX_LENGTH = 20;
 // a category with more gears can't be deleted: all of them move at once
-const GEAR_CATEGORY_MAX_MOVED_GEARS = 100;
+const CATEGORY_MAX_MOVED_ITEMS = 100;
 
 // one color per category. `others` has its own gray, which can't be picked.
 // firestore.rules has the same list, as well as the icons below.
@@ -162,9 +162,9 @@ export {
     GEAR_CATEGORY_COLORS,
     GEAR_CATEGORY_ICONS,
     GEAR_CATEGORY_KEYS,
-    GEAR_CATEGORY_LIMIT,
-    GEAR_CATEGORY_MAX_MOVED_GEARS,
-    GEAR_CATEGORY_NAME_MAX_LENGTH,
+    CATEGORY_LIMIT,
+    CATEGORY_MAX_MOVED_ITEMS,
+    CATEGORY_NAME_MAX_LENGTH,
     findGearCategory,
     getDefaultGearCategories,
     isCustomGearCategoryId,

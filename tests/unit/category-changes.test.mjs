@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-    applyGearCategoryChange,
+    applyCategoryChange,
     getFreeGearCategoryColors,
-    isGearCategoryListChanged,
-    isGearCategoryNameTaken,
-} from '../../utils/gear-category-changes.ts';
+    isCategoryListChanged,
+    isCategoryNameTaken,
+} from '../../utils/category-changes.ts';
 import {
     GEAR_CATEGORY_COLORS,
     getDefaultGearCategories,
@@ -20,7 +20,7 @@ const snow = { id: 'c_snow', name: 'Snow', icon: 'ac_unit', color: BROWN };
 const list = [packs, tools, snow];
 
 const apply = (change, latest = list) =>
-    applyGearCategoryChange(latest, change, getLabel);
+    applyCategoryChange(latest, change, getLabel);
 const update = (category, fields, options = {}, latest = list) =>
     apply(
         { type: 'update', id: category.id, fields, base: category, ...options },
@@ -40,8 +40,8 @@ test('only the changed fields are replaced', () => {
         tools,
         snow,
     ]);
-    assert.ok(isGearCategoryListChanged(list, latest));
-    assert.ok(!isGearCategoryListChanged(list, structuredClone(list)));
+    assert.ok(isCategoryListChanged(list, latest));
+    assert.ok(!isCategoryListChanged(list, structuredClone(list)));
 });
 
 test('going back to the default name removes it', () => {
@@ -81,8 +81,8 @@ test('names are unique, ignoring case and spaces, also translated ones', () => {
     // the default name is free once the category was renamed
     const renamed = [{ ...packs, name: 'Bags' }, tools, snow];
     assert.equal(update(snow, { name: 'Packs' }, {}, renamed)[2].name, 'Packs');
-    assert.ok(isGearCategoryNameTaken(list, 'tools', getLabel));
-    assert.ok(!isGearCategoryNameTaken(list, 'tools', getLabel, 'tools'));
+    assert.ok(isCategoryNameTaken(list, 'tools', getLabel));
+    assert.ok(!isCategoryNameTaken(list, 'tools', getLabel, 'tools'));
 });
 
 test('a used color is swapped with the category the user saw', () => {
@@ -151,4 +151,24 @@ test('restoring puts it back in place, with another color if it was taken', () =
     const [, restored] = restore([packs, { ...snow, color: ORANGE }]);
     assert.equal(restored.color, BROWN);
     fails(() => restore([{ ...packs, name: 'Tools' }]), 'name-taken');
+});
+
+test('categories without a color never conflict on it', () => {
+    const food = { id: 'food', name: 'Food', icon: 'restaurant' };
+    const fuel = { id: 'fuel', name: 'Fuel', icon: 'candle' };
+    const drinks = { id: 'c_drinks', name: 'Drinks', icon: 'coffee' };
+    const consumables = [food, fuel];
+    assert.deepEqual(apply({ type: 'create', category: drinks }, consumables), [
+        food,
+        fuel,
+        drinks,
+    ]);
+    assert.deepEqual(update(fuel, { icon: 'egg' }, {}, consumables), [
+        food,
+        { ...fuel, icon: 'egg' },
+    ]);
+    assert.deepEqual(
+        apply({ type: 'restore', category: food, index: 0 }, [fuel, drinks]),
+        [food, fuel, drinks],
+    );
 });

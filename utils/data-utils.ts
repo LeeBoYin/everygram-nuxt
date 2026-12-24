@@ -18,9 +18,10 @@ const groupGearsByCategory = <T extends Gear>(
 
 const groupConsumablesByCategory = <T extends Consumable>(
     consumables: T[],
+    categoryKeys: ConsumableCategory[],
 ): Partial<Record<ConsumableCategory, T[]>> =>
     _groupBy(consumables, (consumable) =>
-        constants.CONSUMABLE_CATEGORY_KEYS.includes(consumable.category)
+        categoryKeys.includes(consumable.category)
             ? consumable.category
             : 'others',
     );

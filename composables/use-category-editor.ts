@@ -1,37 +1,40 @@
 import { pick as _pick } from 'lodash-es';
 import {
-    GEAR_CATEGORY_LIMIT,
-    GEAR_CATEGORY_MAX_MOVED_GEARS,
+    CATEGORY_LIMIT,
+    CATEGORY_MAX_MOVED_ITEMS,
 } from '~/utils/constants/gear-categories';
 
 type Draft = { name: string; icon: string; color: string };
-type Update = Omit<GearCategoryChange & { type: 'update' }, 'type'>;
+type Update = Omit<CategoryChange & { type: 'update' }, 'type'>;
 type Conflict = {
     /** Shown for a name that was reset */
     defaultName: string;
-    conflicts: GearCategoryConflict[];
+    conflicts: CategoryConflict[];
     choose: (isMine: boolean) => void;
 };
 
-const FIELDS = ['name', 'icon', 'color'] as const;
-const NEW_ICON = 'hiking';
-
 /**
- * Creates, edits, sorts and deletes gear categories, and asks the user when
+ * Creates, edits, sorts and deletes categories, and asks the user when
  * another device changed the same thing. The state of one form at a time.
  */
-export default function useGearCategoryEditor({
+export default function useCategoryEditor({
+    kind,
     createdMessage = 'FEEDBACK_CATEGORY_CREATED',
     isInPanel = false,
 }: {
+    kind: CategoryKind;
     /** Text key, with the `name` of the new category */
     createdMessage?: string;
     /** Confirms in the open `FormPanel` instead of at the top of the page */
     isInPanel?: boolean;
-} = {}) {
+}) {
     const { t } = useI18n();
-    const store = useUserGearCategoriesStore();
-    const { categories, gearCounts, isFetchingCategories } = storeToRefs(store);
+    const { store, hasColor, getNewIcon, texts } = useCategoryKind(kind);
+    const categoryFields: (keyof CategoryFields)[] = hasColor
+        ? ['name', 'icon', 'color']
+        : ['name', 'icon'];
+    const { counts, isFetchingCategories } = storeToRefs(store);
+    const categories = computed<CategoryConfig[]>(() => store.categories);
     const { getLabel } = store;
     const { showStatus, hideStatus } = useStatusChip();
     const { errorToast } = useErrorToast();
@@ -50,13 +53,13 @@ export default function useGearCategoryEditor({
     watch(isFetchingCategories, () => {
         knownList = categories.value;
     });
-    const isSyncedWith = (result: SavedGearCategoryChange) => {
-        const isSynced = isGearCategoryListChanged(knownList, result.latest);
+    const isSyncedWith = (result: SavedCategoryChange) => {
+        const isSynced = isCategoryListChanged(knownList, result.latest);
         knownList = result.list;
         return isSynced;
     };
     const showSaved = (
-        result: SavedGearCategoryChange,
+        result: SavedCategoryChange,
         message: string,
         undo?: () => void,
     ) =>
@@ -67,15 +70,15 @@ export default function useGearCategoryEditor({
 
     // the form
     const isCreating = ref(false);
-    const editingId = ref<GearCategoryId>();
+    const editingId = ref<string>();
     const isOpen = computed(() => isCreating.value || !!editingId.value);
     const isSaving = ref(false);
     const nameError = ref('');
     const colorError = ref('');
     const draft = reactive<Draft>({ name: '', icon: '', color: '' });
     // what is saved, as far as this form knows
-    let base: GearCategoryFields = { icon: '', color: '' };
-    let swapWith: GearCategoryId | undefined;
+    let base: CategoryFields = { icon: '', color: '' };
+    let swapWith: string | undefined;
 
     const findCategory = (id?: string) =>
         categories.value.find((category) => category.id === id);
@@ -84,8 +87,8 @@ export default function useGearCategoryEditor({
         nameError.value = '';
         colorError.value = '';
     };
-    const resetForm = (category: GearCategoryConfig) => {
-        base = _pick(category, FIELDS);
+    const resetForm = (category: CategoryConfig) => {
+        base = _pick(category, categoryFields);
         swapWith = undefined;
         clearErrors();
         Object.assign(draft, { ...base, name: getLabel(category) });
@@ -96,12 +99,14 @@ export default function useGearCategoryEditor({
         editingId.value = undefined;
         Object.assign(draft, {
             name: '',
-            icon: NEW_ICON,
-            color: getFreeGearCategoryColors(categories.value)[0] ?? '',
+            icon: getNewIcon(),
+            color: hasColor
+                ? (getFreeGearCategoryColors(categories.value)[0] ?? '')
+                : '',
         });
         isCreating.value = true;
     };
-    const openEdit = (id: GearCategoryId) => {
+    const openEdit = (id: string) => {
         const category = findCategory(id);
         if (!category) return;
         resetForm(category);
@@ -120,15 +125,15 @@ export default function useGearCategoryEditor({
             t('MESSAGE_CATEGORY_DELETED'),
         );
 
-    const getChangedFields = (): Partial<GearCategoryFields> => {
-        const values: GearCategoryFields = {
+    const getChangedFields = (): Partial<CategoryFields> => {
+        const values: CategoryFields = {
             name: store.toSavedName(editingId.value, draft.name),
             icon: draft.icon,
             color: draft.color,
         };
         return _pick(
             values,
-            FIELDS.filter((field) => values[field] !== base[field]),
+            categoryFields.filter((field) => values[field] !== base[field]),
         );
     };
     // `draft` is read, so it also updates in a template
@@ -141,7 +146,7 @@ export default function useGearCategoryEditor({
         const name = draft.name.trim();
         if (!name) nameError.value = t('ERROR_CATEGORY_NAME_REQUIRED');
         else if (
-            isGearCategoryNameTaken(
+            isCategoryNameTaken(
                 categories.value,
                 name,
                 getLabel,
@@ -154,10 +159,7 @@ export default function useGearCategoryEditor({
     };
 
     const conflict = shallowRef<Conflict>();
-    const askConflict = (
-        id: GearCategoryId,
-        conflicts: GearCategoryConflict[],
-    ) =>
+    const askConflict = (id: string, conflicts: CategoryConflict[]) =>
         new Promise<boolean>((resolve) => {
             conflict.value = {
                 conflicts,
@@ -170,7 +172,7 @@ export default function useGearCategoryEditor({
         });
 
     /** The form follows, if it still shows the category */
-    const refreshForm = (id: GearCategoryId) => {
+    const refreshForm = (id: string) => {
         const category = findCategory(id);
         if (editingId.value === id && category) resetForm(category);
     };
@@ -183,7 +185,7 @@ export default function useGearCategoryEditor({
         const { id, fields } = update;
         const name = getLabel({ id, name: update.base.name });
         const swapped = findCategory(update.swapWith);
-        let result: SavedGearCategoryChange;
+        let result: SavedCategoryChange;
         try {
             result = await store.updateCategory(update);
         } catch (error) {
@@ -193,7 +195,7 @@ export default function useGearCategoryEditor({
             const previous = Object.fromEntries(
                 Object.keys(fields).map((field) => [
                     field,
-                    update.base[field as keyof GearCategoryFields],
+                    update.base[field as keyof CategoryFields],
                 ]),
             );
             return submitUpdate(
@@ -230,18 +232,16 @@ export default function useGearCategoryEditor({
         options: { isUndo?: boolean },
     ): Promise<boolean> => {
         const { id, fields } = update;
-        if (isGearCategoryError(error, 'conflict')) {
+        if (isCategoryError(error, 'conflict')) {
             const { conflicts, latest } = error.details;
-            const latestBase = _pick(latest, FIELDS);
+            const latestBase = _pick(latest, categoryFields);
             const isMine = await askConflict(id, conflicts);
             knownList = categories.value; // the user knows about it now
             const kept = isMine
                 ? fields
                 : _pick(
                       fields,
-                      (
-                          Object.keys(fields) as (keyof GearCategoryFields)[]
-                      ).filter(
+                      (Object.keys(fields) as (keyof CategoryFields)[]).filter(
                           (key) =>
                               !conflicts.some(({ field }) => field === key),
                       ),
@@ -255,13 +255,13 @@ export default function useGearCategoryEditor({
             if (isDone) refreshForm(id);
             return isDone;
         }
-        if (isGearCategoryError(error, 'deleted')) {
+        if (isCategoryError(error, 'deleted')) {
             if (editingId.value === id) close();
             informDeleted(name);
             return true;
         }
-        const isNameTaken = isGearCategoryError(error, 'name-taken');
-        if (isNameTaken || isGearCategoryError(error, 'color-taken')) {
+        const isNameTaken = isCategoryError(error, 'name-taken');
+        if (isNameTaken || isCategoryError(error, 'color-taken')) {
             // back in the form with what was picked, to choose another one
             const category = findCategory(id);
             if (!category) return true;
@@ -272,15 +272,15 @@ export default function useGearCategoryEditor({
             openEdit(id);
             Object.assign(draft, fields, { name: typedName });
             if (isNameTaken) nameError.value = t('ERROR_CATEGORY_NAME_TAKEN');
-            else showColorTaken(error as GearCategoryError<'color-taken'>);
+            else showColorTaken(error as CategoryError<'color-taken'>);
             return false;
         }
         // may be shown already
-        base = _pick(findCategory(id) ?? base, FIELDS);
+        base = _pick(findCategory(id) ?? base, categoryFields);
         errorToast(t('ERROR_SAVE_CATEGORY'), error);
         return false;
     };
-    const showColorTaken = ({ details }: GearCategoryError<'color-taken'>) => {
+    const showColorTaken = ({ details }: CategoryError<'color-taken'>) => {
         colorError.value = t('ERROR_CATEGORY_COLOR_TAKEN', {
             name: getLabel(details.by),
         });
@@ -313,12 +313,16 @@ export default function useGearCategoryEditor({
         }
     };
 
-    const createdId = ref<GearCategoryId>();
+    const createdId = ref<string>();
     const saveNew = async () => {
         if (!validate()) return false;
         colorError.value = '';
         try {
-            const result = await store.createCategory({ ...draft });
+            const result = await store.createCategory(
+                _pick(draft, categoryFields) as CategoryFields & {
+                    name: string;
+                },
+            );
             createdId.value = result.category.id;
             showSaved(
                 result,
@@ -326,16 +330,16 @@ export default function useGearCategoryEditor({
             );
             return true;
         } catch (error) {
-            if (isGearCategoryError(error, 'limit')) {
+            if (isCategoryError(error, 'limit')) {
                 inform(
-                    t('TITLE_CATEGORY_LIMIT', { num: GEAR_CATEGORY_LIMIT }),
+                    t('TITLE_CATEGORY_LIMIT', { num: CATEGORY_LIMIT }),
                     t('MESSAGE_CATEGORY_LIMIT'),
                 );
                 return true;
             }
-            if (isGearCategoryError(error, 'name-taken')) {
+            if (isCategoryError(error, 'name-taken')) {
                 nameError.value = t('ERROR_CATEGORY_NAME_TAKEN');
-            } else if (isGearCategoryError(error, 'color-taken')) {
+            } else if (isCategoryError(error, 'color-taken')) {
                 showColorTaken(error);
             } else {
                 errorToast(t('ERROR_SAVE_CATEGORY'), error);
@@ -347,7 +351,7 @@ export default function useGearCategoryEditor({
     /** Leaves a color which can't be used, to close the form */
     const dropTakenColor = () => {
         if (!colorError.value) return;
-        draft.color = base.color;
+        draft.color = base.color ?? '';
         colorError.value = '';
         swapWith = undefined;
     };
@@ -364,7 +368,7 @@ export default function useGearCategoryEditor({
               )?.id;
     };
 
-    const reorder = async (ids: GearCategoryId[], isUndo = false) => {
+    const reorder = async (ids: string[], isUndo = false) => {
         const previousIds = categories.value.map(({ id }) => id);
         try {
             const result = await store.reorderCategories(ids);
@@ -380,11 +384,11 @@ export default function useGearCategoryEditor({
     };
 
     // deleting
-    const deleting = shallowRef<GearCategoryConfig>();
-    const deletingCount = computed(
-        () => gearCounts.value[deleting.value?.id ?? '']?.total ?? 0,
+    const deleting = shallowRef<CategoryConfig>();
+    const deletingCount = computed<CategoryCount>(
+        () => counts.value[deleting.value?.id ?? ''] ?? { total: 0 },
     );
-    const moveTo = ref<GearCategoryId | 'others'>();
+    const moveTo = ref<string>();
     const moveToError = ref('');
     const isDeleting = ref(false);
     // another device may delete it, and the list no longer has its name then
@@ -393,31 +397,26 @@ export default function useGearCategoryEditor({
         if (id) moveToName = getLabel(findCategory(id) ?? { id: 'others' });
     });
 
-    const informTooManyGears = (
-        category: GearCategoryConfig,
-        { total, archived }: GearCategoryCount,
+    const informTooMany = (
+        category: CategoryConfig,
+        { total, archived }: CategoryCount,
     ) =>
         inform(
             t('TITLE_CATEGORY_CANNOT_DELETE', { name: getLabel(category) }),
-            t(
-                archived
-                    ? 'MESSAGE_CATEGORY_TOO_MANY_GEARS_ARCHIVED'
-                    : 'MESSAGE_CATEGORY_TOO_MANY_GEARS',
-                {
-                    total,
-                    archived,
-                    limit: GEAR_CATEGORY_MAX_MOVED_GEARS,
-                    num: total - GEAR_CATEGORY_MAX_MOVED_GEARS,
-                },
-            ),
+            t(archived ? `${texts.tooMany}_ARCHIVED` : texts.tooMany, {
+                total,
+                archived: archived ?? 0,
+                limit: CATEGORY_MAX_MOVED_ITEMS,
+                num: total - CATEGORY_MAX_MOVED_ITEMS,
+            }),
         );
 
     const askDelete = () => {
         const category = findCategory(editingId.value);
         if (!category) return;
-        const count = gearCounts.value[category.id];
-        if (count && count.total > GEAR_CATEGORY_MAX_MOVED_GEARS) {
-            informTooManyGears(category, count);
+        const count = counts.value[category.id];
+        if (count && count.total > CATEGORY_MAX_MOVED_ITEMS) {
+            informTooMany(category, count);
             return;
         }
         moveTo.value = 'others';
@@ -438,11 +437,11 @@ export default function useGearCategoryEditor({
             const result = await store.deleteCategory(category.id, target);
             deleting.value = undefined;
             close();
-            const num = result.movedGearIds.length;
+            const num = result.movedIds.length;
             showSaved(
                 result,
                 num
-                    ? t('FEEDBACK_CATEGORY_DELETED_MOVED', {
+                    ? t(texts.deletedMoved, {
                           name,
                           num,
                           target: targetName,
@@ -451,7 +450,7 @@ export default function useGearCategoryEditor({
                 () => undoDelete(result.undo, name),
             );
         } catch (error) {
-            if (isGearCategoryError(error, 'target-deleted')) {
+            if (isCategoryError(error, 'target-deleted')) {
                 moveTo.value = undefined;
                 moveToError.value = t('ERROR_CATEGORY_TARGET_DELETED', {
                     name: targetName,
@@ -459,11 +458,11 @@ export default function useGearCategoryEditor({
                 return;
             }
             deleting.value = undefined;
-            if (isGearCategoryError(error, 'deleted')) {
+            if (isCategoryError(error, 'deleted')) {
                 close(); // that is what the user wanted
                 showStatus(t('FEEDBACK_CATEGORY_SYNCED'));
-            } else if (isGearCategoryError(error, 'too-many-gears')) {
-                informTooManyGears(category, error.details);
+            } else if (isCategoryError(error, 'too-many-items')) {
+                informTooMany(category, error.details);
             } else {
                 errorToast(t('ERROR_SAVE_CATEGORY'), error);
             }
@@ -472,20 +471,20 @@ export default function useGearCategoryEditor({
         }
     };
     const undoDelete = async (
-        undo: () => Promise<SavedGearCategoryChange>,
+        undo: () => Promise<SavedCategoryChange>,
         name: string,
     ) => {
         try {
             showSaved(await undo(), t('FEEDBACK_UNDONE'));
         } catch (error) {
-            const isNameTaken = isGearCategoryError(error, 'name-taken');
-            if (isNameTaken || isGearCategoryError(error, 'limit')) {
+            const isNameTaken = isCategoryError(error, 'name-taken');
+            if (isNameTaken || isCategoryError(error, 'limit')) {
                 inform(
                     t('TITLE_CATEGORY_CANNOT_RESTORE', { name }),
                     isNameTaken
                         ? t('MESSAGE_CATEGORY_RESTORE_NAME')
                         : t('MESSAGE_CATEGORY_RESTORE_LIMIT', {
-                              num: GEAR_CATEGORY_LIMIT,
+                              num: CATEGORY_LIMIT,
                           }),
                 );
             } else {

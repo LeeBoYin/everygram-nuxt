@@ -347,7 +347,7 @@ declare global {
 
     type UserAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
-    type ConsumableCategory =
+    type DefaultConsumableCategory =
         | 'food'
         | 'drinks'
         | 'fuel'
@@ -355,10 +355,14 @@ declare global {
         | 'sanitary'
         | 'medical'
         | 'others';
+    type ConsumableCategory =
+        DefaultConsumableCategory | CustomConsumableCategoryId;
     // like `GearCategoryConfig`, but always gray. `icon` is a key of
     // CONSUMABLE_CATEGORY_ICONS.
     type ConsumableCategoryConfig = {
-        id: Exclude<ConsumableCategory, 'others'> | CustomConsumableCategoryId;
+        id:
+            | Exclude<DefaultConsumableCategory, 'others'>
+            | CustomConsumableCategoryId;
         name?: string;
         icon: string;
     };
