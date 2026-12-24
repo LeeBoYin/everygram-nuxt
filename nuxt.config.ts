@@ -26,12 +26,12 @@ export default defineNuxtConfig({
     // worktrees under `.claude/` (full project copies) and the separate Cloud
     // Functions package with its own `node_modules`. Watching them exhausts
     // file handles (`EMFILE: too many open files, watch`, `spawn EBADF`).
-    ignore: ['**/.claude/**', '/functions/**'],
+    ignore: ['**/.claude/**', '/functions/**', '/functions-vision/**'],
     typescript: {
         tsConfig: {
-            // `functions/` has its own tsconfig (`npm --prefix functions run build`)
+            // `functions/` and `functions-vision/` have their own tsconfig
             // and `.claude/` may contain git worktrees.
-            exclude: ['../functions', '../.claude'],
+            exclude: ['../functions', '../functions-vision', '../.claude'],
         },
     },
     app: {

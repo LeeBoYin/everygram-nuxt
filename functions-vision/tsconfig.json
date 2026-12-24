@@ -1,0 +1,17 @@
+{
+    "compilerOptions": {
+        "module": "node20",
+        "noImplicitReturns": true,
+        "noUncheckedIndexedAccess": true,
+        "noUnusedLocals": true,
+        "outDir": "lib",
+        "rootDir": "src",
+        "sourceMap": true,
+        "strict": true,
+        "target": "es2022",
+        "esModuleInterop": true,
+        "skipLibCheck": true
+    },
+    "compileOnSave": true,
+    "include": ["src", "../types/types.d.ts"]
+}
