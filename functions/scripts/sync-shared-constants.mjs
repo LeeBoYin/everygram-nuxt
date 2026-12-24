@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const outDir = resolve(root, 'functions/src/shared');
 
-const FILES = ['gear-brands.ts', 'gear-categories.ts'];
+const FILES = ['analytics-schema.ts', 'gear-brands.ts', 'gear-categories.ts'];
 
 mkdirSync(outDir, { recursive: true });
 for (const name of FILES) {

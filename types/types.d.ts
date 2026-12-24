@@ -454,4 +454,138 @@ declare global {
         label: string;
         fraction: 0 | 2;
     };
+
+    // event tracking, see utils/constants/analytics-schema.ts
+    type AnalyticsEnv = 'production' | 'staging';
+    type AnalyticsPlatform = 'desktop' | 'mobile' | 'pwa';
+    type AnalyticsReferrer =
+        'search' | 'social' | 'other' | 'direct' | 'internal';
+    type AnalyticsModule =
+        | 'acquisition' // 獲客與帳號
+        | 'gear' // 裝備
+        | 'import' // 匯入
+        | 'trip' // 行程
+        | 'packing' // 打包
+        | 'sharing' // 分享
+        | 'other'; // 其他
+    type AnalyticsEventDefinition = {
+        module: AnalyticsModule;
+        label: string; // shown in /admin, Traditional Chinese only
+        isOneTime?: true; // no repeat rate
+        isGuestFacing?: true; // no member or repeat rate
+        params?: Record<string, readonly string[]>; // name → allowed values
+    };
+    type AnalyticsFunnelStep = {
+        events: readonly string[]; // any of them
+        params?: Record<string, string>; // all of them have to match
+    };
+    type AnalyticsFunnelDefinition = {
+        label: string;
+        steps: readonly AnalyticsFunnelStep[];
+        // only sessions which never signed in, or signed up
+        isNewVisitorOnly?: true;
+    };
+
+    // body of `recordEvents`, sent as `text/plain`
+    type EventBatchRequest = {
+        batchId: string; // UUID, kept when a batch is sent again
+        sessionId: string; // UUID
+        sessionAgeMs: number;
+        appCheckToken: string;
+        idToken?: string;
+        platform: AnalyticsPlatform;
+        referrer: AnalyticsReferrer;
+        events: {
+            name: string;
+            ageMs: number;
+            params?: Record<string, string>;
+        }[];
+    };
+
+    // `analyticsBatches/{batchId}`, kept for about 90 days
+    type AnalyticsBatch = {
+        env: AnalyticsEnv;
+        sessionId: string;
+        sessionStartedAt: Timestamp;
+        memberKey?: string; // signed in only, a hash of the uid
+        isExcluded?: true; // admins: `events` is empty, the session is ignored
+        platform: AnalyticsPlatform;
+        referrer: AnalyticsReferrer;
+        events: {
+            name: string;
+            at: Timestamp;
+            params?: Record<string, string>;
+        }[];
+        receivedAt: Timestamp;
+        expireAt: Timestamp; // TTL field
+    };
+
+    // `analyticsDailyMembers/{YYYY-MM-DD}`, kept for about 90 days
+    type AnalyticsDailyMembers = {
+        // AnalyticsMemberLists as JSON: an array would be indexed per element
+        membersJson: string;
+        expireAt: Timestamp; // TTL field
+    };
+
+    type AnalyticsMemberLists = {
+        active: string[];
+        events: Record<string, string[]>; // event name → member keys
+    };
+
+    type AnalyticsCount = {
+        count: number;
+        members: number;
+        guestSessions: number;
+    };
+
+    // the parts which can be added up day by day
+    type AnalyticsBreakdown = {
+        // event → param → value → count
+        params: Record<string, Record<string, Record<string, number>>>;
+        // event → platform → count
+        eventPlatforms: Record<
+            string,
+            Partial<Record<AnalyticsPlatform, number>>
+        >;
+        // sessions of members and guests
+        sessionPlatforms: Partial<Record<AnalyticsPlatform, number>>;
+        // only sessions which reached the first step of `acquisition`
+        referrers: Partial<
+            Record<AnalyticsReferrer, { sessions: number; signUps: number }>
+        >;
+        funnels: Record<string, number[]>; // sessions reaching each step
+    };
+
+    // members who used it on two or more days
+    type AnalyticsPeriodCount = AnalyticsCount & { repeatMembers: number };
+
+    type AnalyticsPeriod = AnalyticsBreakdown & {
+        days: number; // days of the period with statistics
+        active: {
+            members: number;
+            repeatMembers: number;
+            guestSessions: number;
+        };
+        events: Record<string, AnalyticsPeriodCount>;
+    };
+
+    // days are dates in Asia/Taipei
+    type AnalyticsDayStats = AnalyticsBreakdown & {
+        date: string; // same as the doc id
+        active: { members: number; guestSessions: number };
+        events: Record<string, AnalyticsCount>;
+    };
+
+    // `analyticsDaily/{YYYY-MM-DD}`, kept forever
+    type AnalyticsDaily = AnalyticsDayStats & {
+        computedAt: Timestamp;
+        // the N days ending on this one
+        windows: Record<'7' | '30' | '90', AnalyticsPeriod>;
+    };
+
+    // `analyticsMonthly/{YYYY-MM}`, kept forever
+    type AnalyticsMonthly = AnalyticsPeriod & {
+        month: string;
+        computedAt: Timestamp;
+    };
 }

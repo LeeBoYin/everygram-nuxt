@@ -18,10 +18,13 @@ import { fileURLToPath } from 'node:url';
 const PROJECT_ID = 'demo-everygram';
 const KEY_FILE = 'everygram-firebase-adminsdk.json';
 const DATA_DIR = '.emulator-data';
+// fake values for the secrets the emulated functions can't run without
+const LOCAL_SECRETS = { ANALYTICS_HASH_KEY: 'local-test-key' };
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const srcKey = `${root}functions/src/${KEY_FILE}`;
 const libKey = `${root}functions/lib/${KEY_FILE}`;
+const secretFile = `${root}functions/.secret.local`;
 const command = process.argv[2];
 
 const createFakeKey = () =>
@@ -64,6 +67,15 @@ const isOwnSrcKey =
     !existsSync(srcKey) ||
     JSON.parse(readFileSync(srcKey, 'utf8')).project_id === PROJECT_ID;
 
+// adds the fake values missing from `.secret.local`, the file is restored after
+const ownSecrets = existsSync(secretFile)
+    ? readFileSync(secretFile, 'utf8')
+    : null;
+const missingSecrets = Object.entries(LOCAL_SECRETS)
+    .filter(([name]) => !new RegExp(`^${name}=`, 'm').test(ownSecrets ?? ''))
+    .map(([name, value]) => `${name}=${value}\n`)
+    .join('');
+
 const emulatorArgs = command
     ? ['emulators:exec', '--only', 'auth,functions,firestore,storage']
     : [
@@ -77,6 +89,10 @@ const emulatorArgs = command
 try {
     if (isOwnSrcKey) {
         writeFileSync(srcKey, createFakeKey());
+    }
+    if (missingSecrets) {
+        const prefix = ownSecrets ? `${ownSecrets.replace(/\n?$/, '\n')}` : '';
+        writeFileSync(secretFile, `${prefix}${missingSecrets}`);
     }
     for (const [dir, script] of [
         ['functions', 'build'],
@@ -96,6 +112,13 @@ try {
         ]);
     }
 } finally {
+    if (missingSecrets) {
+        if (ownSecrets === null) {
+            rmSync(secretFile, { force: true });
+        } else {
+            writeFileSync(secretFile, ownSecrets);
+        }
+    }
     // never leave the throwaway key behind
     rmSync(libKey, { force: true });
     if (isOwnSrcKey) {
