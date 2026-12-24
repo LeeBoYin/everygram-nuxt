@@ -10,9 +10,9 @@ import {
     where,
     deleteField,
     runTransaction,
-    writeBatch,
 } from 'firebase/firestore';
 import type { DocumentData, DocumentSnapshot } from 'firebase/firestore';
+import { saveGearImport } from '~/utils/save-gear-import';
 
 export const useUserGearsStore = defineStore('userGearsStore', () => {
     const db = firebaseUtils.getFirestoreDB();
@@ -208,40 +208,33 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         }
     };
 
-    const createGears = async (gears: EditingGear[]) => {
+    /** Creates and updates up to `LIMIT.importLimit` gears: all or none */
+    const importGears = async ({
+        creates = [],
+        updates = [],
+    }: {
+        creates?: EditingGear[];
+        updates?: { id: string; gearData: EditingGear }[];
+    }) => {
         if (!user.value) {
-            return;
-        }
-        // merging an empty `gears` map would replace the whole map
-        if (!gears.length) {
             return;
         }
         const userId = user.value.uid;
         try {
-            // no reads needed, so a batch is enough
-            // a batch holds up to 500 writes: at most constants.LIMIT.importLimit
-            // (200) gears plus 1 userGears write, well within the limit
-            const batch = writeBatch(db);
-            const userGearsDocRef = doc(db, 'userGears', userId);
-            const newGears: Record<string, Gear> = {};
-            gears.forEach((gear) => {
-                // Create a new gear document reference with an auto-generated ID
-                const gearDocRef = doc(gearCollectionRef);
-                const gearId = gearDocRef.id;
-                const gearData = buildNewGear(userId, gear);
-                batch.set(gearDocRef, gearData);
-
-                // Add new gear to userGears document
-                newGears[gearId] = formatDataToGearType(gearId, gearData);
+            await saveGearImport({
+                db,
+                userId,
+                creates: creates.map((gear) => buildNewGear(userId, gear)),
+                updates,
             });
-            // merge, so it also works before userGears has been created
-            batch.set(userGearsDocRef, { gears: newGears }, { merge: true });
-            await batch.commit();
         } catch (error) {
             console.error(error);
             throw error;
         }
     };
+
+    const createGears = (gears: EditingGear[]) =>
+        importGears({ creates: gears });
 
     const updateGear = async ({
         id,
@@ -379,6 +372,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         destroy,
         createGear,
         createGears,
+        importGears,
         updateGear,
         deleteGear,
     };
