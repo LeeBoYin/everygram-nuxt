@@ -79,12 +79,20 @@ const readDays = async (from: string, to: string): Promise<DayData[]> => {
     }));
 };
 
-// `latestDay` is the newest day of this run, months ending by then are complete
+// `latestDay` is the newest day of this run, months ending by then are complete.
+// Returns `false` when nothing is saved, as it is before the release
 const aggregateDay = async (day: string, latestDay: string) => {
     const [batches, history] = await Promise.all([
         readBatches(day),
         readDays(addDays(day, 1 - MAX_WINDOW_DAYS), day),
     ]);
+    // the statistics start with the first production data: the days before it
+    // stay missing, instead of being saved as zero forever
+    const isProductionDay = batches.some(
+        ({ env, sessionStartedAt }) =>
+            env === 'production' && toDayKey(sessionStartedAt) <= day,
+    );
+    if (history.length === 0 && !isProductionDay) return false;
     const current = computeDay(day, batches, ANALYTICS_FUNNELS);
     const days = [...history, current];
     const lastDays = (count: number) => {
@@ -131,6 +139,7 @@ const aggregateDay = async (day: string, latestDay: string) => {
         } satisfies AnalyticsMonthly);
     }
     await writes.commit();
+    return true;
 };
 
 // the days of the last week which were missed, not before the first batch
@@ -164,8 +173,9 @@ export const runAggregation = async (now: Date) => {
     const statDay = addDays(toDayKey(now.getTime()), -1);
     // oldest first, the windows of a day include the days before it
     for (const day of [...(await findMissingDays(statDay)), statDay]) {
-        await aggregateDay(day, statDay);
-        console.log('aggregateAnalytics saved', day);
+        if (await aggregateDay(day, statDay)) {
+            console.log('aggregateAnalytics saved', day);
+        }
     }
 };
 

@@ -57,6 +57,11 @@ describe('aggregateAnalytics', { timeout: 120_000 }, () => {
             await db.recursiveDelete(db.collection(name));
         }
         const member = { memberKey: 'm1' };
+        // the test site before the release: no statistics start with it
+        await seed('z', 's0', '2026-11-25T10:00:00+08:00', ['create_trip'], {
+            env: 'staging',
+        });
+        // the first production data, on the 27th
         await seed('a', 's1', '2026-11-27T10:00:00+08:00', ['create_trip'], {
             ...member,
         });
@@ -77,7 +82,14 @@ describe('aggregateAnalytics', { timeout: 120_000 }, () => {
         await seed('d', 's3', '2026-12-01T03:30:00+08:00', ['sign_out']);
     });
 
-    test('computes the missed days since the first batch', async () => {
+    test('saves nothing before the first production data', async () => {
+        await run('2026-11-27T03:00:00+08:00');
+        for (const name of ['analyticsDaily', 'analyticsDailyMembers']) {
+            assert.deepEqual(await listIds(name), []);
+        }
+    });
+
+    test('computes the missed days since the first production data', async () => {
         await run(RUN_NOV_30);
         assert.deepEqual(await listIds('analyticsDaily'), NOV_DAYS);
         assert.deepEqual(await listIds('analyticsDailyMembers'), NOV_DAYS);
