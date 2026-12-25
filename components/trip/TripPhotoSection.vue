@@ -2,13 +2,15 @@
 <template>
     <div v-if="store.isReady">
         <PhotoGrid
-            v-if="photos.length || uploadingIds.length"
+            v-if="photos.length || pendingIds.length"
             :photos="photos"
             :size="compact ? 'sm' : 'lg'"
+            sortable
             @open="openPhoto"
+            @sort="onSort"
         >
             <div
-                v-for="id in uploadingIds"
+                v-for="id in pendingIds"
                 :key="id"
                 role="status"
                 :aria-label="$t('INFO_UPLOADING_PHOTO')"
@@ -75,6 +77,7 @@
             :title="trip.title"
             :photos="photos"
             :is-editing="isEditing"
+            removable
             :pending-position="pendingPosition"
             @close="isOpen = false"
             @stop-editing="isEditing = false"
@@ -117,9 +120,16 @@
                 <UButton
                     v-if="!isEditing"
                     color="neutral"
-                    variant="ghost"
+                    :variant="viewerPhoto?.tags.length ? 'ghost' : 'solid'"
+                    class="shrink-0"
                     icon="i-material-symbols-light-sell-outline"
-                    :label="$t('ACTION_TAG_GEARS')"
+                    :label="
+                        $t(
+                            viewerPhoto?.tags.length
+                                ? 'ACTION_ADD_TAGS'
+                                : 'ACTION_TAG_GEARS',
+                        )
+                    "
                     @click="isEditing = true"
                 />
                 <template v-else-if="isFull">
@@ -142,6 +152,7 @@
         <TripPhotoTagPicker
             :open="!!pendingPosition"
             :trip="trip"
+            :tags="viewerPhoto?.tags"
             @close="pendingPosition = undefined"
             @select="onSelectItem"
         />
@@ -162,7 +173,7 @@ const props = defineProps<{
 const { t } = useI18n();
 const { gearMap } = storeToRefs(useUserGearsStore());
 const store = useUserTripPhotos();
-const { uploadingIds, freeCount, uploadPhotos } = useTripPhotoUpload(
+const { pendingIds, freeCount, uploadPhotos } = useTripPhotoUpload(
     computed(() => props.trip.id),
 );
 const { toViewerPhoto, getTaggableItems } = usePhotoTagLabels();
@@ -231,6 +242,10 @@ const move = (direction: -1 | 1) => {
     if (!movedPhoto) return;
     save(() => store.movePhoto(movedPhoto, direction));
 };
+const onSort = (from: number, to: number) => {
+    const movedPhoto = tripPhotos.value[from];
+    if (movedPhoto) save(() => store.movePhotoTo(movedPhoto, to));
+};
 const confirmDelete = () => {
     const deletedPhoto = photo.value;
     if (!deletedPhoto) return;
@@ -276,25 +291,29 @@ const viewerPhoto = computed(() => photos.value[index.value]);
 /** What the share image shows of each tag */
 const shareDetails = computed(() =>
     Object.fromEntries(
-        (viewerPhoto.value?.tags ?? []).map(({ id, type, itemId, name }) => {
-            const { gears, wornGears, consumables } = props.trip;
-            const item =
-                type === 'gear' ? gearMap.value[itemId] : consumables[itemId];
-            const quantity =
-                type === 'gear'
-                    ? (gears[itemId]?.quantity ?? 0) +
-                      (wornGears[itemId]?.quantity ?? 0)
-                    : (consumables[itemId]?.quantity ?? 1);
-            return [
-                id,
-                {
-                    name,
-                    weight: Number(item?.weight) || 0,
-                    quantity,
-                    itemKey: `${type}:${itemId}`,
-                },
-            ];
-        }),
+        (viewerPhoto.value?.tags ?? []).map(
+            ({ id, type, itemId, name, brand }) => {
+                const { gears, wornGears, consumables } = props.trip;
+                const item =
+                    type === 'gear'
+                        ? gearMap.value[itemId]
+                        : consumables[itemId];
+                const quantity =
+                    type === 'gear'
+                        ? (gears[itemId]?.quantity ?? 0) +
+                          (wornGears[itemId]?.quantity ?? 0)
+                        : (consumables[itemId]?.quantity ?? 1);
+                return [
+                    id,
+                    {
+                        name,
+                        brand,
+                        weight: Number(item?.weight) || 0,
+                        quantity,
+                    },
+                ];
+            },
+        ),
     ),
 );
 
@@ -340,13 +359,13 @@ const onMoveTag = (tag: ViewerTag, position: Position) => {
     const id = photo.value?.id;
     if (id) save(() => store.moveTag(id, tag.id, position));
 };
-const onRemoveTag = ({ id: tagId, name }: ViewerTag) => {
+const onRemoveTag = ({ id: tagId }: ViewerTag) => {
     const taggedPhoto = photo.value;
     const tag = taggedPhoto?.tags.find(({ id }) => id === tagId);
     if (!taggedPhoto || !tag) return;
     save(() => {
         const saving = store.removeTag(taggedPhoto.id, tagId);
-        showStatus(t('FEEDBACK_TAG_REMOVED', { name }), {
+        showStatus(t('FEEDBACK_TAG_REMOVED'), {
             isInPanel: true,
             undo: () => save(() => store.addTag(taggedPhoto, tag)),
         });

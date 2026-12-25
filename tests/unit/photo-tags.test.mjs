@@ -43,6 +43,13 @@ test('toTagPosition is relative, rounded and inside the image', () => {
 });
 
 describe('layoutTagLabels', () => {
+    test('also avoids the dots of tags without a label', () => {
+        const tag = label('a', 0.5, 0.5);
+        const other = { x: 0.6, y: 0.5 };
+        const { a } = layoutTagLabels([tag], IMAGE, [tag, other]);
+        assert.ok(a.left + tag.width <= other.x * IMAGE.width);
+    });
+
     test('is on the right by default, and on the left at the right edge', () => {
         const result = layoutTagLabels(
             [label('a', 0.2, 0.2), label('b', 0.95, 0.8)],

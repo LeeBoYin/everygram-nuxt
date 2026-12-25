@@ -1,10 +1,17 @@
 import { getCurrentShape, type TagShape } from '~/utils/photo-shapes';
+import { toSearchText } from '~/utils/search-text';
 
 export type ViewerTag = TripPhotoTag & {
     /** Name of the item */
     name: string;
-    /** Brand (the name without one) and weight */
-    label: string;
+    /** Empty without one */
+    brand: string;
+    /** Brand and name */
+    title: string;
+    /** With its unit */
+    weight: string;
+    gear?: Gear;
+    consumable?: Consumable;
     /** Where the item is on the photo, once it is known */
     shape?: TagShape;
 };
@@ -19,9 +26,18 @@ type TaggableItems = {
 export default function usePhotoTagLabels() {
     const { formatBrand, formatWeight } = useLangUtils();
 
-    const getLabel = (item: Gear | Consumable) => {
-        const brand = 'brand' in item && item.brand && formatBrand(item.brand);
-        return `${brand || item.name} · ${formatWeight(+item.weight || 0)}`;
+    const getDetails = (item: Gear | Consumable) => {
+        const { name } = item;
+        const brand =
+            ('brand' in item && item.brand && formatBrand(item.brand)) || '';
+        // some names already start with the brand
+        const hasBrand = toSearchText(name).startsWith(toSearchText(brand));
+        return {
+            name,
+            brand,
+            title: hasBrand ? name : `${brand} ${name}`,
+            weight: formatWeight(+item.weight || 0),
+        };
     };
 
     /** Leaves out the tags of items which are not in `items` */
@@ -33,16 +49,20 @@ export default function usePhotoTagLabels() {
         image,
         thumbnail,
         tags: tags.flatMap((tag) => {
-            const item =
-                tag.type === 'gear'
-                    ? items.gears[tag.itemId]
-                    : items.consumables[tag.itemId];
+            const gear =
+                tag.type === 'gear' ? items.gears[tag.itemId] : undefined;
+            const consumable =
+                tag.type === 'consumable'
+                    ? items.consumables[tag.itemId]
+                    : undefined;
+            const item = gear ?? consumable;
             return item
                 ? [
                       {
                           ...tag,
-                          name: item.name,
-                          label: getLabel(item),
+                          ...getDetails(item),
+                          gear,
+                          consumable,
                           shape: getCurrentShape(tag, shapes),
                       },
                   ]
@@ -64,5 +84,5 @@ export default function usePhotoTagLabels() {
         consumables: trip.consumables ?? {},
     });
 
-    return { getLabel, toViewerPhoto, getTaggableItems };
+    return { toViewerPhoto, getTaggableItems };
 }

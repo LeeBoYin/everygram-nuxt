@@ -45,14 +45,14 @@ const getOverlap = (a: Rect, b: Rect) =>
 /**
  * Places the label of every tag around its dot, in pixels of the image. Takes
  * the first of 8 sides which covers the least of the other labels and dots, and
- * never leaves the image.
+ * never leaves the image. `dotTags` are all tags, if some have no label.
  */
 export const layoutTagLabels = (
     tags: LabelInput[],
     image: Size,
+    dotTags: Point[] = tags,
 ): Record<string, { left: number; top: number }> => {
-    const dots = tags.map((tag) => ({
-        id: tag.id,
+    const dots = dotTags.map((tag) => ({
         left: tag.x * image.width - DOT_SIZE / 2,
         top: tag.y * image.height - DOT_SIZE / 2,
         width: DOT_SIZE,
