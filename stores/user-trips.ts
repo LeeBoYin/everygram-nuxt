@@ -98,12 +98,8 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
         try {
             // don't mutate the caller's object
             const { id: _id, ...data } = tripData;
-            const trip = getTripById.value(id);
             await updateDoc(doc(tripCollectionRef, id), {
                 ...data,
-                ...(!trip?.isPublished && data.isPublished
-                    ? { published: serverTimestamp() }
-                    : {}),
                 updated: serverTimestamp(),
             });
         } catch (error) {
