@@ -280,6 +280,14 @@ describe('userMeta', () => {
                 await assertFails(write(many(15)));
             });
 
+            test('with an icon shared with consumables succeeds', async () => {
+                const list = many(14).map((item) => ({
+                    ...item,
+                    icon: 'medical_mask',
+                }));
+                await assertSucceeds(write(list));
+            });
+
             test('with an empty list succeeds', async () => {
                 await assertSucceeds(write([]));
             });

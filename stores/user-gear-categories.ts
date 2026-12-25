@@ -9,7 +9,16 @@ export const useUserGearCategoriesStore = defineStore(
     'userGearCategoriesStore',
     () => {
         const { gears } = storeToRefs(useUserGearsStore());
+        const itemCategories = computed(() =>
+            Object.fromEntries(
+                gears.value.map(({ id, category }) => [
+                    id,
+                    category ?? 'others',
+                ]),
+            ),
+        );
         const list = useUserCategoryList<GearCategoryConfig>({
+            itemCategories,
             field: 'gearCategories',
             defaultIds: GEAR_CATEGORY_KEYS,
             labelPrefix: 'GEAR_CATEGORY',
@@ -20,7 +29,8 @@ export const useUserGearCategoriesStore = defineStore(
         /** Including archived gears and the ones for a single trip */
         const counts = computed(() => {
             const result: Record<string, CategoryCount> = {};
-            gears.value.forEach(({ category, isArchived }) => {
+            gears.value.forEach(({ id: gearId, isArchived }) => {
+                const category = list.shownItemCategories.value[gearId];
                 const id =
                     findGearCategory(list.categories.value, category)?.id ??
                     'others';

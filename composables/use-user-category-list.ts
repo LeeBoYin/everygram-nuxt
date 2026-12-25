@@ -1,4 +1,5 @@
 import { collection, doc, onSnapshot } from 'firebase/firestore';
+import { mapValues as _mapValues, pickBy as _pickBy } from 'lodash-es';
 import { CATEGORY_LIMIT } from '~/utils/constants/gear-categories';
 
 type SaveOptions = Parameters<typeof saveGearCategoryChange>[0];
@@ -13,6 +14,7 @@ export default function useUserCategoryList<T extends CategoryConfig>({
     labelPrefix,
     resolve,
     save: saveChange,
+    itemCategories,
 }: {
     /** Of `userMeta` */
     field: 'gearCategories' | 'consumableCategories';
@@ -22,6 +24,8 @@ export default function useUserCategoryList<T extends CategoryConfig>({
     /** The categories to use for a saved list */
     resolve: (list: T[] | undefined) => T[];
     save: (options: SaveOptions) => Promise<SavedCategoryChange>;
+    /** The category of each item which can be moved, by its id in `movedIds` */
+    itemCategories: ComputedRef<Record<string, string>>;
 }) {
     const db = firebaseUtils.getFirestoreDB();
     const { user } = storeToRefs(useUserStore());
@@ -59,6 +63,26 @@ export default function useUserCategoryList<T extends CategoryConfig>({
         return isDefaultName ? undefined : trimmed;
     };
 
+    // Items moved by a saved change. The list shows the change before their
+    // listener has heard of it, so until then they count where they went.
+    const moves = shallowRef<Record<string, { from: string; to: string }>>({});
+    const keepUnheard = (all: typeof moves.value) =>
+        _pickBy(all, ({ from }, id) => itemCategories.value[id] === from);
+    watch(itemCategories, () => {
+        moves.value = keepUnheard(moves.value);
+    });
+    const shownItemCategories = computed(() =>
+        _mapValues(itemCategories.value, (category, id) =>
+            moves.value[id]?.from === category ? moves.value[id].to : category,
+        ),
+    );
+    const addMoves = (ids: string[], from: string, to: string) => {
+        moves.value = keepUnheard({
+            ...moves.value,
+            ...Object.fromEntries(ids.map((id) => [id, { from, to }])),
+        });
+    };
+
     const initialize = () => {
         if (unsubscribe || !user.value) return;
         unsubscribe = onSnapshot(
@@ -81,6 +105,7 @@ export default function useUserCategoryList<T extends CategoryConfig>({
         unsubscribe = undefined;
         savedList.value = undefined;
         pendingChanges.value = [];
+        moves.value = {};
         isFetchingCategories.value = true;
     };
 
@@ -104,8 +129,18 @@ export default function useUserCategoryList<T extends CategoryConfig>({
                 restored,
             });
             // the snapshot arrives a moment later
-            if (user.value?.uid === userId)
+            if (user.value?.uid === userId) {
                 savedList.value = result.list as T[];
+                if (change.type === 'delete') {
+                    addMoves(result.movedIds, change.id, change.moveTo);
+                } else if (change.type === 'restore' && restored) {
+                    addMoves(
+                        result.movedIds,
+                        restored.movedTo,
+                        change.category.id,
+                    );
+                }
+            }
             finish();
             return result;
         });
@@ -151,6 +186,7 @@ export default function useUserCategoryList<T extends CategoryConfig>({
 
     return {
         categories,
+        shownItemCategories,
         isFetchingCategories,
         isFull,
         getLabel,

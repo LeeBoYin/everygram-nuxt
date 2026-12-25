@@ -231,5 +231,6 @@ export const saveConsumableCategoryChange = ({
     });
 
 // the id of a consumable is only unique within its trip
-const toMovedConsumableId = (tripId: string, key: string) => `${tripId}/${key}`;
+export const toMovedConsumableId = (tripId: string, key: string) =>
+    `${tripId}/${key}`;
 export const getTripIdOfMoved = (id: string) => id.split('/')[0]!;

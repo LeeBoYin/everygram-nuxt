@@ -8,7 +8,20 @@ export const useUserConsumableCategoriesStore = defineStore(
     'userConsumableCategoriesStore',
     () => {
         const { trips } = storeToRefs(useUserTripsStore());
+        const itemCategories = computed(() =>
+            Object.fromEntries(
+                trips.value.flatMap(({ id, consumables }) =>
+                    Object.entries(consumables ?? {}).map(
+                        ([key, { category }]) => [
+                            toMovedConsumableId(id, key),
+                            category,
+                        ],
+                    ),
+                ),
+            ),
+        );
         const list = useUserCategoryList<ConsumableCategoryConfig>({
+            itemCategories,
             field: 'consumableCategories',
             defaultIds: CONSUMABLE_CATEGORY_KEYS,
             labelPrefix: 'CONSUMABLE_CATEGORY',
@@ -26,9 +39,13 @@ export const useUserConsumableCategoriesStore = defineStore(
                 list.categories.value.map(({ id }) => id),
             );
             const result: Record<string, CategoryCount> = {};
-            trips.value.forEach(({ consumables }) => {
+            trips.value.forEach(({ id: tripId, consumables }) => {
                 const idsInTrip = new Set<string>();
-                Object.values(consumables ?? {}).forEach(({ category }) => {
+                Object.keys(consumables ?? {}).forEach((key) => {
+                    const category =
+                        list.shownItemCategories.value[
+                            toMovedConsumableId(tripId, key)
+                        ]!;
                     const id = ids.has(category) ? category : 'others';
                     const count = (result[id] ??= { total: 0, trips: 0 });
                     count.total += 1;
