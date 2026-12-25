@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { devices, expect, test, type Page } from '@playwright/test';
 import { isEmulatorRunning, signInWithEmulator } from './emulator';
 
 const FIRESTORE = 'http://127.0.0.1:8080';
@@ -214,5 +214,40 @@ test.describe('Data kept on the device (Firebase Emulators)', () => {
             page.getByRole('button', { name: /Sign in with Google/i }).first(),
         ).toBeVisible({ timeout: 15_000 });
         await expect(confirm).toBeHidden();
+    });
+
+    test('a phone does not wait for the Google sign-in code', async ({
+        page,
+        browser,
+    }) => {
+        await signInWithEmulator(page);
+        await expect.poll(() => getUserId(page)).toBeTruthy();
+        const userId = (await getUserId(page))!;
+        await writeGears(userId, ['Phone gear']);
+        await expect(page.getByText('Phone gear')).toBeVisible();
+
+        const { defaultBrowserType: _, ...iPhone } = devices['iPhone 15'];
+        const context = await browser.newContext({
+            ...iPhone,
+            locale: 'en-US',
+            storageState: await page
+                .context()
+                .storageState({ indexedDB: true }),
+        });
+        const phone = await context.newPage();
+        const requests: string[] = [];
+        // never answers
+        await context.route('https://apis.google.com/**', (route) => {
+            requests.push(route.request().url());
+        });
+        await phone.goto('/gears');
+        await expect(phone.getByText('Phone gear')).toBeVisible();
+        expect(requests).toEqual([]);
+
+        // signed out, it is ready before the button is pressed
+        await phone.evaluate(() => localStorage.clear());
+        await phone.goto('/');
+        await expect.poll(() => requests.length).toBeGreaterThan(0);
+        await context.close();
     });
 });

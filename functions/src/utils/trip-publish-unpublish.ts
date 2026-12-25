@@ -6,6 +6,7 @@ import {
     Transaction,
 } from 'firebase-admin/firestore';
 import _ from 'lodash';
+import { getOwnedGears } from './get-owned-gears';
 import { getOwnerUid } from './get-owner-uid';
 import { toTripShareGear } from './trip-share-gear';
 import { toTripSharePhotos } from './trip-share-photo';
@@ -38,17 +39,10 @@ const buildTripShare = async (
         return null;
     }
 
-    // get owner's user gears
-    const ownerGearsSnapshot = await getFirestore()
-        .collection('userGears')
-        .doc(ownerUid)
-        .get();
-    const userGearsData = ownerGearsSnapshot.data();
-    if (!userGearsData) {
-        logger.error('Owner gears not found.');
-        return null;
-    }
-    const gearMap = userGearsData.gears as Record<string, Gear>;
+    const gearMap = await getOwnedGears(
+        [..._.keys(trip.gears), ..._.keys(trip.wornGears)],
+        ownerUid,
+    );
 
     // combine user's gears with trip's gears and worn gears = gears with quantity
     const toTripShareGears = (
@@ -56,13 +50,10 @@ const buildTripShare = async (
     ): Record<string, GearWithQuantity> =>
         Object.entries(tripGears).reduce(
             (acc, [gearId, tripGear]) => {
-                if (!gearMap[gearId]) {
-                    return acc;
+                const gear = gearMap.get(gearId);
+                if (gear) {
+                    acc[gearId] = toTripShareGear(gear, tripGear.quantity);
                 }
-                acc[gearId] = toTripShareGear(
-                    gearMap[gearId],
-                    tripGear.quantity,
-                );
                 return acc;
             },
             {} as Record<string, GearWithQuantity>,
