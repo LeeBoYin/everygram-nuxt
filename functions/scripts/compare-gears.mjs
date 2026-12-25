@@ -8,42 +8,11 @@
 //   --out <path>  把有差異的 uid、gear id 和欄位名寫進 JSON 檔（不含內容）
 //
 // 結束代碼：0 完全一致，1 執行失敗，2 有差異
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { cert, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { compareGears, toSummary } from './compare-gears-lib.mjs';
-
-const initFirebase = (project) => {
-    if (process.env.FIRESTORE_EMULATOR_HOST) {
-        if (project) {
-            throw new Error(
-                '--project can not be used with FIRESTORE_EMULATOR_HOST',
-            );
-        }
-        const projectId = process.env.GCLOUD_PROJECT || 'demo-everygram';
-        initializeApp({ projectId });
-        return `${projectId} (emulator)`;
-    }
-    if (!project) {
-        throw new Error(
-            'FIRESTORE_EMULATOR_HOST is not set. To read a real project, name it with --project <id>',
-        );
-    }
-    const serviceAccount = JSON.parse(
-        readFileSync(
-            new URL('../src/everygram-firebase-adminsdk.json', import.meta.url),
-            'utf8',
-        ),
-    );
-    if (serviceAccount.project_id !== project) {
-        throw new Error(
-            `The key is for "${serviceAccount.project_id}", not "${project}"`,
-        );
-    }
-    initializeApp({ credential: cert(serviceAccount) });
-    return project;
-};
+import { initFirebase, readGears } from './init-firebase.mjs';
 
 try {
     const { values: options } = parseArgs({
@@ -51,21 +20,7 @@ try {
     });
     console.log(`Project: ${initFirebase(options.project)}`);
 
-    // both collections as of the same moment, or gears saved between the two
-    // reads would look like differences
-    const db = getFirestore();
-    const [gearDocs, userGearsDocs] = await db.runTransaction(
-        async (transaction) =>
-            Promise.all(
-                ['gear', 'userGears'].map(async (name) =>
-                    (await transaction.get(db.collection(name))).docs.map(
-                        (doc) => ({ id: doc.id, data: doc.data() }),
-                    ),
-                ),
-            ),
-        { readOnly: true },
-    );
-
+    const [gearDocs, userGearsDocs] = await readGears(getFirestore());
     const result = compareGears(gearDocs, userGearsDocs);
     console.log(JSON.stringify(toSummary(result), null, 2));
     if (options.out) {
