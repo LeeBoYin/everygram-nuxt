@@ -21,18 +21,12 @@ const pickUsedCategories = <T extends { id: string }>(
 };
 
 // builds the tripShare doc, without `photos` and `tripShareCreated`
-const buildTripShare = async (tripId: string): Promise<TripShare | null> => {
-    // get trip data from firestore
-    const tripDocRef = getFirestore().collection('trip').doc(tripId);
-    const tripDoc = await tripDocRef.get();
-    if (!tripDoc.exists) {
-        logger.error('Trip does not exist.');
-        return null;
-    }
-    const trip = tripDoc.data() as Trip;
-
+const buildTripShare = async (
+    tripId: string,
+    trip: Trip,
+): Promise<TripShare | null> => {
     // get owner user Uid
-    const ownerUid = getOwnerUid(trip.role, tripDocRef.path);
+    const ownerUid = getOwnerUid(trip.role, `trip/${tripId}`);
     if (!ownerUid) {
         return null;
     }
@@ -184,21 +178,116 @@ export const syncTripSharePhotos = (tripId: string) =>
         });
     });
 
-export const publishTrip = async (tripId: string) => {
-    const tripShare = await buildTripShare(tripId);
-    if (!tripShare) {
-        return;
-    }
-
-    // write trip share data to firestore in tripShare collection
-    const tripShareCollectionRef = getFirestore().collection('tripShare');
-    const tripShareDocRef = tripShareCollectionRef.doc(tripId);
-    await getFirestore().runTransaction(async (transaction) => {
+/**
+ * Publishes a trip, or publishes it again. The trip is read by the transaction
+ * which writes the share, so a slow run can't bring back the share of a trip
+ * that was unpublished meanwhile.
+ *
+ * `isNewlyPublished`: does nothing if `setTripPublished` already wrote the share
+ * of this publishing. Both docs have the same `published` then.
+ */
+export const publishTrip = async (
+    tripId: string,
+    { isNewlyPublished = false } = {},
+) => {
+    const db = getFirestore();
+    const tripShareDocRef = db.collection('tripShare').doc(tripId);
+    await db.runTransaction(async (transaction) => {
+        const trip = (
+            await transaction.get(db.collection('trip').doc(tripId))
+        ).data() as Trip | undefined;
+        if (!trip?.isPublished) {
+            return;
+        }
+        if (isNewlyPublished && trip.published) {
+            const oldTripShare = (
+                await transaction.get(tripShareDocRef)
+            ).data() as TripShare | undefined;
+            if (_.isEqual(oldTripShare?.published, trip.published)) {
+                return;
+            }
+        }
+        const tripShare = await buildTripShare(tripId, trip);
+        if (!tripShare) {
+            return;
+        }
         const photos = await getTripSharePhotos(transaction, tripId, tripShare);
         transaction.set(tripShareDocRef, {
             ...withPhotos(tripShare, photos),
             tripShareCreated: FieldValue.serverTimestamp(),
         });
+    });
+};
+
+export type SetTripPublishedResult = 'done' | 'not-found' | 'not-shareable';
+
+/**
+ * Publishes or unpublishes a trip of the user: the trip and its share are
+ * written in one transaction, so there is never only one of them. Calling it
+ * again is harmless, and writes the share if it is missing.
+ */
+export const setTripPublished = ({
+    tripId,
+    userId,
+    isPublished,
+}: {
+    tripId: string;
+    userId: string;
+    isPublished: boolean;
+}): Promise<SetTripPublishedResult> => {
+    const db = getFirestore();
+    const tripDocRef = db.collection('trip').doc(tripId);
+    const tripShareDocRef = db.collection('tripShare').doc(tripId);
+    return db.runTransaction(async (transaction) => {
+        const [tripDoc, tripShareDoc] = await transaction.getAll(
+            tripDocRef,
+            tripShareDocRef,
+        );
+        const trip = tripDoc.data() as Trip | undefined;
+        if (!trip || getOwnerUid(trip.role, tripDocRef.path) !== userId) {
+            return 'not-found';
+        }
+
+        if (!isPublished) {
+            if (trip.isPublished) {
+                transaction.update(tripDocRef, {
+                    isPublished: false,
+                    updated: FieldValue.serverTimestamp(),
+                });
+            }
+            if (tripShareDoc.exists) {
+                transaction.delete(tripShareDocRef);
+            }
+            return 'done';
+        }
+
+        if (trip.isPublished && tripShareDoc.exists) {
+            return 'done';
+        }
+        // the same commit time is written to both docs
+        const changes = trip.isPublished
+            ? {}
+            : {
+                  isPublished: true,
+                  published: FieldValue.serverTimestamp(),
+                  updated: FieldValue.serverTimestamp(),
+              };
+        const tripShare = await buildTripShare(tripId, {
+            ...trip,
+            ...changes,
+        } as Trip);
+        if (!tripShare) {
+            return 'not-shareable';
+        }
+        const photos = await getTripSharePhotos(transaction, tripId, tripShare);
+        if (!trip.isPublished) {
+            transaction.update(tripDocRef, changes);
+        }
+        transaction.set(tripShareDocRef, {
+            ...withPhotos(tripShare, photos),
+            tripShareCreated: FieldValue.serverTimestamp(),
+        });
+        return 'done';
     });
 };
 
@@ -208,7 +297,10 @@ export const publishTrip = async (tripId: string) => {
  */
 export const republishTripShareCategories = async (tripId: string) => {
     const tripShareDocRef = getFirestore().collection('tripShare').doc(tripId);
-    const tripShare = await buildTripShare(tripId);
+    const trip = (
+        await getFirestore().collection('trip').doc(tripId).get()
+    ).data() as Trip | undefined;
+    const tripShare = trip && (await buildTripShare(tripId, trip));
     if (!tripShare) {
         return;
     }
@@ -233,9 +325,16 @@ export const republishTripShareCategories = async (tripId: string) => {
     });
 };
 
+/**
+ * Deletes the share of a trip which is unpublished or deleted. A trigger can run
+ * late: the share stays if the trip was published again meanwhile.
+ */
 export const unpublishTrip = async (tripId: string) => {
-    // delete trip share data from firestore
-    const tripShareCollectionRef = getFirestore().collection('tripShare');
-    const tripShareDocRef = tripShareCollectionRef.doc(tripId);
-    await tripShareDocRef.delete();
+    const db = getFirestore();
+    await db.runTransaction(async (transaction) => {
+        const trip = await transaction.get(db.collection('trip').doc(tripId));
+        if (!trip.data()?.isPublished) {
+            transaction.delete(db.collection('tripShare').doc(tripId));
+        }
+    });
 };

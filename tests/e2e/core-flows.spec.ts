@@ -115,14 +115,10 @@ test.describe('Core authenticated flows (Firebase Emulators)', () => {
             page.getByRole('button', { name: /Unpublish/i }),
         ).toBeVisible({ timeout: 20_000 });
 
-        // Wait for the async Cloud Function trigger to materialize `tripShare/{tripId}`
-        await expect
-            .poll(
-                async () =>
-                    (await page.request.get(`/trip-share/${tripId}`)).status(),
-                { timeout: 20_000 },
-            )
-            .toBe(200);
+        // the page is ready as soon as the app says that the trip is published
+        expect((await page.request.get(`/trip-share/${tripId}`)).status()).toBe(
+            200,
+        );
 
         // Alternate desktop, mobile, desktop requests in the same SSR process.
         const sharePath = `/trip-share/${tripId}`;

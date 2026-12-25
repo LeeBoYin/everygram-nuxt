@@ -1,66 +1,21 @@
-import { getApp } from 'firebase/app';
-import { doc, getFirestore, onSnapshot } from 'firebase/firestore';
+import { waitForPendingWrites } from 'firebase/firestore';
 
-const TRIP_SHARE_SYNC_TIMEOUT_MS = 8000;
+const PENDING_WRITES_TIMEOUT_MS = 5000;
 
-function waitForTripShareSync(
-    tripId: string,
-    expectedExists: boolean,
-): Promise<void> {
-    if (!import.meta.client) {
-        return Promise.resolve();
-    }
-
-    return new Promise((resolve) => {
-        const db = getFirestore(getApp());
-        const tripShareRef = doc(db, 'tripShare', tripId);
-        let settled = false;
-
-        const finish = () => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            unsubscribe();
-            resolve();
-        };
-
-        const timer = setTimeout(finish, TRIP_SHARE_SYNC_TIMEOUT_MS);
-
-        const unsubscribe = onSnapshot(
-            tripShareRef,
-            (snap) => {
-                if (snap.exists() === expectedExists) {
-                    finish();
-                }
-            },
-            () => {
-                finish();
-            },
-        );
-    });
-}
-
-async function syncAndPurgeTripShareCache(
-    tripId: string,
-    expectedExists: boolean,
-) {
-    const cacheKey = `trip-share-${tripId}`;
-    clearNuxtData(cacheKey);
-
-    try {
-        await waitForTripShareSync(tripId, expectedExists);
-        clearNuxtData(cacheKey);
-        await $fetch(`/api/trip-share/${encodeURIComponent(tripId)}/purge`, {
-            method: 'POST',
-        });
-    } catch {
-        // Best-effort CDN purge; TTL fallback handles any transient failure.
-    }
-}
+// Edits made just before publishing may still be on their way: the backend reads
+// the trip from the database, so they have to arrive first.
+const waitForSavedEdits = () =>
+    Promise.race([
+        waitForPendingWrites(firebaseUtils.getFirestoreDB()),
+        new Promise<void>((resolve) =>
+            setTimeout(resolve, PENDING_WRITES_TIMEOUT_MS),
+        ),
+    ]);
 
 export default function () {
-    const userTripsStore = useUserTripsStore();
+    const { callFunction } = useCallable();
     const { successToast } = useAppToast();
+    const { errorToast } = useErrorToast();
     const i18n = useI18n();
 
     const publishingMap = useState<Record<string, boolean>>(
@@ -77,19 +32,32 @@ export default function () {
     const isUnpublishingTrip = (tripId: string) =>
         Boolean(unpublishingMap.value[tripId]);
 
+    // The backend changes the trip and its public page together and purges the
+    // CDN cache. `isPublished` of the trip arrives with the Firestore listener.
+    const setTripPublished = async (tripId: string, isPublished: boolean) => {
+        try {
+            if (!navigator.onLine) throw new Error('Offline');
+            await waitForSavedEdits();
+            await callFunction('setTripPublished', { tripId, isPublished });
+            clearNuxtData(`trip-share-${tripId}`);
+            return true;
+        } catch (error) {
+            // the update prompt is shown instead
+            if (!isClientOutdatedError(error)) {
+                errorToast(i18n.t('ERROR_SAVE_GEAR'), error);
+            }
+            return false;
+        }
+    };
+
     const publishTrip = async (trip: Trip) => {
         if (publishingMap.value[trip.id]) return;
         publishingMap.value[trip.id] = true;
         try {
-            await userTripsStore.updateTrip({
-                id: trip.id,
-                tripData: {
-                    isPublished: true,
-                },
-            });
-            await syncAndPurgeTripShareCache(trip.id, true);
-            successToast(i18n.t('INFO_TRIP_PUBLISHED'));
-            analyticsUtils.log(constants.ANALYTICS_EVENTS.PUBLISH_TRIP);
+            if (await setTripPublished(trip.id, true)) {
+                successToast(i18n.t('INFO_TRIP_PUBLISHED'));
+                analyticsUtils.log(constants.ANALYTICS_EVENTS.PUBLISH_TRIP);
+            }
         } finally {
             delete publishingMap.value[trip.id];
         }
@@ -99,15 +67,10 @@ export default function () {
         if (unpublishingMap.value[trip.id]) return;
         unpublishingMap.value[trip.id] = true;
         try {
-            await userTripsStore.updateTrip({
-                id: trip.id,
-                tripData: {
-                    isPublished: false,
-                },
-            });
-            await syncAndPurgeTripShareCache(trip.id, false);
-            successToast(i18n.t('INFO_TRIP_UNPUBLISHED'));
-            analyticsUtils.log(constants.ANALYTICS_EVENTS.UNPUBLISH_TRIP);
+            if (await setTripPublished(trip.id, false)) {
+                successToast(i18n.t('INFO_TRIP_UNPUBLISHED'));
+                analyticsUtils.log(constants.ANALYTICS_EVENTS.UNPUBLISH_TRIP);
+            }
         } finally {
             delete unpublishingMap.value[trip.id];
         }
