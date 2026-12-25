@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
     // Uses the modern `netlify` Nitro preset (Netlify Functions 2.0 / native ESM / Node 24).
@@ -117,6 +118,16 @@ export default defineNuxtConfig({
         '/import-gears-from-lighterpack': { ssr: false },
         '/import-gears-from-csv': { ssr: false },
         '/admin/**': { ssr: false },
+    },
+    vite: {
+        resolve: {
+            alias: {
+                // 45 KB gzip in every page that is never used
+                re2js: fileURLToPath(
+                    new URL('./scripts/re2js-stub.mjs', import.meta.url),
+                ),
+            },
+        },
     },
     modules: ['@nuxt/ui', '@pinia/nuxt', '@nuxtjs/i18n'],
     icon: {

@@ -1,11 +1,10 @@
-import { cloneDeep as _cloneDeep, isEmpty } from 'lodash-es';
+import { isEmpty } from 'lodash-es';
 import {
     collection,
     doc,
     onSnapshot,
     serverTimestamp,
-    getDoc,
-    getDocs,
+    getDocsFromServer,
     query,
     where,
     deleteField,
@@ -19,7 +18,8 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
     const userStore = useUserStore();
     const { user } = storeToRefs(userStore);
     const gearCollectionRef = collection(db, 'gear');
-    const gearMap = ref<UserGears>({}); // gearMap is the local state that holds all user's gears
+    // All of the user's gears. Replaced as a whole and never changed in place.
+    const gearMap = shallowRef<UserGears>({});
     const gears = computed(() => Object.values(gearMap.value));
     const visibleGears = computed(() =>
         gears.value.filter((gear) => !gear.isForOneTrip && !gear.isArchived),
@@ -28,6 +28,8 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         gears.value.filter((gear) => gear.isArchived),
     );
     const isFirstFetching = ref(true);
+    // what is shown may still be the data kept on the device
+    const isSyncing = ref(true);
     const unsubscribe = ref<null | (() => void)>(null);
     const isInitialized = ref(false);
 
@@ -76,7 +78,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         return gear as Gear;
     };
 
-    const initialize = async () => {
+    const initialize = () => {
         if (isInitialized.value || !user.value) {
             console.error('initialize useUserGearsStore fail');
             return;
@@ -96,11 +98,12 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         const needsRebuild = (snap: DocumentSnapshot) =>
             !snap.exists() || isEmpty(snap.data().gears);
 
-        try {
-            if (needsRebuild(await getDoc(userGearsDocRef))) {
+        const rebuild = async () => {
+            try {
                 // get all user's gears
                 // (queries are not supported inside client SDK transactions)
-                const gearDocs = await getDocs(
+                // from the server: the device may only have some of them
+                const gearDocs = await getDocsFromServer(
                     query(
                         gearCollectionRef,
                         where(`role.${userId}`, '==', constants.ROLES.OWNER),
@@ -122,29 +125,43 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
                         });
                     }
                 });
+            } catch (err) {
+                console.error('Error initializing userGears:', err);
             }
-        } catch (err) {
-            console.error('Error initializing userGears:', err);
-        }
+        };
+        let hasCheckedRebuild = false;
 
         // Listen to userGears document changes
         unsubscribe.value = onSnapshot(
             userGearsDocRef,
-            async (doc) => {
+            // to know when the data of the device is up to date
+            { includeMetadataChanges: true },
+            (doc) => {
+                const { fromCache } = doc.metadata;
+                if (!fromCache) isSyncing.value = false;
+                if (needsRebuild(doc)) {
+                    // the server may have more than the device
+                    if (fromCache && navigator.onLine) return;
+                    if (!fromCache && !hasCheckedRebuild) {
+                        hasCheckedRebuild = true;
+                        rebuild();
+                    }
+                }
                 const docData = doc.data();
                 if (!docData || !docData.gears) {
-                    // Document creation is now handled by the transaction above
+                    // the document is created by `rebuild`
                     return;
                 }
 
-                const userGears = _cloneDeep(docData.gears) as UserGears;
-
+                const userGears: UserGears = {};
                 // fill in missing gear fields
-                Object.entries(userGears).forEach(([gearId, gear]) => {
-                    userGears[gearId] = formatDataToGearType(gearId, gear);
-                });
+                Object.entries(docData.gears as UserGears).forEach(
+                    ([gearId, gear]) => {
+                        userGears[gearId] = formatDataToGearType(gearId, gear);
+                    },
+                );
 
-                gearMap.value = userGears;
+                gearMap.value = reuseUnchanged(gearMap.value, userGears);
 
                 if (isFirstFetching.value) {
                     isFirstFetching.value = false;
@@ -170,6 +187,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         // reset all ref values
         gearMap.value = {};
         isFirstFetching.value = true;
+        isSyncing.value = true;
         isInitialized.value = false;
     };
 
@@ -367,6 +385,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         visibleGears,
         archivedGears,
         isFetchingGears: isFirstFetching,
+        isSyncingGears: isSyncing,
         getGearById,
         initialize,
         destroy,

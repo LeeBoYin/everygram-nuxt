@@ -89,6 +89,8 @@ export default defineNuxtPlugin({
             useEmulator ? EMULATOR_CONFIG : firebaseConfig,
         );
 
+        // the server keeps nothing between requests
+        if (import.meta.client) await initializeLocalData(app);
         if (useEmulator) {
             connectEmulators(app);
         }

@@ -30,11 +30,13 @@ export const useUserStore = defineStore('userStore', () => {
     // false until the persisted session is restored: `user` is null meanwhile
     // even for a signed-in user, so do not show signed-out UI before this
     const isAuthReady = ref(false);
+    const isSigningOut = ref(false);
     const unsubscribeOnAuthStateChangedRef = ref<null | (() => void)>(null);
 
     return {
         user,
         isAuthReady,
+        isSigningOut,
         isLoggedIn: computed(() => user.value !== null),
         initialize: () => {
             if (isInitialized.value) {
@@ -85,13 +87,19 @@ export const useUserStore = defineStore('userStore', () => {
                 throw error;
             }
         },
+        /** Then loads the home page, see `plugins/user-store-init.client.ts` */
         signOutUser: async () => {
+            isSigningOut.value = true;
             // before signing out, while it still counts as this user
             analyticsUtils.log(constants.ANALYTICS_EVENTS.SIGN_OUT);
             analyticsUtils.endSession();
+            // the other tabs look at it as soon as they notice
+            const keepLocalData = releaseLocalData();
             try {
                 await signOut(auth);
             } catch (error) {
+                keepLocalData();
+                isSigningOut.value = false;
                 console.error(error);
                 throw error;
             }

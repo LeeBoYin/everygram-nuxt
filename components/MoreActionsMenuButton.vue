@@ -3,7 +3,7 @@
         <div v-if="isLargeScreen">
             <UDropdownMenu
                 :items="dropdownItems"
-                :content="{ align: props.align || 'end' }"
+                :content="{ align: props.align || 'end', onCloseAutoFocus }"
                 :modal="false"
             >
                 <UButton
@@ -96,6 +96,13 @@ const dropdownItems = computed(() => {
     );
     return groups.length > 1 && !props.isFlat ? groups : groups.flat();
 });
+
+// an action may have moved the focus on to a field, which would close again
+const onCloseAutoFocus = (event: Event) => {
+    if (document.activeElement?.matches('input, textarea')) {
+        event.preventDefault();
+    }
+};
 
 const hasOpenedBottomMenu = ref(false);
 const isOpenBottomMenu = ref(false);

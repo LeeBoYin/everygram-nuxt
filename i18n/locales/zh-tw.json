@@ -551,5 +551,8 @@
     "FEEDBACK_GEARS_IMPORTED_AND_UPDATED": "已更新 {updated} 件、新增 {created} 件裝備。",
     "MESSAGE_DELETE_CONSUMABLE_CATEGORY_MOVE": "{trips} 個行程、{num} 項消耗品會移到你選的分類，過去的行程也會一起更新。消耗品不會被刪除。",
     "MESSAGE_DELETE_CONSUMABLE_CATEGORY_EMPTY": "沒有行程用到這個分類。",
-    "MESSAGE_CATEGORY_TOO_MANY_CONSUMABLES": "所有行程加起來，這個分類有 {total} 項消耗品，超過一次能移動的 {limit} 項。請先把至少 {num} 項移到其他分類，再刪除。"
+    "MESSAGE_CATEGORY_TOO_MANY_CONSUMABLES": "所有行程加起來，這個分類有 {total} 項消耗品，超過一次能移動的 {limit} 項。請先把至少 {num} 項移到其他分類，再刪除。",
+    "TITLE_UNSAVED_SIGN_OUT": "還有修改沒有同步",
+    "MESSAGE_CONFIRM_UNSAVED_SIGN_OUT": "這台裝置上有些修改還沒傳到伺服器，可能是網路連線的問題。現在登出，這些修改會遺失。",
+    "ACTION_SIGN_OUT_ANYWAY": "仍要登出"
 }

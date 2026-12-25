@@ -126,7 +126,7 @@
             />
         </template>
     </TripPageLayout>
-    <TripPageSkeleton v-else-if="isFetchingTrips" />
+    <TripPageSkeleton v-else-if="isLoadingTrip" />
     <EmptyState
         :title="$t('INFO_TRIP_NOT_FOUND')"
         :description="$t('INFO_TRIP_NOT_FOUND_DESC')"
@@ -165,7 +165,10 @@ definePageMeta({
     layout: 'sub-page',
 });
 const userTripsStore = useUserTripsStore();
-const { trips, isFetchingTrips } = storeToRefs(userTripsStore);
+const { trips, isSyncingTrips } = storeToRefs(userTripsStore);
+const { isOffline } = useNetworkStatus();
+// a trip made on another device is not on this one yet
+const isLoadingTrip = computed(() => isSyncingTrips.value && !isOffline.value);
 const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 const i18n = useI18n();
@@ -289,7 +292,7 @@ onMounted(() => {
 
 useHead({
     title: () => {
-        if (isFetchingTrips.value) return null;
+        if (!trip.value && isLoadingTrip.value) return null;
         return trip.value
             ? i18n.t('META_TRIP_TITLE', { title: trip.value.title })
             : i18n.t('META_TRIP_NOT_FOUND_TITLE');

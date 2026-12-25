@@ -188,7 +188,7 @@
         </template>
     </div>
 
-    <PageLoading v-else-if="isFetchingTrips" />
+    <PageLoading v-else-if="isLoadingTrip" />
 
     <EmptyState
         v-else
@@ -213,7 +213,10 @@ definePageMeta({
 });
 
 const userTripsStore = useUserTripsStore();
-const { trips, isFetchingTrips } = storeToRefs(userTripsStore);
+const { trips, isSyncingTrips } = storeToRefs(userTripsStore);
+const { isOffline } = useNetworkStatus();
+// a trip made on another device is not on this one yet
+const isLoadingTrip = computed(() => isSyncingTrips.value && !isOffline.value);
 const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 const i18n = useI18n();
@@ -255,7 +258,7 @@ onMounted(() => {
 
 useHead({
     title: () => {
-        if (isFetchingTrips.value) return null;
+        if (!trip.value && isLoadingTrip.value) return null;
         return trip.value
             ? i18n.t('META_TRIP_PACKING_TITLE', { title: trip.value.title })
             : i18n.t('META_TRIP_NOT_FOUND_TITLE');

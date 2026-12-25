@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-const MAX_ENTRY_KB = 505; // gzip, 495 when it was added
+const MAX_ENTRY_KB = 470; // gzip
 const ASSETS_DIR = '.output/public/_nuxt';
 
 // the largest file is the entry: Nuxt gives it no name of its own

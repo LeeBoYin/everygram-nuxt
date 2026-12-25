@@ -171,6 +171,8 @@ test.describe('Usage events (Firebase Emulators)', () => {
             0,
         );
 
+        // counted once it is saved, a moment after the dialog closed
+        await page.waitForTimeout(1000);
         await page.goto(`${tripUrl}/packing`);
         for (const name of ['Analytics Tent', 'Analytics Stove']) {
             const item = page.getByRole('checkbox').filter({ hasText: name });
@@ -233,6 +235,10 @@ test.describe('Usage events (Firebase Emulators)', () => {
             ({ name }) => name === 'sign_out',
         );
         expect(signOut?.isMember).toBe(true);
+        // the home page is loaded again
+        await expect(
+            page.getByRole('button', { name: /Sign in with Google/i }).first(),
+        ).toBeVisible({ timeout: 15_000 });
         expect(await getSessionId(page)).not.toBe(sessionId);
     });
 

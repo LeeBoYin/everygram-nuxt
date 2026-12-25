@@ -17,9 +17,12 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
     const userStore = useUserStore();
     const { user } = storeToRefs(userStore);
     const tripCollectionRef = collection(db, 'trip');
-    const trips = ref<Trip[]>([]);
-    const tripMap = computed(() => _keyBy(trips.value, 'id'));
+    // replaced as a whole and never changed in place
+    const trips = shallowRef<Trip[]>([]);
+    const tripMap = shallowRef<Record<string, Trip>>({});
     const isFirstFetching = ref(true);
+    // what is shown may still be the data kept on the device
+    const isSyncing = ref(true);
     const unsubscribe = ref<null | (() => void)>(null);
     const isInitialized = ref(false);
 
@@ -35,8 +38,16 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
                 tripCollectionRef,
                 where(`role.${user.value.uid}`, '==', constants.ROLES.OWNER),
             ),
+            // to know when the data of the device is up to date
+            { includeMetadataChanges: true },
             (querySnapshot) => {
-                trips.value = querySnapshot.docs.map(
+                const { fromCache } = querySnapshot.metadata;
+                if (!fromCache) isSyncing.value = false;
+                // the server may have more than the device
+                if (querySnapshot.empty && fromCache && navigator.onLine) {
+                    if (isFirstFetching.value) return;
+                }
+                const newTrips = querySnapshot.docs.map(
                     (doc) =>
                         ({
                             ...constants.EMPTY_TRIP_DATA,
@@ -44,6 +55,14 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
                             id: doc.id,
                         }) as Trip,
                 );
+                const newTripMap = reuseUnchanged(
+                    tripMap.value,
+                    _keyBy(newTrips, 'id'),
+                );
+                if (newTripMap !== tripMap.value) {
+                    tripMap.value = newTripMap;
+                    trips.value = Object.values(newTripMap);
+                }
                 if (isFirstFetching.value) {
                     isFirstFetching.value = false;
                 }
@@ -59,6 +78,8 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
 
         // reset all ref values
         trips.value = [];
+        tripMap.value = {};
+        isSyncing.value = true;
         isInitialized.value = false;
         isFirstFetching.value = true;
         unsubscribe.value = null;
@@ -318,6 +339,7 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
         trips,
         tripMap,
         isFetchingTrips: isFirstFetching,
+        isSyncingTrips: isSyncing,
         getTripById,
         initialize,
         destroy,
