@@ -109,6 +109,9 @@ jobs:
             - name: Run Playwright a11y checks (light & dark)
               run: npm run test:e2e:a11y
 
+            - name: Run Playwright offline start checks (production build)
+              run: npm run build && npm run test:e2e:offline
+
             - name: Upload Playwright report on failure
               if: failure()
               uses: actions/upload-artifact@v7
