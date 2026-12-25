@@ -12,6 +12,7 @@
         </div>
         <OfflineBanner />
         <AppStatusChip />
+        <AppUpdatePrompt />
         <AppConfirmDialog />
         <GearCardDialog />
         <ExportGearsDialog />
