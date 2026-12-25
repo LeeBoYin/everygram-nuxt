@@ -55,14 +55,14 @@
                     :class="
                         tag.id === selectedId
                             ? 'size-4 ring-4 ring-secondary'
-                            : 'size-3 ring-4 ring-black/35'
+                            : 'size-3 ring-4 ring-[#3d3630]/50'
                     "
                 />
             </button>
             <span
                 v-if="isLabelled(tag)"
                 :ref="(element) => setLabelRef(tag.id, element)"
-                class="photo-tag__part absolute flex items-center max-w-[min(60%,18rem)] rounded-full bg-black/70 text-sm leading-5 text-white whitespace-nowrap"
+                class="photo-tag__part absolute flex items-center w-max max-w-[min(60%,11rem)] rounded-[14px] bg-[#3d3630]/75 text-sm leading-5 text-white"
                 :class="[
                     editingClass,
                     // hidden until its size is known
@@ -77,14 +77,15 @@
                 }"
                 v-on="isEditing ? getDragListeners(tag) : {}"
             >
-                <span class="truncate py-1 pl-2.5">
-                    {{ isCompact ? tag.brand || tag.name : tag.title }}
-                </span>
-                <!-- stays when a long name is cut off -->
                 <span
-                    class="shrink-0 whitespace-pre"
+                    class="min-w-0 py-1 pl-2.5 text-balance wrap-anywhere"
                     :class="{ 'pr-2.5': !hasRemoveButton }"
-                    >{{ ` · ${tag.weight}` }}</span
+                    ><span class="photo-tag__text"
+                        >{{ isCompact ? tag.brand || tag.name : tag.title }}
+                        <span class="whitespace-nowrap"
+                            >· {{ tag.weight }}</span
+                        ></span
+                    ></span
                 >
                 <button
                     v-if="hasRemoveButton"
@@ -223,6 +224,17 @@ const labelSizes = shallowRef<
     Record<string, { width: number; height: number }>
 >({});
 const measure = () => {
+    // a wrapped text leaves its box as wide as allowed
+    for (const element of labels.values()) {
+        element.style.width = '';
+        const text = element.querySelector<HTMLElement>('.photo-tag__text')!;
+        const spare =
+            text.parentElement!.clientWidth -
+            text.offsetWidth -
+            (hasRemoveButton.value ? 10 : 20);
+        if (spare > 1)
+            element.style.width = `${Math.ceil(element.offsetWidth - spare) + 1}px`;
+    }
     labelSizes.value = Object.fromEntries(
         [...labels].map(([id, { offsetWidth, offsetHeight }]) => [
             id,
