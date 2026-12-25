@@ -4,6 +4,7 @@ import {
     deleteField,
     doc,
     serverTimestamp,
+    updateDoc,
     writeBatch,
     type DocumentData,
     type Firestore,
@@ -24,7 +25,7 @@ export type GearImport = {
  */
 const MAX_GEARS = 499;
 
-/** What to write for an update. Follows `updateGear` of the gears store. */
+/** What to write for an update */
 const toUpdatedFields = (gearData: DocumentData) => {
     const fields: DocumentData = { ...gearData, updated: serverTimestamp() };
     if (gearData.isArchived === true && !gearData.archived) {
@@ -40,6 +41,8 @@ const toUpdatedFields = (gearData: DocumentData) => {
             fields[field] = undefined;
         }
     }
+    // the photo replaces the image of an import from an earlier version
+    if (gearData.photo) fields.imgUrl = undefined;
     return Object.fromEntries(
         Object.entries(fields).map(([field, value]) => [
             field,
@@ -49,18 +52,20 @@ const toUpdatedFields = (gearData: DocumentData) => {
 };
 
 /**
- * Creates and updates gears together: all of them, or none. An update leaves
+ * Creates and updates gears together: all of them, or none. Nothing is read, so
+ * it does not have to wait for the server first. An update leaves
  * every other field as it is, e.g. the photo, or what was changed meanwhile on
- * another device. It fails if one of the gears to update was deleted.
+ * another device. It fails if one of the gears to update was deleted. Returns
+ * the ids of the new gears.
  */
 export const saveGearImport = async ({
     db,
     userId,
     creates,
     updates,
-}: GearImport): Promise<void> => {
+}: GearImport): Promise<string[]> => {
     // merging an empty `gears` map would replace the whole map
-    if (!creates.length && !updates.length) return;
+    if (!creates.length && !updates.length) return [];
     if (creates.length + updates.length > MAX_GEARS) {
         throw new Error('Too many gears to import at once');
     }
@@ -69,11 +74,13 @@ export const saveGearImport = async ({
     const userGears: Record<string, DocumentData> = {};
     // Whole values are replaced: merging would mix the old and new brand
     const mergeFields: FieldPath[] = [];
+    const createdIds: string[] = [];
     for (const gearData of creates) {
         const gearRef = doc(collection(db, 'gear'));
         batch.set(gearRef, gearData);
         userGears[gearRef.id] = { ...gearData, id: gearRef.id };
         mergeFields.push(new FieldPath('gears', gearRef.id));
+        createdIds.push(gearRef.id);
     }
     for (const { id, gearData } of updates) {
         const fields = toUpdatedFields(gearData);
@@ -83,11 +90,47 @@ export const saveGearImport = async ({
             mergeFields.push(new FieldPath('gears', id, field));
         }
     }
-    // also works before userGears has been created
-    batch.set(
-        doc(db, 'userGears', userId),
-        { gears: userGears },
-        { mergeFields },
-    );
+    const userGearsRef = doc(db, 'userGears', userId);
+    if (creates.length) {
+        // also works before userGears has been created
+        batch.set(userGearsRef, { gears: userGears }, { mergeFields });
+    } else {
+        // fails without userGears: it would only get the updated fields, and
+        // hide that it has to be built again
+        const [first, ...rest] = updates.flatMap(({ id }) =>
+            Object.entries(userGears[id]!).map(
+                ([field, value]) =>
+                    [new FieldPath('gears', id, field), value] as const,
+            ),
+        );
+        batch.update(userGearsRef, first![0], first![1], ...rest.flat());
+    }
     await batch.commit();
+    return createdIds;
+};
+
+/** Deletes a gear in both places */
+export const deleteGearDocs = async (
+    db: Firestore,
+    userId: string,
+    id: string,
+): Promise<void> => {
+    const userGearsRef = doc(db, 'userGears', userId);
+    const removed = [new FieldPath('gears', id), deleteField()] as const;
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'gear', id));
+    batch.update(userGearsRef, ...removed);
+    try {
+        await batch.commit();
+    } catch (error) {
+        // the rules refuse to delete a gear which is gone already: still remove
+        // what is left of it in `userGears`
+        if ((error as { code?: string })?.code !== 'permission-denied') {
+            throw error;
+        }
+        console.warn(
+            `deleteGearDocs: cannot delete gear ${id}, only removing it from userGears`,
+        );
+        await updateDoc(userGearsRef, ...removed);
+    }
 };
