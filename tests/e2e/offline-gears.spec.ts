@@ -266,6 +266,45 @@ test.describe('Gears without a connection (Firebase Emulators)', () => {
         expect(await countEdits(page)).toBe(0);
     });
 
+    test('works in the sheets of a phone too', async ({ page }) => {
+        await createGear(page, 'Phone Tent');
+        const id = (await findGearId(page, 'Phone Tent'))!;
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.context().setOffline(true);
+
+        await getCard(page, 'Phone Tent').click();
+        await getPanel(page)
+            .getByRole('button', { name: 'Edit', exact: true })
+            .click();
+        await getInput(page, 'name').fill('Renamed Tent');
+        await getPanel(page)
+            .getByRole('button', { name: 'Save', exact: true })
+            .click();
+        await expect(getValue(page, 'name')).toHaveText('Renamed Tent');
+        await expect(getPanel(page)).not.toContainText("Couldn't save");
+        await page.goBack();
+        await expect(getPanel(page)).toHaveCount(0);
+
+        await page
+            .getByRole('button', { name: 'Create Gear', exact: true })
+            .first()
+            .click();
+        await saveNew(page, 'Phone Stove');
+        await page
+            .getByRole('button', { name: 'Save & Close', exact: true })
+            .click();
+        await expect(getPanel(page)).toHaveCount(0);
+        await expect(getCard(page, 'Phone Stove')).toBeVisible();
+        await expect(page.getByText('Edits to sync: 2')).toBeVisible();
+
+        await page.context().setOffline(false);
+        await expect.poll(() => countEdits(page), { timeout: 30_000 }).toBe(0);
+        expect((await read(`gear/${id}`)).name.stringValue).toBe(
+            'Renamed Tent',
+        );
+        expect(await findGearId(page, 'Phone Stove')).toBeTruthy();
+    });
+
     test('a photo needs a connection, the rest does not', async ({ page }) => {
         // loads the form
         await createGear(page, 'Online Tent');
@@ -309,4 +348,23 @@ test.describe('Gears without a connection (Firebase Emulators)', () => {
             'From another device',
         );
     });
+});
+
+test('the gears of a new account show up after a bad start (Firebase Emulators)', async ({
+    page,
+}) => {
+    test.skip(
+        !(await isEmulatorRunning()),
+        'Firebase Emulators are not running',
+    );
+    // Firestore gives up after 5 tries
+    let failures = 0;
+    await page.route(/:commit/, (route) =>
+        failures++ < 5 ? route.abort() : route.continue(),
+    );
+    await signInWithEmulator(page);
+    await expect(
+        page.getByRole('button', { name: 'Create Gear', exact: true }).first(),
+    ).toBeVisible({ timeout: 45_000 });
+    expect(failures).toBeGreaterThan(5);
 });
