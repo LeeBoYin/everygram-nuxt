@@ -34,6 +34,9 @@ jobs:
             - name: Nuxt production build
               run: npm run build
 
+            - name: JavaScript size limit
+              run: npm run check:size
+
             - name: TypeScript check
               run: npm run typecheck
 
