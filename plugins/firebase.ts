@@ -4,7 +4,15 @@ import {
     initializeAppCheck,
     ReCaptchaV3Provider,
 } from 'firebase/app-check';
-import { connectAuthEmulator, getAuth } from 'firebase/auth';
+import {
+    browserLocalPersistence,
+    browserPopupRedirectResolver,
+    browserSessionPersistence,
+    connectAuthEmulator,
+    getAuth,
+    indexedDBLocalPersistence,
+    initializeAuth,
+} from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
 import { connectStorageEmulator, getStorage } from 'firebase/storage';
@@ -59,6 +67,26 @@ const createEmulatorAppCheckProvider = () =>
         },
     });
 
+// On phones and Safari, Firebase first loads the code of the Google sign-in and
+// only then says who is signed in. Someone who is signed in would wait for it on
+// every start, so it is left out for them: `stores/user.ts` passes it along when
+// it is needed. Without it, a popup can open too late after the tap and gets
+// blocked, so it is still loaded early for someone who has to sign in.
+const initializeAuthWithoutWaiting = (app: FirebaseApp) => {
+    const needsSignIn = !hasLocalDataOwner() || isGoogleRedirectPending();
+    initializeAuth(app, {
+        // the same as `getAuth` uses
+        persistence: [
+            indexedDBLocalPersistence,
+            browserLocalPersistence,
+            browserSessionPersistence,
+        ],
+        popupRedirectResolver: needsSignIn
+            ? browserPopupRedirectResolver
+            : undefined,
+    });
+};
+
 export default defineNuxtPlugin({
     name: 'firebase.client',
     async setup(nuxtApp) {
@@ -89,6 +117,11 @@ export default defineNuxtPlugin({
             useEmulator ? EMULATOR_CONFIG : firebaseConfig,
         );
 
+        // the server keeps nothing between requests
+        if (import.meta.client) {
+            await initializeLocalData(app);
+            initializeAuthWithoutWaiting(app);
+        }
         if (useEmulator) {
             connectEmulators(app);
         }

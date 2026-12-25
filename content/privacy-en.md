@@ -39,13 +39,13 @@ Exceptions include but are not limited to:
 
 To provide you with the best service, this website will place and access our cookies on your computer. If you do not wish to accept cookies, you can set your browser privacy level to high to refuse cookies, but this may cause some website functions to not work properly.
 
-This website also uses your browser's session storage to keep the session code described in Section 7, the session's start and last activity times, the platform and the type of referring site. These are cleared when you close the tab.
+This website also uses your browser's session storage to keep the session code described in Section 7, the session's start and last activity times, the platform and the type of referring site. These are cleared when you close the tab. After you sign in, a copy of your gear and trips is kept in your browser on this device, so that they open faster. It is removed after you sign out.
 
 ## 7. Usage Statistics
 
 To understand how its features are used, this website collects usage data itself:
 
-1. **What is collected**: events for feature use and page views, the time they happened, a few fixed options (such as a gear category or the size range of an import), the platform (desktop, phone or tablet, or installed app), and the type of site you came from (such as a search engine or a social network). The names and contents of your gear and trips are not included, and the address of the referring page is not recorded.
+1. **What is collected**: events for feature use and page views, the time they happened, a few fixed options (such as a gear category or the size range of an import), the platform (desktop, phone or tablet, or installed app), and the type of site you came from (such as a search engine or a social network). It also includes how long loading and actions take, with the type of page and the version of the website; whom these performance figures belong to is not recorded. The names and contents of your gear and trips are not included, and the address of the referring page is not recorded.
 2. **How you are told apart**: signed-in members by a code made by hashing their account identifier, which contains no name or email address; visitors who are not signed in only by a random session code stored in that browser tab.
 3. **Purpose**: only to understand how features are used and to improve the services of this website. The data is not used for advertising and is not sold.
 4. **Retention**: individual event records are deleted automatically after about 90 days. After that, only totals that cannot identify individuals are kept.

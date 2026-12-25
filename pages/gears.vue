@@ -151,7 +151,7 @@
         v-else
         :title="$t('INFO_NO_USER_GEARS')"
         :description="$t('INFO_NO_USER_GEARS_DESC')"
-        image-src="/image/empty-gear.png"
+        image-src="/image/empty-gear.webp"
     >
         <template #actions>
             <UButton
@@ -201,6 +201,7 @@ const {
     upcomingAnniversaryGears,
 } = useDisplayGears();
 
+usePageTiming().measureDataReady(() => !isFetchingGears.value);
 onMounted(() => {
     analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_GEARS_PAGE);
 });

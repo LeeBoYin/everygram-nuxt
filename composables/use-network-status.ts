@@ -1,3 +1,14 @@
+// they show what is kept on the device
+const OFFLINE_ROUTES = [
+    'gears',
+    'archived-gears',
+    'gear-categories',
+    'trips',
+    'trip-id',
+    'trip-id-packing',
+    'menu',
+];
+
 const isOffline = ref(false);
 const navigatedWhileOffline = ref(false);
 let initialized = false;
@@ -24,7 +35,9 @@ export function useNetworkStatus() {
         router.afterEach((to, from) => {
             if (from.fullPath !== to.fullPath && !navigator.onLine) {
                 isOffline.value = true;
-                navigatedWhileOffline.value = true;
+                navigatedWhileOffline.value = !OFFLINE_ROUTES.includes(
+                    String(to.name),
+                );
             }
         });
     });

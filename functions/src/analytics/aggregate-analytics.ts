@@ -11,6 +11,7 @@ import {
     getMonthEnd,
     toDayKey,
 } from './compute-daily-analytics';
+import { runPerformanceAggregation } from './aggregate-performance';
 
 const HOUR_MS = 60 * 60 * 1000;
 // batches of a day can arrive until this hour of the next one
@@ -190,8 +191,10 @@ export const aggregateAnalytics = onSchedule(
     },
     async (event) => {
         // the scheduled time keeps the day right even if the run is delayed
-        await runAggregation(
-            event.scheduleTime ? new Date(event.scheduleTime) : new Date(),
-        );
+        const now = event.scheduleTime
+            ? new Date(event.scheduleTime)
+            : new Date();
+        await runAggregation(now);
+        await runPerformanceAggregation(now);
     },
 );

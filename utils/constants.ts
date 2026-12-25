@@ -101,6 +101,9 @@ const DEFAULT_TRIP_BANNER_IMAGE_PATH =
 const DEFAULT_TRIP_BANNER_IMAGE_DARK_PATH =
     '/image/illustration/illu-mountains-dark.svg';
 const SITE_DOMAIN = 'https://everygram.app';
+// Sent with callables (`useCallable`). Raise it when the frontend starts to
+// depend on a change of a function, then the function can refuse older ones.
+const CLIENT_API_VERSION = 1;
 
 const BREAK_POINTS = {
     sm: 640,
@@ -164,6 +167,7 @@ export default {
     DEFAULT_TRIP_BANNER_IMAGE_PATH,
     DEFAULT_TRIP_BANNER_IMAGE_DARK_PATH,
     SITE_DOMAIN,
+    CLIENT_API_VERSION,
     ANALYTICS_EVENTS,
     STORAGE_PATH,
     BREAK_POINTS,

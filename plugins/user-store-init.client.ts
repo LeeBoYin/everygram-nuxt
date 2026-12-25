@@ -1,3 +1,5 @@
+import { getAuth, onAuthStateChanged } from 'firebase/auth';
+
 export default defineNuxtPlugin((nuxtApp) => {
     nuxtApp.hook('app:beforeMount', () => {
         const userStore = useUserStore();
@@ -8,6 +10,7 @@ export default defineNuxtPlugin((nuxtApp) => {
             useUserConsumableCategoriesStore();
         const userTripsStore = useUserTripsStore();
         const userTripPhotosStore = useUserTripPhotosStore();
+        const pendingEditsStore = usePendingEditsStore();
         const { user } = storeToRefs(userStore);
 
         const { errorToast } = useErrorToast();
@@ -34,6 +37,7 @@ export default defineNuxtPlugin((nuxtApp) => {
                     userGearCategoriesStore.initialize();
                     userConsumableCategoriesStore.initialize();
                     userTripsStore.initialize();
+                    pendingEditsStore.initialize();
                 } else {
                     userMetaStore.destroy();
                     userGearsStore.destroy();
@@ -41,9 +45,18 @@ export default defineNuxtPlugin((nuxtApp) => {
                     userConsumableCategoriesStore.destroy();
                     userTripsStore.destroy();
                     userTripPhotosStore.destroy();
+                    pendingEditsStore.destroy();
                 }
             },
             { immediate: true },
         );
+
+        // Not from the watcher above: `user` is also null while the session is
+        // being restored
+        onAuthStateChanged(getAuth(), (authUser) => {
+            if (!claimLocalData(authUser?.uid ?? null)) return;
+            if (userStore.isSigningOut) window.location.replace('/');
+            else window.location.reload(); // signed out in another tab
+        });
     });
 });

@@ -45,7 +45,7 @@ useSeoMeta({
     aspect-ratio: 1;
     background-size: cover;
     background-repeat: no-repeat;
-    background-image: url(/image/error-bg.png);
+    background-image: url(/image/error-bg.webp);
 }
 
 .error-container__title {

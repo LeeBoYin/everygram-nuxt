@@ -3,11 +3,16 @@ import { getAuth, type User } from 'firebase/auth';
 // IndexedDB can hang (private mode, a broken store): stop waiting and treat
 // the visitor as signed out instead of showing a loader forever.
 const AUTH_READY_TIMEOUT_MS = 5000;
+// coming back from Google, the sign-in itself still has to be completed
+const REDIRECT_READY_TIMEOUT_MS = 20_000;
 
 // Resolves once Firebase has restored the persisted session, so `null` means
 // signed out, not "not known yet".
 export const waitForAuthReady = async (): Promise<User | null> => {
     const auth = getAuth();
+    const timeoutMs = isGoogleRedirectPending()
+        ? REDIRECT_READY_TIMEOUT_MS
+        : AUTH_READY_TIMEOUT_MS;
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     try {
         await Promise.race([
@@ -16,7 +21,7 @@ export const waitForAuthReady = async (): Promise<User | null> => {
                 timeoutId = setTimeout(() => {
                     console.warn('Timed out waiting for the auth state');
                     resolve();
-                }, AUTH_READY_TIMEOUT_MS);
+                }, timeoutMs);
             }),
         ]);
     } finally {
@@ -96,6 +101,16 @@ export const markGoogleRedirectPending = () => {
     }
 };
 
+export const isGoogleRedirectPending = (): boolean => {
+    try {
+        return (
+            window.sessionStorage.getItem(GOOGLE_REDIRECT_PENDING_KEY) === '1'
+        );
+    } catch {
+        return false;
+    }
+};
+
 export const consumeGoogleRedirectPending = (): boolean => {
     try {
         const pending =
@@ -105,4 +120,25 @@ export const consumeGoogleRedirectPending = (): boolean => {
     } catch {
         return false;
     }
+};
+
+/**
+ * Google sends the user back to the URL the page has when leaving. From the
+ * home page that would show it once more before the gears, so it leaves as
+ * `/gears`. Returns a function to undo it when the page is not left after all.
+ */
+export const returnToGearsAfterRedirect = () => {
+    const { pathname, href } = window.location;
+    if (pathname !== '/') return () => {};
+    const restore = () => {
+        window.removeEventListener('pageshow', onPageShow);
+        window.history.replaceState(window.history.state, '', href);
+    };
+    // went back instead of signing in, and the browser kept the page
+    const onPageShow = (event: PageTransitionEvent) => {
+        if (event.persisted) restore();
+    };
+    window.addEventListener('pageshow', onPageShow);
+    window.history.replaceState(window.history.state, '', '/gears');
+    return restore;
 };

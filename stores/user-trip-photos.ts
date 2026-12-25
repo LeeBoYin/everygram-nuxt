@@ -176,9 +176,10 @@ export const useUserTripPhotosStore = defineStore('userTripPhotosStore', () => {
         section: TripPackingSection,
         item: TagItem,
     ) => {
+        const data = { [`${section}.${item.itemId}`]: deleteField() };
         const batch = writeBatch(db);
         batch.update(doc(tripCollectionRef, tripId), {
-            [`${section}.${item.itemId}`]: deleteField(),
+            ...data,
             updated: serverTimestamp(),
         });
         for (const { id, tags } of getPhotosOfTrip(tripId)) {
@@ -189,7 +190,12 @@ export const useUserTripPhotosStore = defineStore('userTripPhotosStore', () => {
                 updated: serverTimestamp(),
             });
         }
-        await batch.commit();
+        await usePendingEditsStore().saveTripEdit({
+            tripId,
+            tripTitle: useUserTripsStore().getTripById(tripId)?.title ?? '',
+            data,
+            write: () => batch.commit(),
+        });
     };
 
     return {

@@ -83,7 +83,7 @@
             v-else
             :title="$t('INFO_NO_USER_TRIPS')"
             :description="$t('INFO_NO_USER_TRIPS_DESC')"
-            image-src="/image/empty-camping.png"
+            image-src="/image/empty-camping.webp"
         >
             <template #actions>
                 <NuxtLink to="/gears">
@@ -135,6 +135,7 @@ const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 const userTripsStore = useUserTripsStore();
 const { trips, isFetchingTrips } = storeToRefs(userTripsStore);
+usePageTiming().measureDataReady(() => !isFetchingTrips.value);
 const { onCreateTrip, onEditTrip } = useEditTrip();
 const { onCloneTrip } = useCloneTrip();
 const { confirmDeleteTrip } = useDeleteTrip();

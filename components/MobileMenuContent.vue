@@ -280,10 +280,10 @@ const onOpenAdmin = () => {
     navigateTo('/admin');
 };
 
+const { signOut } = useSignOut();
 const onSignOut = async () => {
     emit('close');
-    await userStore.signOutUser();
-    navigateTo('/');
+    await signOut();
 };
 
 const onClickFeedback = () => {

@@ -57,8 +57,8 @@ export default function useCreateGear() {
         photoFile: Blob | null;
         trip?: TripTarget;
     }) => {
-        // writes would wait for the connection instead of failing
-        if (!navigator.onLine) throw new Error('Offline');
+        // before anything is saved
+        if (photoFile && !navigator.onLine) throw new OfflinePhotoError();
 
         if (unfinishedGear.value) {
             await userGearsStore.updateGear({

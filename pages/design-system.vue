@@ -1717,7 +1717,7 @@
                             <EmptyState
                                 :title="$t('INFO_NO_USER_GEARS')"
                                 :description="$t('INFO_NO_USER_GEARS_DESC')"
-                                image-src="/image/empty-gear.png"
+                                image-src="/image/empty-gear.webp"
                             >
                                 <template #actions>
                                     <UButton
@@ -1741,7 +1741,7 @@
                             <EmptyState
                                 :title="$t('INFO_NO_USER_TRIPS')"
                                 :description="$t('INFO_NO_USER_TRIPS_DESC')"
-                                image-src="/image/empty-camping.png"
+                                image-src="/image/empty-camping.webp"
                             >
                                 <template #actions>
                                     <UButton
@@ -1775,7 +1775,7 @@
                             <EmptyState
                                 :title="$t('INFO_NO_ARCHIVED_GEARS')"
                                 :description="$t('INFO_NO_ARCHIVED_GEARS_DESC')"
-                                image-src="/image/empty-archived.png"
+                                image-src="/image/empty-archived.webp"
                             />
                         </div>
 
@@ -1789,7 +1789,7 @@
                             </div>
                             <EmptyState
                                 :title="$t('INFO_NO_GEARS_FOUND')"
-                                image-src="/image/empty-search.png"
+                                image-src="/image/empty-search.webp"
                             />
                         </div>
 
@@ -1804,7 +1804,7 @@
                             <EmptyState
                                 :title="$t('INFO_TRIP_NOT_FOUND')"
                                 :description="$t('INFO_TRIP_NOT_FOUND_DESC')"
-                                image-src="/image/empty-not-found.png"
+                                image-src="/image/empty-not-found.webp"
                             >
                                 <template #actions>
                                     <UButton

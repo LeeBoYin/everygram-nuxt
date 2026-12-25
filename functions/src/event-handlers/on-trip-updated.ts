@@ -54,7 +54,9 @@ export const onTripUpdated = onDocumentUpdated(
                 }
             }
             // publish or re-publish trip share
-            await publishTrip(tripId);
+            await publishTrip(tripId, {
+                isNewlyPublished: !oldTrip?.isPublished,
+            });
         })();
 
         // 2. when trip banner image is updated

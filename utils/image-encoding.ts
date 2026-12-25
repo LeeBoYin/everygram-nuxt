@@ -1,5 +1,3 @@
-import Compressor from 'compressorjs';
-
 let cachedWebpSupport: boolean | null = null;
 const supportsWebpEncoding = (): boolean => {
     if (cachedWebpSupport !== null) return cachedWebpSupport;
@@ -18,11 +16,13 @@ const supportsWebpEncoding = (): boolean => {
 };
 
 /** Always encodes again, which also removes EXIF and GPS data. */
-export const encodeImage = (
+export const encodeImage = async (
     file: File | Blob,
     options?: PhotoCompressorOptions & { strict?: boolean },
-) =>
-    new Promise<Blob>((resolve, reject) => {
+) => {
+    // only loaded for the first photo
+    const { default: Compressor } = await import('compressorjs');
+    return new Promise<Blob>((resolve, reject) => {
         new Compressor(file, {
             ...options,
             mimeType: supportsWebpEncoding() ? 'image/webp' : 'image/jpeg',
@@ -34,6 +34,7 @@ export const encodeImage = (
             error: reject,
         });
     });
+};
 
 /** Rejects if the browser can't show the image */
 export const getImageSize = async (file: Blob) => {

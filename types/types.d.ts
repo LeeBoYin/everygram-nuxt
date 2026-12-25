@@ -484,6 +484,25 @@ declare global {
         isNewVisitorOnly?: true;
     };
 
+    // real device performance, see utils/constants/analytics-schema.ts
+    type PerformanceMetricName =
+        'lcp' | 'inp' | 'cls' | 'fcp' | 'ttfb' | 'data_ready' | 'save';
+    type PerformanceMetricDefinition = {
+        label: string; // shown in /admin, Traditional Chinese only
+        good: number; // up to and including this
+        poor: number; // above this
+        max: number; // anything above is a mistake
+    };
+    // `cold`: the code of the app had to be downloaded, `warm`: it was cached,
+    // `in_app`: without loading the page
+    type PerformanceLoad = 'cold' | 'warm' | 'in_app';
+    type PerformanceSample = {
+        name: PerformanceMetricName;
+        value: number; // milliseconds, `cls` has no unit
+        page: string;
+        load: PerformanceLoad;
+    };
+
     // body of `recordEvents`, sent as `text/plain`
     type EventBatchRequest = {
         batchId: string; // UUID, kept when a batch is sent again
@@ -498,6 +517,34 @@ declare global {
             ageMs: number;
             params?: Record<string, string>;
         }[];
+        // only there with metrics, together with `appVersion`
+        metrics?: (PerformanceSample & { ageMs: number })[];
+        appVersion?: string;
+    };
+
+    // `performanceBatches/{batchId}`, kept for about 90 days. Without the
+    // member and the session
+    type PerformanceBatch = {
+        env: AnalyticsEnv;
+        platform: AnalyticsPlatform;
+        appVersion: string; // short commit hash, or `unknown`
+        samples: PerformanceSample[];
+        receivedAt: Timestamp;
+        expireAt: Timestamp; // TTL field
+    };
+
+    // `performanceDaily/{env}_{YYYY-MM-DD}`, kept forever
+    type PerformanceDaily = {
+        env: AnalyticsEnv;
+        date: string;
+        total: number; // can be more than what `samplesJson` has room for
+        // PerformanceRow[] as JSON: an array would be indexed per element
+        samplesJson: string;
+        computedAt: Timestamp;
+    };
+    type PerformanceRow = PerformanceSample & {
+        platform: AnalyticsPlatform;
+        version: string;
     };
 
     // `analyticsBatches/{batchId}`, kept for about 90 days

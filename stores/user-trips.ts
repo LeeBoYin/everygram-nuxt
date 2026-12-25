@@ -1,7 +1,6 @@
 import { keyBy as _keyBy } from 'lodash-es';
 import {
     collection,
-    addDoc,
     doc,
     updateDoc,
     deleteDoc,
@@ -15,11 +14,15 @@ import {
 export const useUserTripsStore = defineStore('userTripsStore', () => {
     const db = firebaseUtils.getFirestoreDB();
     const userStore = useUserStore();
+    const { saveTripEdit, forgetEdits } = usePendingEditsStore();
     const { user } = storeToRefs(userStore);
     const tripCollectionRef = collection(db, 'trip');
-    const trips = ref<Trip[]>([]);
-    const tripMap = computed(() => _keyBy(trips.value, 'id'));
+    // replaced as a whole and never changed in place
+    const trips = shallowRef<Trip[]>([]);
+    const tripMap = shallowRef<Record<string, Trip>>({});
     const isFirstFetching = ref(true);
+    // what is shown may still be the data kept on the device
+    const isSyncing = ref(true);
     const unsubscribe = ref<null | (() => void)>(null);
     const isInitialized = ref(false);
 
@@ -35,15 +38,32 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
                 tripCollectionRef,
                 where(`role.${user.value.uid}`, '==', constants.ROLES.OWNER),
             ),
+            // to know when the data of the device is up to date
+            { includeMetadataChanges: true },
             (querySnapshot) => {
-                trips.value = querySnapshot.docs.map(
+                const { fromCache } = querySnapshot.metadata;
+                if (!fromCache) isSyncing.value = false;
+                // the server may have more than the device
+                if (querySnapshot.empty && fromCache && navigator.onLine) {
+                    if (isFirstFetching.value) return;
+                }
+                const newTrips = querySnapshot.docs.map(
                     (doc) =>
                         ({
                             ...constants.EMPTY_TRIP_DATA,
-                            ...doc.data(),
+                            // offline, new trips have no time yet
+                            ...doc.data({ serverTimestamps: 'estimate' }),
                             id: doc.id,
                         }) as Trip,
                 );
+                const newTripMap = reuseUnchanged(
+                    tripMap.value,
+                    _keyBy(newTrips, 'id'),
+                );
+                if (newTripMap !== tripMap.value) {
+                    tripMap.value = newTripMap;
+                    trips.value = Object.values(newTripMap);
+                }
                 if (isFirstFetching.value) {
                     isFirstFetching.value = false;
                 }
@@ -59,6 +79,8 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
 
         // reset all ref values
         trips.value = [];
+        tripMap.value = {};
+        isSyncing.value = true;
         isInitialized.value = false;
         isFirstFetching.value = true;
         unsubscribe.value = null;
@@ -69,15 +91,18 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
             return;
         }
         try {
-            const docRef = await addDoc(tripCollectionRef, {
+            const { id } = doc(tripCollectionRef);
+            const { role: _role, ...data } = {
                 ...constants.EMPTY_TRIP_DATA,
                 ...trip,
-                role: {
-                    [user.value.uid]: constants.ROLES.OWNER,
-                },
-                created: serverTimestamp(),
+            };
+            await saveTripEdit({
+                tripId: id,
+                tripTitle: data.title,
+                data,
+                isNew: true,
             });
-            return docRef.id;
+            return id;
         } catch (error) {
             console.error(error);
             throw error;
@@ -99,11 +124,20 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
             // don't mutate the caller's object
             const { id: _id, ...data } = tripData;
             const trip = getTripById.value(id);
+            if (!Object.keys(data).length) return;
+            // a cover only makes sense together with its uploaded files
+            if (!('bannerImage' in data)) {
+                await saveTripEdit({
+                    tripId: id,
+                    tripTitle: data.title ?? trip?.title ?? '',
+                    data,
+                });
+                return;
+            }
+            // it would wait for the connection instead of failing
+            if (!navigator.onLine) throw new Error('Offline');
             await updateDoc(doc(tripCollectionRef, id), {
                 ...data,
-                ...(!trip?.isPublished && data.isPublished
-                    ? { published: serverTimestamp() }
-                    : {}),
                 updated: serverTimestamp(),
             });
         } catch (error) {
@@ -119,6 +153,7 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
         }
         try {
             await deleteDoc(doc(tripCollectionRef, id));
+            forgetEdits({ type: 'trip', docId: id });
         } catch (error) {
             console.error(error);
             throw error;
@@ -272,6 +307,13 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
         }
     };
 
+    const savePacking = (tripId: string, data: Record<string, unknown>) =>
+        saveTripEdit({
+            tripId,
+            tripTitle: getTripById.value(tripId)?.title ?? '',
+            data,
+        });
+
     // Updates private packing checklist state via dot-notation without bumping
     // `trip.updated`, so checking off items never alters trip sorting or
     // triggers public tripShare republishing.
@@ -293,7 +335,7 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
                 : deleteField();
         }
         try {
-            await updateDoc(doc(tripCollectionRef, tripId), payload);
+            await savePacking(tripId, payload);
         } catch (error) {
             console.error(error);
             throw error;
@@ -305,9 +347,7 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
             return;
         }
         try {
-            await updateDoc(doc(tripCollectionRef, tripId), {
-                packing: deleteField(),
-            });
+            await savePacking(tripId, { packing: deleteField() });
         } catch (error) {
             console.error(error);
             throw error;
@@ -318,6 +358,7 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
         trips,
         tripMap,
         isFetchingTrips: isFirstFetching,
+        isSyncingTrips: isSyncing,
         getTripById,
         initialize,
         destroy,

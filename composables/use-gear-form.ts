@@ -1,5 +1,5 @@
 import useVuelidate from '@vuelidate/core';
-import { pick as _pick } from 'lodash-es';
+import { isEqual as _isEqual, pick as _pick } from 'lodash-es';
 
 export type GearFormField =
     | 'name'
@@ -178,6 +178,7 @@ export default function useGearForm() {
 
     // Dirty: compared with how the form looked when it was last reset
     const savedState = ref('');
+    let savedData: GearChanges = {};
     const serialize = () => JSON.stringify(state);
     const isDirty = computed(
         () =>
@@ -186,6 +187,36 @@ export default function useGearForm() {
             isPhotoRemoved.value ||
             serialize() !== savedState.value,
     );
+
+    const getQuantity = () => state.quantity || constants.LIMIT.minQuantity;
+    const toGearData = (): EditingGear => ({
+        ...dataUtils.formatFormStateToEditingGear(state),
+        ...(state.isArchived && {
+            archiveReason: state.archiveReason,
+            archiveNote: state.archiveNote.trim() || undefined,
+        }),
+    });
+    const getData = (): GearChanges => ({
+        ...toGearData(),
+        quantity: getQuantity(),
+    });
+    /**
+     * Only what is different since the last reset, so that it doesn't replace
+     * what was changed on another device
+     */
+    const getChanges = (): GearChanges => {
+        const data = getData();
+        const isChanged = (key: keyof GearChanges) =>
+            !_isEqual(data[key], savedData[key]);
+        const keys = (Object.keys(data) as (keyof GearChanges)[]).filter(
+            // a price is nothing without its currency
+            (key) =>
+                key === 'price' || key === 'currency'
+                    ? isChanged('price') || isChanged('currency')
+                    : isChanged(key),
+        );
+        return _pick(data, keys) as GearChanges;
+    };
 
     const reset = (values: Partial<GearFormState> = {}) => {
         Object.assign(state, getEmptyState(), {
@@ -197,6 +228,7 @@ export default function useGearForm() {
         isPhotoRemoved.value = false;
         photoFieldKey.value++;
         savedState.value = serialize();
+        savedData = getData();
         vuelidate.value.$reset();
     };
 
@@ -207,7 +239,10 @@ export default function useGearForm() {
             if (!currency || state.price !== undefined) return;
             const wasDirty = isDirty.value;
             state.currency = currency;
-            if (!wasDirty) savedState.value = serialize();
+            if (!wasDirty) {
+                savedState.value = serialize();
+                savedData = getData();
+            }
         },
     );
 
@@ -227,14 +262,9 @@ export default function useGearForm() {
         validateField,
         validate: () => vuelidate.value.$validate(),
         /** An emptied one means a single one */
-        getQuantity: () => state.quantity || constants.LIMIT.minQuantity,
-        toGearData: (): EditingGear => ({
-            ...dataUtils.formatFormStateToEditingGear(state),
-            ...(state.isArchived && {
-                archiveReason: state.archiveReason,
-                archiveNote: state.archiveNote.trim() || undefined,
-            }),
-        }),
+        getQuantity,
+        toGearData,
+        getChanges,
     };
 }
 

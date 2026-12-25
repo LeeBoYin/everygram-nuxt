@@ -181,6 +181,65 @@ describe('recordEvents', { timeout: 120_000 }, () => {
         assert.ok(!('memberKey' in data));
     });
 
+    test('performance numbers are stored without a way to the member', async () => {
+        const metric = {
+            name: 'lcp',
+            value: 1234,
+            page: 'gears',
+            load: 'cold',
+            ageMs: 0,
+        };
+        const appVersion = Math.random()
+            .toString(16)
+            .slice(2, 9)
+            .padEnd(7, '0');
+        const readSamples = async () =>
+            (
+                await db
+                    .collection('performanceBatches')
+                    .where('appVersion', '==', appVersion)
+                    .get()
+            ).docs;
+        const batch = createBatch({
+            idToken: member.idToken,
+            events: [],
+            metrics: [metric, { ...metric, page: '/trip/secret' }],
+            appVersion,
+        });
+        assert.equal((await send(batch)).status, 204);
+        // sent again after a lost response
+        assert.equal((await send(batch)).status, 204);
+
+        const docs = await readSamples();
+        assert.equal(docs.length, 1);
+        assert.notEqual(docs[0].id, batch.batchId);
+        const { receivedAt, expireAt, ...data } = docs[0].data();
+        assert.equal(receivedAt.toMillis() % 3_600_000, 0);
+        assert.ok(expireAt.toMillis() > Date.now());
+        assert.equal(expireAt.toMillis() % 3_600_000, 0);
+        assert.deepEqual(data, {
+            env: 'production',
+            platform: 'mobile',
+            appVersion,
+            samples: [
+                { name: 'lcp', value: 1234, page: 'gears', load: 'cold' },
+            ],
+        });
+        // no event: nothing for the usage statistics
+        assert.equal(await read(batch), undefined);
+
+        // the numbers of an admin only count on the test site
+        const admin = await signUp();
+        await getAuth().setCustomUserClaims(admin.uid, { adminRole: 'admin' });
+        const idToken = await refresh(admin.refreshToken);
+        const adminBatch = () =>
+            createBatch({ idToken, events: [], metrics: [metric], appVersion });
+        await send(adminBatch());
+        assert.equal((await readSamples()).length, 1);
+        await send(adminBatch(), { origin: 'https://everygram.netlify.app' });
+        assert.equal((await readSamples()).length, 2);
+    });
+
     test('rejected requests write nothing', async () => {
         const cases = [
             ['no App Check', 401, createBatch({ appCheckToken: undefined })],

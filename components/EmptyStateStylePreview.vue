@@ -172,13 +172,13 @@
                         <code
                             class="text-xs px-1 py-0.5 rounded bg-surface-subtle"
                         >
-                            public/image/empty-camping.png
+                            public/image/empty-camping.webp
                         </code>
                         與新版
                         <code
                             class="text-xs px-1 py-0.5 rounded bg-surface-subtle"
                         >
-                            empty-gear.png
+                            empty-gear.webp
                         </code>
                         作為風格參考圖，再套用以下 Prompt（僅替換
                         <code
@@ -242,7 +242,7 @@
 </template>
 
 <script setup lang="ts">
-const ILLUSTRATION_PROMPT = `Draw a simple, loose, charmingly wobbly hand-drawn watercolor illustration for Everygram (a Japanese-minimalist hiking gear app), strictly matching the EXACT art style of the attached reference images (empty-camping.png and empty-gear.png).
+const ILLUSTRATION_PROMPT = `Draw a simple, loose, charmingly wobbly hand-drawn watercolor illustration for Everygram (a Japanese-minimalist hiking gear app), strictly matching the EXACT art style of the attached reference images (empty-camping.webp and empty-gear.webp).
 
 SUBJECT:
 [在這裡替換畫面主題，例如：a wooden hiking trail signpost with two blank arrows on a tiny grassy mound with a small pine tree and misty mountains behind]

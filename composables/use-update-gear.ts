@@ -38,8 +38,7 @@ export default function useUpdateGear() {
             isPhotoRemoved?: boolean;
         },
     ) => {
-        // writes would wait for the connection instead of failing
-        if (!navigator.onLine) throw new Error('Offline');
+        if (photoFile && !navigator.onLine) throw new OfflinePhotoError();
 
         const photoData: EditingGear = photoFile
             ? { photo: await uploadPhoto(gear.id, photoFile) }

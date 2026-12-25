@@ -68,6 +68,7 @@ describe('trip photos', { timeout: 300_000 }, () => {
         const gear = { weight: 100, category: 'others', role };
         await getAuth().createUser({ uid: UID, displayName: 'Photo' });
         await db.doc('gear/tg1').set({ ...gear, name: 'tent' });
+        await db.doc('gear/tg2').set({ ...gear, name: 'shoes' });
         await db.doc('userGears/' + UID).set({
             gears: {
                 tg1: { ...gear, id: 'tg1', name: 'tent' },

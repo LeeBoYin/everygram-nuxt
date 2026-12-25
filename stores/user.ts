@@ -1,4 +1,5 @@
 import {
+    browserPopupRedirectResolver,
     getAuth,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
@@ -11,7 +12,7 @@ import {
     updateProfile,
     getAdditionalUserInfo,
 } from 'firebase/auth';
-import type { User } from 'firebase/auth';
+import type { Auth, User } from 'firebase/auth';
 
 export type GoogleSignInResult = 'signed_in' | 'redirect' | 'cancelled';
 
@@ -23,6 +24,18 @@ const logGoogleSignIn = (isNewUser: boolean) => {
     });
 };
 
+const leaveForGoogle = async (auth: Auth, provider: GoogleAuthProvider) => {
+    markGoogleRedirectPending();
+    const undoReturnUrl = returnToGearsAfterRedirect();
+    try {
+        await signInWithRedirect(auth, provider, browserPopupRedirectResolver);
+    } catch (error) {
+        consumeGoogleRedirectPending();
+        undoReturnUrl();
+        throw error;
+    }
+};
+
 export const useUserStore = defineStore('userStore', () => {
     const auth = getAuth();
     const user = ref<null | User>(null);
@@ -30,11 +43,13 @@ export const useUserStore = defineStore('userStore', () => {
     // false until the persisted session is restored: `user` is null meanwhile
     // even for a signed-in user, so do not show signed-out UI before this
     const isAuthReady = ref(false);
+    const isSigningOut = ref(false);
     const unsubscribeOnAuthStateChangedRef = ref<null | (() => void)>(null);
 
     return {
         user,
         isAuthReady,
+        isSigningOut,
         isLoggedIn: computed(() => user.value !== null),
         initialize: () => {
             if (isInitialized.value) {
@@ -85,13 +100,21 @@ export const useUserStore = defineStore('userStore', () => {
                 throw error;
             }
         },
+        /** Then loads the home page, see `plugins/user-store-init.client.ts` */
         signOutUser: async () => {
+            isSigningOut.value = true;
             // before signing out, while it still counts as this user
             analyticsUtils.log(constants.ANALYTICS_EVENTS.SIGN_OUT);
             analyticsUtils.endSession();
+            // the other tabs look at it as soon as they notice
+            const keepLocalData = releaseLocalData();
+            const userId = auth.currentUser?.uid;
             try {
                 await signOut(auth);
+                if (userId) clearPendingEdits(userId);
             } catch (error) {
+                keepLocalData();
+                isSigningOut.value = false;
                 console.error(error);
                 throw error;
             }
@@ -100,19 +123,21 @@ export const useUserStore = defineStore('userStore', () => {
             const provider = new GoogleAuthProvider();
 
             if (isStandaloneDisplay()) {
-                markGoogleRedirectPending();
-                await signInWithRedirect(auth, provider);
+                await leaveForGoogle(auth, provider);
                 return 'redirect';
             }
 
             try {
-                const result = await signInWithPopup(auth, provider);
+                const result = await signInWithPopup(
+                    auth,
+                    provider,
+                    browserPopupRedirectResolver,
+                );
                 logGoogleSignIn(!!getAdditionalUserInfo(result)?.isNewUser);
                 return 'signed_in';
             } catch (error) {
                 if (shouldFallbackToRedirect(error)) {
-                    markGoogleRedirectPending();
-                    await signInWithRedirect(auth, provider);
+                    await leaveForGoogle(auth, provider);
                     return 'redirect';
                 }
                 if (isPopupCancelledError(error)) {
@@ -124,7 +149,10 @@ export const useUserStore = defineStore('userStore', () => {
         },
         handleGoogleRedirectResult: async (): Promise<boolean> => {
             try {
-                const result = await getRedirectResult(auth);
+                const result = await getRedirectResult(
+                    auth,
+                    browserPopupRedirectResolver,
+                );
                 const wasRedirectPending = consumeGoogleRedirectPending();
                 if (result?.user) {
                     logGoogleSignIn(!!getAdditionalUserInfo(result)?.isNewUser);
