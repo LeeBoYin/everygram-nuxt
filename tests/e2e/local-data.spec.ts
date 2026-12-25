@@ -7,37 +7,30 @@ const DOCUMENTS = `${FIRESTORE}/v1/projects/demo-everygram/databases/(default)/d
 const getUserId = (page: Page) =>
     page.evaluate(() => localStorage.getItem('everygram_local_data_owner'));
 
-const writeGears = async (userId: string, names: string[]) => {
-    const fields = Object.fromEntries(
-        names.map((name, index) => [
-            `gear${index}`,
-            {
-                mapValue: {
-                    fields: {
-                        id: { stringValue: `gear${index}` },
-                        name: { stringValue: name },
-                        weight: { integerValue: 100 + index },
-                        category: { stringValue: 'packs' },
-                        role: {
-                            mapValue: {
-                                fields: { [userId]: { stringValue: 'owner' } },
-                            },
-                        },
-                    },
-                },
-            },
-        ]),
-    );
-    const response = await fetch(`${DOCUMENTS}/userGears/${userId}`, {
-        method: 'PATCH',
+const toGearFields = (userId: string, name: string, index: number) => ({
+    name: { stringValue: name },
+    weight: { integerValue: 100 + index },
+    category: { stringValue: 'packs' },
+    role: { mapValue: { fields: { [userId]: { stringValue: 'owner' } } } },
+});
+const request = async (path: string, method: string, body?: object) => {
+    const response = await fetch(`${DOCUMENTS}/${path}`, {
+        method,
         headers: { Authorization: 'Bearer owner' },
-        body: JSON.stringify({
-            fields: { gears: { mapValue: { fields } } },
-        }),
+        ...(body && { body: JSON.stringify(body) }),
     });
     expect(response.ok).toBe(true);
 };
-
+const getGearId = (userId: string, index: number) =>
+    `${userId}-${String(index).padStart(2, '0')}`;
+const writeGears = (userId: string, names: string[]) =>
+    Promise.all(
+        names.map((name, index) =>
+            request(`gear/${getGearId(userId, index)}`, 'PATCH', {
+                fields: toGearFields(userId, name, index),
+            }),
+        ),
+    );
 /** Names of the documents that are kept on the device */
 const readLocalDocuments = (page: Page) =>
     page.evaluate(async () => {
@@ -101,6 +94,13 @@ test.describe('Data kept on the device (Firebase Emulators)', () => {
         await expect(page.getByText('Trip not found')).toBeHidden();
 
         await writeGears(userId, ['New gear']);
+        await Promise.all(
+            names
+                .slice(1)
+                .map((_, i) =>
+                    request(`gear/${getGearId(userId, i + 1)}`, 'DELETE'),
+                ),
+        );
         await context.unroute(`${FIRESTORE}/**`);
         await page.goto('/trip/unknown');
         await expect(page.getByText('Trip not found').first()).toBeVisible();

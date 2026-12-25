@@ -1699,7 +1699,9 @@
                             空白狀態（Empty States）
                         </h2>
                         <p class="text-sm text-color-light">
-                            裝備庫、行程列表、已封存裝備與行程頁在無資料時的真實空白狀態預覽，可直接切換淺色／深色外觀確認插圖表現。
+                            全站 5
+                            種手繪水彩空白狀態預覽（裝備庫、行程列表、已封存裝備、搜尋無結果、找不到行程
+                            404），可直接切換淺色／深色外觀確認插圖表現。
                         </p>
                     </div>
 
@@ -1710,7 +1712,7 @@
                             <div
                                 class="text-xs font-semibold uppercase tracking-wider text-color-lighter mb-2"
                             >
-                                裝備庫（/gears）
+                                裝備庫（/gears、選擇裝備）
                             </div>
                             <EmptyState
                                 :title="$t('INFO_NO_USER_GEARS')"
@@ -1734,7 +1736,7 @@
                             <div
                                 class="text-xs font-semibold uppercase tracking-wider text-color-lighter mb-2"
                             >
-                                行程列表（/trips）
+                                行程列表／打包清單（/trips、/trip/:id/packing）
                             </div>
                             <EmptyState
                                 :title="$t('INFO_NO_USER_TRIPS')"
@@ -1768,12 +1770,12 @@
                             <div
                                 class="text-xs font-semibold uppercase tracking-wider text-color-lighter mb-2"
                             >
-                                已封存裝備（/archived-gears）
+                                已封存裝備／匯入空狀態（/archived-gears）
                             </div>
                             <EmptyState
                                 :title="$t('INFO_NO_ARCHIVED_GEARS')"
                                 :description="$t('INFO_NO_ARCHIVED_GEARS_DESC')"
-                                image-src="/image/empty-gear-fade.webp"
+                                image-src="/image/empty-archived.webp"
                             />
                         </div>
 
@@ -1783,22 +1785,39 @@
                             <div
                                 class="text-xs font-semibold uppercase tracking-wider text-color-lighter mb-2"
                             >
-                                行程／打包清單空白（/trip/:id）
+                                搜尋／篩選無結果（/gears）
                             </div>
                             <EmptyState
-                                :title="$t('INFO_PACKING_EMPTY_TITLE')"
-                                :description="$t('INFO_PACKING_EMPTY_DESC')"
-                                image-src="/image/empty-camping.webp"
+                                :title="$t('INFO_NO_GEARS_FOUND')"
+                                image-src="/image/empty-search.webp"
+                            />
+                        </div>
+
+                        <div
+                            class="bg-surface-ground rounded-xl border border-surface-border p-4 md:col-span-2"
+                        >
+                            <div
+                                class="text-xs font-semibold uppercase tracking-wider text-color-lighter mb-2"
+                            >
+                                找不到行程 404（/trip/:id、/trip-share/:id）
+                            </div>
+                            <EmptyState
+                                :title="$t('INFO_TRIP_NOT_FOUND')"
+                                :description="$t('INFO_TRIP_NOT_FOUND_DESC')"
+                                image-src="/image/empty-not-found.webp"
                             >
                                 <template #actions>
                                     <UButton
                                         color="secondary"
-                                        :label="$t('ACTION_BACK_TO_TRIP')"
+                                        :label="$t('ACTION_BACK_TO_TRIPS')"
                                     />
                                 </template>
                             </EmptyState>
                         </div>
                     </div>
+
+                    <!-- Blueprint + Reusable Nano Banana Prompt Guide -->
+                    <EmptyStateStylePreview />
                 </section>
             </main>
         </div>

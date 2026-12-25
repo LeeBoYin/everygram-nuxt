@@ -264,15 +264,17 @@ test('a new photo replaces the imported image', async () => {
     assert.ok(!('imgUrl' in gear));
 });
 
-test('an update never creates a userGears with only some fields', async () => {
+test('without userGears, only the gear is updated and deleted', async () => {
     await testEnv.withSecurityRulesDisabled((context) =>
         setDoc(doc(context.firestore(), 'gear', 'a'), toNewGear()),
     );
-    await assert.rejects(
-        save({ updates: [{ id: 'a', gearData: { weight: 5 } }] }),
-    );
+    await save({ updates: [{ id: 'a', gearData: { weight: 5 } }] });
+    assert.equal((await getDoc(doc(db, 'gear', 'a'))).data().weight, 5);
+    // earlier versions build it again from all gears
     assert.ok(!(await getDoc(doc(db, 'userGears', UID))).exists());
-    assert.equal((await getDoc(doc(db, 'gear', 'a'))).data().weight, 100);
+
+    await deleteGearDocs(db, UID, 'a');
+    assert.deepEqual(await getAllGears(), []);
 });
 
 test('deleting removes the gear in both places', async () => {

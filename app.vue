@@ -15,6 +15,7 @@
         <AppStatusChip />
         <AppUpdatePrompt />
         <AppConfirmDialog />
+        <SignInCover />
         <LazyGearCardDialog />
         <LazyExportGearsDialog />
     </UApp>
