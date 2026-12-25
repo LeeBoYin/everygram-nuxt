@@ -38,9 +38,18 @@ export default function useAppToast() {
         });
     };
 
+    /** For an `OfflinePhotoError` */
+    const offlinePhotoToast = () => {
+        const { $i18n } = useNuxtApp();
+        errorToast($i18n.t('ERROR_SAVE_PHOTO_OFFLINE'), {
+            icon: 'i-material-symbols-light-wifi-off-rounded',
+        });
+    };
+
     return {
         successToast,
         errorToast,
         offlineToast,
+        offlinePhotoToast,
     };
 }

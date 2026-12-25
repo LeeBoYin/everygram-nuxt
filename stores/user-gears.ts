@@ -12,9 +12,13 @@ import {
 import type { DocumentData, DocumentSnapshot } from 'firebase/firestore';
 import { deleteGearDocs, saveGearImport } from '~/utils/save-gear-import';
 
+const RETRY_DELAY_MS = 2000;
+const MAX_RETRY_DELAY_MS = 30_000;
+
 export const useUserGearsStore = defineStore('userGearsStore', () => {
     const db = firebaseUtils.getFirestoreDB();
     const userStore = useUserStore();
+    const { saveGearEdit, forgetEdits } = usePendingEditsStore();
     const { user } = storeToRefs(userStore);
     const gearCollectionRef = collection(db, 'gear');
     // All of the user's gears. Replaced as a whole and never changed in place.
@@ -31,6 +35,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
     const isSyncing = ref(true);
     const unsubscribe = ref<null | (() => void)>(null);
     const isInitialized = ref(false);
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
     const getGearById = computed(() => (id: string) => gearMap.value[id]);
 
@@ -97,6 +102,15 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         const needsRebuild = (snap: DocumentSnapshot) =>
             !snap.exists() || isEmpty(snap.data().gears);
 
+        // without the document, the page would keep loading forever
+        let retryDelay = RETRY_DELAY_MS;
+        const retryLater = (action: () => void) => {
+            if (!isInitialized.value || user.value?.uid !== userId) return;
+            clearTimeout(retryTimer);
+            retryTimer = setTimeout(action, retryDelay);
+            retryDelay = Math.min(retryDelay * 2, MAX_RETRY_DELAY_MS);
+        };
+
         const rebuild = async () => {
             try {
                 // get all user's gears
@@ -126,58 +140,69 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
                 });
             } catch (err) {
                 console.error('Error initializing userGears:', err);
+                retryLater(rebuild);
             }
         };
         let hasCheckedRebuild = false;
 
         // Listen to userGears document changes
-        unsubscribe.value = onSnapshot(
-            userGearsDocRef,
-            // to know when the data of the device is up to date
-            { includeMetadataChanges: true },
-            (doc) => {
-                const { fromCache } = doc.metadata;
-                if (!fromCache) isSyncing.value = false;
-                if (needsRebuild(doc)) {
-                    // the server may have more than the device
-                    if (fromCache && navigator.onLine) return;
-                    if (!fromCache && !hasCheckedRebuild) {
-                        hasCheckedRebuild = true;
-                        rebuild();
+        const listen = () => {
+            unsubscribe.value = onSnapshot(
+                userGearsDocRef,
+                // to know when the data of the device is up to date
+                { includeMetadataChanges: true },
+                (doc) => {
+                    const { fromCache } = doc.metadata;
+                    if (!fromCache) isSyncing.value = false;
+                    if (needsRebuild(doc)) {
+                        // the server may have more than the device
+                        if (fromCache && navigator.onLine) return;
+                        if (!fromCache && !hasCheckedRebuild) {
+                            hasCheckedRebuild = true;
+                            rebuild();
+                        }
                     }
-                }
-                const docData = doc.data();
-                if (!docData || !docData.gears) {
-                    // the document is created by `rebuild`
-                    return;
-                }
+                    const docData = doc.data();
+                    if (!docData || !docData.gears) {
+                        // the document is created by `rebuild`
+                        return;
+                    }
 
-                const userGears: UserGears = {};
-                // fill in missing gear fields
-                Object.entries(docData.gears as UserGears).forEach(
-                    ([gearId, gear]) => {
-                        userGears[gearId] = formatDataToGearType(gearId, gear);
-                    },
-                );
+                    const userGears: UserGears = {};
+                    // fill in missing gear fields
+                    Object.entries(docData.gears as UserGears).forEach(
+                        ([gearId, gear]) => {
+                            userGears[gearId] = formatDataToGearType(
+                                gearId,
+                                gear,
+                            );
+                        },
+                    );
 
-                gearMap.value = reuseUnchanged(gearMap.value, userGears);
+                    gearMap.value = reuseUnchanged(gearMap.value, userGears);
 
-                if (isFirstFetching.value) {
-                    isFirstFetching.value = false;
-                }
-            },
-            (error) => {
-                console.error(
-                    'Error in onSnapshot listener for userGears:',
-                    error,
-                );
-            },
-        );
+                    if (isFirstFetching.value) {
+                        isFirstFetching.value = false;
+                    }
+                },
+                (error) => {
+                    console.error(
+                        'Error in onSnapshot listener for userGears:',
+                        error,
+                    );
+                    // it gets nothing any more after an error
+                    hasCheckedRebuild = false;
+                    retryLater(listen);
+                },
+            );
+        };
+        listen();
 
         isInitialized.value = true;
     };
 
     const destroy = () => {
+        clearTimeout(retryTimer);
         if (unsubscribe.value) {
             unsubscribe.value();
             unsubscribe.value = null;
@@ -190,12 +215,6 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         isInitialized.value = false;
     };
 
-    // a write is only done once the server has it: offline it would keep the
-    // user waiting instead of failing
-    const assertOnline = () => {
-        if (!navigator.onLine) throw new Error('Offline');
-    };
-
     const createGear = async (
         editingGear: EditingGear,
     ): Promise<Gear | null> => {
@@ -203,17 +222,17 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
             return null;
         }
 
-        assertOnline();
-        const userId = user.value.uid;
         try {
-            const gearData = buildNewGear(userId, editingGear);
-            const [gearId] = await saveGearImport({
-                db,
-                userId,
-                creates: [gearData],
-                updates: [],
+            const newGear = buildNewGear(user.value.uid, editingGear);
+            const { role: _role, created: _created, ...gearData } = newGear;
+            const { id: gearId } = doc(gearCollectionRef);
+            await saveGearEdit({
+                gearId,
+                gearName: gearData.name,
+                gearData,
+                isNew: true,
             });
-            return formatDataToGearType(gearId!, gearData);
+            return formatDataToGearType(gearId, newGear);
         } catch (error) {
             console.error(error);
             throw error;
@@ -258,9 +277,8 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         if (!user.value) {
             return;
         }
-        const userId = user.value.uid;
-        assertOnline();
         const { id: _id, ...fields } = gearData;
+        if (!Object.keys(fields).length) return;
         const current = gearMap.value[id];
         // it would leave a gear with only these fields in `userGears`
         if (!current) throw new Error('Document does not exist');
@@ -269,11 +287,10 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
             fields.archived ??= current.archived;
         }
         try {
-            await saveGearImport({
-                db,
-                userId,
-                creates: [],
-                updates: [{ id, gearData: fields }],
+            await saveGearEdit({
+                gearId: id,
+                gearName: fields.name ?? current.name,
+                gearData: fields,
             });
         } catch (error) {
             console.error(error);
@@ -286,9 +303,11 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
             return;
         }
         const userId = user.value.uid;
-        assertOnline();
+        // it would wait for the connection instead of failing
+        if (!navigator.onLine) throw new Error('Offline');
         try {
             await deleteGearDocs(db, userId, id);
+            forgetEdits({ type: 'gear', docId: id });
         } catch (error) {
             console.error(error);
             throw error;

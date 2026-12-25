@@ -1,10 +1,10 @@
-import { FieldValue, deleteField } from 'firebase/firestore';
+import { FieldValue, Timestamp, deleteField } from 'firebase/firestore';
 import { get as _get, isEqual as _isEqual } from 'lodash-es';
 
 /**
- * Edits of trips that the server has not confirmed yet, or refused. Firestore
- * keeps and sends them by itself, but after the app was closed it can't tell
- * that one was refused: the edit would be gone without a word.
+ * Edits of trips and gears that the server has not confirmed yet, or refused.
+ * Firestore keeps and sends them by itself, but after the app was closed it
+ * can't tell that one was refused: the edit would be gone without a word.
  *
  * One localStorage item per edit, so tabs don't overwrite each other's.
  */
@@ -14,18 +14,22 @@ export type PendingChange = {
     /** Missing if the field is removed */
     value?: unknown;
 };
+/** Also the name of the collection */
+export type PendingEditType = 'trip' | 'gear';
 export type PendingEdit = {
     /** Sorts by time */
     id: string;
     userId: string;
-    tripId: string;
-    tripTitle: string;
-    /** Creates the trip */
+    type: PendingEditType;
+    docId: string;
+    /** Of the trip or gear */
+    title: string;
+    /** Creates it */
     isNew?: boolean;
     changes: PendingChange[];
     /** To convert the edit if the format of the data changes some day */
     appVersion: string;
-    /** `missing`: the trip was deleted */
+    /** `missing`: the trip or gear was deleted */
     failure?: 'refused' | 'missing';
 };
 
@@ -50,7 +54,8 @@ export const readPendingEdits = (userId: string): PendingEdit[] => {
             .sort()
             .flatMap((key) => {
                 try {
-                    return [JSON.parse(localStorage.getItem(key)!)];
+                    const edit = JSON.parse(localStorage.getItem(key)!);
+                    return edit.docId ? [edit] : [];
                 } catch {
                     return [];
                 }
@@ -77,11 +82,12 @@ export const removePendingEdit = (edit: PendingEdit) => {
 export const clearPendingEdits = (userId: string) =>
     readPendingEdits(userId).forEach(removePendingEdit);
 
-/** The data of a write. Times set by the server are left out. */
+/** The data of a write. Times are left out: the server sets them. */
 export const toPendingChanges = (
     data: Record<string, unknown>,
 ): PendingChange[] =>
     Object.entries(data).flatMap(([path, value]) => {
+        if (value instanceof Timestamp) return [];
         if (!(value instanceof FieldValue)) return [{ path, value }];
         return value.isEqual(deleteField()) ? [{ path }] : [];
     });
@@ -97,12 +103,12 @@ const isSameOrInside = (path: string, parent: string) =>
     path === parent || path.startsWith(`${parent}.`);
 
 /**
- * The edits of one trip, oldest first, that are not in the data of the server.
- * What a later edit changed again doesn't count.
+ * The edits of one trip or gear, oldest first, that are not in the data of the
+ * server. What a later edit changed again doesn't count.
  */
 export const getMissingEdits = (
     edits: PendingEdit[],
-    trip: Record<string, unknown>,
+    data: Record<string, unknown>,
 ) =>
     edits.filter((edit, index) =>
         edit.changes.some((change) => {
@@ -117,15 +123,31 @@ export const getMissingEdits = (
                 );
             return (
                 !isChangedAgain &&
-                !_isEqual(_get(trip, change.path), change.value)
+                !_isEqual(_get(data, change.path), change.value)
             );
         }),
     );
 
 export type PendingField =
-    'title' | 'description' | 'dates' | 'gears' | 'consumables' | 'packing';
+    | 'name'
+    | 'description'
+    | 'dates'
+    | 'gears'
+    | 'consumables'
+    | 'packing'
+    | 'weight'
+    | 'category'
+    | 'brand'
+    | 'photo'
+    | 'price'
+    | 'acquiredDate'
+    | 'purchasedFrom'
+    | 'productUrl'
+    | 'privateNote'
+    | 'archived'
+    | 'library';
 const FIELDS: Record<string, PendingField> = {
-    title: 'title',
+    title: 'name',
     description: 'description',
     dateMode: 'dates',
     startDate: 'dates',
@@ -134,6 +156,20 @@ const FIELDS: Record<string, PendingField> = {
     wornGears: 'gears',
     consumables: 'consumables',
     packing: 'packing',
+    name: 'name',
+    weight: 'weight',
+    category: 'category',
+    brand: 'brand',
+    photo: 'photo',
+    price: 'price',
+    currency: 'price',
+    acquiredDate: 'acquiredDate',
+    purchasedFrom: 'purchasedFrom',
+    productUrl: 'productUrl',
+    privateNote: 'privateNote',
+    isArchived: 'archived',
+    archiveReason: 'archived',
+    archiveNote: 'archived',
 };
 /** What the edits changed, to tell the user */
 export const getPendingFields = (edits: PendingEdit[]) => [
@@ -142,6 +178,10 @@ export const getPendingFields = (edits: PendingEdit[]) => [
             .flatMap(({ changes }) => changes)
             // a new trip has all the fields, also the empty ones
             .filter(({ value }) => !_isEqual(value, {}) && value !== '')
-            .flatMap(({ path }) => FIELDS[path.split('.')[0]!] ?? []),
+            .flatMap(({ path, value }) => {
+                // `true` when it is created for a trip
+                if (path === 'isForOneTrip') return value ? [] : 'library';
+                return FIELDS[path.split('.')[0]!] ?? [];
+            }),
     ),
 ];

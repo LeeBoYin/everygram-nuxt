@@ -305,7 +305,6 @@
 </template>
 
 <script setup lang="ts">
-import { isEqual as _isEqual } from 'lodash-es';
 import type {
     GearChanges,
     GearFormField,
@@ -353,7 +352,7 @@ const { addToGears } = useAddToGears();
 const { showStatus, hideStatus, isInPanel: isStatusInPanel } = useStatusChip();
 const { onArchiveGear, unarchiveGear } = useArchiveGear();
 const { confirmDeleteGear } = useDeleteGear();
-const { successToast } = useAppToast();
+const { successToast, offlinePhotoToast } = useAppToast();
 const { errorToast } = useErrorToast();
 const form = useGearForm();
 const updateGear = useUpdateGear();
@@ -435,17 +434,8 @@ const saveGear = async (
     { quantity, ...gearData }: GearChanges,
     photo: Omit<Parameters<typeof updateGear>[1], 'gearData'> = {},
 ) => {
-    // offline, only the quantity can be saved: it belongs to the trip
-    if (!navigator.onLine) {
-        const hasGearChanges = Object.entries(gearData).some(
-            ([key, value]) =>
-                !_isEqual(value ?? '', savedGear[key as keyof Gear] ?? ''),
-        );
-        if (hasGearChanges || photo.photoFile || photo.isPhotoRemoved) {
-            throw new Error('Offline');
-        }
-        gearData = {};
-    }
+    // before anything is saved
+    if (photo.photoFile && !navigator.onLine) throw new OfflinePhotoError();
     const { id } = savedGear;
     const section = getTripSection(id);
     // the save may only finish after the panel closed and opened again
@@ -456,7 +446,7 @@ const saveGear = async (
             [{ id, quantity }],
             section,
         );
-        if (!Object.keys(gearData).length) return;
+        if (!Object.keys(gearData).length && !Object.keys(photo).length) return;
     }
     await updateGear(savedGear, { gearData, ...photo });
     if (!savedIn.hasEdited) {
@@ -678,8 +668,9 @@ const save = async (
         return true;
     } catch (error) {
         console.error('Failed to update gear', error);
+        if (error instanceof OfflinePhotoError) offlinePhotoToast();
         // another gear may be open by now
-        hasSaveError.value = gear.value?.id === id;
+        else hasSaveError.value = gear.value?.id === id;
         return false;
     } finally {
         isSaving.value = false;
@@ -698,12 +689,9 @@ const saveChanges = async () => {
     }
     const id = gear.value?.id;
     const isSaved = await save(() => ({
-        gearData: {
-            ...form.toGearData(),
-            ...(tripSection.value && { quantity: form.getQuantity() }),
-        },
-        photoFile: form.photoFile.value,
-        isPhotoRemoved: form.isPhotoRemoved.value,
+        gearData: form.getChanges(),
+        ...(form.photoFile.value && { photoFile: form.photoFile.value }),
+        ...(form.isPhotoRemoved.value && { isPhotoRemoved: true }),
     }));
     if (isSaved && gear.value?.id === id) stopEditing();
 };

@@ -14,7 +14,7 @@ import {
 export const useUserTripsStore = defineStore('userTripsStore', () => {
     const db = firebaseUtils.getFirestoreDB();
     const userStore = useUserStore();
-    const { saveTripEdit } = usePendingEditsStore();
+    const { saveTripEdit, forgetEdits } = usePendingEditsStore();
     const { user } = storeToRefs(userStore);
     const tripCollectionRef = collection(db, 'trip');
     // replaced as a whole and never changed in place
@@ -153,6 +153,7 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
         }
         try {
             await deleteDoc(doc(tripCollectionRef, id));
+            forgetEdits({ type: 'trip', docId: id });
         } catch (error) {
             console.error(error);
             throw error;
