@@ -158,8 +158,9 @@ test.describe('Trips without a connection (Firebase Emulators)', () => {
                 JSON.stringify({
                     id: '1-a',
                     userId,
-                    tripId,
-                    tripTitle: 'Refused Trip',
+                    type: 'trip',
+                    docId: tripId,
+                    title: 'Refused Trip',
                     changes: [{ path: 'description', value: 'Second try' }],
                     appVersion: 'test',
                 }),

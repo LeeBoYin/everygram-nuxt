@@ -35,6 +35,29 @@ const getConfirm = (page: Page) =>
         .locator('[role="dialog"][data-state="open"]')
         .filter({ hasText: 'Discard unsaved changes?' });
 
+const getUserId = (page: Page) =>
+    page.evaluate(() => localStorage.getItem('everygram_local_data_owner')!);
+/** The server refuses changes of a gear of somebody else */
+const setOwner = async (gearId: string, userId: string) => {
+    const response = await fetch(
+        `http://127.0.0.1:8080/v1/projects/demo-everygram/databases/(default)/documents/gear/${gearId}?updateMask.fieldPaths=role`,
+        {
+            method: 'PATCH',
+            headers: { Authorization: 'Bearer owner' },
+            body: JSON.stringify({
+                fields: {
+                    role: {
+                        mapValue: {
+                            fields: { [userId]: { stringValue: 'owner' } },
+                        },
+                    },
+                },
+            }),
+        },
+    );
+    expect(response.ok).toBe(true);
+};
+
 const createTrip = async (page: Page) => {
     await page.goto('/trips');
     await page
@@ -989,7 +1012,8 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await expect(link).toHaveAttribute('target', '_blank');
 
         // a failure keeps what was typed
-        await page.context().setOffline(true);
+        const gearId = new URL(page.url()).searchParams.get('gear')!;
+        await setOwner(gearId, 'nobody');
         await editField(page, 'privateNote');
         await getInput(page, 'privateNote').fill('Patched floor');
         await page.keyboard.press('Escape');
@@ -999,9 +1023,9 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await expect(getInput(page, 'privateNote')).toHaveValue(
             'Patched floor',
         );
-        // leaving the field saves once more from a timer: not online before that
+        // leaving the field saves once more from a timer: not allowed before that
         await page.evaluate(() => new Promise((done) => setTimeout(done)));
-        await page.context().setOffline(false);
+        await setOwner(gearId, await getUserId(page));
         await getInput(page, 'privateNote').press('Escape');
         await expect(getValue(page, 'privateNote')).toHaveText('Patched floor');
 
