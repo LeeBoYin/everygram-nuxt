@@ -9,7 +9,10 @@ export default defineNuxtPlugin((nuxtApp) => {
     const manifestUrl = `${baseURL}/${buildAssetsDir}/builds/latest.json`
         // the parts may or may not have slashes of their own
         .replace(/\/{2,}/g, '/');
-    let lastCheckAt = Date.now(); // the page was just loaded
+    // It came from the device, not from the server: see `modules/offline-start`.
+    const isStoredPage = !!document.querySelector('meta[name="stored-page"]');
+    // any other page was just loaded
+    let lastCheckAt = isStoredPage ? 0 : Date.now();
 
     // called by Nuxt's own check too
     nuxtApp.hook('app:manifest:update', showUpdatePrompt);
@@ -30,8 +33,16 @@ export default defineNuxtPlugin((nuxtApp) => {
             await nuxtApp.callHook('app:manifest:update', latest);
         } catch {
             // offline, the next check will tell
+            if (isStoredPage) lastCheckAt = 0;
         }
     };
+
+    if (isStoredPage) {
+        onNuxtReady(checkForUpdate);
+        window.addEventListener('online', () => {
+            if (!lastCheckAt) checkForUpdate();
+        });
+    }
 
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'visible') return;
