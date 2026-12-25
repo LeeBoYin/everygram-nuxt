@@ -1,6 +1,7 @@
 import {
     FieldPath,
     collection,
+    deleteDoc,
     deleteField,
     doc,
     serverTimestamp,
@@ -55,6 +56,13 @@ export const toUpdatedFields = (gearData: DocumentData) => {
 };
 
 /**
+ * An update without `userGears`: then only `gear` is written. A missing gear is
+ * `permission-denied` instead.
+ */
+const isNotFound = (error: unknown) =>
+    (error as { code?: string })?.code === 'not-found';
+
+/**
  * Creates and updates gears together: all of them, or none. Nothing is read, so
  * it does not have to wait for the server first. An update leaves
  * every other field as it is, e.g. the photo, or what was changed meanwhile on
@@ -73,7 +81,9 @@ export const saveGearImport = async ({
         throw new Error('Too many gears to import at once');
     }
 
+    // `userGears` is only kept for earlier versions of the app
     const batch = writeBatch(db);
+    const gearBatch = writeBatch(db);
     const userGears: Record<string, DocumentData> = {};
     // Whole values are replaced: merging would mix the old and new brand
     const mergeFields: FieldPath[] = [];
@@ -88,6 +98,7 @@ export const saveGearImport = async ({
     for (const { id, gearData } of updates) {
         const fields = toUpdatedFields(gearData);
         batch.update(doc(db, 'gear', id), fields);
+        gearBatch.update(doc(db, 'gear', id), fields);
         userGears[id] = fields;
         for (const field of Object.keys(fields)) {
             mergeFields.push(new FieldPath('gears', id, field));
@@ -98,8 +109,8 @@ export const saveGearImport = async ({
         // also works before userGears has been created
         batch.set(userGearsRef, { gears: userGears }, { mergeFields });
     } else {
-        // fails without userGears: it would only get the updated fields, and
-        // hide that it has to be built again
+        // fails without userGears: it would only get the updated fields, while
+        // earlier versions build a missing one again
         const [first, ...rest] = updates.flatMap(({ id }) =>
             Object.entries(userGears[id]!).map(
                 ([field, value]) =>
@@ -108,7 +119,10 @@ export const saveGearImport = async ({
         );
         batch.update(userGearsRef, first![0], first![1], ...rest.flat());
     }
-    await batch.commit();
+    await batch.commit().catch((error) => {
+        if (!isNotFound(error)) throw error;
+        return gearBatch.commit();
+    });
     return createdIds;
 };
 
@@ -126,6 +140,7 @@ export const deleteGearDocs = async (
     try {
         await batch.commit();
     } catch (error) {
+        if (isNotFound(error)) return deleteDoc(doc(db, 'gear', id));
         // the rules refuse to delete a gear which is gone already: still remove
         // what is left of it in `userGears`
         if ((error as { code?: string })?.code !== 'permission-denied') {

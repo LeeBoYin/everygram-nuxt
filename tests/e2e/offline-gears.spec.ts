@@ -25,7 +25,7 @@ const writeField = async (path: string, field: string, value: string) => {
 };
 const getUserId = (page: Page) =>
     page.evaluate(() => localStorage.getItem('everygram_local_data_owner')!);
-/** What the pages show comes from here */
+/** The copy for earlier versions of the app */
 const readUserGears = async (page: Page) =>
     ((await read(`userGears/${await getUserId(page)}`))?.gears?.mapValue
         .fields ?? {}) as Record<string, any>;
@@ -350,21 +350,16 @@ test.describe('Gears without a connection (Firebase Emulators)', () => {
     });
 });
 
-test('the gears of a new account show up after a bad start (Firebase Emulators)', async ({
+test('a new account sees its gears without writing anything (Firebase Emulators)', async ({
     page,
 }) => {
     test.skip(
         !(await isEmulatorRunning()),
         'Firebase Emulators are not running',
     );
-    // Firestore gives up after 5 tries
-    let failures = 0;
-    await page.route(/:commit/, (route) =>
-        failures++ < 5 ? route.abort() : route.continue(),
-    );
+    await page.route(/:commit/, (route) => route.abort());
     await signInWithEmulator(page);
     await expect(
         page.getByRole('button', { name: 'Create Gear', exact: true }).first(),
     ).toBeVisible({ timeout: 45_000 });
-    expect(failures).toBeGreaterThan(5);
 });

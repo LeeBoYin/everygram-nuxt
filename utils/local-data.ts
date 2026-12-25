@@ -15,6 +15,8 @@ import {
  * happens when the page loads again.
  */
 const OWNER_KEY = 'everygram_local_data_owner';
+// the user whose `gear` docs are all on the device
+const GEARS_KEY = 'everygram_local_data_gears';
 const CLEAR_KEY = 'everygram_local_data_clear';
 const CLEAR_TIMEOUT_MS = 3000;
 const PENDING_TIMEOUT_MS = 3000;
@@ -83,6 +85,7 @@ export const claimLocalData = (userId: string | null) => {
     if (owner === userId) return false;
     write(OWNER_KEY, userId);
     if (!owner) return false;
+    write(GEARS_KEY, null);
     write(CLEAR_KEY, '1');
     return true;
 };
@@ -94,11 +97,18 @@ export const claimLocalData = (userId: string | null) => {
 export const releaseLocalData = () => {
     const owner = read(OWNER_KEY);
     write(OWNER_KEY, null);
+    write(GEARS_KEY, null);
     write(CLEAR_KEY, '1');
     return () => {
         write(OWNER_KEY, owner);
         write(CLEAR_KEY, null);
     };
+};
+
+/** Until then, the device may only have some of them */
+export const hasGearsOnDevice = (userId: string) => read(GEARS_KEY) === userId;
+export const markGearsOnDevice = (userId: string) => {
+    if (!hasGearsOnDevice(userId)) write(GEARS_KEY, userId);
 };
 
 /** Whether there are changes that only this device has */
