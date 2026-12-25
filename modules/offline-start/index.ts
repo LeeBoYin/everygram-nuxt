@@ -1,21 +1,10 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineNuxtModule } from 'nuxt/kit';
 
-// images of the pages that work offline
-const IMAGES = [
-    '/image/birthday-hat.svg',
-    '/image/brand-icon.svg',
-    '/image/empty-camping.webp',
-    '/image/empty-gear-fade.webp',
-    '/image/empty-gear.webp',
-    '/image/illustration/illu-mountains-dark.svg',
-    '/image/illustration/illu-mountains-light.svg',
-    '/image/logo-horizontal-white.svg',
-    '/image/logo-horizontal.svg',
-    '/image/washi-tape.png',
-];
+// only on public pages; all other images are stored, new ones too
+const PUBLIC_PAGE_IMAGES = /^\/image\/(home|doc-page|error|deco|key-feature)-/;
 // client-only too, but of no use without a connection
 const ONLINE_ROUTES = ['/public-trips', '/admin/**'];
 
@@ -48,30 +37,28 @@ export default defineNuxtModule({
             if (!texts.length) throw new Error('Texts for offline not found');
 
             const { buildAssetsDir } = nuxt.options.app;
-            const assets = readdirSync(join(publicDir, buildAssetsDir), {
-                recursive: true,
-                withFileTypes: true,
-            })
-                .filter((file) => file.isFile() && file.name !== 'latest.json')
-                .map((file) =>
-                    join(file.parentPath, file.name)
-                        .slice(publicDir.length)
-                        .replaceAll('\\', '/'),
-                )
-                .sort();
-            const missing = IMAGES.filter(
-                (path) => !existsSync(join(publicDir, path)),
+            const listFiles = (dir: string) =>
+                readdirSync(join(publicDir, dir), {
+                    recursive: true,
+                    withFileTypes: true,
+                })
+                    .filter((file) => file.isFile())
+                    .map((file) =>
+                        join(file.parentPath, file.name)
+                            .slice(publicDir.length)
+                            .replaceAll('\\', '/'),
+                    )
+                    .sort();
+            const assets = listFiles(buildAssetsDir).filter(
+                (path) => !path.endsWith('/latest.json'),
             );
-            // one missing file would keep the worker from being installed
-            if (!assets.length || missing.length) {
-                throw new Error(
-                    `Files for the offline start not found: ${missing.join(', ') || buildAssetsDir}`,
-                );
-            }
+            const images = listFiles('/image').filter(
+                (path) => !PUBLIC_PAGE_IMAGES.test(path),
+            );
             const config = {
                 buildId: nuxt.options.buildId,
                 assets,
-                images: IMAGES,
+                images,
                 texts,
                 pages: Object.entries(nuxt.options.routeRules ?? {})
                     .filter(
