@@ -39,7 +39,7 @@ export const setTripPublished = onCall(
         if (result === 'not-shareable') {
             throw new HttpsError(
                 'failed-precondition',
-                'The gears of the owner are missing',
+                'The trip can not be shared',
             );
         }
         // also when nothing changed: the call may be a retry after a failure
