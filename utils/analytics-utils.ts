@@ -34,6 +34,7 @@ let idToken: { uid: string; token: string } | undefined;
 let memorySession: AnalyticsSession | null = null;
 let flushTimer: ReturnType<typeof setTimeout> | undefined;
 let isListening = false;
+let appVersion = 'unknown';
 
 const isEnabled = () => {
     if (typeof window === 'undefined') return false;
@@ -152,6 +153,7 @@ const sendBatches = (
                 post,
                 wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
                 now: () => Date.now(),
+                appVersion,
             }),
         ),
     );
@@ -186,10 +188,15 @@ const sendNow = () => {
         const userToken =
             user && idToken?.uid === user.uid ? idToken.token : undefined;
         for (const batch of queue.takeBatches(Date.now())) {
-            const body = toRequestBody(batch, Date.now(), {
-                appCheckToken,
-                ...(userToken && { idToken: userToken }),
-            });
+            const body = toRequestBody(
+                batch,
+                Date.now(),
+                {
+                    appCheckToken,
+                    ...(userToken && { idToken: userToken }),
+                },
+                appVersion,
+            );
             if (body) {
                 navigator.sendBeacon(getEndpoint(), JSON.stringify(body));
             }
@@ -239,6 +246,30 @@ const log = (
     }
 };
 
+/** A performance number, sent along with the events. See `performance-utils`. */
+const logMetric = (metric: PerformanceSample) => {
+    try {
+        if (!isEnabled()) return;
+        listen();
+        const now = Date.now();
+        // measuring is no activity of the user: doesn't prolong the session
+        const session = readSession() ?? touchSession(null, now, createSession);
+        queue.add({ name: metric.name, metric, at: now, session });
+        if (document.visibilityState === 'hidden') {
+            // the last ones come while the page is being hidden, possibly after
+            // `sendNow` ran: this sends the ones of the same moment together
+            queueMicrotask(sendNow);
+        } else if (queue.size >= BATCH_MAX_EVENTS) flush();
+        else flushTimer ??= setTimeout(flush, FLUSH_DELAY_MS);
+    } catch {
+        // never in the user's way
+    }
+};
+
+const setAppVersion = (version: string) => {
+    appVersion = version;
+};
+
 /**
  * Call right before signing out: sends what is queued as this user, and starts
  * a new session for whoever uses the tab next.
@@ -271,6 +302,8 @@ const setAppCheck = (instance: AppCheck) => {
 
 export default {
     log,
+    logMetric,
+    setAppVersion,
     endSession,
     setAppCheck,
 };

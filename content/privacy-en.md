@@ -45,7 +45,7 @@ This website also uses your browser's session storage to keep the session code d
 
 To understand how its features are used, this website collects usage data itself:
 
-1. **What is collected**: events for feature use and page views, the time they happened, a few fixed options (such as a gear category or the size range of an import), the platform (desktop, phone or tablet, or installed app), and the type of site you came from (such as a search engine or a social network). The names and contents of your gear and trips are not included, and the address of the referring page is not recorded.
+1. **What is collected**: events for feature use and page views, the time they happened, a few fixed options (such as a gear category or the size range of an import), the platform (desktop, phone or tablet, or installed app), and the type of site you came from (such as a search engine or a social network). It also includes how long loading and actions take, with the type of page and the version of the website; whom these performance figures belong to is not recorded. The names and contents of your gear and trips are not included, and the address of the referring page is not recorded.
 2. **How you are told apart**: signed-in members by a code made by hashing their account identifier, which contains no name or email address; visitors who are not signed in only by a random session code stored in that browser tab.
 3. **Purpose**: only to understand how features are used and to improve the services of this website. The data is not used for advertising and is not sold.
 4. **Retention**: individual event records are deleted automatically after about 90 days. After that, only totals that cannot identify individuals are kept.

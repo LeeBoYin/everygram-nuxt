@@ -201,6 +201,7 @@ const {
     upcomingAnniversaryGears,
 } = useDisplayGears();
 
+usePageTiming().measureDataReady(() => !isFetchingGears.value);
 onMounted(() => {
     analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_GEARS_PAGE);
 });
