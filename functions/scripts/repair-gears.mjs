@@ -3,6 +3,7 @@
 //
 // - `userGears` 較新：把內容補到 `gear`，保留使用者現在看到的樣子
 // - `role` 和 `created`：一律以 `gear` 為準，改 `userGears`
+// - 更新時間相同，而 `userGears` 只是缺欄位或只有預設值：從 `gear` 補齊
 // - 其他無法確定的情況：列為 manual，不修改
 //
 // 用法（正式專案都要加 --project <id>，沒有加就只能用模擬器）：

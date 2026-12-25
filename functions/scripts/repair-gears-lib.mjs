@@ -33,6 +33,12 @@ const REQUIRED_FIELDS = ['name', 'weight', 'category'];
 // read a gear: it must never come from `userGears`.
 const GEAR_ONLY_FIELDS = ['role', 'created'];
 
+// `EMPTY_GEAR_DATA` in utils/constants.ts, filled in for missing fields: nothing
+// is lost by replacing these with the value of the gear.
+const EMPTY_VALUES = { name: '', weight: 0, category: 'others' };
+const isEmpty = (copy, field) =>
+    !(field in copy) || copy[field] === EMPTY_VALUES[field];
+
 const pick = (data, fields) =>
     Object.fromEntries(
         fields.filter((field) => field in data).map((f) => [f, data[f]]),
@@ -44,8 +50,15 @@ const pick = (data, fields) =>
  * `after` gets removed.
  */
 export const planRepair = (gear, copy, { fields, newer }) => {
-    const toCopy = fields.filter((field) => GEAR_ONLY_FIELDS.includes(field));
-    const toGear = fields.filter((field) => !GEAR_ONLY_FIELDS.includes(field));
+    const isCopyIncomplete =
+        newer === 'same' &&
+        fields.every(
+            (field) => GEAR_ONLY_FIELDS.includes(field) || isEmpty(copy, field),
+        );
+    const isFromGear = (field) =>
+        isCopyIncomplete || GEAR_ONLY_FIELDS.includes(field);
+    const toCopy = fields.filter(isFromGear);
+    const toGear = fields.filter((field) => !isFromGear(field));
     // with the same time there is no telling which content is right
     if (toGear.length && newer !== 'userGears') return null;
     const isAllowed = toGear.every((field) =>

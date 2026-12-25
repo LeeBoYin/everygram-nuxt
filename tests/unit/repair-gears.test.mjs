@@ -65,6 +65,33 @@ test('role and created always come from the gear', () => {
     assert.deepEqual(repairs[0].copy.after, { role, created });
 });
 
+test('an incomplete copy with the same time is filled in from the gear', () => {
+    const { repairs } = plan(
+        { ...tent, brand: { custom: 'x' } },
+        { name: '', weight: 900, category: 'others', role: {}, updated: at(2) },
+    );
+    assert.deepEqual(repairs[0].gear, { before: {}, after: {} });
+    assert.deepEqual(repairs[0].copy, {
+        before: { category: 'others', name: '', role: {} },
+        after: {
+            brand: { custom: 'x' },
+            category: 'shelter',
+            created: at(1),
+            name: 'Tent',
+            role,
+        },
+    });
+});
+
+test('an incomplete copy with a value of its own is left alone', () => {
+    const { repairs, manual } = plan(tent, {
+        weight: 800,
+        updated: at(2),
+    });
+    assert.equal(repairs.length, 0);
+    assert.equal(manual.length, 1);
+});
+
 test('leaves what is not certain to a person', () => {
     const newer = { ...tent, updated: at(3) };
     const cases = {
