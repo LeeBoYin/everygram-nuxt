@@ -141,6 +141,14 @@ describe('recordEvents', { timeout: 120_000 }, () => {
         );
     });
 
+    test('stores the version of the app, if it is one', async () => {
+        const known = createBatch({ appVersion: 'abcdef0' });
+        const unknown = createBatch({ appVersion: 'unknown' });
+        await Promise.all([send(known), send(unknown)]);
+        assert.equal((await read(known)).appVersion, 'abcdef0');
+        assert.ok(!('appVersion' in (await read(unknown))));
+    });
+
     test('a member is stored by a hash, without the uid', async () => {
         const batch = createBatch({ idToken: member.idToken });
         assert.equal((await send(batch)).status, 204);

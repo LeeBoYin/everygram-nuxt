@@ -15,6 +15,7 @@ import {
     AnalyticsSchema,
     MAX_BODY_BYTES,
     PerformanceSchema,
+    UNKNOWN_VERSION,
     createRateLimiter,
     filterEvents,
     filterMetrics,
@@ -158,6 +159,9 @@ export const recordEvents = onRequest(
                   }),
             platform: batch.platform,
             referrer: batch.referrer,
+            ...(batch.appVersion !== UNKNOWN_VERSION && {
+                appVersion: batch.appVersion,
+            }),
             events: isAdmin
                 ? []
                 : events.map(({ name, ageMs, params }) => ({

@@ -67,6 +67,7 @@ describe('aggregateAnalytics', { timeout: 120_000 }, () => {
         });
         await seed('b', 's2', '2026-11-28T10:00:00+08:00', ['create_trip'], {
             ...member,
+            appVersion: 'abcdef0',
         });
         // arrives after midnight, the event is still of the 30th
         await seed('c', 's3', '2026-12-01T00:05:00+08:00', [], {
@@ -110,6 +111,10 @@ describe('aggregateAnalytics', { timeout: 120_000 }, () => {
             });
             assert.deepEqual(period.funnels.trip_gear, [2, 0]);
             assert.deepEqual(period.sessionPlatforms, { desktop: 3 });
+            assert.deepEqual(period.withoutVersion, {
+                sessions: 2,
+                lastDate: '2026-11-30',
+            });
         }
 
         const members = await read('analyticsDailyMembers/2026-11-27');

@@ -517,9 +517,8 @@ declare global {
             ageMs: number;
             params?: Record<string, string>;
         }[];
-        // only there with metrics, together with `appVersion`
         metrics?: (PerformanceSample & { ageMs: number })[];
-        appVersion?: string;
+        appVersion: string; // short commit hash, or `unknown`
     };
 
     // `performanceBatches/{batchId}`, kept for about 90 days. Without the
@@ -556,6 +555,8 @@ declare global {
         isExcluded?: true; // admins: `events` is empty, the session is ignored
         platform: AnalyticsPlatform;
         referrer: AnalyticsReferrer;
+        // short commit hash. Versions which show `userGears` don't send it
+        appVersion?: string;
         events: {
             name: string;
             at: Timestamp;
@@ -612,6 +613,11 @@ declare global {
             guestSessions: number;
         };
         events: Record<string, AnalyticsPeriodCount>;
+        // missing if none of the days has it
+        withoutVersion?: {
+            sessions: number; // one that goes past midnight counts twice
+            lastDate?: string; // the last day there was one
+        };
     };
 
     // days are dates in Asia/Taipei
@@ -619,6 +625,9 @@ declare global {
         date: string; // same as the doc id
         active: { members: number; guestSessions: number };
         events: Record<string, AnalyticsCount>;
+        // active sessions of an `appVersion` that is not known. Days before
+        // this was counted don't have it
+        withoutVersion?: number;
     };
 
     // `analyticsDaily/{YYYY-MM-DD}`, kept forever

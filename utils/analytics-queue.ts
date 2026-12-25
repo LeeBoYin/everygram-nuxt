@@ -127,7 +127,8 @@ export const toRequestBody = (
                 ageMs: toAge(now, at, EVENT_MAX_AGE_MS),
                 ...(params && { params }),
             })),
-        ...(metrics.length > 0 && { metrics, appVersion }),
+        ...(metrics.length > 0 && { metrics }),
+        appVersion,
     };
 };
 

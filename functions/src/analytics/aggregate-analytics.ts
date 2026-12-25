@@ -30,6 +30,7 @@ const STATS_FIELDS = [
     'sessionPlatforms',
     'referrers',
     'funnels',
+    'withoutVersion',
 ];
 
 const readBatches = async (day: string): Promise<BatchInput[]> => {

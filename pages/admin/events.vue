@@ -330,6 +330,28 @@
             </div>
         </div>
 
+        <!-- versions, to see when `userGears` is not needed any more -->
+        <AdminCard title="舊版 App" class="mb-4">
+            <p v-if="!period.withoutVersion" class="m-0 text-color-light">
+                這段期間還沒有統計版本。
+            </p>
+            <p
+                v-else-if="!period.withoutVersion.lastDate"
+                class="m-0 text-color"
+            >
+                這段期間沒有人使用舊版。
+            </p>
+            <p v-else class="m-0 text-color tabular-nums">
+                {{ formatAdminNumber(period.withoutVersion.sessions) }}
+                個工作階段使用舊版，最後一次在
+                {{ period.withoutVersion.lastDate }}
+            </p>
+            <p class="text-sm text-color-light mb-0">
+                舊版是指不會回報版本的
+                App。不含管理員，也不含拒絕統計的人，所以實際使用的人可能更多。
+            </p>
+        </AdminCard>
+
         <!-- referrers -->
         <AdminCard title="訪客來源">
             <p class="text-sm text-color-light -mt-2">

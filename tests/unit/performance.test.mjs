@@ -155,4 +155,6 @@ test('metrics are sent next to the events, not as events', () => {
     assert.deepEqual(body.metrics, [{ ...sample(), ageMs: 200 }]);
     assert.equal(body.appVersion, 'abcdef0');
     assert.ok(!('metrics' in send([event])));
+    // also for the usage statistics
+    assert.equal(send([event]).appVersion, 'abcdef0');
 });
