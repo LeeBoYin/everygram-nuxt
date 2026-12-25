@@ -7,6 +7,8 @@ const MIN_SHADE = 0.3;
 const SATURATION = 1.3;
 /** The opacity of the strongest grains */
 const GRAIN = 0.11;
+/** In card pixels */
+const GRAIN_SIZE = 0.75;
 const SMALLEST_WIDTH = 4;
 const STEPS = 6;
 
@@ -117,8 +119,7 @@ export const drawBackdrop = (
     context.fillStyle = `rgb(0 0 0 / ${shade})`;
     context.fillRect(0, 0, width, height);
     context.fillStyle = createGrain(context);
-    // a bit larger than a pixel, to be seen on a phone
-    context.scale(1.5, 1.5);
-    context.fillRect(0, 0, width / 1.5, height / 1.5);
+    context.scale(GRAIN_SIZE, GRAIN_SIZE);
+    context.fillRect(0, 0, width / GRAIN_SIZE, height / GRAIN_SIZE);
     context.restore();
 };
