@@ -19,6 +19,7 @@ export type BatchInput = {
     isExcluded?: true;
     platform: AnalyticsPlatform;
     referrer: AnalyticsReferrer;
+    appVersion?: string;
     events: { name: string; at: number; params?: Record<string, string> }[];
 };
 
@@ -27,6 +28,7 @@ type Session = {
     memberKey?: string;
     platform: AnalyticsPlatform;
     referrer: AnalyticsReferrer;
+    hasVersion: boolean;
     events: BatchInput['events'];
 };
 
@@ -78,6 +80,8 @@ export const toSessions = (batches: BatchInput[]): Session[] => {
             platform: group[0].platform,
             referrer: group[0].referrer,
             memberKey: group.find((batch) => batch.memberKey)?.memberKey,
+            // `false` also if the app was updated in between
+            hasVersion: group.every((batch) => batch.appVersion),
             // the sort is stable, so events of the same time keep their order
             events: group
                 .flatMap((batch) => batch.events)
@@ -167,6 +171,7 @@ export const computeDay = (
             ]),
         ),
     };
+    let withoutVersion = 0;
     const activeMembers = new Set<string>();
     const eventMembers: Record<string, Set<string>> = {};
 
@@ -180,6 +185,7 @@ export const computeDay = (
             (event) => toDayKey(event.at) === day,
         );
         if (events.length === 0) continue;
+        if (!session.hasVersion) withoutVersion++;
         const { memberKey, platform } = session;
         if (memberKey) activeMembers.add(memberKey);
         else stats.active.guestSessions++;
@@ -206,6 +212,7 @@ export const computeDay = (
         }
     }
 
+    stats.withoutVersion = withoutVersion;
     stats.active.members = activeMembers.size;
     for (const [name, count] of Object.entries(stats.events)) {
         count.members = eventMembers[name]?.size ?? 0;
@@ -272,6 +279,14 @@ export const computePeriod = (days: DayData[]): AnalyticsPeriod => {
         addCounts(period.referrers, stats.referrers);
         addCounts(period.funnels, stats.funnels);
         period.active.guestSessions += stats.active.guestSessions;
+        if (stats.withoutVersion !== undefined) {
+            period.withoutVersion ??= { sessions: 0 };
+            period.withoutVersion.sessions += stats.withoutVersion;
+            // the days are in order
+            if (stats.withoutVersion > 0) {
+                period.withoutVersion.lastDate = stats.date;
+            }
+        }
         for (const [name, { count, guestSessions }] of Object.entries(
             stats.events,
         )) {

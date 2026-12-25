@@ -313,3 +313,33 @@ test('the parts of a period are the sums of its days', () => {
     // the days are not changed by adding them up
     assert.deepEqual(days[0].stats.funnels.acquisition, [1, 1, 0]);
 });
+
+test('sessions without a version show how long an old app is in use', () => {
+    const view = (day, id, overrides) =>
+        batch(id, [['view_gears_page', at(day)]], overrides);
+    const isNew = { appVersion: 'abcdef0' };
+    const first = compute(DAY1, [
+        view(DAY1, 'old'),
+        // updated in between
+        view(DAY1, 'updated'),
+        view(DAY1, 'updated', isNew),
+        view(DAY1, 'new', isNew),
+        // an admin doesn't count
+        view(DAY1, 'admin', { isExcluded: true }),
+    ]);
+    const second = compute(DAY2, [view(DAY2, 'new', isNew)]);
+    assert.equal(first.stats.withoutVersion, 2);
+    assert.equal(second.stats.withoutVersion, 0);
+    assert.deepEqual(computePeriod([first, second]).withoutVersion, {
+        sessions: 2,
+        lastDate: DAY1,
+    });
+    assert.deepEqual(computePeriod([second]).withoutVersion, { sessions: 0 });
+
+    // days from before it was counted
+    delete first.stats.withoutVersion;
+    assert.ok(!('withoutVersion' in computePeriod([first])));
+    assert.deepEqual(computePeriod([first, second]).withoutVersion, {
+        sessions: 0,
+    });
+});

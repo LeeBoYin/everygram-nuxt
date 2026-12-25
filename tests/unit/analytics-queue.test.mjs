@@ -132,6 +132,7 @@ test('the request sends ages, within what the server accepts', () => {
             platform: 'desktop',
             referrer: 'direct',
             events: [{ name: 'a', ageMs: MINUTE, params: { source: 'gears' } }],
+            appVersion: 'unknown',
         },
     );
 });

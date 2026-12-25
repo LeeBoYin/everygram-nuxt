@@ -23,20 +23,22 @@ const int = (value: number) => ({ integerValue: String(value) });
 
 // one day of statistics, with nothing in it
 const DATE = '2026-01-01';
-const period = map({
-    days: int(1),
-    active: map({
-        members: int(0),
-        repeatMembers: int(0),
-        guestSessions: int(0),
-    }),
-    events: map(),
-    params: map(),
-    eventPlatforms: map(),
-    sessionPlatforms: map(),
-    referrers: map(),
-    funnels: map(),
-});
+const toPeriod = (withoutVersion: object) =>
+    map({
+        days: int(1),
+        active: map({
+            members: int(0),
+            repeatMembers: int(0),
+            guestSessions: int(0),
+        }),
+        events: map(),
+        params: map(),
+        eventPlatforms: map(),
+        sessionPlatforms: map(),
+        referrers: map(),
+        funnels: map(),
+        withoutVersion: map(withoutVersion),
+    });
 
 test.describe('Event analytics (Firebase Emulators)', () => {
     test.skip(
@@ -57,7 +59,14 @@ test.describe('Event analytics (Firebase Emulators)', () => {
                 fields: {
                     date: { stringValue: DATE },
                     events: map(),
-                    windows: map({ '7': period, '30': period, '90': period }),
+                    windows: map({
+                        '7': toPeriod({ sessions: int(0) }),
+                        '30': toPeriod({
+                            sessions: int(3),
+                            lastDate: { stringValue: '2025-12-20' },
+                        }),
+                        '90': toPeriod({ sessions: int(0) }),
+                    }),
                 },
             },
         );
@@ -88,5 +97,10 @@ test.describe('Event analytics (Firebase Emulators)', () => {
             page.getByText(`事件統計到 ${DATE}，每天凌晨更新`),
         ).toBeVisible();
         await expect(page.locator('tr[data-event]')).toHaveCount(45);
+        await expect(
+            page.getByText(/3\s+個工作階段使用舊版，最後一次在\s+2025-12-20/),
+        ).toBeVisible();
+        await page.getByRole('button', { name: '近 7 天' }).click();
+        await expect(page.getByText('這段期間沒有人使用舊版。')).toBeVisible();
     });
 });

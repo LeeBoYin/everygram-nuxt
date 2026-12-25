@@ -7,6 +7,7 @@ export const MAX_EVENTS = 20;
 export const MAX_EVENT_AGE_MS = 60 * 60 * 1000; // 1 hour
 export const MAX_SESSION_AGE_MS = 24 * 60 * 60 * 1000;
 
+export const UNKNOWN_VERSION = 'unknown';
 const VERSION_PATTERN = /^[0-9a-f]{7}$/;
 const UUID_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -137,7 +138,7 @@ export const parseEventBatch = (
         appVersion:
             typeof appVersion === 'string' && VERSION_PATTERN.test(appVersion)
                 ? appVersion
-                : 'unknown',
+                : UNKNOWN_VERSION,
     };
 };
 
