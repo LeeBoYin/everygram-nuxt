@@ -6,7 +6,10 @@
             :model-value="formattedDate"
             :min="formatDate(minDate)"
             :class="['w-full', inputClass]"
-            :ui="{ base: 'text-left ps-10', leading: 'ps-3' }"
+            :ui="{
+                base: 'text-left ps-10 whitespace-nowrap [&::-webkit-date-and-time-value]:text-left [&::-webkit-date-and-time-value]:m-0',
+                leading: 'ps-3',
+            }"
             icon="i-material-symbols-light-calendar-today-outline-rounded"
             @update:model-value="onNativeInput"
         >
@@ -40,7 +43,9 @@
                 : undefined
         "
     >
+        <!-- the popover makes it a button otherwise, which has no placeholder -->
         <UInput
+            type="text"
             :model-value="formattedDate"
             readonly
             :placeholder="placeholder"
