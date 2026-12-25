@@ -95,8 +95,10 @@ export const useUserStore = defineStore('userStore', () => {
             analyticsUtils.endSession();
             // the other tabs look at it as soon as they notice
             const keepLocalData = releaseLocalData();
+            const userId = auth.currentUser?.uid;
             try {
                 await signOut(auth);
+                if (userId) clearPendingEdits(userId);
             } catch (error) {
                 keepLocalData();
                 isSigningOut.value = false;
