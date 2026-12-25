@@ -178,6 +178,8 @@ const tripId = computed(() => route.params.id as string);
 const trip = computed(() =>
     trips.value.find((trip: Trip) => trip.id === tripId.value),
 );
+// to get there without a connection
+onNuxtReady(() => preloadRouteComponents(`/trip/${tripId.value}/packing`));
 usePageTiming().measureDataReady(() => !!trip.value);
 
 const { gearsInTrip, wornGearsInTrip, consumablesInTrip } = useTripItems(

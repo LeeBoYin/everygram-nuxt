@@ -3,6 +3,7 @@ export default function useDeleteTrip() {
     const userTripsStore = useUserTripsStore();
     const { confirmDeleteDialog } = useUiUtils();
     const { errorToast } = useErrorToast();
+    const { offlineToast } = useAppToast();
 
     const onDeleteTrip = async (trip: Trip) => {
         try {
@@ -13,6 +14,8 @@ export default function useDeleteTrip() {
     };
 
     const confirmDeleteTrip = (trip: Trip) => {
+        // it can't be undone, and an edit on another device may be newer
+        if (!navigator.onLine) return offlineToast();
         confirmDeleteDialog({
             message: i18n.t('MESSAGE_CONFIRM_DELETE_TRIP', {
                 tripName: trip.title,

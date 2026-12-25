@@ -13,7 +13,7 @@ export default function useTripGearActions(
     const userGearsStore = useUserGearsStore();
     const userTripPhotosStore = useUserTripPhotosStore();
     const i18n = useI18n();
-    const { successToast } = useAppToast();
+    const { successToast, offlineToast } = useAppToast();
     const { errorToast } = useErrorToast();
     const { confirmDeleteDialog, confirmRemoveTaggedItem } = useUiUtils();
     const { openCreate, openGear, toggleGear } = useGearPanel();
@@ -88,6 +88,8 @@ export default function useTripGearActions(
                   );
 
         if (gear.isForOneTrip) {
+            // deletes the gear, which needs the server
+            if (!navigator.onLine) return offlineToast();
             confirmDeleteDialog({
                 message: tagCount
                     ? i18n.t(
