@@ -2,7 +2,7 @@
     <EmptyState
         v-if="isFiltered && !sections.length"
         :title="$t('INFO_NO_GEARS_FOUND')"
-        image-src="/image/empty-gear.png"
+        image-src="/image/empty-gear.webp"
     />
     <div v-else class="@container">
         <div class="grid grid-cols-12 gap-4 lg:gap-6">

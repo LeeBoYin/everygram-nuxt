@@ -126,7 +126,7 @@ const fallbackBackPath = computed(() => (user.value ? '/gears' : '/'));
             pointer-events: none;
             background-image:
                 url('/image/doc-page-banner-pattern.png'),
-                url('/image/doc-page-banner-bg.png');
+                url('/image/doc-page-banner-bg.webp');
             background-position:
                 top left,
                 center right;

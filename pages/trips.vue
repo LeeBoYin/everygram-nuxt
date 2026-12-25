@@ -83,7 +83,7 @@
             v-else
             :title="$t('INFO_NO_USER_TRIPS')"
             :description="$t('INFO_NO_USER_TRIPS_DESC')"
-            image-src="/image/empty-camping.png"
+            image-src="/image/empty-camping.webp"
         >
             <template #actions>
                 <NuxtLink to="/gears">

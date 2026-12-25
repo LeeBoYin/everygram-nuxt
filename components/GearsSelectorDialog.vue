@@ -50,7 +50,7 @@
             v-if="!gears.length"
             :title="$t('INFO_NO_GEARS_TO_SELECT')"
             :description="noGearHint"
-            image-src="/image/empty-gear.png"
+            image-src="/image/empty-gear.webp"
         >
             <template #actions>
                 <NuxtLink to="/gears">
