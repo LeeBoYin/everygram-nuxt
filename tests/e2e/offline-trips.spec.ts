@@ -104,6 +104,7 @@ test.describe('Trips without a connection (Firebase Emulators)', () => {
         const id = await openTrip(page, 'Kept Trip');
         await blockServer(page);
         await rename(page, 'Kept Name');
+        await page.waitForTimeout(500); // until it is on the device
         await page.goto('/trips');
         await expect(page.getByText('Kept Name').first()).toBeVisible();
         await expect(page.getByText('Edits to sync: 1')).toBeVisible();
