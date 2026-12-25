@@ -66,7 +66,9 @@
                 <div class="flex flex-col gap-4">
                     <slot name="before-categories" />
                     <section
-                        v-for="({ category, gears }, index) in sections"
+                        v-for="(
+                            { category, gears, startIndex }, index
+                        ) in sections"
                         :id="`${idPrefix}-${category}`"
                         :key="category"
                         style="
@@ -137,8 +139,20 @@
                             </div>
 
                             <GearCardList :gears="gears">
-                                <template #gear-card="{ gear }">
+                                <template
+                                    #gear-card="{ gear, index: gearIndex }"
+                                >
+                                    <!-- as tall as a card, so nothing moves -->
+                                    <div
+                                        v-if="
+                                            startIndex + gearIndex >=
+                                            renderedNum
+                                        "
+                                        :data-gear-id="gear.id"
+                                        class="h-[5.75rem] lg:h-[8.25rem] rounded-xl border border-surface-border bg-surface-card"
+                                    ></div>
                                     <GearCardHorizontal
+                                        v-else
                                         :id="`gear-card-${gear.id}`"
                                         :gear="gear"
                                         :action-items="[
@@ -249,14 +263,18 @@ const emit = defineEmits<{
 const { gearCategoryToLabel } = useLangUtils();
 const { isLargeScreen } = useDeviceMeta();
 
-const sections = computed(() =>
-    props.categories.map((category) => {
+const sections = computed(() => {
+    let startIndex = 0;
+    return props.categories.map((category) => {
         const group = props.groups[category];
-        return {
-            category,
-            gears: group ? dataUtils.getWeightSortedItems(group) : [],
-        };
-    }),
+        const gears = group ? dataUtils.getWeightSortedItems(group) : [];
+        const section = { category, gears, startIndex };
+        startIndex += gears.length;
+        return section;
+    });
+});
+const renderedNum = useGradualRendering(() =>
+    sections.value.reduce((sum, { gears }) => sum + gears.length, 0),
 );
 
 const scrollToCategory = (category: GearCategory) => {
