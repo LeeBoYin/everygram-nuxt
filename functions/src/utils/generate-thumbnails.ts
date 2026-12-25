@@ -60,3 +60,9 @@ export const generateThumbnails = async ({
 
     return generatedThumbnails;
 };
+
+/** Deletes the files made by `generateThumbnails`, but not the source image. */
+export const deleteThumbnails = (targetPath: string) =>
+    getStorage()
+        .bucket()
+        .deleteFiles({ prefix: `${targetPath}/` });

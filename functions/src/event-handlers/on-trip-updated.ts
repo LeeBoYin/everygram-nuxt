@@ -5,6 +5,7 @@ import _ from 'lodash';
 import { isMovedWithConsumableCategories } from '../utils/category-republish';
 import { publishTrip, unpublishTrip } from '../utils/trip-publish-unpublish';
 import {
+    deleteThumbnails,
     generateThumbnails,
     TRIP_THUMBNAIL_SIZES,
 } from '../utils/generate-thumbnails';
@@ -82,10 +83,10 @@ export const onTripUpdated = onDocumentUpdated(
             // Timing: if the trip stays published, this run does not publish.
             // Writing the thumbnails back triggers this function again, and that
             // run publishes the new banner together with its thumbnails (step 1).
-            // If nothing is written back (failed or thrown), publish here
-            // instead, so the trip share doesn't keep the old data. A timeout or
-            // crash of the instance skips this fallback: it stays stale until
-            // the next publish.
+            // If nothing is written back (banner changed again, failed or
+            // thrown), publish here instead, so the trip share doesn't keep the
+            // old data. A timeout or crash of the instance skips this fallback:
+            // it stays stale until the next publish.
             if (newBannerImageFileName) {
                 const saveThumbnails = async (): Promise<boolean> => {
                     if (!isSafeStorageFileName(newBannerImageFileName)) {
@@ -95,20 +96,44 @@ export const onTripUpdated = onDocumentUpdated(
                         return false;
                     }
                     // 2.2.1. generate thumbnails
+                    const bannerImagePath = `trip/${tripId}/${newBannerImageFileName}`;
                     const generatedThumbnails = await generateThumbnails({
-                        imagePath: `trip/${tripId}/${newBannerImageFileName}`,
-                        targetPath: `trip/${tripId}/${newBannerImageFileName}`,
+                        imagePath: bannerImagePath,
+                        targetPath: bannerImagePath,
                         sizes: TRIP_THUMBNAIL_SIZES,
                     });
                     if (!generatedThumbnails) {
                         return false;
                     }
 
-                    // 2.2.2. update trip with thumbnails
-                    await getFirestore().collection('trip').doc(tripId).update({
-                        'bannerImage.thumbnails': generatedThumbnails,
-                    });
-                    return true;
+                    // 2.2.2. update trip with thumbnails, only if it still has
+                    // this banner: it may have been removed or replaced while
+                    // they were generated
+                    const isTripSaved = await getFirestore().runTransaction(
+                        async (transaction) => {
+                            const tripDocRef = getFirestore()
+                                .collection('trip')
+                                .doc(tripId);
+                            const tripDoc = await transaction.get(tripDocRef);
+                            if (
+                                tripDoc.data()?.bannerImage?.fileName !==
+                                newBannerImageFileName
+                            ) {
+                                return false;
+                            }
+                            transaction.update(tripDocRef, {
+                                'bannerImage.thumbnails': generatedThumbnails,
+                            });
+                            return true;
+                        },
+                    );
+
+                    // 2.2.3. nothing uses the thumbnails. The run that deletes
+                    // the old banner may have finished before they were saved.
+                    if (!isTripSaved) {
+                        await deleteThumbnails(bannerImagePath);
+                    }
+                    return isTripSaved;
                 };
 
                 // only a publish that step 1 left to this step needs a fallback
