@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
-    getCardFrame,
+    getCardContent,
+    getCardFooter,
     getCardHeight,
     getLinesPhoto,
     getShareLabel,
@@ -51,7 +52,7 @@ for (const [name, anchors] of Object.entries(cases)) {
         for (const format of ['story', 'post']) {
             describe(`${format}, ${shape}, ${name}`, () => {
                 test('lines: labels on the photo, not overlapping', () => {
-                    const { content } = getCardFrame(format, true, 'lines');
+                    const content = getCardContent(format, true, 'lines');
                     const photo = getLinesPhoto(ratio, content);
                     assert.ok(photo.w > 800, `${photo.w}`);
                     assert.ok(photo.y >= content.top - 0.5);
@@ -68,11 +69,7 @@ for (const [name, anchors] of Object.entries(cases)) {
                     );
                 });
                 test('list: every tag numbered, rows inside', () => {
-                    const { content, titleY } = getCardFrame(
-                        format,
-                        true,
-                        'list',
-                    );
+                    const content = getCardContent(format, true, 'list');
                     const { photo, entries } = layoutList(
                         anchors,
                         ratio,
@@ -86,7 +83,6 @@ for (const [name, anchors] of Object.entries(cases)) {
                     for (const { row } of entries) {
                         assert.ok(row[1] > photo.y + photo.h);
                         assert.ok(row[1] <= content.bottom);
-                        assert.ok(titleY - row[1] >= 140);
                     }
                 });
             });
@@ -111,8 +107,35 @@ for (const [name, anchors] of Object.entries(cases)) {
     }
 }
 
+for (const [shape, ratio] of Object.entries(RATIOS)) {
+    for (const format of ['story', 'post']) {
+        for (const layout of ['lines', 'list']) {
+            for (const hasTitle of [true, false]) {
+                test(`title and logo centered below: ${format}, ${shape}, ${layout}, ${hasTitle}`, () => {
+                    const height = getCardHeight(format, ratio);
+                    const content = getCardContent(format, hasTitle, layout);
+                    const photo = getLinesPhoto(ratio, content);
+                    const end =
+                        layout === 'list'
+                            ? layoutList(spread(6), ratio, content).end
+                            : photo.y + photo.h;
+                    const { titleY, logo } = getCardFooter(
+                        height,
+                        hasTitle,
+                        end,
+                    );
+                    const above = (hasTitle ? titleY - 38 : logo.y) - end;
+                    const below = height - logo.y - logo.h;
+                    assert.ok(Math.abs(above - below) < 0.5);
+                    assert.ok(below >= (format === 'story' ? 139 : 38));
+                });
+            }
+        }
+    }
+}
+
 test('the same input gives the same layout', () => {
-    const { content } = getCardFrame('story', true, 'lines');
+    const content = getCardContent('story', true, 'lines');
     const anchors = spread(12);
     const photo = getLinesPhoto(4 / 3, content);
     const place = (list) =>

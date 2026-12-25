@@ -4,7 +4,8 @@ import {
     CARD_WIDTH,
     INSIDE_LABEL_HEIGHT,
     LIST_COLUMN_WIDTH,
-    getCardFrame,
+    getCardContent,
+    getCardFooter,
     getCardHeight,
     getLinesPhoto,
     layoutInside,
@@ -310,29 +311,34 @@ export const drawShareImage = (
         return geometry;
     }
 
-    const frame = getCardFrame(format, !!card.title, card.layout);
-    if (card.title) {
-        write(
-            fit(card.title, CARD_WIDTH - 120, 44, 600),
-            CARD_WIDTH / 2,
-            frame.titleY,
-            44,
-            colors.ink,
-            { weight: 600, align: 'center' },
-        );
-    }
-    drawLogo(frame.logo);
+    const content = getCardContent(format, !!card.title, card.layout);
+    const drawFooter = (contentEnd: number) => {
+        const footer = getCardFooter(height, !!card.title, contentEnd);
+        if (card.title) {
+            write(
+                fit(card.title, CARD_WIDTH - 120, 44, 600),
+                CARD_WIDTH / 2,
+                footer.titleY,
+                44,
+                colors.ink,
+                { weight: 600, align: 'center' },
+            );
+        }
+        drawLogo(footer.logo);
+    };
 
     if (card.layout === 'lines') {
-        const photoRect = getLinesPhoto(ratio, frame.content);
+        const photoRect = getLinesPhoto(ratio, content);
         drawPhoto(photoRect);
         geometry.hidden = hiddenOn(photoRect);
         drawLabels(photoRect);
+        drawFooter(photoRect.y + photoRect.h);
         return geometry;
     }
 
-    const layout = layoutList(tags, ratio, frame.content);
+    const layout = layoutList(tags, ratio, content);
     drawPhoto(layout.photo);
+    drawFooter(layout.end);
     geometry.hidden = hiddenOn(layout.photo);
     for (const { id, number, marker, row } of layout.entries) {
         const tag = tags.find((item) => item.id === id)!;

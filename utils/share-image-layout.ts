@@ -62,28 +62,55 @@ export const getCardHeight = (format: ShareFormat, ratio: number) =>
 export const getDefaultShareLayout = (ratio: number): ShareLayout =>
     ratio >= 1 ? 'lines' : 'list';
 
-/** Where the title, the logo and the content of a story or post go */
-export const getCardFrame = (
+const LOGO_HEIGHT = 42;
+/** From the top of the title to its baseline, and from there to the logo */
+const TITLE_ASCENT = 38;
+const TITLE_GAP = 40;
+const getFooterHeight = (hasTitle: boolean) =>
+    LOGO_HEIGHT + (hasTitle ? TITLE_ASCENT + TITLE_GAP : 0);
+
+/** Where the photo and the list of a story or post can go */
+export const getCardContent = (
     format: Exclude<ShareFormat, 'original'>,
     hasTitle: boolean,
     layout: ShareLayout,
-) => {
-    // a story covers its top and bottom with the account and the reply box
-    const top = format === 'story' ? 250 : 46;
-    const bottom = format === 'story' ? 1920 - 340 : 1350 - 40;
-    const logoHeight = 42;
-    const logoY = bottom - 46;
-    // the last row of a list is text too: it needs more distance to the title
-    const titleRoom = layout === 'list' ? 162 : 118;
+): Content => {
+    const isStory = format === 'story';
+    // a story covers its top with the account
+    const top = isStory ? 260 : 56;
+    if (layout === 'lines') {
+        const bottom = isStory ? 1534 : 1264;
+        return { top, bottom: bottom - (hasTitle ? 118 : 34) };
+    }
+    // As low as possible, for a large photo. The least space above and below the
+    // title and logo: a story covers its bottom with the reply box
+    const space = isStory ? 140 : hasTitle ? 60 : 44;
+    const height = isStory ? 1920 : 1350;
     return {
-        content: { top: top + 10, bottom: logoY - (hasTitle ? titleRoom : 34) },
+        top,
+        bottom:
+            height - getFooterHeight(hasTitle) - space * 2 + LIST_ROW_PADDING,
+    };
+};
+
+/** The title and the logo, in the middle of the space below the content */
+export const getCardFooter = (
+    cardHeight: number,
+    hasTitle: boolean,
+    /** Where the photo or the list ends */
+    contentEnd: number,
+) => {
+    const height = getFooterHeight(hasTitle);
+    const top = contentEnd + (cardHeight - contentEnd - height) / 2;
+    const w = LOGO_HEIGHT * LOGO_RATIO;
+    return {
         /** The baseline of the title, right above the logo */
-        titleY: logoY - 40,
+        titleY: top + TITLE_ASCENT,
         logo: {
-            x: (CARD_WIDTH - logoHeight * LOGO_RATIO) / 2,
-            y: logoY,
-            w: logoHeight * LOGO_RATIO,
-            h: logoHeight,
+            x: (CARD_WIDTH - w) / 2,
+            y: top + height - LOGO_HEIGHT,
+            w,
+            h: LOGO_HEIGHT,
         },
     };
 };
@@ -112,6 +139,8 @@ export const getLinesPhoto = (ratio: number, content: Content): ShareRect => {
 export const LIST_ROW_HEIGHT = 58;
 export const LIST_COLUMN_WIDTH = 460;
 const LIST_GAP = 36;
+/** Below the text of a row */
+const LIST_ROW_PADDING = 12;
 
 export type ListEntry = {
     id: string;
@@ -125,7 +154,7 @@ export const layoutList = (
     anchors: ShareAnchor[],
     ratio: number,
     content: Content,
-): { photo: ShareRect; entries: ListEntry[] } => {
+): { photo: ShareRect; entries: ListEntry[]; end: number } => {
     const rows = Math.ceil(anchors.length / 2);
     const room =
         content.bottom - content.top - rows * LIST_ROW_HEIGHT - LIST_GAP;
@@ -155,7 +184,10 @@ export const layoutList = (
                 ],
             };
         });
-    return { photo, entries };
+    const end = rows
+        ? photo.y + h + LIST_GAP + rows * LIST_ROW_HEIGHT - LIST_ROW_PADDING
+        : photo.y + h;
+    return { photo, entries, end };
 };
 
 // original ratio: labels on the photo, next to their items
