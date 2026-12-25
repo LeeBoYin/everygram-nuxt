@@ -5,6 +5,35 @@
 export type ShareFormat = 'story' | 'post' | 'original';
 export type ShareLayout = 'lines' | 'list';
 
+/** What a label can say, in the order it is written */
+export const SHARE_FIELDS = ['brand', 'name', 'weight'] as const;
+export type ShareField = (typeof SHARE_FIELDS)[number];
+export const MAX_SHARE_FIELDS = 2;
+
+/**
+ * The bold text and the smaller one of a label. A gear without a brand is
+ * called by its name: a label is never empty.
+ */
+export const getShareLabel = (
+    fields: readonly ShareField[],
+    texts: Record<ShareField, string>,
+): { name: string; detail: string } => {
+    const hasName = fields.includes('name');
+    const brand = fields.includes('brand') ? texts.brand : '';
+    if (fields.includes('weight')) {
+        return {
+            name: hasName
+                ? texts.name
+                : brand ||
+                  (fields.includes('brand') ? texts.name : texts.weight),
+            detail: fields.length > 1 ? texts.weight : '',
+        };
+    }
+    return hasName
+        ? { name: texts.name, detail: brand }
+        : { name: brand || texts.name, detail: '' };
+};
+
 type Point = [x: number, y: number];
 export type ShareRect = { x: number; y: number; w: number; h: number };
 /** A tag: the position and the box of the item are 0 ~ 1 of the photo */
@@ -21,36 +50,38 @@ const MARGIN = 60;
 
 const clamp = (value: number, min: number, max: number) =>
     Math.min(Math.max(value, min), max);
-const mean = (values: number[]) =>
-    values.reduce((sum, value) => sum + value, 0) / values.length;
-
 /** `ratio` is height / width of the photo */
 export const getCardHeight = (format: ShareFormat, ratio: number) =>
     format === 'story'
         ? 1920
         : format === 'post'
-          ? 1440
+          ? 1350
           : Math.round(CARD_WIDTH * ratio);
 
-/** The default for a photo: a wide one gets too small between two columns */
+/** The default for a photo: a wide one leaves room for a list below it */
 export const getDefaultShareLayout = (ratio: number): ShareLayout =>
     ratio >= 1 ? 'lines' : 'list';
 
 /** Where the title, the logo and the content of a story or post go */
 export const getCardFrame = (
     format: Exclude<ShareFormat, 'original'>,
-    hasHeader: boolean,
+    hasTitle: boolean,
+    layout: ShareLayout,
 ) => {
     // a story covers its top and bottom with the account and the reply box
     const top = format === 'story' ? 250 : 46;
-    const bottom = format === 'story' ? 1920 - 340 : 1440 - 40;
+    const bottom = format === 'story' ? 1920 - 340 : 1350 - 40;
     const logoHeight = 42;
+    const logoY = bottom - 46;
+    // the last row of a list is text too: it needs more distance to the title
+    const titleRoom = layout === 'list' ? 162 : 118;
     return {
-        header: { x: MARGIN, y: top + 56 },
-        content: { top: top + (hasHeader ? 104 : 10), bottom: bottom - 80 },
+        content: { top: top + 10, bottom: logoY - (hasTitle ? titleRoom : 34) },
+        /** The baseline of the title, right above the logo */
+        titleY: logoY - 40,
         logo: {
             x: (CARD_WIDTH - logoHeight * LOGO_RATIO) / 2,
-            y: bottom - 46,
+            y: logoY,
             w: logoHeight * LOGO_RATIO,
             h: logoHeight,
         },
@@ -61,124 +92,20 @@ type Content = { top: number; bottom: number };
 
 const side = (a: Point, b: Point, c: Point) =>
     (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-export const isCrossing = (a: Point, b: Point, c: Point, d: Point) =>
+const isCrossing = (a: Point, b: Point, c: Point, d: Point) =>
     side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
 
-// lines card: the photo in the middle, a column of labels on each side
-const LINES_PHOTO_WIDTH = 580;
-const MAX_LABEL_GAP = 120;
-/** How far a label reaches above and below the end of its line */
-export const LABEL_REACH = { above: 34, below: 44 };
-const EDGE = 12;
-
-export type LineLabel = {
-    id: string;
-    /** The dot on the photo */
-    dot: Point;
-    /** From the dot to the label */
-    line: Point[];
-    isRight: boolean;
-    /** Where the text starts (right) or ends (left), and the end of the line */
-    textX: number;
-    y: number;
-    maxWidth: number;
-};
-
-export const layoutLines = (
-    anchors: ShareAnchor[],
-    ratio: number,
-    content: Content,
-): { photo: ShareRect; labels: LineLabel[] } => {
+/** lines card: the photo as large as possible, its labels are placed inside */
+export const getLinesPhoto = (ratio: number, content: Content): ShareRect => {
     const available = content.bottom - content.top;
-    const w = Math.min(LINES_PHOTO_WIDTH, available / ratio);
+    const w = Math.min(CARD_WIDTH - MARGIN * 2, available / ratio);
     const h = w * ratio;
-    const photo = {
+    return {
         x: (CARD_WIDTH - w) / 2,
         y: content.top + (available - h) / 2,
         w,
         h,
     };
-    const dotOf = ({ x, y }: ShareAnchor): Point => [
-        photo.x + x * w,
-        photo.y + y * h,
-    ];
-
-    const byX = [...anchors].sort(
-        (a, b) => a.x - b.x || a.y - b.y || a.id.localeCompare(b.id),
-    );
-    const half = Math.ceil(byX.length / 2);
-    const labels = [byX.slice(0, half), byX.slice(half)].flatMap(
-        (group, groupIndex) => {
-            if (!group.length) return [];
-            const isRight = groupIndex === 1;
-            group.sort((a, b) => a.y - b.y || a.id.localeCompare(b.id));
-            const min = content.top + LABEL_REACH.above;
-            const max = content.bottom - LABEL_REACH.below;
-            const gap = Math.min(
-                MAX_LABEL_GAP,
-                (max - min) / Math.max(1, group.length - 1),
-            );
-
-            // at the height of the items, then pushed apart around their middle
-            const ys = group.map((anchor) => dotOf(anchor)[1]);
-            const wanted = mean(ys);
-            for (let k = 1; k < ys.length; k++) {
-                ys[k] = Math.max(ys[k]!, ys[k - 1]! + gap);
-            }
-            const shift = wanted - mean(ys);
-            ys.forEach((y, k) => (ys[k] = y + shift));
-            // back into the content, keeping the gaps
-            for (let k = 0; k < ys.length; k++) {
-                ys[k] = Math.max(ys[k]!, k ? ys[k - 1]! + gap : min);
-            }
-            for (let k = ys.length - 1; k >= 0; k--) {
-                ys[k] = Math.min(
-                    ys[k]!,
-                    k < ys.length - 1 ? ys[k + 1]! - gap : max,
-                );
-            }
-
-            const endX = isRight ? photo.x + w + EDGE : photo.x - EDGE;
-            const direction = isRight ? 1 : -1;
-            // swapping two crossing lines makes both shorter, so this ends
-            for (let pass = 0, swapped = true; swapped && pass < 60; pass++) {
-                swapped = false;
-                for (let i = 0; i < group.length; i++) {
-                    for (let j = i + 1; j < group.length; j++) {
-                        if (
-                            isCrossing(
-                                dotOf(group[i]!),
-                                [endX, ys[i]!],
-                                dotOf(group[j]!),
-                                [endX, ys[j]!],
-                            )
-                        ) {
-                            [group[i], group[j]] = [group[j]!, group[i]!];
-                            swapped = true;
-                        }
-                    }
-                }
-            }
-
-            const textX = endX + direction * 22;
-            return group.map((anchor, k): LineLabel => {
-                const y = ys[k]!;
-                const dot = dotOf(anchor);
-                return {
-                    id: anchor.id,
-                    dot,
-                    line: [dot, [endX, y], [endX + direction * 13, y]],
-                    isRight,
-                    textX,
-                    y,
-                    maxWidth: isRight
-                        ? CARD_WIDTH - EDGE - textX
-                        : textX - EDGE,
-                };
-            });
-        },
-    );
-    return { photo, labels };
 };
 
 // list card: numbers on the photo, two columns of rows below it
@@ -235,7 +162,7 @@ export const layoutList = (
 export const INSIDE_LABEL_HEIGHT = 48;
 const INSIDE_EDGE = 16;
 const DOT_SIZE = 30;
-const DISTANCES = [24, 55, 90, 130, 180, 240, 310, 390, 480, 580];
+const DISTANCES = [24, 55, 90, 130, 180, 240, 310, 390, 480, 580, 690];
 const DIRECTIONS = 16;
 const PASSES = 6;
 
@@ -261,15 +188,38 @@ const isThrough = (a: Point, b: Point, rect: ShareRect) => {
 };
 
 /**
+ * One line if it fits in `maxWidth`, else the two that are narrowest together.
+ * Breaks at spaces, and between Chinese and Japanese characters.
+ */
+export const wrapLabel = (
+    text: string,
+    maxWidth: number,
+    getWidth: (lines: string[]) => number,
+): string[] => {
+    if (getWidth([text]) <= maxWidth) return [text];
+    return [...text.matchAll(/\s+|(?<=[\u3040-\u9fff])(?=[\u3040-\u9fff])/g)]
+        .map(({ index, 0: gap }) => [
+            text.slice(0, index),
+            text.slice(index + gap.length),
+        ])
+        .filter((lines) => lines.every(Boolean))
+        .reduce(
+            (best, lines) => (getWidth(lines) < getWidth(best) ? lines : best),
+            [text],
+        );
+};
+
+/**
  * Takes for every label the cheapest of many places around its item, then places
  * them again a few times, so the first ones make room for the later ones too.
  */
 export const layoutInside = (
-    anchors: (ShareAnchor & { width: number })[],
+    anchors: (ShareAnchor & { width: number; height?: number })[],
     /** Also the hidden tags: their dots and items are still on the photo */
     all: ShareAnchor[],
     card: { width: number; height: number },
-    logo: ShareRect,
+    /** To keep free, if there is one on the photo */
+    logo?: ShareRect,
 ): InsideLabel[] => {
     const { width: W, height: H } = card;
     const dots = all.map(({ id, x, y }) => ({
@@ -298,7 +248,7 @@ export const layoutInside = (
             id: anchor.id,
             dot: [anchor.x * W, anchor.y * H] as Point,
             w: Math.min(anchor.width, W - INSIDE_EDGE * 2),
-            h: INSIDE_LABEL_HEIGHT,
+            h: anchor.height ?? INSIDE_LABEL_HEIGHT,
             placed: undefined as { rect: ShareRect; end: Point } | undefined,
         }));
 
@@ -339,7 +289,8 @@ export const layoutInside = (
                         clamp(item.dot[1], rect.y, rect.y + rect.h),
                     ];
 
-                    let cost = distance * 14 + overlap(rect, logo, 12) * 60;
+                    let cost = distance * 14;
+                    if (logo) cost += overlap(rect, logo, 12) * 60;
                     for (const dot of dots) {
                         cost += overlap(rect, dot, 8) * 60;
                         if (dot.id !== item.id && isThrough(item.dot, end, dot))
@@ -416,12 +367,3 @@ export const placeLogo = (
         costOf(rect) < costOf(best) ? rect : best,
     );
 };
-
-/** An item tagged twice weighs once; hidden tags are not passed in */
-export const getShareTotalWeight = (
-    tags: { itemKey: string; weight: number; quantity: number }[],
-) =>
-    [...new Map(tags.map((tag) => [tag.itemKey, tag])).values()].reduce(
-        (sum, { weight, quantity }) => sum + weight * quantity,
-        0,
-    );

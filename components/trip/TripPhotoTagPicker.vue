@@ -1,19 +1,25 @@
 <!--
     Chooses what a new tag is about: an item of the trip, or another gear, which
-    is added to the trip as well.
+    is added to the trip as well. On a large screen it is next to the new tag, so
+    the photo can still be seen.
 -->
 <template>
     <component
-        :is="isLargeScreen ? UModal : BottomSheet"
+        :is="isLargeScreen ? UPopover : BottomSheet"
+        :key="isLargeScreen ? openCount : 'sheet'"
         v-bind="
             isLargeScreen
                 ? {
                       open,
-                      title,
-                      ui: {
-                          content: 'h-[min(40rem,85dvh)]',
-                          body: 'p-0 sm:p-0',
+                      reference: pendingTag,
+                      content: {
+                          side: 'right',
+                          align: 'start',
+                          sideOffset: 16,
+                          collisionPadding: 16,
+                          'aria-label': title,
                       },
+                      ui: { content: 'w-88' },
                   }
                 : { isOpen: open }
         "
@@ -25,7 +31,7 @@
                 class="flex flex-col"
                 :class="
                     isLargeScreen
-                        ? 'h-full'
+                        ? 'max-h-[min(28rem,var(--reka-popover-content-available-height))]'
                         : '-mx-5 h-[calc(var(--visual-viewport-height,100dvh)*0.75)]'
                 "
             >
@@ -37,7 +43,7 @@
                 </h2>
 
                 <!-- step 2: where to add it -->
-                <div v-if="addingGear" class="flex flex-col gap-2.5 p-4 lg:p-6">
+                <div v-if="addingGear" class="flex flex-col gap-2.5 p-4">
                     <p class="text-base text-color-light mb-1.5">
                         {{
                             $t('INFO_TAG_ADDS_GEAR_TO_TRIP', {
@@ -79,14 +85,17 @@
 
                 <template v-else>
                     <div
-                        class="px-4 pb-3 lg:px-6 lg:pt-4 border-b border-surface-border"
+                        class="px-4 pb-3 lg:p-3 border-b border-surface-border"
                     >
-                        <SearchTextInput v-model="search" />
+                        <SearchTextInput
+                            v-model="search"
+                            :autofocus="isLargeScreen"
+                        />
                     </div>
                     <div class="flex-1 min-h-0 overflow-y-auto pb-4">
                         <section v-for="group in groups" :key="group.key">
                             <h3
-                                class="sticky top-0 z-10 px-4 lg:px-6 py-2 bg-surface-overlay text-sm font-semibold text-color-light"
+                                class="sticky top-0 z-10 px-4 py-2 bg-surface-overlay text-sm font-semibold text-color-light"
                             >
                                 {{ group.title }}
                             </h3>
@@ -94,7 +103,8 @@
                                 v-for="item in group.items"
                                 :key="item.key"
                                 type="button"
-                                class="flex items-center gap-3 w-full px-4 lg:px-6 py-2 text-left cursor-pointer outline-none hover:bg-eg-brown-50 dark:hover:bg-surface-hover focus-visible:bg-eg-brown-50 dark:focus-visible:bg-surface-hover transition-colors"
+                                :disabled="item.isTagged"
+                                class="flex items-center gap-3 w-full px-4 py-2 text-left cursor-pointer disabled:cursor-not-allowed outline-none enabled:hover:bg-eg-brown-50 dark:enabled:hover:bg-surface-hover focus-visible:bg-eg-brown-50 dark:focus-visible:bg-surface-hover transition-colors"
                                 @click="onSelect(item)"
                             >
                                 <GearPhoto
@@ -102,17 +112,22 @@
                                     :gear="item.gear"
                                     :clickable="false"
                                     class="shrink-0"
+                                    :class="{ 'opacity-55': item.isTagged }"
                                 />
                                 <span
                                     v-else
                                     class="grid place-items-center size-12 shrink-0"
+                                    :class="{ 'opacity-55': item.isTagged }"
                                 >
                                     <ConsumableCategoryAvatar
                                         :category="item.consumable?.category"
                                         size="medium"
                                     />
                                 </span>
-                                <span class="flex-1 min-w-0">
+                                <span
+                                    class="flex-1 min-w-0"
+                                    :class="{ 'opacity-55': item.isTagged }"
+                                >
                                     <span
                                         v-if="item.brand"
                                         class="block truncate text-sm text-color-light"
@@ -126,9 +141,16 @@
                                     </span>
                                 </span>
                                 <span
-                                    class="shrink-0 text-base text-color-light tabular-nums"
+                                    class="shrink-0 text-color-light tabular-nums"
+                                    :class="
+                                        item.isTagged ? 'text-sm' : 'text-base'
+                                    "
                                 >
-                                    {{ formatWeight(item.weight) }}
+                                    {{
+                                        item.isTagged
+                                            ? $t('LABEL_TAGGED')
+                                            : formatWeight(item.weight)
+                                    }}
                                 </span>
                             </button>
                         </section>
@@ -152,8 +174,10 @@
 </template>
 
 <script setup lang="ts">
-import { BottomSheet, UModal } from '#components';
-import { sortBy as _sortBy } from 'lodash-es';
+import { BottomSheet, UPopover } from '#components';
+import { partition as _partition, sortBy as _sortBy } from 'lodash-es';
+import { isTagOf } from '~/utils/photo-tags';
+import { toSearchText } from '~/utils/search-text';
 
 type Item = {
     key: string;
@@ -163,9 +187,16 @@ type Item = {
     gear?: Gear;
     consumable?: Consumable;
     isInTrip: boolean;
+    /** An item is only tagged once per photo */
+    isTagged: boolean;
 };
 
-const props = defineProps<{ open: boolean; trip: Trip }>();
+const props = defineProps<{
+    open: boolean;
+    trip: Trip;
+    /** The tags the photo already has */
+    tags?: Pick<TripPhotoTag, 'type' | 'itemId'>[];
+}>();
 const emit = defineEmits<{
     close: [];
     /** `section`: the gear isn't in the trip yet, and has to be added there */
@@ -181,18 +212,33 @@ const { formatBrand, formatWeight } = useLangUtils();
 const { gearMap, visibleGears } = storeToRefs(useUserGearsStore());
 
 const title = computed(() => t('ACTION_SELECT_GEAR_TO_TAG'));
-const slotName = computed(() => (isLargeScreen.value ? 'body' : 'default'));
+const slotName = computed(() => (isLargeScreen.value ? 'content' : 'default'));
+// The place of the new tag, see `PhotoSlide`. It is gone before this has closed.
+let lastRect = new DOMRect();
+const pendingTag = {
+    getBoundingClientRect: () => {
+        const element = document.querySelector('[data-photo-tag-pending]');
+        if (element) lastRect = element.getBoundingClientRect();
+        return lastRect;
+    },
+};
 const search = ref('');
 const addingGear = ref<Gear>();
+// a click elsewhere on the photo closes it and opens it there: a new popover, as
+// the old one is still fading out in its place
+const openCount = ref(0);
 watch(
     () => props.open,
     (open) => {
         if (!open) return;
+        openCount.value++;
         search.value = '';
         addingGear.value = undefined;
     },
 );
 
+const isTagged = (type: TripPhotoTag['type'], itemId: string) =>
+    !!props.tags?.some((tag) => isTagOf(tag, { type, itemId }));
 const toGearItem = (gear: Gear, isInTrip: boolean): Item => ({
     key: `gear-${gear.id}`,
     name: gear.name,
@@ -200,6 +246,7 @@ const toGearItem = (gear: Gear, isInTrip: boolean): Item => ({
     weight: +gear.weight || 0,
     gear,
     isInTrip,
+    isTagged: isTagged('gear', gear.id),
 });
 // in the order of the user's categories, uncategorized ones last
 const { categoryKeys } = useGearCategoryList();
@@ -215,7 +262,7 @@ const sortGears = (gears: Gear[]) =>
 const groups = computed(() => {
     const { gears, wornGears, consumables } = props.trip;
     const inTrip = { ...gears, ...wornGears };
-    const keyword = search.value.trim().toLowerCase();
+    const keyword = toSearchText(search.value.trim());
     return [
         {
             key: 'in-trip',
@@ -233,6 +280,7 @@ const groups = computed(() => {
                     weight: +consumable.weight || 0,
                     consumable,
                     isInTrip: true,
+                    isTagged: isTagged('consumable', consumable.id),
                 })),
             ],
         },
@@ -246,9 +294,13 @@ const groups = computed(() => {
     ]
         .map((group) => ({
             ...group,
-            items: group.items.filter(({ name, brand }) =>
-                `${brand} ${name}`.toLowerCase().includes(keyword),
-            ),
+            // what can still be tagged comes first
+            items: _partition(
+                group.items.filter(({ name, brand }) =>
+                    toSearchText(`${brand} ${name}`).includes(keyword),
+                ),
+                (item) => !item.isTagged,
+            ).flat(),
         }))
         .filter(({ items }) => items.length);
 });

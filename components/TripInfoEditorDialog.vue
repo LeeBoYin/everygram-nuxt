@@ -4,14 +4,8 @@
         :open="isOpen"
         :title="editingTrip ? $t('ACTION_EDIT_TRIP') : $t('ACTION_CREATE_TRIP')"
         :ui="{ content: 'sm:max-w-[50rem]' }"
-        @update:open="
-            (value: boolean) => {
-                if (!value) {
-                    $emit('cancel');
-                    onCancelEditTrip();
-                }
-            }
-        "
+        :dismissible="!isSaving"
+        @update:open="(value: boolean) => !value && requestClose()"
     >
         <template v-if="isOpen" #body>
             <TripInfoFields
@@ -28,12 +22,7 @@
                     variant="ghost"
                     color="neutral"
                     :disabled="isSaving"
-                    @click="
-                        () => {
-                            $emit('cancel');
-                            onCancelEditTrip();
-                        }
-                    "
+                    @click="requestClose"
                 />
                 <UButton
                     color="secondary"
@@ -222,6 +211,21 @@ const submit = async () => {
     savedState.value = getState();
     return tripData.title;
 };
+// the sheet of a phone asks by itself, see `TaskPanel`
+const isDialogOpen = () => isLargeScreen.value && isOpen.value;
+const { confirmLeave } = useUnsavedGuard({
+    isActive: isDialogOpen,
+    // not while saving: opening the new trip must not ask
+    isDirty: () => isDialogOpen() && !isSaving.value && isDirty.value,
+});
+const requestClose = () => {
+    if (isSaving.value) return;
+    confirmLeave(() => {
+        emit('cancel');
+        onCancelEditTrip();
+    });
+};
+
 const onSubmit = async () => {
     const isCreating = isAddingTrip.value;
     try {

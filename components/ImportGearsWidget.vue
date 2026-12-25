@@ -20,12 +20,16 @@
             </template>
         </GearCardList>
         <template v-else-if="allGears.length">
-            <p
+            <div
                 v-if="allGears.length > limit"
-                class="mb-4 px-1 text-sm leading-relaxed text-color-light"
+                class="mb-4 rounded-xl p-4 bg-error/10 flex items-start gap-2 text-sm leading-relaxed text-color"
             >
-                {{ $t('INFO_IMPORT_OVER_LIMIT', { max: limit }) }}
-            </p>
+                <UIcon
+                    name="i-material-symbols-light-error-outline-rounded"
+                    class="size-6 shrink-0 text-danger"
+                />
+                <p>{{ $t('INFO_IMPORT_OVER_LIMIT', { max: limit }) }}</p>
+            </div>
             <div class="flex flex-col gap-5 lg:gap-6">
                 <!-- gears of the library which would be changed -->
                 <section v-if="updates?.length" class="mt-2 lg:mt-4">
@@ -172,11 +176,8 @@ const emit = defineEmits<{
 }>();
 
 const i18n = useI18n();
-const {
-    successToast,
-    errorToast: showErrorToast,
-    offlineToast,
-} = useAppToast();
+const { errorToast: showErrorToast, offlineToast } = useAppToast();
+const { showStatus } = useStatusChip();
 const userGearsStore = useUserGearsStore();
 const { errorToast } = useErrorToast();
 const { categoryKeys } = useGearCategoryList();
@@ -287,7 +288,7 @@ const onImport = async () => {
     try {
         isImporting.value = true;
         await userGearsStore.importGears({ creates, updates });
-        successToast(
+        showStatus(
             updates.length
                 ? i18n.t('FEEDBACK_GEARS_IMPORTED_AND_UPDATED', {
                       updated: updates.length,

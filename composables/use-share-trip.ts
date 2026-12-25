@@ -14,7 +14,7 @@ const waitForSavedEdits = () =>
 
 export default function () {
     const { callFunction } = useCallable();
-    const { successToast } = useAppToast();
+    const { showStatus } = useStatusChip();
     const { errorToast } = useErrorToast();
     const i18n = useI18n();
 
@@ -55,7 +55,7 @@ export default function () {
         publishingMap.value[trip.id] = true;
         try {
             if (await setTripPublished(trip.id, true)) {
-                successToast(i18n.t('INFO_TRIP_PUBLISHED'));
+                showStatus(i18n.t('INFO_TRIP_PUBLISHED'));
                 analyticsUtils.log(constants.ANALYTICS_EVENTS.PUBLISH_TRIP);
             }
         } finally {
@@ -68,7 +68,7 @@ export default function () {
         unpublishingMap.value[trip.id] = true;
         try {
             if (await setTripPublished(trip.id, false)) {
-                successToast(i18n.t('INFO_TRIP_UNPUBLISHED'));
+                showStatus(i18n.t('INFO_TRIP_UNPUBLISHED'));
                 analyticsUtils.log(constants.ANALYTICS_EVENTS.UNPUBLISH_TRIP);
             }
         } finally {

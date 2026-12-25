@@ -26,7 +26,9 @@ export const keepKeyboardOpen = () => {
             relatedTarget instanceof HTMLElement &&
             !relatedTarget.matches('input, textarea');
         if (isTaken) input.focus({ preventScroll: true });
-        else remove();
+        // not right away: iOS closes the keyboard if the field is removed
+        // while the focus is still on its way to the next one
+        else setTimeout(remove);
     };
     const timer = setTimeout(remove, 2000);
     input.addEventListener('blur', onBlur);

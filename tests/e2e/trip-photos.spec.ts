@@ -42,10 +42,17 @@ const expectPhoto = async (page: Page, position: string) => {
 };
 const getLabel = (page: Page, text: string) =>
     getSlide(page).locator('span.photo-tag__part', { hasText: text });
+/** What a selected tag shows in place of its label */
+const getCard = (page: Page) => page.locator('.photo-lightbox .photo-tag-card');
 const getThumbnails = (scope: Page | Locator) =>
     scope.getByRole('button', { name: /^View photo/ });
 
-const createGear = async (page: Page, name: string, weight: string) => {
+const createGear = async (
+    page: Page,
+    name: string,
+    weight: string,
+    { isPhone = false } = {},
+) => {
     await page.goto('/gears');
     await page
         .getByRole('button', { name: /Create Gear/i })
@@ -55,6 +62,9 @@ const createGear = async (page: Page, name: string, weight: string) => {
     await panel.locator('[data-field="name"] input').first().fill(name);
     await panel.locator('[data-field="weight"] input').first().fill(weight);
     await panel.getByRole('button', { name: 'Save', exact: true }).click();
+    if (isPhone) {
+        await page.getByRole('button', { name: 'Save & Close' }).click();
+    }
     await expect(panel).toHaveCount(0);
 };
 
@@ -146,6 +156,17 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
 
     test('make a share image of a tagged photo', async ({ page }) => {
         test.setTimeout(120_000);
+        // some browsers can share files: saves them at first, shares at the end
+        await page.addInitScript(() => {
+            const state = window as unknown as {
+                canShareFiles?: boolean;
+                shared?: string[];
+            };
+            navigator.canShare = () => !!state.canShareFiles;
+            navigator.share = async (data) => {
+                state.shared = data?.files?.map(({ type }) => type);
+            };
+        });
         await signInWithEmulator(page);
         const pageErrors: string[] = [];
         page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -170,7 +191,7 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await getOpenDialog(page)
             .getByRole('button', { name: 'Base Gears' })
             .click();
-        await expect(getLabel(page, 'Share Tent')).toBeVisible();
+        await expect(getCard(page)).toContainText('Share Tent');
         await waitForOnlyLightbox(page);
         await page.keyboard.press('Escape');
         await openShare.click();
@@ -196,25 +217,50 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             }, Buffer.concat(chunks).toString('base64'));
         };
         const chooseFormat = async (name: string) => {
-            await editor.getByTestId('share-format').click();
-            await page.getByRole('menuitemcheckbox', { name }).click();
-            await expect(page.getByRole('menu')).toHaveCount(0);
+            await editor.getByRole('tab', { name }).click();
         };
 
+        const blurred = editor.getByRole('button', { name: 'Blurred photo' });
+        await expect(blurred).toHaveAttribute('aria-pressed', 'true');
         expect(await downloadSize()).toEqual([1080, 1920]);
         await editor.getByRole('button', { name: 'Numbered list' }).click();
         await editor.getByRole('button', { name: 'Dark', exact: true }).click();
-        await chooseFormat('Post 4:3');
-        expect(await downloadSize()).toEqual([1080, 1440]);
+        await chooseFormat('Post');
+        expect(await downloadSize()).toEqual([1080, 1350]);
+        await blurred.click();
+        await expect(blurred).toHaveAttribute('aria-pressed', 'true');
+        expect(await downloadSize()).toEqual([1080, 1350]);
+
+        // a label shows one or two of the brand, name and weight
+        // the rest of the page has no roles while the menu is open
+        const label = editor.locator('canvas');
+        await expect(label).toHaveAttribute('aria-label', 'Share Tent 850 g');
+        await editor.getByTestId('share-content').click();
+        const field = (name: string) =>
+            page.getByRole('menuitemcheckbox', { name, exact: true });
+        await expect(field('Brand')).toBeDisabled();
+        await field('Weight').click();
+        await expect(label).toHaveAttribute('aria-label', 'Share Tent');
+        await expect(field('Name')).toBeDisabled();
+        await expect(field('Brand')).toBeEnabled();
+        await field('Weight').click();
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('menu')).toHaveCount(0);
+
         await chooseFormat('Original');
         await expect(
             editor.getByRole('button', { name: 'Numbered list' }),
         ).toHaveCount(0);
+        await expect(blurred).toHaveCount(0); // no background
         expect(await downloadSize()).toEqual([1200, 1600]);
 
         await editor
             .getByRole('button', { name: 'Hide the label of Share Tent' })
             .click();
+        // it was the only one
+        await editor.getByRole('button', { name: 'Show All Labels' }).click();
+        await editor.getByRole('button', { name: 'Hide All Labels' }).click();
+        await expect(label).toHaveAttribute('aria-label', '');
         await editor
             .getByRole('button', { name: 'Show the label of Share Tent' })
             .click();
@@ -224,7 +270,22 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             }),
         ).toBeVisible();
 
-        await editor.getByRole('button', { name: 'Close' }).click();
+        await page.evaluate(() => {
+            (window as unknown as { canShareFiles: boolean }).canShareFiles =
+                true;
+        });
+        await editor.getByRole('tab', { name: 'Story' }).click();
+        await expect(shareButton).toHaveText('Share');
+        await shareButton.click();
+        expect(
+            await page.evaluate(
+                () => (window as unknown as { shared?: string[] }).shared,
+            ),
+        ).toEqual(['image/jpeg']);
+
+        await editor
+            .getByRole('button', { name: 'Close', exact: true })
+            .click();
         await expect(editor).toHaveCount(0);
         await expect(lightbox).toBeVisible();
         expect(pageErrors).toEqual([]);
@@ -288,7 +349,7 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await clickPhoto(page, 0.3, 0.4);
         await expect(getOpenDialog(page)).toContainText('In This Trip');
         await getOpenDialog(page).getByText('Photo Tent').click();
-        await expect(getLabel(page, 'Photo Tent')).toBeVisible();
+        await expect(getCard(page)).toContainText('Photo Tent');
 
         // 3. tag another gear, which is added to the trip as well
         await clickPhoto(page, 0.7, 0.6);
@@ -296,16 +357,50 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await getOpenDialog(page)
             .getByRole('button', { name: 'Worn Gears' })
             .click();
-        await expect(getLabel(page, 'Photo Jacket')).toBeVisible();
+        await expect(getCard(page)).toContainText('Photo Jacket');
         await expect(page.locator('.status-chip')).toContainText(
             'added to the trip',
         );
+
+        // next to the place, ready to type. Clicking elsewhere moves it there.
+        await clickPhoto(page, 0.1, 0.1);
+        const picker = page.getByRole('dialog', { name: 'Select a Gear' });
+        await expect(picker.getByPlaceholder('Search')).toBeFocused();
+        const getGap = async () => {
+            const place = (await getSlide(page)
+                .locator('[data-photo-tag-pending]')
+                .boundingBox())!;
+            const pickerBox = (await picker.boundingBox())!;
+            return pickerBox.x - (place.x + place.width);
+        };
+        await expect.poll(getGap).toBeGreaterThan(0);
+        expect(await getGap()).toBeLessThan(40);
+        const photoBox = await getPhotoBox(page);
+        await page.mouse.click(
+            photoBox.x + photoBox.width * 0.1,
+            photoBox.y + photoBox.height * 0.9,
+        );
+        await expect(picker).toHaveCount(1);
+        await expect(picker.getByPlaceholder('Search')).toBeFocused();
+        await expect
+            .poll(async () => {
+                const { y, height } = (await picker.boundingBox())!;
+                return y + height;
+            })
+            .toBeGreaterThan(photoBox.y + photoBox.height * 0.8);
+        // accents don't matter
+        await page.keyboard.type('PHÖTO');
+        // only once per photo
+        const taggedItem = picker.getByRole('button', { name: 'Photo Tent' });
+        await expect(taggedItem).toContainText('Tagged');
+        await expect(taggedItem).toBeDisabled();
+        await page.keyboard.press('Escape');
 
         // also with only the keyboard: in the middle, to be moved from there
         await waitForOnlyLightbox(page);
         await getSlide(page).getByRole('button', { name: 'Tag Gears' }).focus();
         await page.keyboard.press('Enter');
-        await expect(getOpenDialog(page)).toContainText('Select a Gear to Tag');
+        await expect(picker).toBeVisible();
         await page.keyboard.press('Escape');
 
         // 4. drag, remove and undo
@@ -327,18 +422,33 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await expect(page.locator('[role="dialog"][data-state]')).toHaveCount(
             1,
         ); // dragging didn't ask for a new tag
-        await label.getByRole('button', { name: /Remove the tag/ }).click();
+        // its card is shown now, next to it and inside of the photo
+        const card = getCard(page);
+        await expect(card).toContainText('Photo Tent');
+        const cardBox = (await card.boundingBox())!;
+        expect(cardBox.x).toBeGreaterThanOrEqual(box.x);
+        expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(
+            box.x + box.width,
+        );
+        await card.getByRole('button', { name: /Remove the tag/ }).click();
         await expect(label).toHaveCount(0);
+        await expect(page.locator('.status-chip')).toContainText('Tag removed');
         await page.getByRole('button', { name: 'Undo' }).click();
-        await expect(label).toBeVisible();
+        await expect(card).toContainText('Photo Tent');
 
         await waitForOnlyLightbox(page);
 
         // 5. Escape leaves the editing, then the photo
         await page.keyboard.press('Escape');
         await expect(
-            lightbox.getByRole('button', { name: 'Tag Gears' }),
+            lightbox.getByRole('button', { name: 'Add Tags' }),
         ).toBeVisible();
+        // a tag can be deleted there too
+        await label.click();
+        await card.getByRole('button', { name: /Remove the tag/ }).click();
+        await expect(label).toHaveCount(0);
+        await page.getByRole('button', { name: 'Undo' }).click();
+        await expect(card).toContainText('Photo Tent');
         await page.keyboard.press('ArrowRight');
         await expectPhoto(page, '2 / 3');
         await page.keyboard.press('ArrowLeft');
@@ -406,7 +516,7 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await getThumbnails(visitor).nth(1).click();
         await expect(getLabel(visitor, 'Photo Tent')).toBeVisible();
         await expect(
-            getLightbox(visitor).getByRole('button', { name: 'Tag Gears' }),
+            getLightbox(visitor).getByRole('button', { name: /Tag/ }),
         ).toHaveCount(0);
         expect(visitorErrors).toEqual([]);
         await visitorContext.close();
@@ -471,7 +581,7 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             await getOpenDialog(page)
                 .getByRole('button', { name: 'Base Gears' })
                 .click();
-            await expect(getLabel(page, name)).toBeVisible();
+            await expect(getCard(page)).toContainText(name);
         }
 
         // 1. not while editing, then for the item under the mouse
@@ -486,6 +596,10 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             await hover(BAG.x - 0.1, BAG.y - 0.15); // far from its dot
             await expect(outline).toBeVisible({ timeout: 500 });
         }).toPass({ timeout: 40_000 });
+        // it can be clicked
+        await expect(
+            getSlide(page).locator('.photo-tag__dot').first(),
+        ).toHaveCSS('cursor', 'pointer');
         const shape = (await outline.locator('polygon').last().boundingBox())!;
         expect(
             Math.abs(shape.x + shape.width / 2 - (box.x + box.width * BAG.x)),
@@ -636,5 +750,188 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await getLightbox(page).getByRole('button', { name: 'Close' }).tap();
         await expect(getLightbox(page)).toHaveCount(0);
         await context.close();
+    });
+
+    test('on a phone: select, hide everything, zoom, and tag right after a swipe', async ({
+        browser,
+        baseURL,
+    }) => {
+        const context = await browser.newContext({
+            ...devices['Pixel 7'],
+            locale: 'en-US',
+            baseURL,
+        });
+        const page = await context.newPage();
+        page.setDefaultTimeout(10_000);
+        await signInWithEmulator(page);
+        await createGear(page, 'Phone Tent', '850', { isPhone: true });
+        await createTrip(page);
+        await page
+            .getByTestId('trip-photo-input')
+            .setInputFiles([
+                await createPhotoFile(page, '#2f5d50', [1500, 2000]),
+                await createPhotoFile(page, '#27466b', [2000, 1500]),
+            ]);
+        await expect(getThumbnails(page)).toHaveCount(2, { timeout: 30_000 });
+        await getThumbnails(page).first().tap();
+        const lightbox = getLightbox(page);
+        const tagButton = lightbox.getByRole('button', {
+            name: /^(Tag Gears|Add Tags)$/,
+        });
+        const tapPhoto = async (x: number, y: number) => {
+            await waitForOnlyLightbox(page);
+            const box = await getPhotoBox(page);
+            await page.touchscreen.tap(
+                box.x + box.width * x,
+                box.y + box.height * y,
+            );
+        };
+
+        // 1. the new tag is selected, to be deleted from its card
+        await tagButton.tap();
+        await tapPhoto(0.3, 0.3);
+        await getOpenDialog(page).getByText('Phone Tent').tap();
+        await getOpenDialog(page)
+            .getByRole('button', { name: 'Base Gears' })
+            .tap();
+        const card = lightbox.locator('.photo-tag-card');
+        await expect(card).toContainText('Phone Tent');
+        await expect(
+            card.getByRole('button', { name: /Remove the tag/ }),
+        ).toBeVisible();
+        await lightbox.getByRole('button', { name: 'Done' }).tap();
+        await expect(card).toHaveCount(0);
+
+        // 2. a tap on the tag shows what it is, next to it hides everything
+        await tapPhoto(0.3, 0.3);
+        await expect(card).toContainText('Phone Tent');
+        await tapPhoto(0.7, 0.7);
+        await expect(card).toHaveCount(0);
+        await expect(tagButton).toBeVisible();
+        await tapPhoto(0.7, 0.7);
+        await expect(tagButton).toBeHidden();
+        await expect(getLabel(page, 'Phone Tent')).toHaveCount(0);
+        await tapPhoto(0.7, 0.7);
+        await expect(tagButton).toBeVisible();
+        await expect(getLabel(page, 'Phone Tent')).toBeVisible();
+
+        // 3. two fingers zoom, then one moves the photo instead of switching
+        const client = await context.newCDPSession(page);
+        const touch = (type: string, points: [number, number][]) =>
+            client.send('Input.dispatchTouchEvent', {
+                type: type as 'touchStart',
+                touchPoints: points.map(([x, y], id) => ({ x, y, id })),
+            });
+        const pinch = async (from: number, to: number) => {
+            await touch('touchStart', [
+                [200 - from, 400],
+                [200 + from, 400],
+            ]);
+            for (let step = 1; step <= 8; step++) {
+                const distance = from + ((to - from) * step) / 8;
+                await touch('touchMove', [
+                    [200 - distance, 400],
+                    [200 + distance, 400],
+                ]);
+            }
+            await touch('touchEnd', []);
+        };
+        const { width } = await getPhotoBox(page);
+        const getZoom = async () => (await getPhotoBox(page)).width / width;
+        await pinch(40, 100);
+        await expect.poll(getZoom).toBeCloseTo(2.5, 1);
+        const { x: left } = await getPhotoBox(page);
+        await touch('touchStart', [[300, 500]]);
+        for (let step = 1; step <= 5; step++) {
+            await touch('touchMove', [[300 - step * 20, 500]]);
+        }
+        await touch('touchEnd', []);
+        await expect
+            .poll(async () => (await getPhotoBox(page)).x)
+            .toBeLessThan(left - 60);
+        await expectPhoto(page, '1 / 2');
+        await expect(tagButton).toBeVisible(); // moving is not a tap
+        await pinch(120, 20);
+        await expect.poll(getZoom).toBe(1);
+
+        // 4. right after a swipe, the buttons already are for the new photo
+        await page.evaluate(async () => {
+            const track = document.querySelector('.photo-lightbox__track')!;
+            track.scrollTo({ left: track.clientWidth, behavior: 'instant' });
+            for (let frame = 0; frame < 2; frame++) {
+                await new Promise(requestAnimationFrame);
+            }
+            document
+                .querySelector<HTMLElement>('.photo-lightbox footer button')!
+                .click();
+        });
+        await expect(
+            lightbox.getByRole('button', { name: 'Done' }),
+        ).toBeVisible();
+        await page.waitForTimeout(500); // it scrolled back after a moment
+        await expectPhoto(page, '2 / 2');
+
+        // 5. nothing to edit on a photo without tags
+        await lightbox.getByRole('button', { name: 'Done' }).tap();
+        await expect(tagButton).toHaveText('Tag Gears');
+        await context.close();
+    });
+
+    test('uploading keeps one row of tiles, and photos can be dragged into another order', async ({
+        page,
+    }) => {
+        test.setTimeout(120_000);
+        await signInWithEmulator(page);
+        await createTrip(page);
+        // slow enough to see the placeholders
+        await page.route(/127\.0\.0\.1:9199/, async (route) => {
+            await new Promise((resolve) => setTimeout(resolve, 500));
+            await route.continue();
+        });
+        const input = page.getByTestId('trip-photo-input');
+        await input.waitFor({ state: 'attached' });
+        await input.evaluate((element) => {
+            const section = element.parentElement!;
+            const state = window as unknown as { maxTiles: number };
+            state.maxTiles = 0;
+            new MutationObserver(() => {
+                const tiles = section.querySelector('.grid')?.children.length;
+                state.maxTiles = Math.max(state.maxTiles, tiles ?? 0);
+            }).observe(section, { childList: true, subtree: true });
+        });
+        await input.setInputFiles([
+            await createPhotoFile(page, '#2f5d50', [1200, 900]),
+            await createPhotoFile(page, '#8a3b2f', [1200, 900]),
+            await createPhotoFile(page, '#1b2a49', [1200, 900]),
+        ]);
+        const thumbnails = getThumbnails(page);
+        await expect(thumbnails).toHaveCount(3, { timeout: 40_000 });
+        await expect(
+            page.getByRole('status', { name: /Uploading/ }),
+        ).toHaveCount(0);
+        expect(
+            await page.evaluate(
+                () => (window as unknown as { maxTiles: number }).maxTiles,
+            ),
+        ).toBe(3);
+
+        const getSources = () =>
+            thumbnails
+                .locator('img')
+                .evaluateAll((images) =>
+                    images.map((image) => (image as HTMLImageElement).src),
+                );
+        const [first, second, third] = await getSources();
+        const from = (await thumbnails.first().boundingBox())!;
+        const to = (await thumbnails.last().boundingBox())!;
+        await page.mouse.move(from.x + 20, from.y + 20);
+        await page.mouse.down();
+        await page.mouse.move(to.x + 20, to.y + 20, { steps: 10 });
+        await page.mouse.up();
+        await expect.poll(getSources).toEqual([second, third, first]);
+        // a drag does not open the photo, a click still does
+        await expect(getLightbox(page)).toHaveCount(0);
+        await thumbnails.first().click();
+        await expect(getLightbox(page)).toBeVisible();
     });
 });

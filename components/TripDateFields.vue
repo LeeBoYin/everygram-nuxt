@@ -6,20 +6,24 @@
         stretch
         class="mb-2 w-full"
     />
-    <div v-if="dateMode === 'multi'" class="flex items-center gap-2">
+    <!-- stacked on phones: a date of the phone doesn't fit into half a line -->
+    <div
+        v-if="dateMode === 'multi'"
+        class="flex items-center gap-2 max-sm:flex-col max-sm:items-stretch"
+    >
         <DatePickerInput
             v-model="startDate"
             :native="!isLargeScreen"
-            :placeholder="constants.DATE_PLACEHOLDER"
-            :class="['flex-1 min-w-0', FULL_PICKER_CLASS]"
+            :placeholder="$t('LABEL_START_DATE')"
+            :class="['sm:flex-1 min-w-0', FULL_PICKER_CLASS]"
         />
-        <span class="text-color-light shrink-0">~</span>
+        <span class="text-color-light shrink-0 max-sm:hidden">~</span>
         <DatePickerInput
             v-model="endDate"
             :minDate="minEndDate"
             :native="!isLargeScreen"
-            :placeholder="constants.DATE_PLACEHOLDER"
-            :class="['flex-1 min-w-0', FULL_PICKER_CLASS]"
+            :placeholder="$t('LABEL_END_DATE')"
+            :class="['sm:flex-1 min-w-0', FULL_PICKER_CLASS]"
         />
     </div>
     <DatePickerInput
@@ -40,7 +44,7 @@ const dateMode = defineModel<TripDateMode>('dateMode');
 const startDate = defineModel<Date>('startDate');
 const endDate = defineModel<Date>('endDate');
 
-// Two fields next to each other have no room for the icon of the browser: it
+// Two fields of a range have no room for the icon of the browser: it
 // covers the whole field instead, unseen, so tapping anywhere opens the calendar
 const FULL_PICKER_CLASS =
     '[&_input::-webkit-calendar-picker-indicator]:absolute [&_input::-webkit-calendar-picker-indicator]:inset-0 [&_input::-webkit-calendar-picker-indicator]:size-full [&_input::-webkit-calendar-picker-indicator]:opacity-0';

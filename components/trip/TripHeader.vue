@@ -6,7 +6,7 @@
             <picture class="trip-header__banner-image">
                 <img
                     v-if="trip.bannerImage"
-                    :src="dataUtils.getTripBannerImageUrl(trip, 'sm')"
+                    :src="dataUtils.getTripBannerImageUrl(trip, 'md')"
                     alt="Trip Banner Image"
                     class="rounded-xl"
                 />
@@ -40,10 +40,10 @@
                     class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-sm font-normal bg-surface-card text-color-light border border-surface-border"
                 >
                     <UIcon
-                        name="i-material-symbols-light-language"
+                        name="i-material-symbols-light-link-2-rounded"
                         class="size-4 shrink-0"
                     />
-                    <span>{{ $t('LABEL_PUBLIC') }}</span>
+                    <span>{{ $t('LABEL_PUBLISHED') }}</span>
                 </span>
                 <TripDate :trip="trip" />
             </div>

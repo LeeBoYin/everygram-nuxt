@@ -139,12 +139,12 @@
         <button
             v-if="user"
             type="button"
-            class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-danger hover:bg-[#fdf4f3] active:bg-[#fae8e6] dark:hover:bg-[#e5928c]/15 dark:active:bg-[#e5928c]/22 transition-colors cursor-pointer"
+            class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors cursor-pointer"
             @click="onSignOut"
         >
             <UIcon
                 name="i-material-symbols-light-logout-rounded"
-                class="size-6 opacity-80 shrink-0"
+                class="size-6 text-color-lighter shrink-0"
             />
             <span>{{ $t('ACTION_SIGN_OUT') }}</span>
         </button>
@@ -247,7 +247,9 @@ const userInfo = computed<UserInfo | null>(() =>
 const { currentThemeLabel, currentThemeIcon } = useThemeMenuItems();
 const { openUserSettingsDialog } = useUserSettingsDialog();
 const { isAdmin } = useAdminRole();
-const { openExportGearsDialog } = useExportGearsDialog();
+const { openExportGearsDialog, preloadExportGearsDialog } =
+    useExportGearsDialog();
+onMounted(preloadExportGearsDialog);
 const { onSignInWithGoogle, isSigningIn } = useSignIn();
 const { canInstall, hasNativePrompt, triggerNativeInstall } = usePwaInstall();
 

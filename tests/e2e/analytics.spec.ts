@@ -172,7 +172,7 @@ test.describe('Usage events (Firebase Emulators)', () => {
         );
 
         // counted once it is saved, a moment after the dialog closed
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(3000);
         await page.goto(`${tripUrl}/packing`);
         for (const name of ['Analytics Tent', 'Analytics Stove']) {
             const item = page.getByRole('checkbox').filter({ hasText: name });

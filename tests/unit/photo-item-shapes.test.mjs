@@ -73,14 +73,8 @@ describe('findTagAt', () => {
         assert.equal(findId(350, 20, [pole]), undefined);
     });
 
-    test('an outline comes before a smaller box', () => {
-        const box = tag('box', 0.1, 0.1, rect(0.4, 0.4, 0.6, 0.6, 0.85));
-        assert.equal(findId(200, 100, [box]), 'box');
-        assert.equal(findId(200, 100, [large, box]), 'large');
-    });
-
-    test('an uncertain item is only found at its dot', () => {
-        const uncertain = tag('a', 0.5, 0.5, rect(0.1, 0.1, 0.9, 0.9, 0.5));
+    test('an item without a shown outline is only found at its dot', () => {
+        const uncertain = tag('a', 0.5, 0.5, rect(0.1, 0.1, 0.9, 0.9, 0.95));
         assert.equal(findId(205, 103, [uncertain]), 'a');
         assert.equal(findId(240, 100, [uncertain]), undefined);
         // the dot also comes before the item below it

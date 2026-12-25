@@ -14,8 +14,8 @@
             :class="
                 isInline
                     ? [
-                          'block lg:py-2.5 text-sm leading-5 text-color-light',
-                          isStacked ? 'mb-0.5' : 'pt-0.5',
+                          'block text-sm leading-5 text-color-light',
+                          isStacked ? 'mb-0.5' : 'pt-0.5 lg:py-2.5',
                       ]
                     : 'inline-block mb-2'
             "

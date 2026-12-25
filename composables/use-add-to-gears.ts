@@ -3,7 +3,7 @@ export default function useAddToGears() {
     const userGearsStore = useUserGearsStore();
     const confirm = useConfirmDialog();
     const { t } = useI18n();
-    const { successToast } = useAppToast();
+    const { showStatus } = useStatusChip();
     const { errorToast } = useErrorToast();
 
     /** Asks first, as it can't be undone */
@@ -20,7 +20,7 @@ export default function useAddToGears() {
                         id: gear.id,
                         gearData: { isForOneTrip: false },
                     });
-                    successToast(
+                    showStatus(
                         t('INFO_GEAR_ADDED_TO_GEARS', { gearName: gear.name }),
                     );
                 } catch (error) {

@@ -8,7 +8,7 @@
                     v-if="open"
                     role="status"
                     aria-live="polite"
-                    class="status-chip left-1/2 -translate-x-1/2 z-[1300] max-w-[calc(100%-2rem)] pointer-events-none"
+                    class="status-chip left-1/2 -translate-x-1/2 z-[1300] w-max max-w-[calc(100%-2rem)] pointer-events-none"
                     :class="
                         inPanel
                             ? 'absolute top-3'
@@ -22,7 +22,7 @@
                                 ? 'gap-2.5 px-5 py-3 text-base'
                                 : 'gap-2 px-4 py-2 text-sm'
                         "
-                        class="flex items-center rounded-full bg-surface-900 text-surface-0 dark:bg-surface-card dark:text-color border border-surface-border shadow-lg whitespace-nowrap"
+                        class="flex items-center rounded-full bg-surface-900 text-surface-0 dark:bg-surface-card dark:text-color border border-surface-border shadow-lg"
                     >
                         <UIcon
                             :name="icon"
@@ -32,12 +32,14 @@
                                 iconClass,
                             ]"
                         />
-                        <span class="truncate"><slot /></span>
+                        <span class="min-w-0 line-clamp-2 wrap-anywhere">
+                            <slot />
+                        </span>
                         <!-- keeps the focus where it is -->
                         <button
                             v-if="actionLabel"
                             type="button"
-                            class="shrink-0 -my-2 -mr-2 px-2 py-2 rounded-full font-semibold underline underline-offset-4 cursor-pointer pointer-events-auto outline-none focus-visible:ring-2 focus-visible:ring-current hover:opacity-80"
+                            class="shrink-0 whitespace-nowrap -my-2 -mr-2 px-2 py-2 rounded-full font-semibold underline underline-offset-4 cursor-pointer pointer-events-auto outline-none focus-visible:ring-2 focus-visible:ring-current hover:opacity-80"
                             @mousedown.prevent
                             @click="$emit('action')"
                         >

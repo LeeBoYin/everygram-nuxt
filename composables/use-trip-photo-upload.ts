@@ -12,6 +12,12 @@ export default function useTripPhotoUpload(tripId: Ref<string>) {
     const freeCount = computed(
         () => store.getFreePhotoIds(tripId.value, uploadingIds.value).length,
     );
+    // the local cache has a photo before its upload is done: it takes the place
+    // of the placeholder right away
+    const pendingIds = computed(() => {
+        const saved = store.getPhotosOfTrip(tripId.value).map(({ id }) => id);
+        return uploadingIds.value.filter((id) => !saved.includes(id));
+    });
 
     const uploadPhoto = async (id: string, file: File) => {
         const currentTripId = tripId.value;
@@ -94,5 +100,5 @@ export default function useTripPhotoUpload(tripId: Ref<string>) {
         }
     };
 
-    return { uploadingIds, freeCount, uploadPhotos };
+    return { pendingIds, freeCount, uploadPhotos };
 }

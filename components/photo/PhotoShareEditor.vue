@@ -3,92 +3,99 @@
     what is on the canvas is in the image: the buttons on top of it are not.
 -->
 <template>
+    <!-- the bottom bar of Safari on iOS has the color of the modal: the panel's -->
     <UModal
-        :open="true"
+        :open="isOpen"
         fullscreen
         :title="$t('ACTION_SHARE_PHOTO')"
-        @update:open="(value: boolean) => !value && $emit('close')"
+        :ui="{
+            overlay: 'bg-surface-card dark:bg-surface-card',
+            content: 'bg-surface-card',
+        }"
+        @update:open="(value: boolean) => !value && close()"
     >
         <template #content>
             <div
                 class="share-editor relative flex flex-col h-full select-none"
-                :class="{ 'share-editor--dark': isDark }"
-                :style="{ backgroundColor: colors.background }"
                 data-testid="photo-share-editor"
             >
                 <header
-                    class="flex items-center justify-between gap-2 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top,0px))]"
+                    class="flex items-center justify-between gap-2 pl-3 pr-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top,0px))]"
                 >
-                    <UTooltip :text="$t('ACTION_CLOSE')">
-                        <button
-                            type="button"
-                            class="share-editor__button"
-                            :aria-label="$t('ACTION_CLOSE')"
-                            @click="$emit('close')"
-                        >
-                            <UIcon
-                                name="i-material-symbols-light-close-rounded"
-                                class="size-6"
-                            />
-                        </button>
-                    </UTooltip>
-                    <div class="flex items-center gap-2">
-                        <div class="share-editor__switch">
-                            <UTooltip
-                                v-for="option in themes"
-                                :key="option.label"
-                                :text="option.label"
-                            >
-                                <button
-                                    type="button"
-                                    :aria-label="option.label"
-                                    :aria-pressed="isDark === option.value"
-                                    @click="isDark = option.value"
-                                >
-                                    <UIcon :name="option.icon" class="size-6" />
-                                </button>
-                            </UTooltip>
-                        </div>
-                        <UDropdownMenu
-                            v-if="contentItems.length"
-                            :items="contentItems"
-                        >
-                            <button
-                                type="button"
-                                class="share-editor__button"
-                                :aria-label="$t('ACTION_CHOOSE_CONTENT')"
-                                :title="$t('ACTION_CHOOSE_CONTENT')"
-                            >
-                                <UIcon
-                                    name="i-material-symbols-light-tune-rounded"
-                                    class="size-6"
-                                />
-                            </button>
-                        </UDropdownMenu>
-                    </div>
+                    <UButton
+                        color="neutral"
+                        variant="ghost"
+                        size="xl"
+                        square
+                        class="size-11 justify-center"
+                        icon="i-material-symbols-light-close-rounded"
+                        :aria-label="$t('ACTION_CLOSE')"
+                        @click="close"
+                    />
+                    <UButton
+                        color="neutral"
+                        variant="ghost"
+                        size="md"
+                        class="min-w-0"
+                        :icon="
+                            hasLabels
+                                ? 'i-material-symbols-light-visibility-off-outline-rounded'
+                                : 'i-material-symbols-light-visibility-outline-rounded'
+                        "
+                        :label="
+                            $t(
+                                hasLabels
+                                    ? 'ACTION_HIDE_ALL_LABELS'
+                                    : 'ACTION_SHOW_ALL_LABELS',
+                            )
+                        "
+                        :disabled="!geometry || hasError"
+                        @click="toggleLabels"
+                    />
+                    <UButton
+                        v-if="!isLargeScreen"
+                        color="secondary"
+                        size="xl"
+                        square
+                        class="size-11 justify-center rounded-full"
+                        :icon="
+                            canShare
+                                ? 'i-material-symbols-light-ios-share-rounded'
+                                : 'i-material-symbols-light-download-rounded'
+                        "
+                        :aria-label="shareLabel"
+                        :loading="!file && !hasError"
+                        :disabled="!file"
+                        data-testid="share-image"
+                        @click="share"
+                    />
+                    <!-- keeps the middle in the middle -->
+                    <span v-else class="size-11" aria-hidden="true" />
                 </header>
 
-                <div ref="stage" class="flex-1 min-h-0 mx-3">
+                <div ref="stage" class="flex-1 min-h-0 mx-4 mb-4">
                     <div
                         v-if="hasError"
                         role="alert"
                         class="flex flex-col items-center justify-center gap-3 size-full text-center"
-                        :style="{ color: colors.ink }"
                     >
                         {{ $t('ERROR_LOAD_SHARE_IMAGE') }}
-                        <button
-                            type="button"
-                            class="share-editor__button px-4"
+                        <UButton
+                            color="neutral"
+                            variant="outline"
+                            size="lg"
+                            :label="$t('ACTION_RETRY')"
                             @click="retry"
-                        >
-                            {{ $t('ACTION_RETRY') }}
-                        </button>
+                        />
                     </div>
                     <div v-else class="grid place-items-center size-full">
-                        <div class="relative" :style="cardStyle">
+                        <div
+                            class="relative rounded-lg shadow-lg ring-1 ring-black/5 dark:ring-surface-border-strong"
+                            :style="cardStyle"
+                        >
                             <canvas
                                 ref="canvas"
-                                class="block size-full"
+                                class="block size-full rounded-lg"
                                 role="img"
                                 :aria-label="canvasLabel"
                             />
@@ -128,31 +135,19 @@
                 </div>
 
                 <footer
-                    class="flex items-center justify-between gap-3 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]"
+                    class="flex flex-col gap-3 w-full mx-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] bg-surface-card rounded-t-2xl sm:w-105 sm:mb-6 sm:pb-4 sm:rounded-2xl sm:shadow-lg"
                 >
-                    <div class="flex items-center gap-2 min-w-0">
-                        <UDropdownMenu :items="formatItems">
-                            <button
-                                type="button"
-                                class="share-editor__button gap-1 px-3 whitespace-nowrap"
-                                :aria-label="`${$t('LABEL_IMAGE_RATIO')}: ${formatOption.label}`"
-                                data-testid="share-format"
-                            >
-                                <UIcon
-                                    :name="formatOption.icon"
-                                    class="size-6"
-                                />
-                                {{ formatOption.label }}
-                                <UIcon
-                                    name="i-material-symbols-light-keyboard-arrow-down-rounded"
-                                    class="size-5"
-                                />
-                            </button>
-                        </UDropdownMenu>
-                        <div
-                            v-if="format !== 'original'"
-                            class="share-editor__switch"
-                        >
+                    <SegmentedSelect
+                        v-model="format"
+                        :options="formats"
+                        size="lg"
+                        class="self-center"
+                        :aria-label="$t('LABEL_IMAGE_RATIO')"
+                    />
+                    <div
+                        class="flex items-center justify-center min-[360px]:gap-1"
+                    >
+                        <template v-if="format !== 'original'">
                             <UTooltip
                                 v-for="option in layouts"
                                 :key="option.value"
@@ -160,6 +155,7 @@
                             >
                                 <button
                                     type="button"
+                                    class="share-editor__option"
                                     :aria-label="option.label"
                                     :aria-pressed="layout === option.value"
                                     @click="layout = option.value"
@@ -167,26 +163,69 @@
                                     <UIcon :name="option.icon" class="size-6" />
                                 </button>
                             </UTooltip>
-                        </div>
-                    </div>
-                    <UTooltip :text="shareLabel">
-                        <UButton
-                            color="primary"
-                            size="xl"
-                            square
-                            class="rounded-full size-14 shrink-0 justify-center shadow-lg"
-                            :icon="
-                                canShare
-                                    ? 'i-material-symbols-light-ios-share-rounded'
-                                    : 'i-material-symbols-light-download-rounded'
-                            "
-                            :loading="!file && !hasError"
-                            :disabled="!file"
-                            :aria-label="shareLabel"
-                            data-testid="share-image"
-                            @click="share"
+                            <span
+                                class="w-px h-6 mx-1 min-[360px]:mx-2 bg-surface-border"
+                                aria-hidden="true"
+                            />
+                        </template>
+                        <UTooltip
+                            v-for="option in themes"
+                            :key="option.value"
+                            :text="option.label"
+                        >
+                            <button
+                                type="button"
+                                class="share-editor__color"
+                                :aria-label="option.label"
+                                :aria-pressed="theme === option.value"
+                                @click="theme = option.value"
+                            >
+                                <span
+                                    :style="{ backgroundColor: option.color }"
+                                >
+                                    <img
+                                        v-if="option.value === 'photo'"
+                                        :src="photo.thumbnail.url"
+                                        alt=""
+                                    />
+                                </span>
+                            </button>
+                        </UTooltip>
+                        <span
+                            class="w-px h-6 mx-1 min-[360px]:mx-2 bg-surface-border"
+                            aria-hidden="true"
                         />
-                    </UTooltip>
+                        <UDropdownMenu :items="contentItems">
+                            <button
+                                type="button"
+                                class="share-editor__option"
+                                :aria-label="$t('ACTION_CHOOSE_CONTENT')"
+                                :title="$t('ACTION_CHOOSE_CONTENT')"
+                                data-testid="share-content"
+                            >
+                                <UIcon
+                                    name="i-material-symbols-light-sell-outline"
+                                    class="size-6"
+                                />
+                            </button>
+                        </UDropdownMenu>
+                    </div>
+                    <UButton
+                        v-if="isLargeScreen"
+                        color="secondary"
+                        size="xl"
+                        block
+                        :icon="
+                            canShare
+                                ? 'i-material-symbols-light-ios-share-rounded'
+                                : 'i-material-symbols-light-download-rounded'
+                        "
+                        :label="shareLabel"
+                        :loading="!file && !hasError"
+                        :disabled="!file"
+                        data-testid="share-image"
+                        @click="share"
+                    />
                 </footer>
             </div>
         </template>
@@ -194,10 +233,18 @@
 </template>
 
 <script setup lang="ts">
-import { SHARE_COLORS, type ShareCard } from '~/utils/draw-share-image';
+import { swapScreens } from '~/utils/swap-screens';
 import {
+    SHARE_COLORS,
+    type ShareCard,
+    type ShareTheme,
+} from '~/utils/draw-share-image';
+import {
+    MAX_SHARE_FIELDS,
+    SHARE_FIELDS,
     getDefaultShareLayout,
-    getShareTotalWeight,
+    getShareLabel,
+    type ShareField,
     type ShareFormat,
     type ShareLayout,
     type ShareRect,
@@ -205,11 +252,11 @@ import {
 
 export type ShareTagDetail = {
     name: string;
+    /** Empty without one */
+    brand: string;
     /** Of one of them */
     weight: number;
     quantity: number;
-    /** The same for the tags of one item */
-    itemKey: string;
 };
 
 const props = defineProps<{
@@ -218,23 +265,39 @@ const props = defineProps<{
     details: Record<string, ShareTagDetail>;
     title: string;
 }>();
-defineEmits<{ close: [] }>();
+const emit = defineEmits<{ close: [] }>();
+
+const isOpen = ref(false);
+onBeforeMount(() => {
+    const color = colorMode.value === 'dark' ? '#3a3530' : '#e3dfd8';
+    swapScreens(color, () => (isOpen.value = true));
+});
+// back to the photo viewer
+const close = () => swapScreens('#000', () => emit('close'));
 
 const { t } = useI18n();
 const { formatWeight } = useLangUtils();
 const colorMode = useColorMode();
+const { isLargeScreen } = useDeviceMeta();
 
 const format = ref<ShareFormat>('story');
 const layout = ref<ShareLayout>(
     getDefaultShareLayout(props.photo.image.height / props.photo.image.width),
 );
-// follows the app at first, without changing its setting
-const isDark = ref(colorMode.value === 'dark');
+// the card only, not the editor around it
+const chosenTheme = ref<ShareTheme>('photo');
+// the original has no background: only its labels have a color
+const theme = computed({
+    get: () =>
+        format.value === 'original' && chosenTheme.value === 'photo'
+            ? 'dark'
+            : chosenTheme.value,
+    set: (value) => (chosenTheme.value = value),
+});
+const fields = ref<ShareField[]>(['name', 'weight']);
 const hasTitle = ref(true);
-const hasTotal = ref(true);
 const hiddenIds = reactive(new Set<string>());
 
-const colors = computed(() => SHARE_COLORS[isDark.value ? 'dark' : 'light']);
 const nameOf = (id: string) => props.details[id]?.name ?? '';
 
 const card = computed<ShareCard>(() => {
@@ -247,28 +310,38 @@ const card = computed<ShareCard>(() => {
         box: shape?.box,
     });
     const isFramed = format.value !== 'original';
-    const total = getShareTotalWeight(
-        visible.map(({ id }) => props.details[id]!),
-    );
     return {
         format: format.value,
         layout: layout.value,
-        isDark: isDark.value,
+        theme: theme.value,
         title: isFramed && hasTitle.value ? props.title : '',
-        totalText: isFramed && hasTotal.value ? formatWeight(total) : '',
         tags: visible.map((tag) => {
-            const { name, weight, quantity } = props.details[tag.id]!;
+            const { name, brand, weight, quantity } = props.details[tag.id]!;
             const weightText = formatWeight(weight);
             return {
                 ...toAnchor(tag),
-                name,
-                weightText:
-                    quantity > 1 ? `${weightText} ×${quantity}` : weightText,
+                ...getShareLabel(fields.value, {
+                    name,
+                    brand,
+                    weight:
+                        quantity > 1
+                            ? `${weightText} ×${quantity}`
+                            : weightText,
+                }),
             };
         }),
         hiddenTags: tags.filter(({ id }) => hiddenIds.has(id)).map(toAnchor),
     };
 });
+
+const hasLabels = computed(() => card.value.tags.length > 0);
+const toggleLabels = () => {
+    if (hasLabels.value) {
+        card.value.tags.forEach(({ id }) => hiddenIds.add(id));
+    } else {
+        hiddenIds.clear();
+    }
+};
 
 const canvas = useTemplateRef('canvas');
 const { file, geometry, hasError, canShare, share, retry } = useShareImage(
@@ -281,7 +354,7 @@ const shareLabel = computed(() =>
 );
 const canvasLabel = computed(() =>
     card.value.tags
-        .map(({ name, weightText }) => `${name} ${weightText}`)
+        .map(({ name, detail }) => `${name} ${detail}`.trim())
         .join(', '),
 );
 
@@ -316,22 +389,31 @@ const toPercent = ({ x, y, w, h }: ShareRect) => {
 };
 
 const themes = computed(() => [
+    ...(format.value === 'original'
+        ? []
+        : [
+              {
+                  value: 'photo' as const,
+                  label: t('LABEL_SHARE_THEME_PHOTO'),
+                  color: SHARE_COLORS.photo.background,
+              },
+          ]),
     {
-        value: false,
+        value: 'light' as const,
         label: t('LABEL_THEME_LIGHT'),
-        icon: 'i-material-symbols-light-light-mode-outline-rounded',
+        color: SHARE_COLORS.light.background,
     },
     {
-        value: true,
+        value: 'dark' as const,
         label: t('LABEL_THEME_DARK'),
-        icon: 'i-material-symbols-light-dark-mode-outline-rounded',
+        color: SHARE_COLORS.dark.background,
     },
 ]);
 const layouts = computed(() => [
     {
         value: 'lines' as const,
         label: t('LABEL_SHARE_LAYOUT_LINES'),
-        icon: 'i-material-symbols-light-schema-outline-rounded',
+        icon: 'i-material-symbols-light-line-end-circle-outline-rounded',
     },
     {
         value: 'list' as const,
@@ -341,37 +423,10 @@ const layouts = computed(() => [
 ]);
 
 const formats = computed(() => [
-    {
-        value: 'story' as const,
-        label: t('LABEL_SHARE_FORMAT_STORY'),
-        menuLabel: `${t('LABEL_SHARE_USE_STORY')} 16:9`,
-        icon: 'i-material-symbols-light-crop-portrait-outline',
-    },
-    {
-        value: 'post' as const,
-        label: t('LABEL_SHARE_FORMAT_POST'),
-        menuLabel: `${t('LABEL_SHARE_USE_POST')} 4:3`,
-        icon: 'i-material-symbols-light-grid-view-outline-rounded',
-    },
-    {
-        value: 'original' as const,
-        label: t('LABEL_SHARE_FORMAT_ORIGINAL'),
-        menuLabel: t('LABEL_SHARE_FORMAT_ORIGINAL'),
-        icon: 'i-material-symbols-light-image-outline-rounded',
-    },
+    { value: 'story' as const, label: t('LABEL_SHARE_FORMAT_STORY') },
+    { value: 'post' as const, label: t('LABEL_SHARE_FORMAT_POST') },
+    { value: 'original' as const, label: t('LABEL_SHARE_FORMAT_ORIGINAL') },
 ]);
-const formatOption = computed(() =>
-    formats.value.find(({ value }) => value === format.value)!,
-);
-const formatItems = computed(() =>
-    formats.value.map(({ value, menuLabel, icon }) => ({
-        type: 'checkbox' as const,
-        label: menuLabel,
-        icon,
-        checked: format.value === value,
-        onUpdateChecked: () => (format.value = value),
-    })),
-);
 
 const toggle = (label: string, state: Ref<boolean>) => ({
     type: 'checkbox' as const,
@@ -381,66 +436,89 @@ const toggle = (label: string, state: Ref<boolean>) => ({
     // stays open: there may be more to change
     onSelect: (event: Event) => event.preventDefault(),
 });
+const toggleField = (field: ShareField, label: string) => {
+    const checked = fields.value.includes(field);
+    return {
+        type: 'checkbox' as const,
+        label,
+        checked,
+        // at least one, and no more than the label has room for
+        disabled: checked
+            ? fields.value.length === 1
+            : fields.value.length >= MAX_SHARE_FIELDS,
+        onUpdateChecked: (value: boolean) =>
+            (fields.value = SHARE_FIELDS.filter((item) =>
+                item === field ? value : fields.value.includes(item),
+            )),
+        onSelect: (event: Event) => event.preventDefault(),
+    };
+};
 const contentItems = computed(() => [
+    [
+        { type: 'label' as const, label: t('LABEL_SHARE_FIELDS') },
+        toggleField('brand', t('LABEL_BRAND')),
+        toggleField('name', t('LABEL_NAME')),
+        toggleField('weight', t('LABEL_WEIGHT')),
+    ],
     ...(format.value === 'original'
         ? []
-        : [
-              toggle(t('LABEL_SHARE_TRIP_TITLE'), hasTitle),
-              toggle(t('LABEL_SHARE_TOTAL_WEIGHT'), hasTotal),
-          ]),
-    ...(hiddenIds.size
-        ? [
-              {
-                  label: t('ACTION_SHOW_ALL_LABELS'),
-                  icon: 'i-material-symbols-light-visibility-outline-rounded',
-                  onSelect: () => hiddenIds.clear(),
-              },
-          ]
-        : []),
+        : [[toggle(t('LABEL_SHARE_TRIP_TITLE'), hasTitle)]]),
 ]);
 </script>
 
 <style scoped>
-/* not the theme of the app: the card and the editor have their own */
+/* darker than a light card and lighter than a dark one, to show their edges */
 .share-editor {
-    --ink: #2b2622;
-    --control: #ffffff;
-    --control-active: #e8e4dd;
+    background: #e3dfd8;
 }
-.share-editor--dark {
-    --ink: #f2efe9;
-    --control: #2c2926;
-    --control-active: #4a453f;
+:global(.dark .share-editor) {
+    background: #3a3530;
 }
-.share-editor__button,
-.share-editor__switch {
-    min-height: 44px;
-    border-radius: 9999px;
-    background: var(--control);
-    color: var(--ink);
-    box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+/* see `swapScreens` */
+@supports (-webkit-touch-callout: none) {
+    :global(.is-swapping-screens :is([role='dialog'], [data-slot='overlay'])),
+    :global(body:has(.share-editor) [role='dialog']:has(.photo-lightbox)),
+    :global(
+        body:has(.share-editor)
+            [data-slot='overlay']:has(+ [role='dialog'] .photo-lightbox)
+    ) {
+        visibility: hidden;
+    }
 }
-.share-editor__button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    cursor: pointer;
-}
-.share-editor__switch {
-    display: flex;
-    padding: 2px;
-}
-.share-editor__switch button {
+.share-editor__option,
+.share-editor__color {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border-radius: 9999px;
     cursor: pointer;
 }
-.share-editor__switch button[aria-pressed='true'] {
-    background: var(--control-active);
+.share-editor__option {
+    color: var(--text-color-light);
+}
+.share-editor__option[aria-pressed='true'] {
+    background: var(--surface-subtle);
+    color: var(--text-color);
+}
+.share-editor__color span {
+    width: 26px;
+    height: 26px;
+    overflow: hidden;
+    border: 1px solid var(--surface-border-strong);
+    border-radius: 9999px;
+}
+.share-editor__color img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* larger than the circle: the edge of the blur is transparent */
+    transform: scale(1.5);
+    filter: blur(3px) brightness(0.8);
+}
+.share-editor__color[aria-pressed='true'] span {
+    outline: 2px solid var(--ui-secondary);
+    outline-offset: 2px;
 }
 .share-editor__ghost {
     position: absolute;

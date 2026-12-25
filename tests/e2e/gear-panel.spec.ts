@@ -219,12 +219,8 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         const { width } = page.viewportSize()!;
         expect(box.x + box.width / 2).toBeCloseTo(width / 2, 0);
 
-        // the page behind can't be used, and a click there closes nothing
+        // unchanged: a click on the backdrop closes right away
         await page.mouse.click(5, 300);
-        await expect(getPanel(page)).toBeVisible();
-
-        // unchanged: closes right away
-        await page.keyboard.press('Escape');
         await expect(getPanel(page)).toHaveCount(0);
         await page
             .getByRole('button', { name: /Create Gear/i })
@@ -307,8 +303,6 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await signInWithEmulator(page);
         await openCreate(page);
         await getInput(page, 'name').fill('Tent');
-        await page.keyboard.press('Tab');
-        await page.keyboard.type('900');
 
         // the list opens, and another Tab goes on or back without a choice
         const options = page.getByRole('option');
@@ -316,11 +310,12 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await page.keyboard.press('Tab');
         await expect(options.first()).toBeVisible();
         await page.keyboard.press('Shift+Tab');
-        await expect(getInput(page, 'weight')).toBeFocused();
+        await expect(getInput(page, 'name')).toBeFocused();
         await page.keyboard.press('Tab');
         await expect(options.first()).toBeVisible();
         await page.keyboard.press('Tab');
-        await expect(getInput(page, 'brand')).toBeFocused();
+        await expect(getInput(page, 'weight')).toBeFocused();
+        await page.keyboard.type('900');
         await expect(category).toContainText('Select a Category', {
             ignoreCase: true,
         });
@@ -354,11 +349,11 @@ test.describe('Gear panel (Firebase Emulators)', () => {
 
         // Tab goes through all fields, and opens the rest of them
         await getPanel(page).getByRole('button', { name: /More/ }).click();
-        await getInput(page, 'weight').focus();
+        await getInput(page, 'name').focus();
         const calendar = page.locator('[data-reka-calendar-cell-trigger]');
         await page.keyboard.press('Tab');
         await expect(options.first()).toBeVisible();
-        for (const field of ['brand', 'description']) {
+        for (const field of ['weight', 'brand', 'description']) {
             await page.keyboard.press('Tab');
             await expect(getInput(page, field)).toBeFocused();
         }
@@ -563,7 +558,8 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         // Enter moves on instead of saving
         await getInput(page, 'name').fill('Sun Hoody');
         await page.keyboard.press('Enter');
-        await expect(getInput(page, 'weight')).toBeFocused();
+        await expect(getInput(page, 'category')).toBeFocused();
+        await getInput(page, 'weight').focus();
         await page.keyboard.type('150');
 
         // the photo upload fails: the content stays, the next try completes it
@@ -684,8 +680,8 @@ test.describe('Gear panel (Firebase Emulators)', () => {
             await page.waitForTimeout(400); // sheet and scrolling
         }
         expect(order).toEqual([
-            'weight',
             'category',
+            'weight',
             'brand',
             'description',
             'price',
@@ -696,11 +692,11 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         ]);
 
         // reached with the buttons: choosing goes on to the next field
-        await getInput(page, 'weight').focus();
+        await getInput(page, 'name').focus();
         await pressIOSNext(page);
         await page.getByRole('option', { name: 'Shelter' }).tap();
         await expect(getInput(page, 'category')).toHaveValue('Shelter');
-        await expect(getInput(page, 'brand')).toBeFocused();
+        await expect(getInput(page, 'weight')).toBeFocused();
         await page.setViewportSize({ width, height });
 
         // the keyboard makes the form smaller after a field got the focus
@@ -906,17 +902,16 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         // Tab saves and goes on to the next field
         await editField(page, 'name');
         await page.keyboard.press('Tab');
-        await expect(getInput(page, 'weight')).toBeFocused();
-        await page.keyboard.type('1450');
-        await page.keyboard.press('Tab');
-        await expect(getValue(page, 'weight')).toHaveText('1.45 kg');
         // a list opens by itself, and Tab still goes on
         await expect(
             page.getByRole('option', { selected: true }).locator('svg').last(),
         ).toBeVisible(); // the check
-        await page.keyboard.press('Shift+Tab');
+        await page.keyboard.press('Tab');
         await expect(page.getByRole('option')).toHaveCount(0);
         await expect(getInput(page, 'weight')).toBeFocused();
+        await page.keyboard.type('1450');
+        await page.keyboard.press('Tab');
+        await expect(getValue(page, 'weight')).toHaveText('1.45 kg');
         await page.keyboard.press('Escape');
 
         // a select opens right away, and picking saves
@@ -1273,11 +1268,12 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await page.goBack();
         await expect(getPanel(page)).toHaveCount(0);
 
-        // the trip it was used in: this one, so it only closes the panel
+        // the trip it was used in: this one, so it leads nowhere
         await getRow('Tarp').click();
-        await getPanel(page).getByRole('link', { name: 'Panel Trip' }).click();
-        await expect(getPanel(page)).toHaveCount(0);
-        expect(page.url()).toBe(tripUrl);
+        await expect(getPanel(page)).toContainText('This trip');
+        await expect(
+            getPanel(page).getByRole('link', { name: 'Panel Trip' }),
+        ).toHaveCount(0);
 
         // for one trip only: can still be added to the library
         await page.goto(tripUrl);
@@ -1474,7 +1470,7 @@ test.describe('Gear panel (Firebase Emulators)', () => {
             .tap();
         await getInput(page, 'name').fill('Wind Jacket');
         await page.keyboard.press('Enter');
-        await expect(getInput(page, 'weight')).toBeFocused();
+        await expect(getInput(page, 'category')).toBeFocused();
         await waitForOnlyPanel(page);
         // touches don't reach the panel while it is still sliding in
         await expect(page.locator('html')).not.toHaveClass(/eg-vt-/);

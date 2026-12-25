@@ -1,6 +1,6 @@
 <!-- Free text input that suggests values used before -->
 <template>
-    <div class="relative w-full">
+    <div ref="rootRef" class="relative w-full">
         <UInput
             v-model="value"
             :maxlength="maxlength"
@@ -19,11 +19,12 @@
                 ref="listRef"
                 role="listbox"
                 tabindex="-1"
+                :style="{ maxHeight: listMaxHeight }"
                 :class="[
                     'overflow-y-auto flex flex-col gap-0.5',
                     sheet
                         ? 'min-h-0 overscroll-contain'
-                        : 'absolute left-0 right-0 z-50 mt-1.5 max-h-56 bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border p-1.5',
+                        : 'absolute left-0 right-0 z-50 mt-1.5 bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border p-1.5',
                 ]"
             >
                 <button
@@ -69,8 +70,17 @@ const props = defineProps<{
 
 const emit = defineEmits<{ pick: [] }>();
 
-const { isOpen, open, close, closeOnBlur } = useFieldList(() => props.sheet);
+const { isOpen, open, close, closeOnBlur, getMaxHeight } = useFieldList(
+    () => props.sheet,
+);
 const listRef = ref<HTMLElement | null>(null);
+const rootRef = ref<HTMLElement | null>(null);
+// a sheet has its own height
+const listMaxHeight = computed(() =>
+    !props.sheet && isOpen.value && rootRef.value
+        ? getMaxHeight(rootRef.value, 224)
+        : undefined,
+);
 const highlightedIndex = ref(-1);
 // everything is listed until something is typed
 const isFiltering = ref(false);

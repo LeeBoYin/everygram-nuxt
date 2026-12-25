@@ -88,7 +88,7 @@ export default function useShareImage(
                     element,
                     settings,
                     images.photo,
-                    images[settings.isDark ? 'dark' : 'light'],
+                    images[settings.theme === 'light' ? 'light' : 'dark'],
                 );
                 element.toBlob(
                     (blob) => {

@@ -155,6 +155,7 @@
                 <TripDescription
                     v-if="tripShare.description"
                     :trip="tripShare"
+                    toggle-on-click
                     class="[--trip-description-fade:var(--surface-card)]"
                 />
                 <TripSharePhotos
@@ -169,6 +170,18 @@
             v-if="sections.packWeight > 0"
             :sections="sections"
         />
+
+        <!-- about the list below -->
+        <p
+            class="flex items-start gap-2 px-4 py-3 rounded-2xl bg-eg-brown-300/35 dark:bg-white/8 text-sm leading-6 text-color-light"
+            data-testid="gear-list-disclaimer"
+        >
+            <UIcon
+                name="i-material-symbols-light-warning-outline-rounded"
+                class="size-5 mt-0.5 shrink-0"
+            />
+            {{ $t('INFO_GEAR_LIST_DISCLAIMER') }}
+        </p>
 
         <!-- Gear & Consumable Sections -->
         <div class="flex flex-col gap-6">
@@ -345,7 +358,8 @@ provideConsumableCategories(tripShare?.consumableCategories);
 const sections = useTripShareSections(tripShare);
 
 const mobileBannerImage = computed(() =>
-    tripShare ? dataUtils.getTripBannerImageUrl(tripShare, 'sm') : '',
+    // a phone screen has about 3 pixels for each point: `sm` would be blurry
+    tripShare ? dataUtils.getTripBannerImageUrl(tripShare, 'md') : '',
 );
 const desktopBannerImage = computed(() =>
     tripShare ? dataUtils.getTripBannerImageUrl(tripShare) : '',

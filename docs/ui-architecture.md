@@ -17,6 +17,17 @@
 
 [app.vue](../app.vue) 以 `UApp` 提供全站通知與提示設定，內層由 `NuxtLayout` 和 `NuxtPage` 切換當前畫面。`OfflineBanner`、`AppStatusChip`、`AppConfirmDialog`、`GearCardDialog` 是版型外的同層元件。網站進入 SPA 前另有 [載入畫面](../spa-loading-template.html)。[error.vue](../error.vue) 單獨匯入 `public-page`。
 
+回饋訊息只有兩種，全站同一規則：
+
+- 小膠囊（`useStatusChip().showStatus`）：使用者剛做的事成功了（已儲存、已複製、已還原、已移除、已移動、已發佈、已重置、已匯入等），可附「復原」。
+- 大提示（`useAppToast` 的 `errorToast`／`offlineToast`）：失敗、離線，或需要使用者處理的事。
+
+管理後台不在此規則內。
+
+返回按鈕一律用 [useBack](../composables/use-back.ts)：App 內有上一頁就回上一頁，沒有（直接開連結、重新整理後）才去固定的上層頁。
+
+對話框點背景等於取消；有未儲存內容時先詢問，處理中的視窗與分類衝突視窗不能關。
+
 ```mermaid
 flowchart TD
   A["app.vue · UApp"] --> N["NuxtLayout / NuxtPage"]

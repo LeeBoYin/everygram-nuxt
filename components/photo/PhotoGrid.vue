@@ -1,20 +1,28 @@
 <!--
     Square thumbnails in a row. The slot adds more tiles after them. With
-    `highlight`, they show this item instead of the whole photo.
+    `highlight`, they show this item instead of the whole photo. With
+    `sortable`, they can be dragged into another order: after a long press on a
+    touch screen.
 -->
 <template>
-    <div :class="['grid', GRID_CLASSES[size]]">
+    <div ref="listRef" :class="['grid', GRID_CLASSES[size]]">
         <button
             v-for="({ photo, crop }, index) in tiles"
             :key="photo.id"
             type="button"
             class="relative aspect-square rounded-lg lg:rounded-xl overflow-hidden bg-surface-subtle after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-black/10 dark:after:ring-white/15 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            :class="{
+                'touch-pan-y select-none [-webkit-touch-callout:none]': canSort,
+                'z-10 shadow-lg cursor-grabbing': dragFrom === index,
+            }"
             :aria-label="
                 $t('ACTION_VIEW_PHOTO_NUM', {
                     num: index + 1,
                     total: photos.length,
                 })
             "
+            :style="getRowStyle(index)"
+            v-on="canSort ? getDragListeners(index) : {}"
             @click="$emit('open', index)"
         >
             <img
@@ -22,6 +30,7 @@
                 :src="crop.url"
                 alt=""
                 loading="lazy"
+                draggable="false"
                 class="absolute max-w-none"
                 :style="crop.style"
             />
@@ -32,6 +41,7 @@
                 :height="photo.thumbnail.height"
                 alt=""
                 loading="lazy"
+                draggable="false"
                 class="size-full object-cover"
             />
             <span
@@ -66,10 +76,39 @@ const props = withDefaults(
         highlight?: Pick<TripPhotoTag, 'type' | 'itemId'>;
         /** Shows only the first ones */
         limit?: number;
+        sortable?: boolean;
     }>(),
     { size: 'lg' },
 );
-defineEmits<{ open: [index: number] }>();
+const emit = defineEmits<{
+    open: [index: number];
+    sort: [from: number, to: number];
+}>();
+
+const canSort = computed(() => props.sortable && props.photos.length > 1);
+const listRef = ref<HTMLElement | null>(null);
+const {
+    from: dragFrom,
+    onPointerdown,
+    onTouchmove,
+    getRowStyle,
+} = useDragSort({
+    listRef,
+    axis: 'x',
+    getCount: () => props.photos.length,
+    isHandleClickable: true,
+    onSort: (from, to) => emit('sort', from, to),
+});
+const getDragListeners = (index: number) => ({
+    pointerdown: (event: PointerEvent) => onPointerdown(event, index),
+    touchmove: onTouchmove,
+    // a long press is for dragging, not for the menu of the image
+    contextmenu: (event: Event) => {
+        if ((event as PointerEvent).pointerType !== 'mouse') {
+            event.preventDefault();
+        }
+    },
+});
 
 const GRID_CLASSES = {
     sm: 'grid-cols-[repeat(3,4.5rem)] gap-2',

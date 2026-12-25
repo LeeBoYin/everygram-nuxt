@@ -7,14 +7,14 @@
         is-large
         :title="dialogTitle || $t('ACTION_SELECT_GEARS')"
         @ready="focusSearch"
-        @close="$emit('cancel')"
+        @close="requestClose"
     >
         <template #mobile-left>
             <UButton
                 color="neutral"
                 variant="ghost"
                 :label="$t('ACTION_CANCEL')"
-                @click="$emit('cancel')"
+                @click="requestClose"
             />
         </template>
         <template v-if="gears.length" #mobile-right>
@@ -157,10 +157,11 @@
 
 <script setup lang="ts">
 import { sortBy as _sortBy, sumBy as _sumBy } from 'lodash-es';
+import { toSearchText } from '~/utils/search-text';
 
 const props = defineProps<{
     isOpen: boolean;
-    /** Has its own remembered filter */
+    /** Which gears are picked: only the worn ones have a remembered filter */
     section: TripGearType;
     dialogTitle?: string;
     actionLabel?: string;
@@ -197,14 +198,14 @@ const {
     () => visibleGears.value,
 );
 const shownGears = computed(() => {
-    const query = searchText.value.trim().toLowerCase();
+    const query = toSearchText(searchText.value.trim());
     return gears.value.filter(
         (gear) =>
             isInCategories(gear) &&
             (!query ||
-                gear.name.toLowerCase().includes(query) ||
+                toSearchText(gear.name).includes(query) ||
                 (gear.brand &&
-                    formatBrand(gear.brand).toLowerCase().includes(query))),
+                    toSearchText(formatBrand(gear.brand)).includes(query))),
     );
 });
 const getSelectable = (list: Gear[]) =>
@@ -278,6 +279,13 @@ watch(
         loadCategories();
     },
 );
+
+// what was picked is not in the trip yet
+const { confirmLeave } = useUnsavedGuard({
+    isActive: () => props.isOpen,
+    isDirty: () => props.isOpen && selectedIds.value.size > 0,
+});
+const requestClose = () => confirmLeave(() => emit('cancel'));
 
 const onSubmit = () => {
     emit(

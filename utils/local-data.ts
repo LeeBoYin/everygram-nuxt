@@ -3,8 +3,10 @@ import {
     clearIndexedDbPersistence,
     getFirestore,
     initializeFirestore,
+    memoryLocalCache,
     persistentLocalCache,
     persistentMultipleTabManager,
+    terminate,
     waitForPendingWrites,
 } from 'firebase/firestore';
 
@@ -48,6 +50,7 @@ export const initializeLocalData = async (app: FirebaseApp) => {
         }),
     });
     if (!read(CLEAR_KEY)) return;
+    write(GEARS_KEY, null);
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
         await Promise.race([
@@ -65,8 +68,13 @@ export const initializeLocalData = async (app: FirebaseApp) => {
         ]);
         write(CLEAR_KEY, null);
     } catch (error) {
-        // tried again when the page is loaded the next time
+        // Another tab still holds the data, e.g. one that Safari has paused. This
+        // Firestore would wait for it with everything it is asked, so take a new
+        // one that keeps nothing. Clearing is tried again when the page is loaded
+        // the next time.
         console.warn('Failed to clear the local data', error);
+        terminate(db).catch(() => {});
+        initializeFirestore(app, { localCache: memoryLocalCache() });
     } finally {
         clearTimeout(timer);
     }

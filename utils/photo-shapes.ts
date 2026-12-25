@@ -84,8 +84,9 @@ const minBy = <T>(items: T[], getValue: (item: T) => number): T | undefined =>
 
 /**
  * The tag whose item is at a point, in pixels of the image. The dot comes first,
- * then the item itself: of several the smallest, or it could not be reached on
- * top of a larger one. `tolerance` also accepts points near a dot or an item.
+ * then the item itself, only if its outline can be shown: of several the
+ * smallest, or it could not be reached on top of a larger one. `tolerance` also
+ * accepts points near a dot or an item.
  */
 export const findTagAt = <T extends ShapedTag>(
     point: Point,
@@ -102,21 +103,11 @@ export const findTagAt = <T extends ShapedTag>(
 
     const areas = tags.flatMap((tag) => {
         const outline = getOutline(tag.shape);
-        const box = getBox(tag.shape);
-        if (outline) {
-            const points = toPoints(outline, image);
-            return [{ tag, points, isExact: true }];
-        }
-        if (!box) return [];
-        const [left, top, right, bottom] = box;
-        const corners = [left, top, right, top, right, bottom, left, bottom];
-        return [{ tag, points: toPoints(corners, image), isExact: false }];
+        return outline ? [{ tag, points: toPoints(outline, image) }] : [];
     });
-    const hits = areas.filter(({ points }) => isInside(point, points));
-    // a box also covers what is around the item
-    const exactHits = hits.filter(({ isExact }) => isExact);
-    const hit = minBy(exactHits.length ? exactHits : hits, ({ points }) =>
-        getArea(points),
+    const hit = minBy(
+        areas.filter(({ points }) => isInside(point, points)),
+        ({ points }) => getArea(points),
     );
     if (hit) return hit.tag;
     if (!tolerance) return undefined;

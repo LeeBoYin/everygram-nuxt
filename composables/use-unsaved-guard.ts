@@ -57,19 +57,18 @@ export default function useUnsavedGuard({
         (document.activeElement as HTMLElement | null)?.blur?.();
         if (beforeCheck) await beforeCheck();
         if (!isDirty()) return;
-        confirmLeave(() =>
+        confirmLeave(() => {
+            // going back stays going back, so the history doesn't grow
+            if (router.options.history.state.back === to.fullPath) {
+                return goBack(router);
+            }
             // the same page: only the panel in the query changes
-            to.path === from.path
-                ? leaveToSamePage(to.fullPath)
-                : router.push(to.fullPath),
-        );
+            return to.path === from.path
+                ? router.replace(to.fullPath)
+                : router.push(to.fullPath);
+        });
         return false;
     });
-
-    const leaveToSamePage = (fullPath: string) =>
-        router.options.history.state.back === fullPath
-            ? goBack(router)
-            : router.replace(fullPath);
 
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
         if (isUnloadUnsafe()) event.preventDefault();

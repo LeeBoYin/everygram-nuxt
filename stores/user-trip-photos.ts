@@ -89,14 +89,11 @@ export const useUserTripPhotosStore = defineStore('userTripPhotosStore', () => {
 
     const deletePhoto = (id: string) => deleteDoc(doc(photoCollectionRef, id));
 
-    /** Moves a photo one place, towards the start or the end */
-    const movePhoto = async (photo: TripPhoto, direction: -1 | 1) => {
+    const movePhotoTo = async (photo: TripPhoto, target: number) => {
         const siblings = getPhotosOfTrip(photo.tripId);
         const index = siblings.findIndex(({ id }) => id === photo.id);
-        const other = siblings[index + direction];
-        if (index < 0 || !other) return;
-        siblings[index] = other;
-        siblings[index + direction] = photo;
+        if (index < 0 || !siblings[target]) return;
+        siblings.splice(target, 0, ...siblings.splice(index, 1));
         const batch = writeBatch(db);
         siblings.forEach(({ id, order }, newOrder) => {
             if (order === newOrder) return;
@@ -106,6 +103,14 @@ export const useUserTripPhotosStore = defineStore('userTripPhotosStore', () => {
             });
         });
         await batch.commit();
+    };
+
+    /** Moves a photo one place, towards the start or the end */
+    const movePhoto = async (photo: TripPhoto, direction: -1 | 1) => {
+        const index = getPhotosOfTrip(photo.tripId).findIndex(
+            ({ id }) => id === photo.id,
+        );
+        if (index >= 0) await movePhotoTo(photo, index + direction);
     };
 
     const setTags = (id: string, tags: TripPhotoTag[]) =>
@@ -208,6 +213,7 @@ export const useUserTripPhotosStore = defineStore('userTripPhotosStore', () => {
         createPhoto,
         deletePhoto,
         movePhoto,
+        movePhotoTo,
         addTag,
         moveTag,
         removeTag,

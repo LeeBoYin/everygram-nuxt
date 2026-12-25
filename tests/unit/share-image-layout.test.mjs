@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
-    LABEL_REACH,
     getCardFrame,
     getCardHeight,
+    getLinesPhoto,
+    getShareLabel,
     getDefaultShareLayout,
-    getShareTotalWeight,
-    isCrossing,
     layoutInside,
-    layoutLines,
     layoutList,
     placeLogo,
+    wrapLabel,
 } from '../../utils/share-image-layout.ts';
+import { getBackdropShade } from '../../utils/share-backdrop.ts';
 
 const RATIOS = { portrait: 4 / 3, landscape: 3 / 4 };
 const spread = (count) =>
@@ -35,40 +35,44 @@ const cases = {
 const overlaps = (a, b) =>
     a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
+const checkLabels = (labels, anchors, card) => {
+    assert.equal(labels.length, anchors.length);
+    for (const [i, { rect }] of labels.entries()) {
+        assert.ok(rect.x >= 0 && rect.x + rect.w <= card.width);
+        assert.ok(rect.y >= 0 && rect.y + rect.h <= card.height);
+        for (const other of labels.slice(i + 1)) {
+            assert.ok(!overlaps(rect, other.rect));
+        }
+    }
+};
+
 for (const [name, anchors] of Object.entries(cases)) {
     for (const [shape, ratio] of Object.entries(RATIOS)) {
         for (const format of ['story', 'post']) {
-            const { content } = getCardFrame(format, true);
             describe(`${format}, ${shape}, ${name}`, () => {
-                test('lines: inside, not overlapping, not crossing', () => {
-                    const { labels } = layoutLines(anchors, ratio, content);
-                    assert.equal(labels.length, anchors.length);
-                    const reach = LABEL_REACH.above + LABEL_REACH.below;
-                    for (const isRight of [false, true]) {
-                        const column = labels
-                            .filter((l) => l.isRight === isRight)
-                            .sort((a, b) => a.y - b.y);
-                        for (const [i, label] of column.entries()) {
-                            const top = label.y - LABEL_REACH.above;
-                            assert.ok(top >= content.top - 0.5);
-                            assert.ok(top + reach <= content.bottom + 0.5);
-                            if (i) {
-                                assert.ok(label.y - column[i - 1].y >= reach);
-                            }
-                            for (const other of column.slice(i + 1)) {
-                                assert.ok(
-                                    !isCrossing(
-                                        label.dot,
-                                        label.line[1],
-                                        other.dot,
-                                        other.line[1],
-                                    ),
-                                );
-                            }
-                        }
-                    }
+                test('lines: labels on the photo, not overlapping', () => {
+                    const { content } = getCardFrame(format, true, 'lines');
+                    const photo = getLinesPhoto(ratio, content);
+                    assert.ok(photo.w > 800, `${photo.w}`);
+                    assert.ok(photo.y >= content.top - 0.5);
+                    assert.ok(photo.y + photo.h <= content.bottom + 0.5);
+                    const card = { width: photo.w, height: photo.h };
+                    checkLabels(
+                        layoutInside(
+                            anchors.map((a) => ({ ...a, width: 220 })),
+                            anchors,
+                            card,
+                        ),
+                        anchors,
+                        card,
+                    );
                 });
                 test('list: every tag numbered, rows inside', () => {
+                    const { content, titleY } = getCardFrame(
+                        format,
+                        true,
+                        'list',
+                    );
                     const { photo, entries } = layoutList(
                         anchors,
                         ratio,
@@ -82,6 +86,7 @@ for (const [name, anchors] of Object.entries(cases)) {
                     for (const { row } of entries) {
                         assert.ok(row[1] > photo.y + photo.h);
                         assert.ok(row[1] <= content.bottom);
+                        assert.ok(titleY - row[1] >= 140);
                     }
                 });
             });
@@ -98,26 +103,25 @@ for (const [name, anchors] of Object.entries(cases)) {
                 card,
                 logo,
             );
-            assert.equal(labels.length, anchors.length);
-            for (const [i, { rect }] of labels.entries()) {
-                assert.ok(rect.x >= 0 && rect.x + rect.w <= card.width);
-                assert.ok(rect.y >= 0 && rect.y + rect.h <= card.height);
+            checkLabels(labels, anchors, card);
+            for (const { rect } of labels) {
                 assert.ok(!overlaps(rect, logo), 'covers the logo');
-                for (const other of labels.slice(i + 1)) {
-                    assert.ok(!overlaps(rect, other.rect));
-                }
             }
         });
     }
 }
 
 test('the same input gives the same layout', () => {
-    const { content } = getCardFrame('story', true);
+    const { content } = getCardFrame('story', true, 'lines');
     const anchors = spread(12);
-    assert.deepEqual(
-        layoutLines([...anchors].reverse(), 4 / 3, content),
-        layoutLines(anchors, 4 / 3, content),
-    );
+    const photo = getLinesPhoto(4 / 3, content);
+    const place = (list) =>
+        layoutInside(
+            list.map((a) => ({ ...a, width: 220 })),
+            anchors,
+            { width: photo.w, height: photo.h },
+        );
+    assert.deepEqual(place([...anchors].reverse()), place(anchors));
 });
 
 test('a wide photo starts as a list', () => {
@@ -125,8 +129,58 @@ test('a wide photo starts as a list', () => {
     assert.equal(getDefaultShareLayout(3 / 4), 'list');
 });
 
-test('an item tagged twice weighs once, times its quantity', () => {
-    const pole = { itemKey: 'gear:pole', weight: 200, quantity: 2 };
-    const tent = { itemKey: 'gear:tent', weight: 1000, quantity: 1 };
-    assert.equal(getShareTotalWeight([pole, pole, tent]), 1400);
+test('a long name takes two lines', () => {
+    const wrap = (text) =>
+        wrapLabel(text, 10, (lines) => Math.max(...lines.map((l) => l.length)));
+    assert.deepEqual(wrap('Tent'), ['Tent']);
+    assert.deepEqual(wrap('Copper Spur UL2'), ['Copper', 'Spur UL2']);
+    assert.deepEqual(wrap('輕量化自製鋁箔擋風板'), ['輕量化自製鋁箔擋風板']);
+    assert.deepEqual(wrap('輕量化自製鋁箔擋風板組合'), [
+        '輕量化自製鋁',
+        '箔擋風板組合',
+    ]);
+    // no place to break: cut when it is drawn
+    assert.deepEqual(wrap('PocketRocketDeluxe'), ['PocketRocketDeluxe']);
+});
+
+test('labels of two lines do not overlap', () => {
+    const anchors = spread(20);
+    const card = { width: 832, height: 1110 };
+    const labels = layoutInside(
+        anchors.map((a, i) => ({ ...a, width: 220, height: i % 2 ? 82 : 48 })),
+        anchors,
+        card,
+    );
+    checkLabels(labels, anchors, card);
+    assert.equal(labels.filter(({ rect }) => rect.h === 82).length, 10);
+});
+
+test('white text is readable on the blurred photo', () => {
+    const luminance = (channel, shade) => {
+        const value = (channel * (1 - shade)) / 255;
+        return value <= 0.04045
+            ? value / 12.92
+            : ((value + 0.055) / 1.055) ** 2.4;
+    };
+    for (const gray of [0, 60, 120, 180, 255]) {
+        const shade = getBackdropShade([0, 0, 0, 255, gray, gray, gray, 255]);
+        assert.ok(shade >= 0.3 && shade < 0.7);
+        assert.ok(1.05 / (luminance(gray, shade) + 0.05) >= 4.5, `${gray}`);
+    }
+});
+
+test('a label shows the chosen fields and is never empty', () => {
+    const texts = { brand: 'Zpacks', name: 'Tent', weight: '500 g' };
+    const label = (fields, brand = texts.brand) =>
+        Object.values(getShareLabel(fields, { ...texts, brand }));
+    assert.deepEqual(label(['name', 'weight']), ['Tent', '500 g']);
+    assert.deepEqual(label(['brand', 'weight']), ['Zpacks', '500 g']);
+    assert.deepEqual(label(['brand', 'name']), ['Tent', 'Zpacks']);
+    assert.deepEqual(label(['brand']), ['Zpacks', '']);
+    assert.deepEqual(label(['name']), ['Tent', '']);
+    assert.deepEqual(label(['weight']), ['500 g', '']);
+    // without a brand
+    assert.deepEqual(label(['brand', 'weight'], ''), ['Tent', '500 g']);
+    assert.deepEqual(label(['brand', 'name'], ''), ['Tent', '']);
+    assert.deepEqual(label(['brand'], ''), ['Tent', '']);
 });

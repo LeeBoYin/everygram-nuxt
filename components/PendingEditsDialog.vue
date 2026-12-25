@@ -4,7 +4,8 @@
         :title="$t('TITLE_FAILED_EDITS')"
         :description="$t('INFO_FAILED_EDITS_DESC')"
         :ui="{ content: 'sm:max-w-md' }"
-        @update:open="(value: boolean) => !value && close()"
+        :dismissible="!retryingKey"
+        @update:open="(value: boolean) => !value && !retryingKey && close()"
     >
         <template #body>
             <ul class="flex flex-col gap-6">
@@ -66,7 +67,8 @@ const { t } = useI18n();
 const { isOpen, close } = usePendingEditsDialog();
 const store = usePendingEditsStore();
 const { failedItems } = storeToRefs(store);
-const { successToast, offlineToast } = useAppToast();
+const { offlineToast } = useAppToast();
+const { showStatus } = useStatusChip();
 const { errorToast } = useErrorToast();
 
 const labels = computed<Record<PendingField, string>>(() => ({
@@ -115,7 +117,7 @@ const retry = async (item: FailedItem) => {
 const copy = async (texts: string[]) => {
     try {
         await navigator.clipboard.writeText(texts.join('\n\n'));
-        successToast(t('FEEDBACK_TEXT_COPIED'));
+        showStatus(t('FEEDBACK_TEXT_COPIED'));
     } catch (error) {
         console.error('Failed to copy', error);
     }

@@ -1053,116 +1053,9 @@
                             </div>
                         </div>
                     </div>
-
-                    <!-- Pattern 1: Bordered Gear Cards (Pilot Pattern for /gears) -->
-                    <div class="flex flex-col gap-3">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-sm font-semibold text-color">
-                                    裝備卡片模式：無陰影 1px 細框線卡片（/gears
-                                    套用）
-                                </h3>
-                                <p class="text-xs text-color-light mt-0.5">
-                                    保留裝備卡片的瀏覽溫度與呼吸感，移除陰影改採
-                                    1px
-                                    暖灰細框線與卡片內細分隔底欄；與行程卡片統一採用「框線加深
-                                    + 極淡暖底（eg-brown-50）+
-                                    標題轉天空藍」的柔和 Hover 邏輯。
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col gap-3">
-                            <div
-                                class="flex items-center justify-between gap-3 py-2"
-                            >
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <GearCategoryAvatar
-                                        category="sleeping"
-                                        size="medium"
-                                    />
-                                    <span
-                                        class="text-lg font-semibold text-color"
-                                    >
-                                        睡眠系統
-                                    </span>
-                                    <span
-                                        class="text-sm text-color-lighter tabular-nums"
-                                    >
-                                        ({{ sampleGears.length }})
-                                    </span>
-                                </div>
-                                <div class="flex items-center">
-                                    <UButton
-                                        color="neutral"
-                                        variant="ghost"
-                                        size="md"
-                                        square
-                                        icon="i-material-symbols-light-add-rounded"
-                                        aria-label="Add gear"
-                                    />
-                                </div>
-                            </div>
-
-                            <div
-                                class="grid grid-cols-1 md:grid-cols-2 gap-3.5"
-                            >
-                                <GearCardHorizontal
-                                    v-for="gear in sampleGears"
-                                    :key="gear.id"
-                                    :gear="gear"
-                                >
-                                    <template #actions>
-                                        <UButton
-                                            color="neutral"
-                                            variant="ghost"
-                                            size="sm"
-                                            square
-                                            icon="i-eg-ellipsis"
-                                            class="text-color-lighter hover:text-color"
-                                            aria-label="More actions"
-                                        />
-                                    </template>
-                                    <template #info-left>
-                                        <GearWeightTag
-                                            :weight="gear.weight"
-                                            size="sm"
-                                        />
-                                    </template>
-                                    <template #info-right>
-                                        <span
-                                            class="text-sm text-color-lighter tabular-nums"
-                                        >
-                                            {{ gear.privateNote }}
-                                        </span>
-                                    </template>
-                                </GearCardHorizontal>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Pattern 2: Bordered Trip Card Preview -->
-                    <div class="flex flex-col gap-3">
-                        <div>
-                            <h3 class="text-sm font-semibold text-color">
-                                行程卡片模式：1px 暖灰細框線卡片（無陰影）
-                            </h3>
-                            <p class="text-xs text-color-light mt-0.5">
-                                以照片為主的瀏覽型頁面（如
-                                /trips、公開行程）保留卡片結構，移除陰影改採 1px
-                                暖灰細框線與柔和 Hover 漸變。
-                            </p>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <TripCard
-                                :trip="sampleTrip"
-                                :pack-weight="6420"
-                                :is-public="true"
-                            />
-                        </div>
-                    </div>
                 </section>
+
+                <DesignSystemCards />
 
                 <!-- 6. Forms & Inputs -->
                 <section
@@ -1983,8 +1876,13 @@ const tocSections = [
     },
     {
         id: 'components',
-        label: '核心元件與卡片',
+        label: '核心元件',
         icon: 'i-material-symbols-light-widgets-outline-rounded',
+    },
+    {
+        id: 'cards',
+        label: '卡片',
+        icon: 'i-material-symbols-light-dashboard-outline-rounded',
     },
     {
         id: 'forms',
@@ -2117,49 +2015,6 @@ onMounted(() => {
     );
 });
 
-const sampleGears: Gear[] = [
-    {
-        id: 'demo-1',
-        name: 'Down Hugger 800 #3',
-        brand: { custom: 'Montbell' },
-        category: 'sleeping',
-        weight: 531,
-        role: {},
-        description: '800 FP 羽絨睡袋，三季高山適用',
-        privateNote: '使用 9 次 · 2 年',
-    },
-    {
-        id: 'demo-2',
-        name: 'NeoAir XLite NXT Regular',
-        brand: { custom: 'Therm-a-Rest' },
-        category: 'sleeping',
-        weight: 370,
-        role: {},
-        description: 'R 值 4.5 充氣睡墊，含打氣袋',
-        privateNote: '使用 12 次 · NT$ 6,800',
-    },
-    {
-        id: 'demo-3',
-        name: 'Aeros Ultralight Pillow Regular',
-        brand: { custom: 'Sea to Summit' },
-        category: 'sleeping',
-        weight: 60,
-        role: {},
-        description: '超輕量充氣枕頭',
-        privateNote: '使用 15 次',
-    },
-    {
-        id: 'demo-4',
-        name: 'Thinlight Foam Pad 1/8"',
-        brand: { custom: 'Gossamer Gear' },
-        category: 'sleeping',
-        weight: 64,
-        role: {},
-        description: '薄蛋殼墊，防刺穿與休息坐墊',
-        privateNote: '使用 6 次 · NT$ 850',
-    },
-];
-
 const demoSegmentedView = ref<'bar' | 'treemap'>('bar');
 const demoSegmentedViewOptions = [
     {
@@ -2179,17 +2034,4 @@ const demoSegmentedFilterOptions = [
     { label: '未打包', value: 'unpacked' as const },
     { label: '已打包', value: 'packed' as const },
 ];
-
-const sampleTrip: Trip = {
-    id: 'demo-trip-1',
-    title: '南湖大山四天三夜輕量化行程',
-    description: '',
-    startDate: '2026-10-12',
-    endDate: '2026-10-15',
-    dateMode: 'multi',
-    role: {},
-    gears: {},
-    wornGears: {},
-    consumables: {},
-};
 </script>

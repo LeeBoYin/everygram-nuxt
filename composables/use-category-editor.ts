@@ -401,7 +401,23 @@ export default function useCategoryEditor({
     // another device may delete it, and the list no longer has its name then
     let moveToName = '';
     watch(moveTo, (id) => {
-        if (id) moveToName = getLabel(findCategory(id) ?? { id: 'others' });
+        if (!id) return;
+        moveToName = getLabel(findCategory(id) ?? { id: 'others' });
+        moveToError.value = '';
+    });
+    const dropDeletedTarget = () => {
+        moveTo.value = undefined;
+        moveToError.value = t('ERROR_CATEGORY_TARGET_DELETED', {
+            name: moveToName,
+        });
+    };
+    // say it as soon as this device hears of it, not only when confirming
+    watch(categories, () => {
+        const id = moveTo.value;
+        if (!deleting.value || !id || id === 'others') return;
+        const target = findCategory(id);
+        if (target) moveToName = getLabel(target);
+        else dropDeletedTarget();
     });
 
     const informTooMany = (
@@ -458,10 +474,7 @@ export default function useCategoryEditor({
             );
         } catch (error) {
             if (isCategoryError(error, 'target-deleted')) {
-                moveTo.value = undefined;
-                moveToError.value = t('ERROR_CATEGORY_TARGET_DELETED', {
-                    name: targetName,
-                });
+                dropDeletedTarget();
                 return;
             }
             deleting.value = undefined;
