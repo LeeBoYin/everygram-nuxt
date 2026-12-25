@@ -1,7 +1,6 @@
 import { keyBy as _keyBy } from 'lodash-es';
 import {
     collection,
-    addDoc,
     doc,
     updateDoc,
     deleteDoc,
@@ -15,6 +14,7 @@ import {
 export const useUserTripsStore = defineStore('userTripsStore', () => {
     const db = firebaseUtils.getFirestoreDB();
     const userStore = useUserStore();
+    const { saveTripEdit } = usePendingEditsStore();
     const { user } = storeToRefs(userStore);
     const tripCollectionRef = collection(db, 'trip');
     // replaced as a whole and never changed in place
@@ -51,7 +51,8 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
                     (doc) =>
                         ({
                             ...constants.EMPTY_TRIP_DATA,
-                            ...doc.data(),
+                            // offline, new trips have no time yet
+                            ...doc.data({ serverTimestamps: 'estimate' }),
                             id: doc.id,
                         }) as Trip,
                 );
@@ -90,15 +91,18 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
             return;
         }
         try {
-            const docRef = await addDoc(tripCollectionRef, {
+            const { id } = doc(tripCollectionRef);
+            const { role: _role, ...data } = {
                 ...constants.EMPTY_TRIP_DATA,
                 ...trip,
-                role: {
-                    [user.value.uid]: constants.ROLES.OWNER,
-                },
-                created: serverTimestamp(),
+            };
+            await saveTripEdit({
+                tripId: id,
+                tripTitle: data.title,
+                data,
+                isNew: true,
             });
-            return docRef.id;
+            return id;
         } catch (error) {
             console.error(error);
             throw error;
@@ -119,6 +123,19 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
         try {
             // don't mutate the caller's object
             const { id: _id, ...data } = tripData;
+            const trip = getTripById.value(id);
+            if (!Object.keys(data).length) return;
+            // a cover only makes sense together with its uploaded files
+            if (!('bannerImage' in data)) {
+                await saveTripEdit({
+                    tripId: id,
+                    tripTitle: data.title ?? trip?.title ?? '',
+                    data,
+                });
+                return;
+            }
+            // it would wait for the connection instead of failing
+            if (!navigator.onLine) throw new Error('Offline');
             await updateDoc(doc(tripCollectionRef, id), {
                 ...data,
                 updated: serverTimestamp(),
@@ -289,6 +306,13 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
         }
     };
 
+    const savePacking = (tripId: string, data: Record<string, unknown>) =>
+        saveTripEdit({
+            tripId,
+            tripTitle: getTripById.value(tripId)?.title ?? '',
+            data,
+        });
+
     // Updates private packing checklist state via dot-notation without bumping
     // `trip.updated`, so checking off items never alters trip sorting or
     // triggers public tripShare republishing.
@@ -310,7 +334,7 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
                 : deleteField();
         }
         try {
-            await updateDoc(doc(tripCollectionRef, tripId), payload);
+            await savePacking(tripId, payload);
         } catch (error) {
             console.error(error);
             throw error;
@@ -322,9 +346,7 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
             return;
         }
         try {
-            await updateDoc(doc(tripCollectionRef, tripId), {
-                packing: deleteField(),
-            });
+            await savePacking(tripId, { packing: deleteField() });
         } catch (error) {
             console.error(error);
             throw error;

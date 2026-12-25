@@ -554,5 +554,17 @@
     "MESSAGE_CATEGORY_TOO_MANY_CONSUMABLES": "所有行程加起來，這個分類有 {total} 項消耗品，超過一次能移動的 {limit} 項。請先把至少 {num} 項移到其他分類，再刪除。",
     "TITLE_UNSAVED_SIGN_OUT": "還有修改沒有同步",
     "MESSAGE_CONFIRM_UNSAVED_SIGN_OUT": "這台裝置上有些修改還沒傳到伺服器，可能是網路連線的問題。現在登出，這些修改會遺失。",
-    "ACTION_SIGN_OUT_ANYWAY": "仍要登出"
+    "ACTION_SIGN_OUT_ANYWAY": "仍要登出",
+    "INFO_OFFLINE_TRIPS": "離線中，行程的修改會先存在這台裝置",
+    "INFO_OFFLINE_PENDING": "離線中，{num} 項修改待同步",
+    "INFO_SYNCING_EDITS": "{num} 項修改待同步",
+    "INFO_FAILED_EDITS": "{num} 項修改沒有同步",
+    "TITLE_FAILED_EDITS": "沒有同步的修改",
+    "INFO_FAILED_EDITS_DESC": "伺服器沒有接受這些修改。在你重試或放棄之前，會繼續保留在這台裝置上。",
+    "INFO_FAILED_EDITS_TRIP_MISSING": "這個行程已經刪除，無法儲存修改。",
+    "ACTION_VIEW": "查看",
+    "ACTION_TRY_AGAIN": "重試",
+    "ACTION_COPY_TEXT": "複製文字",
+    "FEEDBACK_TEXT_COPIED": "已複製",
+    "LABEL_PACKING": "打包進度"
 }

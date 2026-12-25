@@ -103,8 +103,6 @@ export default function useTripAutosave(trip: Ref<Trip>) {
     };
 
     const save = async (id: string, data: EditingTrip) => {
-        // a write would wait for the connection instead of failing
-        if (!navigator.onLine) return false;
         savingData.value = { ...savingData.value, ...data };
         try {
             await userTripsStore.updateTrip({

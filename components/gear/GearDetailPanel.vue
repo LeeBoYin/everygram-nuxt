@@ -305,6 +305,7 @@
 </template>
 
 <script setup lang="ts">
+import { isEqual as _isEqual } from 'lodash-es';
 import type {
     GearChanges,
     GearFormField,
@@ -434,8 +435,17 @@ const saveGear = async (
     { quantity, ...gearData }: GearChanges,
     photo: Omit<Parameters<typeof updateGear>[1], 'gearData'> = {},
 ) => {
-    // writes would wait for the connection instead of failing
-    if (!navigator.onLine) throw new Error('Offline');
+    // offline, only the quantity can be saved: it belongs to the trip
+    if (!navigator.onLine) {
+        const hasGearChanges = Object.entries(gearData).some(
+            ([key, value]) =>
+                !_isEqual(value ?? '', savedGear[key as keyof Gear] ?? ''),
+        );
+        if (hasGearChanges || photo.photoFile || photo.isPhotoRemoved) {
+            throw new Error('Offline');
+        }
+        gearData = {};
+    }
     const { id } = savedGear;
     const section = getTripSection(id);
     // the save may only finish after the panel closed and opened again

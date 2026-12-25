@@ -67,6 +67,7 @@
 <script setup lang="ts">
 import useVuelidate from '@vuelidate/core';
 import { deleteField } from 'firebase/firestore';
+import { pick as _pick } from 'lodash-es';
 
 const {
     onCompleteCreateTrip,
@@ -152,6 +153,18 @@ const onFocusFirst = () => {
     if (!isEditing.value) fieldsRef.value?.querySelector('input')?.focus();
 };
 
+/** The rest may have been changed on another device meanwhile */
+const getChangedTripData = (trip: Trip, tripData: EditingTrip) => {
+    // only valid together
+    const dates = ['dateMode', 'startDate', 'endDate'] as const;
+    const isChanged = (key: 'title' | 'description' | (typeof dates)[number]) =>
+        key in tripData && (tripData[key] ?? '') !== (trip[key] ?? '');
+    return _pick(tripData, [
+        ...(['title', 'description'] as const).filter(isChanged),
+        ...(dates.some(isChanged) ? dates : []),
+    ]);
+};
+
 const isSaving = ref<boolean>(false);
 /** Returns the name of the trip, or nothing when a field is invalid */
 const submit = async () => {
@@ -187,7 +200,7 @@ const submit = async () => {
     if (editingTrip.value) {
         await userTripsStore.updateTrip({
             id: editingTrip.value.id,
-            tripData,
+            tripData: getChangedTripData(editingTrip.value, tripData),
         });
         const updatedTrip = userTripsStore.getTripById(editingTrip.value.id);
         if (updatedTrip) {

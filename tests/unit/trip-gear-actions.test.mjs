@@ -105,6 +105,8 @@ test('removing a tagged gear asks first, and removes its tags', async (t) => {
         gears: { tagged: {}, both: {}, plain: {} },
         wornGears: { both: {} },
     });
+    // Node.js has a `navigator`, but not this
+    Object.defineProperty(navigator, 'onLine', { value: true });
     const removed = [];
     const removedWithTags = [];
     const dialogs = [];
