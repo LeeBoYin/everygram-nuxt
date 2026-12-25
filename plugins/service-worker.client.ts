@@ -8,11 +8,21 @@ export default defineNuxtPlugin(() => {
     if (import.meta.dev || !('serviceWorker' in navigator)) return;
 
     if (isOff) {
-        // fetches the worker that removes itself, or the browser may take a day
-        navigator.serviceWorker
-            .getRegistration()
-            .then((registration) => registration?.update())
-            .catch(() => {});
+        // `worker-off.js` does the same, but only once the old worker is idle
+        const remove = async () => {
+            const registration =
+                await navigator.serviceWorker.getRegistration();
+            await registration?.unregister();
+            const names = await caches.keys();
+            await Promise.all(
+                names
+                    .filter((name) => name.startsWith('everygram-'))
+                    .map((name) => caches.delete(name)),
+            );
+        };
+        remove().catch((error) =>
+            console.warn('Failed to remove the offline start', error),
+        );
         return;
     }
 

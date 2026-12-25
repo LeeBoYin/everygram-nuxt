@@ -88,10 +88,9 @@ const activate = async () => {
     await self.clients.claim();
 };
 
-const getStored = async (path) => {
-    const cache = await caches.open(APP_CACHE);
-    return cache.match(path, { ignoreVary: true });
-};
+// opening a cache would bring it back after it was removed
+const getStored = (path, cacheName = APP_CACHE) =>
+    caches.match(path, { cacheName, ignoreVary: true });
 
 const getPage = async (request, canTimeOut) => {
     const controller = new AbortController();
@@ -124,8 +123,9 @@ const downloadPhoto = async (url) => {
     }
 };
 
-const storePhoto = async (cache, url, response) => {
+const storePhoto = async (url, response) => {
     try {
+        const cache = await caches.open(PHOTO_CACHE);
         await cache.put(url, response);
         const photos = await cache.keys();
         await Promise.all(
@@ -140,12 +140,11 @@ const storePhoto = async (cache, url, response) => {
 
 const getPhoto = async (event) => {
     const { url } = event.request;
-    const cache = await caches.open(PHOTO_CACHE);
-    const stored = await cache.match(url, { ignoreVary: true });
+    const stored = await getStored(url, PHOTO_CACHE);
     if (stored) return stored;
     const response = await downloadPhoto(url);
     if (response.ok) {
-        event.waitUntil(storePhoto(cache, url, response.clone()));
+        event.waitUntil(storePhoto(url, response.clone()));
     }
     return response;
 };
