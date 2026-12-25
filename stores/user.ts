@@ -1,4 +1,5 @@
 import {
+    browserPopupRedirectResolver,
     getAuth,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
@@ -111,18 +112,30 @@ export const useUserStore = defineStore('userStore', () => {
 
             if (isStandaloneDisplay()) {
                 markGoogleRedirectPending();
-                await signInWithRedirect(auth, provider);
+                await signInWithRedirect(
+                    auth,
+                    provider,
+                    browserPopupRedirectResolver,
+                );
                 return 'redirect';
             }
 
             try {
-                const result = await signInWithPopup(auth, provider);
+                const result = await signInWithPopup(
+                    auth,
+                    provider,
+                    browserPopupRedirectResolver,
+                );
                 logGoogleSignIn(!!getAdditionalUserInfo(result)?.isNewUser);
                 return 'signed_in';
             } catch (error) {
                 if (shouldFallbackToRedirect(error)) {
                     markGoogleRedirectPending();
-                    await signInWithRedirect(auth, provider);
+                    await signInWithRedirect(
+                        auth,
+                        provider,
+                        browserPopupRedirectResolver,
+                    );
                     return 'redirect';
                 }
                 if (isPopupCancelledError(error)) {
@@ -134,7 +147,10 @@ export const useUserStore = defineStore('userStore', () => {
         },
         handleGoogleRedirectResult: async (): Promise<boolean> => {
             try {
-                const result = await getRedirectResult(auth);
+                const result = await getRedirectResult(
+                    auth,
+                    browserPopupRedirectResolver,
+                );
                 const wasRedirectPending = consumeGoogleRedirectPending();
                 if (result?.user) {
                     logGoogleSignIn(!!getAdditionalUserInfo(result)?.isNewUser);

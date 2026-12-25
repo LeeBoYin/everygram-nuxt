@@ -64,6 +64,9 @@ export const initializeLocalData = async (app: FirebaseApp) => {
     }
 };
 
+/** Known before Firebase has restored the session, so it may have expired */
+export const hasLocalDataOwner = () => read(OWNER_KEY) !== null;
+
 let hasSignedIn = false;
 /**
  * To be called when it is known who is signed in. Returns true if the page has

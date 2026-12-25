@@ -96,6 +96,16 @@ export const markGoogleRedirectPending = () => {
     }
 };
 
+export const isGoogleRedirectPending = (): boolean => {
+    try {
+        return (
+            window.sessionStorage.getItem(GOOGLE_REDIRECT_PENDING_KEY) === '1'
+        );
+    } catch {
+        return false;
+    }
+};
+
 export const consumeGoogleRedirectPending = (): boolean => {
     try {
         const pending =

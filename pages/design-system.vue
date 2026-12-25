@@ -1715,7 +1715,7 @@
                             <EmptyState
                                 :title="$t('INFO_NO_USER_GEARS')"
                                 :description="$t('INFO_NO_USER_GEARS_DESC')"
-                                image-src="/image/empty-gear.png"
+                                image-src="/image/empty-gear.webp"
                             >
                                 <template #actions>
                                     <UButton
@@ -1739,7 +1739,7 @@
                             <EmptyState
                                 :title="$t('INFO_NO_USER_TRIPS')"
                                 :description="$t('INFO_NO_USER_TRIPS_DESC')"
-                                image-src="/image/empty-camping.png"
+                                image-src="/image/empty-camping.webp"
                             >
                                 <template #actions>
                                     <UButton
@@ -1773,7 +1773,7 @@
                             <EmptyState
                                 :title="$t('INFO_NO_ARCHIVED_GEARS')"
                                 :description="$t('INFO_NO_ARCHIVED_GEARS_DESC')"
-                                image-src="/image/empty-gear-fade.png"
+                                image-src="/image/empty-gear-fade.webp"
                             />
                         </div>
 
@@ -1788,7 +1788,7 @@
                             <EmptyState
                                 :title="$t('INFO_PACKING_EMPTY_TITLE')"
                                 :description="$t('INFO_PACKING_EMPTY_DESC')"
-                                image-src="/image/empty-camping.png"
+                                image-src="/image/empty-camping.webp"
                             >
                                 <template #actions>
                                     <UButton
