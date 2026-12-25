@@ -9,6 +9,7 @@ import {
     getDefaultShareLayout,
     layoutInside,
     layoutList,
+    layoutMoved,
     placeLogo,
     wrapLabel,
 } from '../../utils/share-image-layout.ts';
@@ -133,6 +134,69 @@ for (const [shape, ratio] of Object.entries(RATIOS)) {
         }
     }
 }
+
+describe('moved labels', () => {
+    const bounds = { x: -40, y: -40, w: 880, h: 1080 };
+    const make = (centers) =>
+        centers.map((center, i) => ({
+            id: `t${i}`,
+            dot: [400, 900],
+            center,
+            w: 220,
+            h: 48,
+        }));
+    const rectsOf = (labels, options) =>
+        layoutMoved(labels, {
+            bounds,
+            dots: [],
+            isMoving: false,
+            ...options,
+        }).map(({ rect }) => rect);
+
+    test('only the covered ones make room, for the one moved last', () => {
+        const labels = make([
+            [300, 300],
+            [320, 310],
+            [300, 700],
+        ]);
+        const rects = rectsOf(labels, { fixed: 't1' });
+        assert.deepEqual([rects[1].x, rects[1].y], [210, 286]);
+        assert.deepEqual([rects[2].x, rects[2].y], [190, 676]);
+        assert.ok(!overlaps(rects[0], rects[1]));
+        // to a place nearby
+        assert.ok(Math.abs(rects[0].y - 276) < 100);
+    });
+    test('nothing makes room during a drag', () => {
+        const labels = make([
+            [300, 300],
+            [320, 310],
+        ]);
+        const [first] = rectsOf(labels, { fixed: 't1', isMoving: true });
+        assert.deepEqual([first.x, first.y], [190, 276]);
+    });
+    test('20 on one point do not overlap', () => {
+        const labels = make(Array.from({ length: 20 }, () => [400, 400]));
+        const rects = rectsOf(labels, { fixed: 't7' });
+        rects.forEach((rect, i) =>
+            rects.slice(i + 1).forEach((o) => assert.ok(!overlaps(rect, o))),
+        );
+    });
+    test('a label leaves a moved dot, and stays inside', () => {
+        const [rect] = rectsOf(make([[300, 300]]), {
+            dots: [{ point: [300, 300], isMoved: true }],
+        });
+        assert.ok(!overlaps(rect, { x: 285, y: 285, w: 30, h: 30 }));
+        const [outside] = rectsOf(make([[5000, -5000]]), {});
+        assert.deepEqual([outside.x + outside.w, outside.y], [840, -40]);
+    });
+    test('a moved number stays the same number', () => {
+        const [first, ...rest] = spread(4);
+        const content = getCardContent('story', true, 'list');
+        const moved = { ...first, x: 0.9, y: 0.9, origin: [first.x, first.y] };
+        const { entries } = layoutList([...rest, moved], 4 / 3, content);
+        assert.equal(entries.find(({ id }) => id === first.id).number, 1);
+    });
+});
 
 test('the same input gives the same layout', () => {
     const content = getCardContent('story', true, 'lines');

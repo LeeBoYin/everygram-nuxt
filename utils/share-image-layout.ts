@@ -42,6 +42,15 @@ export type ShareAnchor = {
     x: number;
     y: number;
     box?: [left: number, top: number, right: number, bottom: number];
+    /** Where it was, if the user has moved its dot */
+    origin?: Point;
+};
+/** Labels which the user has placed */
+export type ShareMoves = {
+    /** The middle of each label, 0 ~ 1 of the photo */
+    labels: Record<string, Point>;
+    /** The one moved last: the others make room for it */
+    fixed?: string;
 };
 
 export const CARD_WIDTH = 1080;
@@ -166,8 +175,14 @@ export const layoutList = (
         w,
         h,
     };
+    // a moved number stays the same number
+    const originOf = ({ origin, x, y }: ShareAnchor) => origin ?? [x, y];
     const entries = [...anchors]
-        .sort((a, b) => a.y - b.y || a.x - b.x || a.id.localeCompare(b.id))
+        .sort((a, b) => {
+            const [ax, ay] = originOf(a);
+            const [bx, by] = originOf(b);
+            return ay - by || ax - bx || a.id.localeCompare(b.id);
+        })
         .map((anchor, index): ListEntry => {
             const column = index < rows ? 0 : 1;
             return {
@@ -208,6 +223,12 @@ export type InsideLabel = {
 const overlap = (a: ShareRect, b: ShareRect, padding = 0) =>
     Math.max(0, Math.min(a.x + a.w, b.x + b.w) + padding - Math.max(a.x, b.x)) *
     Math.max(0, Math.min(a.y + a.h, b.y + b.h) + padding - Math.max(a.y, b.y));
+
+/** Where the line from the dot meets its label */
+const getLineEnd = (dot: Point, rect: ShareRect): Point => [
+    clamp(dot[0], rect.x + 18, rect.x + rect.w - 18),
+    clamp(dot[1], rect.y, rect.y + rect.h),
+];
 
 const isThrough = (a: Point, b: Point, rect: ShareRect) => {
     for (let step = 1; step < 12; step++) {
@@ -316,10 +337,7 @@ export const layoutInside = (
                         w: item.w,
                         h: item.h,
                     };
-                    const end: Point = [
-                        clamp(item.dot[0], rect.x + 18, rect.x + rect.w - 18),
-                        clamp(item.dot[1], rect.y, rect.y + rect.h),
-                    ];
+                    const end = getLineEnd(item.dot, rect);
 
                     let cost = distance * 14;
                     if (logo) cost += overlap(rect, logo, 12) * 60;
@@ -359,10 +377,114 @@ export const layoutInside = (
     );
 };
 
+const MOVED_GAP = 8;
+const SEARCH_STEP = 14;
+const SEARCH_DIRECTIONS = 24;
+
+/**
+ * Labels where the user has put them. The ones that are covered by the label or
+ * the dot which was moved last go to the nearest empty place, all others stay.
+ */
+export const layoutMoved = (
+    labels: { id: string; dot: Point; center: Point; w: number; h: number }[],
+    {
+        bounds,
+        dots,
+        fixed,
+        isMoving,
+    }: {
+        bounds: ShareRect;
+        /** `isMoved`: by the user, it should not be covered */
+        dots: { point: Point; isMoved: boolean }[];
+        fixed?: string;
+        /** Nothing makes room before the user lets go */
+        isMoving: boolean;
+    },
+): InsideLabel[] => {
+    const toRect = (
+        [x, y]: Point,
+        { w, h }: { w: number; h: number },
+    ): ShareRect => ({
+        x: clamp(x - w / 2, bounds.x, bounds.x + bounds.w - w),
+        y: clamp(y - h / 2, bounds.y, bounds.y + bounds.h - h),
+        w,
+        h,
+    });
+    const rects = new Map(
+        labels.map((label) => [label.id, toRect(label.center, label)]),
+    );
+    const dotRects = dots.map(({ point, isMoved }) => ({
+        x: point[0] - DOT_SIZE / 2,
+        y: point[1] - DOT_SIZE / 2,
+        w: DOT_SIZE,
+        h: DOT_SIZE,
+        isMoved,
+    }));
+
+    const findPlace = (label: (typeof labels)[number]) => {
+        const start = rects.get(label.id)!;
+        const others = labels
+            .filter(({ id }) => id !== label.id)
+            .map(({ id }) => rects.get(id)!);
+        let best = Infinity;
+        let result = start;
+        const farthest = Math.hypot(bounds.w, bounds.h);
+        // farther away than the best cost can't be better
+        for (
+            let radius = 0;
+            radius < Math.min(farthest, best);
+            radius += SEARCH_STEP
+        ) {
+            for (let step = 0; step < SEARCH_DIRECTIONS; step++) {
+                const angle = (step * Math.PI * 2) / SEARCH_DIRECTIONS;
+                const rect = toRect(
+                    [
+                        start.x + start.w / 2 + Math.cos(angle) * radius,
+                        start.y + start.h / 2 + Math.sin(angle) * radius,
+                    ],
+                    label,
+                );
+                const end = getLineEnd(label.dot, rect);
+                let cost = Math.hypot(rect.x - start.x, rect.y - start.y);
+                for (const other of others) {
+                    if (overlap(rect, other)) cost += 100_000;
+                    cost += overlap(rect, other, MOVED_GAP) * 60;
+                    if (isThrough(label.dot, end, other)) cost += 200;
+                }
+                for (const dot of dotRects) cost += overlap(rect, dot, 4) * 20;
+                if (cost < best) {
+                    best = cost;
+                    result = rect;
+                }
+            }
+        }
+        return result;
+    };
+
+    if (!isMoving) {
+        const settled = labels.filter(({ id }) => id === fixed);
+        for (const label of labels) {
+            if (label.id === fixed) continue;
+            const rect = rects.get(label.id)!;
+            const isCovered =
+                settled.some(({ id }) => overlap(rect, rects.get(id)!)) ||
+                dotRects.some((dot) => dot.isMoved && overlap(rect, dot));
+            if (isCovered) rects.set(label.id, findPlace(label));
+            settled.push(label);
+        }
+    }
+    return labels.map(({ id, dot }) => {
+        const rect = rects.get(id)!;
+        return { id, dot, rect, end: getLineEnd(dot, rect) };
+    });
+};
+
 /** The emptiest of the corners and the bottom middle of the photo */
 export const placeLogo = (
     anchors: ShareAnchor[],
     card: { width: number; height: number },
+    /** Labels which the user has placed: they may be anywhere */
+    labels: ShareRect[] = [],
 ): ShareRect => {
     const w = 280;
     const h = 60;
@@ -394,7 +516,8 @@ export const placeLogo = (
             return (
                 sum + overlap(rect, dot) * 10 + (item ? overlap(rect, item) : 0)
             );
-        }, 0);
+        }, 0) +
+        labels.reduce((sum, label) => sum + overlap(rect, label) * 60, 0);
     return candidates.reduce((best, rect) =>
         costOf(rect) < costOf(best) ? rect : best,
     );

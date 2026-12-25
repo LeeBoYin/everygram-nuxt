@@ -9,6 +9,9 @@ const LOGOS = {
     dark: '/image/logo-horizontal-white.svg',
 };
 
+/** Moving with the arrow keys changes the card many times in a row */
+const FILE_DELAY = 200;
+
 const loadImage = (src: string) =>
     new Promise<HTMLImageElement>((resolve, reject) => {
         const image = new Image();
@@ -77,11 +80,13 @@ export default function useShareImage(
 
     // only the file of the latest settings counts
     let version = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     watch(
         [canvas, assets, () => toValue(card)],
         ([element, images, settings]) => {
             file.value = undefined;
             const current = ++version;
+            clearTimeout(timer);
             if (!element || !images) return;
             try {
                 geometry.value = drawShareImage(
@@ -90,19 +95,25 @@ export default function useShareImage(
                     images.photo,
                     images[settings.theme === 'light' ? 'light' : 'dark'],
                 );
-                element.toBlob(
-                    (blob) => {
-                        if (current !== version) return;
-                        if (!blob) {
-                            hasError.value = true;
-                            return;
-                        }
-                        file.value = new File([blob], 'everygram.jpg', {
-                            type: 'image/jpeg',
-                        });
-                    },
-                    'image/jpeg',
-                    0.92,
+                // a file for every step of a drag would make it slow
+                if (settings.isMoving) return;
+                timer = setTimeout(
+                    () =>
+                        element.toBlob(
+                            (blob) => {
+                                if (current !== version) return;
+                                if (!blob) {
+                                    hasError.value = true;
+                                    return;
+                                }
+                                file.value = new File([blob], 'everygram.jpg', {
+                                    type: 'image/jpeg',
+                                });
+                            },
+                            'image/jpeg',
+                            0.92,
+                        ),
+                    FILE_DELAY,
                 );
             } catch (error) {
                 console.error(error);
@@ -112,6 +123,7 @@ export default function useShareImage(
         { flush: 'post' },
     );
     onMounted(load);
+    onBeforeUnmount(() => clearTimeout(timer));
 
     /** Most desktop browsers can't share files */
     const canShare = computed(

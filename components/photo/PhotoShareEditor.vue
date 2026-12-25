@@ -32,26 +32,44 @@
                         :aria-label="$t('ACTION_CLOSE')"
                         @click="close"
                     />
-                    <UButton
-                        color="neutral"
-                        variant="ghost"
-                        size="md"
-                        class="min-w-0"
-                        :icon="
-                            hasLabels
-                                ? 'i-material-symbols-light-visibility-off-outline-rounded'
-                                : 'i-material-symbols-light-visibility-outline-rounded'
-                        "
-                        :label="
-                            $t(
+                    <div class="flex items-center min-w-0">
+                        <UButton
+                            color="neutral"
+                            variant="ghost"
+                            size="md"
+                            class="min-w-0"
+                            :icon="
                                 hasLabels
-                                    ? 'ACTION_HIDE_ALL_LABELS'
-                                    : 'ACTION_SHOW_ALL_LABELS',
-                            )
-                        "
-                        :disabled="!geometry || hasError"
-                        @click="toggleLabels"
-                    />
+                                    ? 'i-material-symbols-light-visibility-off-outline-rounded'
+                                    : 'i-material-symbols-light-visibility-outline-rounded'
+                            "
+                            :label="
+                                $t(
+                                    hasLabels
+                                        ? 'ACTION_HIDE_ALL_LABELS'
+                                        : 'ACTION_SHOW_ALL_LABELS',
+                                )
+                            "
+                            :disabled="!geometry || hasError"
+                            @click="toggleLabels"
+                        />
+                        <UTooltip
+                            v-if="hasMoves"
+                            :text="$t('ACTION_RESET_POSITIONS')"
+                        >
+                            <UButton
+                                color="neutral"
+                                variant="ghost"
+                                size="xl"
+                                square
+                                class="size-11 justify-center"
+                                icon="i-material-symbols-light-restart-alt-rounded"
+                                :aria-label="$t('ACTION_RESET_POSITIONS')"
+                                data-testid="share-reset"
+                                @click="reset"
+                            />
+                        </UTooltip>
+                    </div>
                     <UButton
                         v-if="!isLargeScreen"
                         color="secondary"
@@ -90,8 +108,12 @@
                     </div>
                     <div v-else class="grid place-items-center size-full">
                         <div
-                            class="relative rounded-lg shadow-lg ring-1 ring-black/5 dark:ring-surface-border-strong"
+                            class="relative rounded-lg shadow-lg ring-1 ring-black/5 dark:ring-surface-border-strong touch-none"
+                            :class="{ 'cursor-grabbing': isMoving }"
                             :style="cardStyle"
+                            data-testid="share-card"
+                            v-on="listeners"
+                            @click.capture="onClickCapture"
                         >
                             <canvas
                                 ref="canvas"
@@ -100,12 +122,62 @@
                                 :aria-label="canvasLabel"
                             />
                             <template v-if="geometry">
+                                <p :id="hintId" class="sr-only">
+                                    {{ $t('TEXT_MOVE_WITH_ARROW_KEYS') }}
+                                </p>
+                                <button
+                                    v-for="dot in geometry.dots"
+                                    :key="`dot-${dot.id}`"
+                                    type="button"
+                                    class="absolute rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    :class="
+                                        isMoving
+                                            ? 'cursor-grabbing'
+                                            : 'cursor-grab'
+                                    "
+                                    :style="
+                                        toPercent({
+                                            x: dot.x - dot.radius - 6,
+                                            y: dot.y - dot.radius - 6,
+                                            w: dot.radius * 2 + 12,
+                                            h: dot.radius * 2 + 12,
+                                        })
+                                    "
+                                    :aria-label="
+                                        $t('ACTION_MOVE_POINT', {
+                                            name: nameOf(dot.id),
+                                        })
+                                    "
+                                    :aria-describedby="hintId"
+                                    @keydown="
+                                        onKeydown($event, {
+                                            type: 'dot',
+                                            id: dot.id,
+                                        })
+                                    "
+                                />
                                 <button
                                     v-for="hit in geometry.hits"
                                     :key="hit.id"
                                     type="button"
-                                    class="absolute rounded cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    class="absolute rounded outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    :class="
+                                        isMoving
+                                            ? 'cursor-grabbing'
+                                            : 'cursor-pointer'
+                                    "
                                     :style="toPercent(hit.rect)"
+                                    :aria-describedby="
+                                        geometry.hasMovableLabels
+                                            ? hintId
+                                            : undefined
+                                    "
+                                    @keydown="
+                                        onKeydown($event, {
+                                            type: 'label',
+                                            id: hit.id,
+                                        })
+                                    "
                                     :aria-label="
                                         $t('ACTION_HIDE_LABEL', {
                                             name: nameOf(hit.id),
@@ -127,6 +199,7 @@
                                             name: nameOf(ghost.id),
                                         })
                                     "
+                                    @pointerdown.stop
                                     @click="hiddenIds.delete(ghost.id)"
                                 />
                             </template>
@@ -237,6 +310,7 @@ import { swapScreens } from '~/utils/swap-screens';
 import {
     SHARE_COLORS,
     type ShareCard,
+    type ShareGeometry,
     type ShareTheme,
 } from '~/utils/draw-share-image';
 import {
@@ -300,15 +374,33 @@ const hiddenIds = reactive(new Set<string>());
 
 const nameOf = (id: string) => props.details[id]?.name ?? '';
 
+// the image that is drawn, see `useShareImage` below
+const drawn = shallowRef<ShareGeometry>();
+const {
+    dots: movedDots,
+    moves,
+    isMoving,
+    hasMoves,
+    reset,
+    onKeydown,
+    listeners,
+    onClickCapture,
+} = useShareDrag(drawn);
+const hintId = useId();
+
 const card = computed<ShareCard>(() => {
     const tags = props.photo.tags.filter(({ id }) => props.details[id]);
     const visible = tags.filter(({ id }) => !hiddenIds.has(id));
-    const toAnchor = ({ id, x, y, shape }: (typeof tags)[number]) => ({
-        id,
-        x,
-        y,
-        box: shape?.box,
-    });
+    const toAnchor = ({ id, x, y, shape }: (typeof tags)[number]) => {
+        const moved = movedDots[id];
+        return {
+            id,
+            x: moved?.[0] ?? x,
+            y: moved?.[1] ?? y,
+            box: shape?.box,
+            origin: moved && ([x, y] as [number, number]),
+        };
+    };
     const isFramed = format.value !== 'original';
     return {
         format: format.value,
@@ -331,6 +423,8 @@ const card = computed<ShareCard>(() => {
             };
         }),
         hiddenTags: tags.filter(({ id }) => hiddenIds.has(id)).map(toAnchor),
+        moves: moves.value,
+        isMoving: isMoving.value,
     };
 });
 
@@ -349,6 +443,7 @@ const { file, geometry, hasError, canShare, share, retry } = useShareImage(
     () => props.photo.image.url,
     card,
 );
+watch(geometry, (value) => (drawn.value = value), { flush: 'sync' });
 const shareLabel = computed(() =>
     t(canShare.value ? 'ACTION_SHARE' : 'ACTION_DOWNLOAD_IMAGE'),
 );
