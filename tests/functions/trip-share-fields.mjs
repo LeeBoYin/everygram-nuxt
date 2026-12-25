@@ -47,15 +47,12 @@ const waitForShare = async () => {
 describe('publishTrip', () => {
     before(async () => {
         await getAuth().createUser({ uid: UID, displayName: 'Whitelist' });
-        await db.doc(`userGears/${UID}`).set({
-            gears: {
-                wg1: {
-                    name: 'tent',
-                    weight: 100,
-                    role,
-                    privateNote: 'secret',
-                },
-            },
+        await db.doc('gear/wg1').set({
+            name: 'tent',
+            weight: 100,
+            category: 'shelter',
+            role,
+            privateNote: 'secret',
         });
         await db.doc('trip/wl1').set({
             ...content,
@@ -75,7 +72,15 @@ describe('publishTrip', () => {
         assert.deepEqual(share, {
             ...content,
             id: 'wl1',
-            gears: { wg1: { name: 'tent', weight: 100, quantity: 2 } },
+            gears: {
+                wg1: {
+                    id: 'wg1',
+                    name: 'tent',
+                    weight: 100,
+                    category: 'shelter',
+                    quantity: 2,
+                },
+            },
             wornGears: {},
             owner: { displayName: 'Whitelist', photoURL: '' },
             baseWeight: 200,

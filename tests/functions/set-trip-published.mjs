@@ -67,13 +67,12 @@ describe('setTripPublished', { timeout: 300_000 }, () => {
     before(async () => {
         [owner, stranger] = await Promise.all([signUp(), signUp()]);
         const gear = {
-            id: 'g1',
             name: 'tent',
             weight: 100,
             category: 'shelter',
             role: { [owner.uid]: 'owner' },
         };
-        await db.doc(`userGears/${owner.uid}`).set({ gears: { g1: gear } });
+        await db.doc('gear/g1').set(gear);
         stop = shareRef.onSnapshot((doc) =>
             shareWrites.push(doc.data() ?? null),
         );
@@ -138,6 +137,55 @@ describe('setTripPublished', { timeout: 300_000 }, () => {
         // onTripUpdated must not publish it again
         await sleep(SETTLE_MS);
         assert.equal(shareWrites.filter(Boolean).length, 1);
+    });
+
+    test('never shares a gear of someone else', async () => {
+        const foreign = {
+            name: 'secret',
+            weight: 5000,
+            category: 'tools',
+        };
+        await Promise.all([
+            db.doc('gear/theirs').set({
+                ...foreign,
+                role: { [stranger.uid]: 'owner' },
+            }),
+            // no one can tell whose this is
+            db.doc('gear/shared').set({
+                ...foreign,
+                role: { [stranger.uid]: 'owner', [owner.uid]: 'owner' },
+            }),
+            db.doc('gear/nobodys').set(foreign),
+        ]);
+        const toTripGears = (ids) =>
+            Object.fromEntries(ids.map((id) => [id, { id, quantity: 1 }]));
+        await tripRef.update({
+            gears: toTripGears(['g1', 'theirs', 'nobodys', 'missing', 'a/b']),
+            wornGears: toTripGears(['shared', 'theirs']),
+        });
+        await setPublished(true);
+        const share = await read(shareRef);
+        assert.deepEqual(Object.keys(share.gears), ['g1']);
+        assert.deepEqual(share.wornGears, {});
+        assert.equal(share.packWeight, 100);
+        assert.doesNotMatch(JSON.stringify(share), /secret/);
+    });
+
+    test('fills in the fields an old gear lacks', async () => {
+        await db
+            .doc('gear/old')
+            .set({ name: 'old', role: { [owner.uid]: 'owner' } });
+        await tripRef.update({ gears: { old: { id: 'old', quantity: 1 } } });
+        await setPublished(true);
+        assert.deepEqual((await read(shareRef)).gears, {
+            old: {
+                id: 'old',
+                name: 'old',
+                weight: 0,
+                category: 'others',
+                quantity: 1,
+            },
+        });
     });
 
     test('calling again changes nothing', async () => {
