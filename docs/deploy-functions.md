@@ -63,7 +63,11 @@ gcloud firestore fields ttls update expireAt --collection-group=analyticsBatches
 gcloud firestore fields ttls update expireAt --collection-group=analyticsDailyMembers --enable-ttl --project=everygram
 ```
 
-確認兩個都是啟用狀態（建立中會是 `CREATING`，完成是 `ACTIVE`）：
+```bash
+gcloud firestore fields ttls update expireAt --collection-group=performanceBatches --enable-ttl --project=everygram
+```
+
+確認三個都是啟用狀態（建立中會是 `CREATING`，完成是 `ACTIVE`）：
 
 ```bash
 gcloud firestore fields ttls list --project=everygram

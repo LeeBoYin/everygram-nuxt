@@ -135,6 +135,7 @@ const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 const userTripsStore = useUserTripsStore();
 const { trips, isFetchingTrips } = storeToRefs(userTripsStore);
+usePageTiming().measureDataReady(() => !isFetchingTrips.value);
 const { onCreateTrip, onEditTrip } = useEditTrip();
 const { onCloneTrip } = useCloneTrip();
 const { confirmDeleteTrip } = useDeleteTrip();

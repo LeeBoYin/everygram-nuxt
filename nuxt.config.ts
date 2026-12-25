@@ -15,6 +15,8 @@ export default defineNuxtConfig({
                 process.env.NUXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
             FIREBASE_APP_ID: process.env.NUXT_PUBLIC_FIREBASE_APP_ID,
             RECAPTCHA_SITE_KEY: process.env.NUXT_PUBLIC_RECAPTCHA_SITE_KEY,
+            // Netlify sets it: tells the versions apart in /admin/performance
+            APP_VERSION: process.env.COMMIT_REF?.slice(0, 7) || 'unknown',
             // dev only, see `npm run dev:emulator`
             USE_EMULATOR: process.env.NUXT_PUBLIC_USE_EMULATOR,
         },

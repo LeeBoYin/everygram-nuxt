@@ -21,6 +21,8 @@ export type QueuedEvent = {
     params?: Record<string, string>;
     at: number;
     session: AnalyticsSession;
+    /** Set for a performance number, which is sent apart from the events */
+    metric?: PerformanceSample;
 };
 
 export type PendingBatch = {
@@ -104,9 +106,13 @@ export const toRequestBody = (
     { batchId, session, events }: PendingBatch,
     now: number,
     tokens: SendTokens,
+    appVersion = 'unknown',
 ): EventBatchRequest | null => {
     const recent = events.filter(({ at }) => now - at <= EVENT_MAX_AGE_MS);
     if (!recent.length) return null;
+    const metrics = recent.flatMap(({ metric, at }) =>
+        metric ? [{ ...metric, ageMs: toAge(now, at, EVENT_MAX_AGE_MS) }] : [],
+    );
     return {
         batchId,
         sessionId: session.id,
@@ -114,11 +120,14 @@ export const toRequestBody = (
         ...tokens,
         platform: session.platform,
         referrer: session.referrer,
-        events: recent.map(({ name, at, params }) => ({
-            name,
-            ageMs: toAge(now, at, EVENT_MAX_AGE_MS),
-            ...(params && { params }),
-        })),
+        events: recent
+            .filter(({ metric }) => !metric)
+            .map(({ name, at, params }) => ({
+                name,
+                ageMs: toAge(now, at, EVENT_MAX_AGE_MS),
+                ...(params && { params }),
+            })),
+        ...(metrics.length > 0 && { metrics, appVersion }),
     };
 };
 
@@ -134,8 +143,10 @@ export const sendBatch = async (
         post,
         wait,
         now,
+        appVersion,
     }: {
         tokens: SendTokens;
+        appVersion?: string;
         refreshTokens: () => Promise<SendTokens | null>;
         /** Resolves with the status, rejects on a network error */
         post: (body: string) => Promise<number>;
@@ -145,7 +156,7 @@ export const sendBatch = async (
 ): Promise<void> => {
     let current: SendTokens | null = tokens;
     for (let attempt = 0; attempt < 2 && current; attempt++) {
-        const body = toRequestBody(batch, now(), current);
+        const body = toRequestBody(batch, now(), current, appVersion);
         if (!body) return;
         const status = await post(JSON.stringify(body)).catch(() => 0);
         const isRetryable = status === 0 || status === 429 || status >= 500;

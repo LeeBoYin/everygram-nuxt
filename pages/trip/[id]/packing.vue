@@ -225,6 +225,7 @@ const tripId = computed(() => route.params.id as string);
 const trip = computed(() =>
     trips.value.find((item: Trip) => item.id === tripId.value),
 );
+usePageTiming().measureDataReady(() => !!trip.value);
 
 const { gearsInTrip, wornGearsInTrip, consumablesInTrip } = useTripItems(
     trip,

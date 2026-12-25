@@ -103,6 +103,11 @@ const navItems = computed(() => [
         to: '/admin/events',
     },
     {
+        label: '效能',
+        icon: 'i-material-symbols-light-speed-outline-rounded',
+        to: '/admin/performance',
+    },
+    {
         label: '歷史',
         icon: 'i-material-symbols-light-history-rounded',
         to: '/admin/snapshots',

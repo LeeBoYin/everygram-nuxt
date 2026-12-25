@@ -30,7 +30,7 @@ const chartOptions = computed(() => ({
         y: {
             beginAtZero: true,
             ticks: {
-                precision: 0,
+                precision: props.isDecimal ? undefined : 0,
                 color: isDark.value ? '#c2bbb2' : '#665f58',
             },
             grid: { color: isDark.value ? '#3e3934' : '#ededed' },
@@ -44,6 +44,7 @@ const props = defineProps<{
     label: string;
     labels: string[];
     values: (number | null)[];
+    isDecimal?: boolean; // the values are not whole numbers
 }>();
 
 const description = computed(
