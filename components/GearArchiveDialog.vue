@@ -3,7 +3,8 @@
         :open="isOpen"
         :title="$t('ACTION_ARCHIVE_GEAR')"
         :ui="{ content: 'sm:max-w-80' }"
-        @update:open="(value: boolean) => !value && onCancel()"
+        :dismissible="!isSaving"
+        @update:open="(value: boolean) => !value && requestClose()"
     >
         <template v-if="isOpen && archivingGear" #body>
             <GearLabel :gear="archivingGear" class="mt-1 mb-6" />
@@ -44,7 +45,7 @@
                     variant="ghost"
                     color="neutral"
                     :disabled="isSaving"
-                    @click="onCancel"
+                    @click="requestClose"
                 />
                 <UButton
                     color="secondary"
@@ -78,7 +79,7 @@ const {
 const userGearsStore = useUserGearsStore();
 const isSaving = ref(false);
 const i18n = useI18n();
-const { successToast } = useAppToast();
+const { showStatus } = useStatusChip();
 
 const initialFormState = {
     archiveReason: null,
@@ -129,6 +130,20 @@ const onCancel = () => {
     onCancelArchiveGear();
 };
 
+// not while saving: what closes behind it, e.g. the gear panel, must not ask
+const isDirty = () =>
+    isOpen.value &&
+    !isSaving.value &&
+    (formState.archiveReason !== (archivingGear.value?.archiveReason || null) ||
+        formState.archiveNote !== (archivingGear.value?.archiveNote || ''));
+const { confirmLeave } = useUnsavedGuard({
+    isActive: () => isOpen.value,
+    isDirty,
+});
+const requestClose = () => {
+    if (!isSaving.value) confirmLeave(onCancel);
+};
+
 const onSubmit = async () => {
     if (!archivingGear.value) return;
     if (!(await vuelidate.value.$validate()) || !formState.archiveReason)
@@ -148,7 +163,7 @@ const onSubmit = async () => {
             emit('complete-archive', archivedGear);
         }
 
-        successToast(
+        showStatus(
             i18n.t('FEEDBACK_GEAR_ARCHIVED', {
                 gearName: archivingGear.value.name,
             }),

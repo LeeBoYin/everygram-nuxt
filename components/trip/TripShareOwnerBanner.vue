@@ -7,10 +7,7 @@
                 style="min-height: var(--app-header-height)"
             >
                 <!-- same button sizes as the other app headers -->
-                <NuxtLink
-                    :to="`/trip/${tripId}`"
-                    class="justify-self-start inline-flex"
-                >
+                <div class="justify-self-start inline-flex">
                     <!-- negative margins line the arrow up with the content -->
                     <UButton
                         class="sm:hidden -ml-[15px]"
@@ -19,18 +16,20 @@
                         variant="ghost"
                         size="lg"
                         square
-                        :aria-label="$t('ACTION_BACK_TO_EDIT')"
+                        :aria-label="backLabel"
                         icon="i-material-symbols-light-arrow-back-rounded"
+                        @click="goBack"
                     />
                     <UButton
                         class="hidden sm:inline-flex -ml-[19px]"
                         :class="buttonClass"
                         color="neutral"
                         variant="ghost"
-                        :label="$t('ACTION_BACK_TO_EDIT')"
+                        :label="backLabel"
                         icon="i-material-symbols-light-arrow-back-rounded"
+                        @click="goBack"
                     />
-                </NuxtLink>
+                </div>
                 <div class="flex items-center gap-2 min-w-0">
                     <span
                         class="hidden sm:inline-flex items-center justify-center size-6 rounded-full bg-white/15 shrink-0"
@@ -79,6 +78,15 @@
 const props = defineProps<{
     tripId: string;
 }>();
+
+const { t } = useI18n();
+const editPath = computed(() => `/trip/${props.tripId}`);
+const { previousPath, goBack } = useBack(() => editPath.value);
+const backLabel = computed(() =>
+    previousPath.value && previousPath.value !== editPath.value
+        ? t('ACTION_BACK')
+        : t('ACTION_BACK_TO_EDIT'),
+);
 
 // white-on-brand version of the ghost button
 const buttonClass =

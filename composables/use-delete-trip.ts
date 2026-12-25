@@ -10,6 +10,7 @@ export default function useDeleteTrip() {
             await userTripsStore.deleteTrip(trip.id);
         } catch (error) {
             errorToast('Failed to delete trip', error);
+            return false;
         }
     };
 
@@ -23,8 +24,10 @@ export default function useDeleteTrip() {
             header: i18n.t('ACTION_DELETE_TRIP'),
             toastSummary: i18n.t('FEEDBACK_TRIP_DELETED'),
             onAccept: async () => {
-                await onDeleteTrip(trip);
-                navigateTo('/trips');
+                const result = await onDeleteTrip(trip);
+                // replace: going back must not open the deleted trip
+                navigateTo('/trips', { replace: true });
+                return result;
             },
         });
     };

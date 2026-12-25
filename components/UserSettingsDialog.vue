@@ -3,7 +3,8 @@
         :open="isOpenUserSettingsDialog"
         :title="$t('ACTION_USER_SETTINGS')"
         :ui="{ content: 'sm:max-w-80' }"
-        @update:open="(value: boolean) => !value && closeUserSettingsDialog()"
+        :dismissible="!isSaving"
+        @update:open="(value: boolean) => !value && requestClose()"
     >
         <template v-if="isOpenUserSettingsDialog" #body>
             <!-- User Photo -->
@@ -47,7 +48,7 @@
                     variant="ghost"
                     color="neutral"
                     :disabled="isSaving"
-                    @click="closeUserSettingsDialog"
+                    @click="requestClose"
                 />
                 <UButton
                     :label="$t('ACTION_SAVE')"
@@ -103,6 +104,19 @@ watch(
         }
     },
 );
+
+const isDirty = () =>
+    isOpenUserSettingsDialog.value &&
+    !isSaving.value &&
+    (formState.displayName !== (user.value?.displayName ?? '') ||
+        !!compressedPhotoFile.value);
+const { confirmLeave } = useUnsavedGuard({
+    isActive: () => isOpenUserSettingsDialog.value,
+    isDirty,
+});
+const requestClose = () => {
+    if (!isSaving.value) confirmLeave(closeUserSettingsDialog);
+};
 
 async function onSubmit() {
     const valid = await vuelidate.value.$validate();

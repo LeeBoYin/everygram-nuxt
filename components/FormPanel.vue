@@ -20,13 +20,27 @@
                 :class="[
                     'flex flex-col w-full min-h-0',
                     isLargeScreen ? 'h-full' : 'form-panel__viewport',
+                    { relative: isFloating },
                 ]"
                 v-on="touchListeners"
             >
                 <AppStatusChip in-panel />
                 <header
                     v-if="isLargeScreen"
-                    :class="['px-6 pt-4 pb-3 min-w-0', headerClass]"
+                    ref="headerRef"
+                    :class="[
+                        'px-6 min-w-0',
+                        headerClass,
+                        isFloating
+                            ? [
+                                  'absolute inset-x-0 top-0 z-10 py-2',
+                                  {
+                                      'bg-(--surface-overlay)/75 backdrop-blur-md':
+                                          isScrolled,
+                                  },
+                              ]
+                            : 'pt-4 pb-3',
+                    ]"
                 >
                     <!-- the icons line up with the edges of the fields -->
                     <div
@@ -134,6 +148,12 @@
                     @scroll.passive="onBodyScroll"
                     @focusin="revealFocusedField"
                     @click="revealFocusedField"
+                    :style="
+                        isFloating && {
+                            paddingTop: `${headerHeight}px`,
+                            scrollPaddingTop: `${headerHeight}px`,
+                        }
+                    "
                 >
                     <slot />
                 </div>
@@ -150,6 +170,18 @@
                     class="shrink-0 flex items-center justify-end gap-2.5 px-6 py-4 border-t border-surface-border"
                 >
                     <slot name="footer" />
+                </footer>
+                <!-- stays right above the keyboard -->
+                <footer
+                    v-else-if="!isLargeScreen && $slots['mobile-bottom']"
+                    :class="[
+                        'shrink-0 px-4 pt-2 border-t border-surface-border',
+                        isKeyboardOpen
+                            ? 'pb-2'
+                            : 'pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]',
+                    ]"
+                >
+                    <slot name="mobile-bottom" />
                 </footer>
                 <!-- something to know about the content, always in view -->
                 <footer
@@ -178,6 +210,8 @@ const props = defineProps<{
     docked?: boolean;
     isDialog?: boolean;
     isLarge?: boolean;
+    /** On desktop the content scrolls under the header, which blurs it */
+    floatingHeader?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -188,6 +222,19 @@ const emit = defineEmits<{
 
 const { isLargeScreen } = useDeviceMeta();
 const { isKeyboardOpen } = useKeyboardViewport();
+
+// its height changes with the status below the title
+const headerRef = ref<HTMLElement | null>(null);
+const headerHeight = ref(0);
+const isFloating = computed(() => isLargeScreen.value && props.floatingHeader);
+watch(headerRef, (header, _, onCleanup) => {
+    if (!header) return;
+    const observer = new ResizeObserver(() => {
+        headerHeight.value = header.offsetHeight;
+    });
+    observer.observe(header);
+    onCleanup(() => observer.disconnect());
+});
 
 const sheetRef = ref<HTMLElement | null>(null);
 provide('fieldSheetTarget', sheetRef);
@@ -333,10 +380,20 @@ const isStill = computed(
                 (isMovedAsPage.value || isOpenFromStart.value))),
 );
 
-const content = {
-    onOpenAutoFocus,
-    onInteractOutside: (event: Event) => event.preventDefault(),
+// Nothing outside closes it, except the dark backdrop of a dialog: `close` is
+// the same as its close button, which asks first when something would be lost
+const onInteractOutside = (event: Event) => {
+    event.preventDefault();
+    if (!props.isDialog) return;
+    const { originalEvent } = (event as CustomEvent).detail;
+    const target = originalEvent.target as Element;
+    if (originalEvent.type !== 'pointerdown') return;
+    if (!target.matches('[data-slot="overlay"]')) return;
+    // a menu or list on top of it: the first tap only closes that
+    if (document.querySelector('[data-reka-popper-content-wrapper]')) return;
+    emit('close');
 };
+const content = { onOpenAutoFocus, onInteractOutside };
 const shell = computed(() => {
     if (isLargeScreen.value) {
         if (props.isDialog) {

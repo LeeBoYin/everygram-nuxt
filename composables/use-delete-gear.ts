@@ -11,6 +11,7 @@ export const useDeleteGear = () => {
             analyticsUtils.log(constants.ANALYTICS_EVENTS.DELETE_GEAR);
         } catch (error) {
             errorToast('Failed to delete gear', error);
+            return false;
         }
     };
 
@@ -23,7 +24,7 @@ export const useDeleteGear = () => {
             header: i18n.t('ACTION_DELETE_GEAR'),
             toastSummary: i18n.t('FEEDBACK_GEAR_DELETED'),
             onAccept: async () => {
-                await onDeleteGear(gear);
+                return onDeleteGear(gear);
             },
         });
     };

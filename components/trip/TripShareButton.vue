@@ -47,6 +47,9 @@
             />
             <BottomSheet
                 :isOpen="isOpenBottomMenu"
+                :dismissible="
+                    !isPublishingTrip(trip.id) && !isUnpublishingTrip(trip.id)
+                "
                 @close="isOpenBottomMenu = false"
             >
                 <TripShareContent :trip="trip" />
@@ -66,6 +69,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const { isPublishingTrip, isUnpublishingTrip } = useShareTrip();
 const shareIcon = computed(() => dataUtils.getTripShareIcon(props.trip));
 const shareLabel = computed(() =>
     t(props.trip.isPublished ? 'LABEL_PUBLISHED' : 'ACTION_SHARE'),

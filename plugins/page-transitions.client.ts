@@ -82,6 +82,12 @@ export default defineNuxtPlugin((nuxtApp) => {
         window.innerWidth < 1024 &&
         !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // of the current entry, to tell whether a navigation goes back
+    let position: number = window.history.state?.position ?? 0;
+    router.afterEach(() => {
+        position = window.history.state?.position ?? 0;
+    });
+
     const resolveDirection = (
         toName: string | symbol | null | undefined,
         fromName: string | symbol | null | undefined,
@@ -91,8 +97,15 @@ export default defineNuxtPlugin((nuxtApp) => {
         }
         const fromDepth = getRouteDepth(fromName);
         const toDepth = getRouteDepth(toName);
+        // back from a sub page, e.g. to another trip of the same depth. A push
+        // only changes the history after this.
+        if (fromDepth > 1 && window.history.state?.position < position) {
+            return 'pop';
+        }
         if (toDepth > fromDepth) return 'push';
         if (toDepth < fromDepth) return 'pop';
+        // from one sub page to another, e.g. from a gear in a trip to a trip
+        if (fromDepth > 1) return 'push';
         return null;
     };
 

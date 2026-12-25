@@ -1,7 +1,7 @@
 export default function () {
     const i18n = useI18n();
     const confirm = useConfirmDialog();
-    const { successToast } = useAppToast();
+    const { showStatus } = useStatusChip();
     const { errorToast } = useErrorToast();
 
     return {
@@ -14,7 +14,8 @@ export default function () {
             message: string;
             header: string;
             toastSummary: string;
-            onAccept: () => void;
+            /** `false`: it failed, and has said so itself */
+            onAccept: () => unknown;
         }) => {
             confirm.require({
                 message,
@@ -25,8 +26,7 @@ export default function () {
                 rejectLabel: i18n.t('ACTION_CANCEL'),
                 acceptLabel: i18n.t('ACTION_DELETE'),
                 accept: async () => {
-                    await onAccept();
-                    successToast(toastSummary);
+                    if ((await onAccept()) !== false) showStatus(toastSummary);
                 },
             });
         },
