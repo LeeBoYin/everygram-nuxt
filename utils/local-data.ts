@@ -16,6 +16,8 @@ import {
  */
 const OWNER_KEY = 'everygram_local_data_owner';
 const CLEAR_KEY = 'everygram_local_data_clear';
+// also in `modules/offline-start/worker.js`
+const PHOTO_CACHE = 'everygram-photos';
 const CLEAR_TIMEOUT_MS = 3000;
 const PENDING_TIMEOUT_MS = 3000;
 
@@ -47,7 +49,11 @@ export const initializeLocalData = async (app: FirebaseApp) => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
         await Promise.race([
-            clearIndexedDbPersistence(db),
+            Promise.all([
+                clearIndexedDbPersistence(db),
+                // missing on http pages
+                globalThis.caches?.delete(PHOTO_CACHE),
+            ]),
             new Promise((_, reject) => {
                 timer = setTimeout(
                     () => reject(new Error('Timed out')),
