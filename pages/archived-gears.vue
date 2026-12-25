@@ -105,7 +105,7 @@
         v-else
         :title="$t('INFO_NO_ARCHIVED_GEARS')"
         :description="$t('INFO_NO_ARCHIVED_GEARS_DESC')"
-        image-src="/image/empty-gear-fade.png"
+        image-src="/image/empty-archived.png"
     />
     <GearPanel docked />
 </template>

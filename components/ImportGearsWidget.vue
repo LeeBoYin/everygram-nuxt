@@ -138,7 +138,7 @@
             v-else
             :title="errorMessage || emptyTitle"
             :description="errorMessage ? undefined : emptyDescription"
-            image-src="/image/empty-gear-fade.png"
+            image-src="/image/empty-archived.png"
         >
             <template v-if="$slots['empty-actions']" #actions>
                 <slot name="empty-actions" />
