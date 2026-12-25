@@ -7,11 +7,10 @@ import {
     getDocsFromServer,
     query,
     where,
-    deleteField,
     runTransaction,
 } from 'firebase/firestore';
 import type { DocumentData, DocumentSnapshot } from 'firebase/firestore';
-import { saveGearImport } from '~/utils/save-gear-import';
+import { deleteGearDocs, saveGearImport } from '~/utils/save-gear-import';
 
 export const useUserGearsStore = defineStore('userGearsStore', () => {
     const db = firebaseUtils.getFirestoreDB();
@@ -191,6 +190,12 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         isInitialized.value = false;
     };
 
+    // a write is only done once the server has it: offline it would keep the
+    // user waiting instead of failing
+    const assertOnline = () => {
+        if (!navigator.onLine) throw new Error('Offline');
+    };
+
     const createGear = async (
         editingGear: EditingGear,
     ): Promise<Gear | null> => {
@@ -198,28 +203,17 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
             return null;
         }
 
+        assertOnline();
+        const userId = user.value.uid;
         try {
-            // Create a new gear document reference with an auto-generated ID
-            const userId = user.value.uid;
-            const gearDocRef = doc(gearCollectionRef);
-            const gearId = gearDocRef.id;
             const gearData = buildNewGear(userId, editingGear);
-
-            // Add new gear to userGears document
-            const userGearsDocRef = doc(db, 'userGears', userId);
-            const formattedGear = formatDataToGearType(gearId, gearData);
-
-            await runTransaction(db, async (transaction) => {
-                transaction.set(gearDocRef, gearData);
-                // merge, so it also works before userGears has been created
-                transaction.set(
-                    userGearsDocRef,
-                    { gears: { [gearId]: formattedGear } },
-                    { merge: true },
-                );
+            const [gearId] = await saveGearImport({
+                db,
+                userId,
+                creates: [gearData],
+                updates: [],
             });
-
-            return formattedGear;
+            return formatDataToGearType(gearId!, gearData);
         } catch (error) {
             console.error(error);
             throw error;
@@ -265,67 +259,21 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
             return;
         }
         const userId = user.value.uid;
+        assertOnline();
+        const { id: _id, ...fields } = gearData;
+        const current = gearMap.value[id];
+        // it would leave a gear with only these fields in `userGears`
+        if (!current) throw new Error('Document does not exist');
+        if (fields.isArchived && current.isArchived && current.archived) {
+            // keep the date, it was archived before
+            fields.archived ??= current.archived;
+        }
         try {
-            // use transaction to update gear data and userGears document
-            await runTransaction(db, async (transaction) => {
-                const gearRef = doc(db, 'gear', id);
-                const userGearsDocRef = doc(db, 'userGears', userId);
-
-                // Read the documents
-                const [gearDocSnap, userGearsDocSnap] = await Promise.all([
-                    transaction.get(gearRef),
-                    transaction.get(userGearsDocRef),
-                ]);
-                if (!gearDocSnap.exists() || !userGearsDocSnap.exists()) {
-                    throw new Error('Document does not exist');
-                }
-
-                const formattedGearData: any = {
-                    ...gearData,
-                    updated: serverTimestamp(),
-                };
-                delete formattedGearData.id; // remove id from gearData
-
-                // archive / unarchive  gear
-                const hasGearBeenArchived =
-                    gearDocSnap.data()?.isArchived || false;
-                if (!hasGearBeenArchived && gearData.isArchived === true) {
-                    // set archived timestamp if isArchived is set from false to true
-                    formattedGearData.archived = serverTimestamp();
-                } else if (
-                    hasGearBeenArchived &&
-                    gearData.isArchived === false
-                ) {
-                    // clear archive data if isArchived is set from true to false (explicitly)
-                    formattedGearData.isArchived = undefined;
-                    formattedGearData.archived = undefined;
-                    formattedGearData.archiveNote = undefined;
-                    formattedGearData.archiveReason = undefined;
-                }
-
-                // clear imgUrl if photo is provided
-                const hasImgUrl = gearDocSnap.data()?.imgUrl;
-                if (gearData.photo && hasImgUrl) {
-                    formattedGearData.imgUrl = undefined;
-                }
-
-                // update gear data
-                const gearDataToUpdate = { ...formattedGearData };
-                // replace undefined value with deleteField()
-                Object.entries(gearDataToUpdate).forEach(([key, value]) => {
-                    if (value === undefined) {
-                        gearDataToUpdate[key] = deleteField();
-                    }
-                });
-                transaction.update(gearRef, gearDataToUpdate);
-
-                // update userGears document
-                transaction.update(userGearsDocRef, {
-                    [`gears.${id}`]: formatDataToGearType(id, {
-                        ...gearDocSnap.data(),
-                        ...formattedGearData,
-                    }),
-                });
+            await saveGearImport({
+                db,
+                userId,
+                creates: [],
+                updates: [{ id, gearData: fields }],
             });
         } catch (error) {
             console.error(error);
@@ -338,41 +286,9 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
             return;
         }
         const userId = user.value.uid;
+        assertOnline();
         try {
-            // use transaction to delete gear data and userGears document
-            await runTransaction(db, async (transaction) => {
-                const gearRef = doc(db, 'gear', id);
-                const userGearsDocRef = doc(db, 'userGears', userId);
-
-                // Read the documents
-                const [gearDocSnap, userGearsDocSnap] = await Promise.all([
-                    // rules deny reading a missing gear doc, so permission-denied
-                    // means its existence cannot be confirmed
-                    transaction.get(gearRef).catch((error) => {
-                        if (error?.code !== 'permission-denied') {
-                            throw error;
-                        }
-                        console.warn(
-                            `deleteGear: cannot read gear ${id}, only removing it from userGears`,
-                        );
-                        return null;
-                    }),
-                    transaction.get(userGearsDocRef),
-                ]);
-                if (!userGearsDocSnap.exists()) {
-                    throw new Error('Document does not exist');
-                }
-
-                // delete gear data
-                // if it is gone, still remove the stale userGears entry
-                if (gearDocSnap?.exists()) {
-                    transaction.delete(gearRef);
-                }
-                // delete userGears document
-                transaction.update(userGearsDocRef, {
-                    [`gears.${id}`]: deleteField(),
-                });
-            });
+            await deleteGearDocs(db, userId, id);
         } catch (error) {
             console.error(error);
             throw error;

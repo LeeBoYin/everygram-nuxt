@@ -7,6 +7,7 @@ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
     Timestamp,
     collection,
+    deleteDoc,
     doc,
     getDoc,
     getDocs,
@@ -16,7 +17,7 @@ import {
     setLogLevel,
     where,
 } from 'firebase/firestore';
-import { saveGearImport } from '../utils/save-gear-import.ts';
+import { deleteGearDocs, saveGearImport } from '../utils/save-gear-import.ts';
 
 const UID = 'writer';
 const photo = { url: 'https://example.com/a.jpg', fileName: 'a.jpg' };
@@ -248,4 +249,49 @@ test('new gears work without any gears before, nothing to do is fine', async () 
     await save({ creates: [toNewGear({ name: 'First' })] });
     const [{ id }] = await getAllGears();
     assert.equal((await getGear(id)).name, 'First');
+});
+
+test('returns the ids of the new gears', async () => {
+    const [id] = await save({ creates: [toNewGear({ name: 'First' })] });
+    assert.equal((await getGear(id)).name, 'First');
+});
+
+test('a new photo replaces the imported image', async () => {
+    await addGears({ a: { imgUrl: { sm: 'x', lg: 'y' } } });
+    await save({ updates: [{ id: 'a', gearData: { photo } }] });
+    const gear = await getGear('a');
+    assert.deepEqual(gear.photo, photo);
+    assert.ok(!('imgUrl' in gear));
+});
+
+test('an update never creates a userGears with only some fields', async () => {
+    await testEnv.withSecurityRulesDisabled((context) =>
+        setDoc(doc(context.firestore(), 'gear', 'a'), toNewGear()),
+    );
+    await assert.rejects(
+        save({ updates: [{ id: 'a', gearData: { weight: 5 } }] }),
+    );
+    assert.ok(!(await getDoc(doc(db, 'userGears', UID))).exists());
+    assert.equal((await getDoc(doc(db, 'gear', 'a'))).data().weight, 100);
+});
+
+test('deleting removes the gear in both places', async () => {
+    await addGears({ a: {}, b: {} });
+    await deleteGearDocs(db, UID, 'a');
+    assert.deepEqual(
+        (await getAllGears()).map(({ id }) => id),
+        ['b'],
+    );
+    const { gears } = (await getDoc(doc(db, 'userGears', UID))).data();
+    assert.deepEqual(Object.keys(gears), ['b']);
+});
+
+test('deleting a gear which is gone removes what is left of it', async () => {
+    await addGears({ a: {}, b: {} });
+    await testEnv.withSecurityRulesDisabled((context) =>
+        deleteDoc(doc(context.firestore(), 'gear', 'a')),
+    );
+    await deleteGearDocs(db, UID, 'a');
+    const { gears } = (await getDoc(doc(db, 'userGears', UID))).data();
+    assert.deepEqual(Object.keys(gears), ['b']);
 });
