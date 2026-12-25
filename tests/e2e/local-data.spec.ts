@@ -138,6 +138,62 @@ test.describe('Data kept on the device (Firebase Emulators)', () => {
         await expect.poll(() => getUserId(page)).toBeNull();
     });
 
+    test('another account can sign in while a paused tab holds the data', async ({
+        page,
+        context,
+    }) => {
+        await signInWithEmulator(page);
+        await expect.poll(() => getUserId(page)).toBeTruthy();
+        const userId = (await getUserId(page))!;
+        await writeGears(userId, ['Secret gear']);
+        await expect(page.getByText('Secret gear')).toBeVisible();
+
+        // Safari doesn't tell a paused tab to let go of the data
+        const pausedPage = await context.newPage();
+        // not a page of the app: that one would load again and let go
+        await pausedPage.goto('/image/empty-gear.webp');
+        await pausedPage.evaluate(async () => {
+            for (const { name } of await indexedDB.databases()) {
+                if (!name?.startsWith('firestore/')) continue;
+                await new Promise<void>((resolve) => {
+                    const request = indexedDB.open(name);
+                    request.onsuccess = () => {
+                        // kept, or it may be closed as unused
+                        Object.assign(window, { heldData: request.result });
+                        resolve();
+                    };
+                });
+            }
+        });
+        expect(await pausedPage.evaluate(() => 'heldData' in window)).toBe(
+            true,
+        );
+
+        await page.locator('button[aria-controls="user-menu"]:visible').click();
+        await page.getByRole('button', { name: /Sign Out/i }).click();
+        await expect(
+            page.getByRole('button', { name: /Sign in with Google/i }).first(),
+        ).toBeVisible();
+        await signInWithEmulator(page);
+        await expect.poll(() => getUserId(page)).not.toBe(userId);
+        await expect.poll(() => getUserId(page)).toBeTruthy();
+        await writeGears((await getUserId(page))!, ['Own gear']);
+        await expect(page.getByText('Own gear')).toBeVisible({
+            timeout: 15_000,
+        });
+        await expect(page.getByText('Secret gear')).toBeHidden();
+
+        // the data goes as soon as the tab is closed
+        await pausedPage.close();
+        await page.reload();
+        await expect(page.getByText('Own gear')).toBeVisible();
+        expect(
+            (await readLocalDocuments(page)).some((row) =>
+                row.includes('Secret gear'),
+            ),
+        ).toBe(false);
+    });
+
     test('an expired session keeps the data', async ({ page }) => {
         await signInWithEmulator(page);
         await expect.poll(() => getUserId(page)).toBeTruthy();
