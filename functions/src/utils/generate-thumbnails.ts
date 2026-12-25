@@ -1,5 +1,4 @@
 import { getStorage } from 'firebase-admin/storage';
-import sharp from 'sharp';
 
 export const GEAR_THUMBNAIL_SIZES: ThumbnailOption[] = [
     { width: 128, height: 128, name: 'xs' },
@@ -22,6 +21,8 @@ export const generateThumbnails = async ({
     targetPath: string;
     sizes: ThumbnailOption[];
 }): Promise<Partial<Record<ThumbnailSize, StorageFile>> | undefined> => {
+    // loaded on use: every function loads this file when it starts
+    const { default: sharp } = await import('sharp');
     const bucket = getStorage().bucket();
 
     // Process entirely in memory so concurrent Cloud Functions v2 invocations

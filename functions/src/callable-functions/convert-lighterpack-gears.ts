@@ -1,4 +1,4 @@
-import Anthropic from '@anthropic-ai/sdk';
+import type AnthropicSdk from '@anthropic-ai/sdk';
 import { defineSecret } from 'firebase-functions/params';
 import {
     CallableRequest,
@@ -161,9 +161,11 @@ export const convertLighterpackGears = onCall(
         const indexSet = new Set(rows.map((row) => row[0]));
         const csv = rows.map((row) => row.map(toCsvCell).join(',')).join('\n');
 
+        // loaded on use: every function loads this file when it starts
+        const { default: Anthropic } = await import('@anthropic-ai/sdk');
         const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value() });
         const startedAt = Date.now();
-        let message: Anthropic.Message;
+        let message: AnthropicSdk.Message;
         try {
             message = await client.messages.create({
                 model: MODEL,
@@ -223,7 +225,7 @@ export const convertLighterpackGears = onCall(
         }
 
         const textBlock = message.content.find(
-            (block): block is Anthropic.TextBlock => block.type === 'text',
+            (block): block is AnthropicSdk.TextBlock => block.type === 'text',
         );
         let parsed: { gears?: unknown };
         try {
