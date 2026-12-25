@@ -13,7 +13,8 @@ export default function useTripGearActions(
     const userGearsStore = useUserGearsStore();
     const userTripPhotosStore = useUserTripPhotosStore();
     const i18n = useI18n();
-    const { successToast, offlineToast } = useAppToast();
+    const { offlineToast } = useAppToast();
+    const { showStatus } = useStatusChip();
     const { errorToast } = useErrorToast();
     const { confirmDeleteDialog, confirmRemoveTaggedItem } = useUiUtils();
     const { openCreate, openGear, toggleGear } = useGearPanel();
@@ -108,6 +109,7 @@ export default function useTripGearActions(
                         await userGearsStore.deleteGear(gear.id);
                     } catch (error) {
                         errorToast('Failed to remove gear from trip', error);
+                        return false;
                     }
                 },
             });
@@ -131,7 +133,7 @@ export default function useTripGearActions(
                 from,
                 to,
             );
-            successToast(
+            showStatus(
                 i18n.t(
                     to === 'gears'
                         ? 'FEEDBACK_GEAR_MOVED_TO_GEARS'

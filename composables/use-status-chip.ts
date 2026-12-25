@@ -10,8 +10,9 @@ const undo = shallowRef<() => void>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 /**
- * Confirms something small that worked (saved, created) without asking for
- * attention. Use `useAppToast` for errors and anything that needs reading.
+ * Confirms that what the user just did worked (saved, copied, removed...)
+ * without asking for attention. Use `useAppToast` for failures, being offline,
+ * and anything the user has to act on.
  */
 export default function useStatusChip() {
     const hideStatus = () => {

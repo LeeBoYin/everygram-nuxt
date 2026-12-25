@@ -33,7 +33,8 @@ test('gear selection, creation and moves target the active section', async (t) =
         }),
         useUiUtils: () => ({}),
         useI18n: () => ({ t: (key) => key }),
-        useAppToast: () => ({ successToast: () => {} }),
+        useAppToast: () => ({}),
+        useStatusChip: () => ({ showStatus: () => {} }),
         useErrorToast: () => ({ errorToast: assert.fail }),
     };
     Object.assign(globalThis, imports);
@@ -129,7 +130,8 @@ test('removing a tagged gear asks first, and removes its tags', async (t) => {
             confirmRemoveTaggedItem: (options) => dialogs.push(options),
         }),
         useI18n: () => ({ t: (key) => key }),
-        useAppToast: () => ({ successToast: () => {} }),
+        useAppToast: () => ({}),
+        useStatusChip: () => ({ showStatus: () => {} }),
         useErrorToast: () => ({ errorToast: assert.fail }),
     };
     Object.assign(globalThis, imports);
