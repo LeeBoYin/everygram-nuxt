@@ -125,8 +125,8 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
             const { id: _id, ...data } = tripData;
             const trip = getTripById.value(id);
             if (!Object.keys(data).length) return;
-            // these only make sense together with the server
-            if (!('isPublished' in data || 'bannerImage' in data)) {
+            // a cover only makes sense together with its uploaded files
+            if (!('bannerImage' in data)) {
                 await saveTripEdit({
                     tripId: id,
                     tripTitle: data.title ?? trip?.title ?? '',
@@ -138,9 +138,6 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
             if (!navigator.onLine) throw new Error('Offline');
             await updateDoc(doc(tripCollectionRef, id), {
                 ...data,
-                ...(!trip?.isPublished && data.isPublished
-                    ? { published: serverTimestamp() }
-                    : {}),
                 updated: serverTimestamp(),
             });
         } catch (error) {

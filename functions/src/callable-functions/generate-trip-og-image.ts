@@ -1,7 +1,6 @@
 import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { removeTripOgImage } from '../utils/remove-trip-og-image';
-import { renderTripOgImage } from '../utils/render-trip-og-image';
 
 /**
  * Generates a trip OG image with Satori, uploads it to storage, and updates tripMeta.ogImageUrl.
@@ -27,7 +26,10 @@ export const generateTripOgImageAndUpdateMeta = async (
         tripShare = snap.data() as Partial<TripShare>;
     }
 
-    // 1. Render 1200x630 JPEG buffer via Satori + Resvg + Sharp
+    // 1. Render 1200x630 JPEG buffer via Satori + Resvg + Sharp. Loaded on use:
+    // every function loads this file when it starts
+    const { renderTripOgImage } =
+        await import('../utils/render-trip-og-image.js');
     const imageBuffer = await renderTripOgImage(tripShare);
 
     // 2. Upload directly to Firebase Storage
