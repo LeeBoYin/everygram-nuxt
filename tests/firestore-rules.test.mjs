@@ -1003,6 +1003,8 @@ describe('analytics', () => {
         analyticsMonthly: true,
         analyticsBatches: false,
         analyticsDailyMembers: false,
+        performanceDaily: true,
+        performanceBatches: false,
     };
 
     for (const [name, isAdminReadable] of Object.entries(COLLECTIONS)) {

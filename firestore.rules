@@ -414,6 +414,13 @@ service cloud.firestore {
 			allow write: if false;
 		}
 
+		// real device performance, the raw `performanceBatches` have no rule on
+		// purpose
+		match /performanceDaily/{doc} {
+			allow read: if isAdmin();
+			allow write: if false;
+		}
+
 		match /adminSnapshots/{doc} {
 			allow read: if isAdmin();
 			allow write: if false;
