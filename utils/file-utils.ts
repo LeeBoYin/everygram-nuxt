@@ -1,4 +1,3 @@
-import Papa from 'papaparse';
 import { decodeCsv, toCsvRows } from './csv-gears';
 
 /** Rows of the first sheet, the header first. The reader is only loaded here. */
@@ -8,8 +7,10 @@ const parseXlsxFile = async (file: File): Promise<string[][]> => {
 };
 
 /** Rows of the file, the header first. Throws if its text can't be read. */
-const parseCsvFile = async (file: File): Promise<string[][]> =>
-    Papa.parse<string[]>(decodeCsv(await file.arrayBuffer())).data;
+const parseCsvFile = async (file: File): Promise<string[][]> => {
+    const { default: Papa } = await import('papaparse');
+    return Papa.parse<string[]>(decodeCsv(await file.arrayBuffer())).data;
+};
 
 const downloadCsv = (filename: string, csv: string) => {
     // the mark at the start makes Excel read the file as UTF-8

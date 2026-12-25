@@ -14,8 +14,8 @@
         <AppStatusChip />
         <AppUpdatePrompt />
         <AppConfirmDialog />
-        <GearCardDialog />
-        <ExportGearsDialog />
+        <LazyGearCardDialog />
+        <LazyExportGearsDialog />
     </UApp>
 </template>
 
