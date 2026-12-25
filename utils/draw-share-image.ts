@@ -4,16 +4,19 @@ import {
     CARD_WIDTH,
     INSIDE_LABEL_HEIGHT,
     LIST_COLUMN_WIDTH,
-    getCardFrame,
+    getCardContent,
+    getCardFooter,
     getCardHeight,
     getLinesPhoto,
     layoutInside,
+    layoutMoved,
     layoutList,
     placeLogo,
     wrapLabel,
     type ShareAnchor,
     type ShareFormat,
     type ShareLayout,
+    type ShareMoves,
     type ShareRect,
 } from './share-image-layout';
 
@@ -31,6 +34,10 @@ export type ShareCard = {
     title: string;
     tags: ShareCardTag[];
     hiddenTags: ShareAnchor[];
+    /** Not set: every label is placed automatically */
+    moves?: ShareMoves;
+    /** While the user drags something */
+    isMoving?: boolean;
 };
 
 /** In card pixels, for the buttons on top of the canvas */
@@ -39,6 +46,10 @@ export type ShareGeometry = {
     height: number;
     hits: { id: string; rect: ShareRect }[];
     hidden: { id: string; x: number; y: number }[];
+    photo: ShareRect;
+    dots: { id: string; x: number; y: number; radius: number }[];
+    /** The rows of a list stay where they are */
+    hasMovableLabels: boolean;
 };
 
 export const SHARE_COLORS: Record<
@@ -93,6 +104,32 @@ const INSIDE_LABEL_MAX_WIDTH = 290;
 const INSIDE_LINE_HEIGHT = 34;
 const INSIDE_DETAIL_MAX_WIDTH = 260;
 const LIST_DETAIL_MAX_WIDTH = 190;
+const DOT_RADIUS = 11;
+const NUMBER_RADIUS = 24;
+/** How far a moved label may stick out of the photo, on a card with a margin */
+const LABEL_OVERHANG = 40;
+const EDGE = 16;
+
+/** The last one of a photo: too slow to make again for every step of a drag */
+const backdrops = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
+const getBackdrop = (
+    photo: HTMLImageElement,
+    width: number,
+    height: number,
+) => {
+    const last = backdrops.get(photo);
+    if (last?.width === width && last.height === height) return last;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas is not supported');
+    context.fillStyle = SHARE_COLORS.photo.background;
+    context.fillRect(0, 0, width, height);
+    drawBackdrop(context, photo, width, height);
+    backdrops.set(photo, canvas);
+    return canvas;
+};
 
 export const drawShareImage = (
     canvas: HTMLCanvasElement,
@@ -201,17 +238,25 @@ export const drawShareImage = (
     context.fillStyle = colors.background;
     context.fillRect(0, 0, CARD_WIDTH, height);
     if (card.theme === 'photo') {
-        drawBackdrop(context, photo, CARD_WIDTH, height);
+        context.drawImage(getBackdrop(photo, CARD_WIDTH, height), 0, 0);
     }
     const geometry: ShareGeometry = {
         width: CARD_WIDTH,
         height,
         hits: [],
         hidden: [],
+        photo: { x: 0, y: 0, w: CARD_WIDTH, h: height },
+        dots: [],
+        hasMovableLabels: isOriginal || card.layout === 'lines',
     };
 
     /** Next to their items on the photo, connected with a line */
-    const drawLabels = (photoRect: ShareRect, logoOnPhoto?: ShareRect) => {
+    const drawLabels = (
+        photoRect: ShareRect,
+        /** Where a moved label can be */
+        bounds: ShareRect,
+        logoOnPhoto?: ShareRect,
+    ) => {
         const texts = new Map(
             tags.map((tag) => {
                 const detail = fit(tag.detail, INSIDE_DETAIL_MAX_WIDTH, 25);
@@ -232,21 +277,61 @@ export const drawShareImage = (
                 return [tag.id, { lines, detail, width: widthOf(lines) + 36 }];
             }),
         );
-        const placed = layoutInside(
-            tags.map((tag) => {
-                const { lines, width } = texts.get(tag.id)!;
-                return {
-                    ...tag,
-                    width,
-                    height:
-                        INSIDE_LABEL_HEIGHT +
-                        (lines.length - 1) * INSIDE_LINE_HEIGHT,
-                };
-            }),
-            [...tags, ...card.hiddenTags],
-            { width: photoRect.w, height: photoRect.h },
-            logoOnPhoto,
-        );
+        const sized = tags.map((tag) => {
+            const { lines, width } = texts.get(tag.id)!;
+            return {
+                ...tag,
+                width,
+                height:
+                    INSIDE_LABEL_HEIGHT +
+                    (lines.length - 1) * INSIDE_LINE_HEIGHT,
+            };
+        });
+        const all = [...tags, ...card.hiddenTags];
+        const { moves } = card;
+        // also for a label that was hidden while the others were moved
+        const automatic =
+            moves && tags.every(({ id }) => moves.labels[id])
+                ? []
+                : layoutInside(
+                      sized,
+                      all,
+                      { width: photoRect.w, height: photoRect.h },
+                      logoOnPhoto,
+                  );
+        const toPhoto = ({ x, y }: { x: number; y: number }) =>
+            [x * photoRect.w, y * photoRect.h] as [number, number];
+        const placed = moves
+            ? layoutMoved(
+                  sized.map((tag) => {
+                      const { id, width: w, height: h } = tag;
+                      const center = moves.labels[id];
+                      const rect = automatic.find((l) => l.id === id)?.rect;
+                      return {
+                          id,
+                          dot: toPhoto(tag),
+                          center: center
+                              ? toPhoto({ x: center[0], y: center[1] })
+                              : [rect!.x + rect!.w / 2, rect!.y + rect!.h / 2],
+                          w,
+                          h,
+                      };
+                  }),
+                  {
+                      bounds: {
+                          ...bounds,
+                          x: bounds.x - photoRect.x,
+                          y: bounds.y - photoRect.y,
+                      },
+                      dots: all.map((tag) => ({
+                          point: toPhoto(tag),
+                          isMoved: !!tag.origin,
+                      })),
+                      fixed: moves.fixed,
+                      isMoving: !!card.isMoving,
+                  },
+              )
+            : automatic;
         // from the photo to the card
         const labels = placed.map(({ id, dot, end, rect }) => ({
             id,
@@ -255,8 +340,22 @@ export const drawShareImage = (
             rect: { ...rect, x: photoRect.x + rect.x, y: photoRect.y + rect.y },
         }));
         labels.forEach(({ dot, end }) => lead([dot, end]));
-        labels.forEach(({ dot }) => circle(...dot, 11, 4));
-        for (const { id, rect } of labels) {
+        labels.forEach(({ id, dot }) => {
+            circle(...dot, DOT_RADIUS, 4);
+            geometry.dots.push({
+                id,
+                x: dot[0],
+                y: dot[1],
+                radius: DOT_RADIUS,
+            });
+        });
+        geometry.hits.push(...labels.map(({ id, rect }) => ({ id, rect })));
+        // the one that is dragged is on top
+        const isOnTop = ({ id }: { id: string }) => id === moves?.fixed;
+        for (const { id, rect } of [
+            ...labels.filter((label) => !isOnTop(label)),
+            ...labels.filter(isOnTop),
+        ]) {
             const { lines, detail } = texts.get(id)!;
             context.beginPath();
             context.roundRect(rect.x, rect.y, rect.w, rect.h, 24);
@@ -280,7 +379,6 @@ export const drawShareImage = (
                 25,
                 colors.pillMuted,
             );
-            geometry.hits.push({ id, rect });
         }
     };
 
@@ -289,8 +387,26 @@ export const drawShareImage = (
         drawPhoto(full);
         geometry.hidden = hiddenOn(full);
         const all = [...tags, ...card.hiddenTags];
-        const logoPill = placeLogo(all, { width: CARD_WIDTH, height });
-        drawLabels(full, logoPill);
+        const size = { width: CARD_WIDTH, height };
+        // a label at the edge of the photo would be cut off
+        const inside = {
+            x: EDGE,
+            y: EDGE,
+            w: CARD_WIDTH - EDGE * 2,
+            h: height - EDGE * 2,
+        };
+        drawLabels(full, inside, placeLogo(all, size));
+        // makes room for moved labels, but not while one is dragged over it
+        const logoPill = placeLogo(
+            all,
+            size,
+            card.moves &&
+                geometry.hits
+                    .filter(
+                        ({ id }) => !card.isMoving || id !== card.moves?.fixed,
+                    )
+                    .map(({ rect }) => rect),
+        );
         context.beginPath();
         context.roundRect(
             logoPill.x,
@@ -310,33 +426,58 @@ export const drawShareImage = (
         return geometry;
     }
 
-    const frame = getCardFrame(format, !!card.title, card.layout);
-    if (card.title) {
-        write(
-            fit(card.title, CARD_WIDTH - 120, 44, 600),
-            CARD_WIDTH / 2,
-            frame.titleY,
-            44,
-            colors.ink,
-            { weight: 600, align: 'center' },
-        );
-    }
-    drawLogo(frame.logo);
+    const content = getCardContent(format, !!card.title, card.layout);
+    const drawFooter = (contentEnd: number) => {
+        const footer = getCardFooter(height, !!card.title, contentEnd);
+        if (card.title) {
+            write(
+                fit(card.title, CARD_WIDTH - 120, 44, 600),
+                CARD_WIDTH / 2,
+                footer.titleY,
+                44,
+                colors.ink,
+                { weight: 600, align: 'center' },
+            );
+        }
+        drawLogo(footer.logo);
+        return card.title ? footer.titleY - 38 : footer.logo.y;
+    };
 
     if (card.layout === 'lines') {
-        const photoRect = getLinesPhoto(ratio, frame.content);
+        const photoRect = getLinesPhoto(ratio, content);
         drawPhoto(photoRect);
         geometry.hidden = hiddenOn(photoRect);
-        drawLabels(photoRect);
+        geometry.photo = photoRect;
+        const footerTop = drawFooter(photoRect.y + photoRect.h);
+        const left = Math.max(EDGE, photoRect.x - LABEL_OVERHANG);
+        const top = photoRect.y - LABEL_OVERHANG;
+        drawLabels(photoRect, {
+            x: left,
+            y: top,
+            w: CARD_WIDTH - left * 2,
+            h:
+                Math.min(
+                    photoRect.y + photoRect.h + LABEL_OVERHANG,
+                    footerTop - 12,
+                ) - top,
+        });
         return geometry;
     }
 
-    const layout = layoutList(tags, ratio, frame.content);
+    const layout = layoutList(tags, ratio, content);
     drawPhoto(layout.photo);
+    drawFooter(layout.end);
     geometry.hidden = hiddenOn(layout.photo);
+    geometry.photo = layout.photo;
     for (const { id, number, marker, row } of layout.entries) {
         const tag = tags.find((item) => item.id === id)!;
-        circle(...marker, 24, 3, colors.pill);
+        circle(...marker, NUMBER_RADIUS, 3, colors.pill);
+        geometry.dots.push({
+            id,
+            x: marker[0],
+            y: marker[1],
+            radius: NUMBER_RADIUS,
+        });
         write(`${number}`, marker[0], marker[1] + 10, 27, colors.line, {
             weight: 600,
             align: 'center',

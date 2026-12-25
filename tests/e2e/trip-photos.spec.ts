@@ -291,6 +291,136 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         expect(pageErrors).toEqual([]);
     });
 
+    test('move the labels, points and numbers of a share image', async ({
+        page,
+    }) => {
+        test.setTimeout(120_000);
+        await signInWithEmulator(page);
+        const pageErrors: string[] = [];
+        page.on('pageerror', (error) => pageErrors.push(error.message));
+        await createGear(page, 'Drag Tent', '850');
+        await createGear(page, 'Drag Stove', '90');
+        await createTrip(page);
+        await page
+            .getByTestId('trip-photo-input')
+            .setInputFiles([
+                await createPhotoFile(page, '#2f5d50', [1200, 1600]),
+            ]);
+        await expect(getThumbnails(page)).toHaveCount(1, { timeout: 40_000 });
+        await getThumbnails(page).first().click();
+        const lightbox = getLightbox(page);
+        await lightbox.getByRole('button', { name: 'Tag Gears' }).click();
+        for (const [name, x, y] of [
+            ['Drag Tent', 0.3, 0.3],
+            ['Drag Stove', 0.6, 0.7],
+        ] as const) {
+            await clickPhoto(page, x, y);
+            await getOpenDialog(page).getByText(name).click();
+            await getOpenDialog(page)
+                .getByRole('button', { name: 'Base Gears' })
+                .click();
+            await expect(getCard(page)).toContainText(name);
+        }
+        await waitForOnlyLightbox(page);
+        await page.keyboard.press('Escape');
+        await lightbox.getByRole('button', { name: 'Share as Image' }).click();
+
+        const editor = page.getByTestId('photo-share-editor');
+        const shareButton = editor.getByTestId('share-image');
+        const resetButton = editor.getByTestId('share-reset');
+        const label = (name: string) =>
+            editor.getByRole('button', { name: `Hide the label of ${name}` });
+        const point = (name: string) =>
+            editor.getByRole('button', { name: `Move the point of ${name}` });
+        const middleOf = async (target: Locator) => {
+            const box = (await target.boundingBox())!;
+            return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+        };
+        const drag = async (target: Locator, to: { x: number; y: number }) => {
+            const from = await middleOf(target);
+            await page.mouse.move(from.x, from.y);
+            await page.mouse.down();
+            await page.mouse.move(to.x, to.y, { steps: 8 });
+            await page.mouse.up();
+        };
+        const expectAt = async (
+            target: Locator,
+            to: { x: number; y: number },
+        ) => {
+            await expect
+                .poll(async () => {
+                    const { x, y } = await middleOf(target);
+                    return Math.hypot(x - to.x, y - to.y);
+                })
+                .toBeLessThan(1.5);
+        };
+        const tent = label('Drag Tent');
+        const stove = label('Drag Stove');
+        await expect(shareButton).toBeEnabled();
+        await expect(resetButton).toHaveCount(0);
+        const automatic = await middleOf(tent);
+        const stoveBefore = await middleOf(stove);
+
+        // the label is moved, not hidden, and the other one stays
+        const down = { x: automatic.x + 20, y: automatic.y + 50 };
+        await drag(tent, down);
+        await expectAt(tent, down);
+        await expectAt(stove, stoveBefore);
+        await expect(resetButton).toBeVisible();
+        await expect(shareButton).toBeEnabled();
+
+        // the one below makes room
+        await drag(tent, stoveBefore);
+        await expectAt(tent, stoveBefore);
+        const [a, b] = [
+            (await tent.boundingBox())!,
+            (await stove.boundingBox())!,
+        ];
+        expect(
+            a.x + a.width <= b.x ||
+                b.x + b.width <= a.x ||
+                a.y + a.height <= b.y ||
+                b.y + b.height <= a.y,
+        ).toBe(true);
+
+        // the point, then the number of the same gear in the list
+        const pointBefore = await middleOf(point('Drag Tent'));
+        const pointAfter = { x: pointBefore.x + 40, y: pointBefore.y - 20 };
+        await drag(point('Drag Tent'), pointAfter);
+        await expectAt(point('Drag Tent'), pointAfter);
+        await editor.getByRole('button', { name: 'Numbered list' }).click();
+        const number = point('Drag Tent');
+        const numberBefore = await middleOf(number);
+        const numberAfter = { x: numberBefore.x + 10, y: numberBefore.y + 60 };
+        await drag(number, numberAfter);
+        await expectAt(number, numberAfter);
+
+        // with the keyboard
+        await number.focus();
+        await page.keyboard.press('Shift+ArrowLeft');
+        await expect
+            .poll(async () => (await middleOf(number)).x)
+            .toBeLessThan(numberAfter.x - 5);
+
+        // kept for the other formats, and a tap still hides a label
+        await editor.getByRole('tab', { name: 'Original' }).click();
+        await expect(resetButton).toBeVisible();
+        await tent.click();
+        await expect(tent).toHaveCount(0);
+        await editor
+            .getByRole('button', { name: 'Show the label of Drag Tent' })
+            .click();
+        await expect(tent).toBeVisible();
+
+        await editor.getByRole('tab', { name: 'Story' }).click();
+        await editor.getByRole('button', { name: /lines/i }).click();
+        await resetButton.click();
+        await expect(resetButton).toHaveCount(0);
+        await expectAt(tent, automatic);
+        await expectAt(stove, stoveBefore);
+        expect(pageErrors).toEqual([]);
+    });
+
     test('upload, tag, find by gear, share and remove', async ({
         page,
         browser,
