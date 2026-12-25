@@ -12,7 +12,7 @@ import {
     updateProfile,
     getAdditionalUserInfo,
 } from 'firebase/auth';
-import type { User } from 'firebase/auth';
+import type { Auth, User } from 'firebase/auth';
 
 export type GoogleSignInResult = 'signed_in' | 'redirect' | 'cancelled';
 
@@ -22,6 +22,18 @@ const logGoogleSignIn = (isNewUser: boolean) => {
     analyticsUtils.log(isNewUser ? SIGN_UP : SIGN_IN, {
         sign_in_method: 'google',
     });
+};
+
+const leaveForGoogle = async (auth: Auth, provider: GoogleAuthProvider) => {
+    markGoogleRedirectPending();
+    const undoReturnUrl = returnToGearsAfterRedirect();
+    try {
+        await signInWithRedirect(auth, provider, browserPopupRedirectResolver);
+    } catch (error) {
+        consumeGoogleRedirectPending();
+        undoReturnUrl();
+        throw error;
+    }
 };
 
 export const useUserStore = defineStore('userStore', () => {
@@ -111,12 +123,7 @@ export const useUserStore = defineStore('userStore', () => {
             const provider = new GoogleAuthProvider();
 
             if (isStandaloneDisplay()) {
-                markGoogleRedirectPending();
-                await signInWithRedirect(
-                    auth,
-                    provider,
-                    browserPopupRedirectResolver,
-                );
+                await leaveForGoogle(auth, provider);
                 return 'redirect';
             }
 
@@ -130,12 +137,7 @@ export const useUserStore = defineStore('userStore', () => {
                 return 'signed_in';
             } catch (error) {
                 if (shouldFallbackToRedirect(error)) {
-                    markGoogleRedirectPending();
-                    await signInWithRedirect(
-                        auth,
-                        provider,
-                        browserPopupRedirectResolver,
-                    );
+                    await leaveForGoogle(auth, provider);
                     return 'redirect';
                 }
                 if (isPopupCancelledError(error)) {
