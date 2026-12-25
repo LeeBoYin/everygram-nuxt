@@ -13,6 +13,7 @@
         "check:roles": "node scripts/check-invalid-roles.mjs",
         "check:fields": "node scripts/check-doc-fields.mjs",
         "compare:gears": "node scripts/compare-gears.mjs",
+        "repair:gears": "node scripts/repair-gears.mjs",
         "migrate:brands": "node scripts/migrate-custom-brands.mjs"
     },
     "engines": {

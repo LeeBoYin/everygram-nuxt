@@ -9,7 +9,7 @@ const isPlainMap = (value) =>
     typeof value === 'object' &&
     Object.getPrototypeOf(value) === Object.prototype;
 
-const isSame = (a, b) => {
+export const isSame = (a, b) => {
     if (typeof a?.isEqual === 'function') {
         // Timestamp and other Firestore types
         return a.constructor === b?.constructor && a.isEqual(b);
