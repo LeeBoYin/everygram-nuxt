@@ -152,6 +152,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const { showStatus } = useStatusChip();
+const { offlinePhotoToast } = useAppToast();
 
 const isSingle = computed(() => props.isEditing || props.isCreatingOne);
 const saveLabel = computed(() =>
@@ -204,7 +205,8 @@ const save = async (mode: 'close' | 'next') => {
         return await props.submit();
     } catch (error) {
         console.error('Failed to save', error);
-        hasSaveError.value = true;
+        if (error instanceof OfflinePhotoError) offlinePhotoToast();
+        else hasSaveError.value = true;
         return undefined;
     } finally {
         savingMode.value = null;
