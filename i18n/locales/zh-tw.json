@@ -555,7 +555,7 @@
     "TITLE_UNSAVED_SIGN_OUT": "還有修改沒有同步",
     "MESSAGE_CONFIRM_UNSAVED_SIGN_OUT": "這台裝置上有些修改還沒傳到伺服器，可能是網路連線的問題。現在登出，這些修改會遺失。",
     "ACTION_SIGN_OUT_ANYWAY": "仍要登出",
-    "INFO_OFFLINE_EDITS": "離線中，修改會先存在這台裝置",
+    "INFO_OFFLINE": "離線中",
     "INFO_OFFLINE_PENDING": "離線中，{num} 項修改待同步",
     "INFO_SYNCING_EDITS": "{num} 項修改待同步",
     "INFO_FAILED_EDITS": "{num} 項修改沒有同步",

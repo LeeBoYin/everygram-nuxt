@@ -555,7 +555,7 @@
     "TITLE_UNSAVED_SIGN_OUT": "Some changes are not saved yet",
     "MESSAGE_CONFIRM_UNSAVED_SIGN_OUT": "This device has changes that have not reached the server, probably because of the connection. Signing out now loses them.",
     "ACTION_SIGN_OUT_ANYWAY": "Sign Out Anyway",
-    "INFO_OFFLINE_EDITS": "Offline. Edits stay on this device.",
+    "INFO_OFFLINE": "Offline",
     "INFO_OFFLINE_PENDING": "Offline. Edits to sync: {num}",
     "INFO_SYNCING_EDITS": "Edits to sync: {num}",
     "INFO_FAILED_EDITS": "Edits not synced: {num}",

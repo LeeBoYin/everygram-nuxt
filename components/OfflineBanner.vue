@@ -52,7 +52,7 @@ const chip = computed<Chip | undefined>(() => {
             text: num
                 ? t('INFO_OFFLINE_PENDING', { num })
                 : user.value
-                  ? t('INFO_OFFLINE_EDITS')
+                  ? t('INFO_OFFLINE')
                   : t('INFO_OFFLINE_TITLE'),
         };
     }
