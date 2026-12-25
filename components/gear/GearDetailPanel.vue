@@ -345,7 +345,7 @@ const CARD_CLASS =
 const { t } = useI18n();
 const { isLargeScreen } = useDeviceMeta();
 const { gearId, editRequestId, close } = useGearPanel();
-const { gearMap, isFetchingGears } = storeToRefs(useUserGearsStore());
+const { gearMap, isSyncingGears } = storeToRefs(useUserGearsStore());
 const userTripsStore = useUserTripsStore();
 const { trips } = storeToRefs(userTripsStore);
 const { addToGears } = useAddToGears();
@@ -496,9 +496,7 @@ watch(gearId, () => isStatusInPanel.value && hideStatus());
 // deleted, or a link to a gear that doesn't exist
 watch(
     () =>
-        !!gearId.value &&
-        !isFetchingGears.value &&
-        !gearMap.value[gearId.value],
+        !!gearId.value && !isSyncingGears.value && !gearMap.value[gearId.value],
     (isMissing) => isMissing && close(),
     { immediate: true },
 );

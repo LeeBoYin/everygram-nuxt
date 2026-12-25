@@ -551,5 +551,8 @@
     "FEEDBACK_GEARS_IMPORTED_AND_UPDATED": "Gears updated: {updated}, added: {created}",
     "MESSAGE_DELETE_CONSUMABLE_CATEGORY_MOVE": "Consumables to move: {num}, in trips: {trips}. Choose a category for them. Past trips are updated, too. No consumables will be deleted.",
     "MESSAGE_DELETE_CONSUMABLE_CATEGORY_EMPTY": "No trip uses this category.",
-    "MESSAGE_CATEGORY_TOO_MANY_CONSUMABLES": "Across all trips, this category has {total} consumables, more than the {limit} that can be moved at once. Move at least {num} to other categories first."
+    "MESSAGE_CATEGORY_TOO_MANY_CONSUMABLES": "Across all trips, this category has {total} consumables, more than the {limit} that can be moved at once. Move at least {num} to other categories first.",
+    "TITLE_UNSAVED_SIGN_OUT": "Some changes are not saved yet",
+    "MESSAGE_CONFIRM_UNSAVED_SIGN_OUT": "This device has changes that have not reached the server, probably because of the connection. Signing out now loses them.",
+    "ACTION_SIGN_OUT_ANYWAY": "Sign Out Anyway"
 }

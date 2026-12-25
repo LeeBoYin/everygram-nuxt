@@ -551,5 +551,8 @@
     "FEEDBACK_GEARS_IMPORTED_AND_UPDATED": "{updated} 件を更新し、{created} 件を追加しました",
     "MESSAGE_DELETE_CONSUMABLE_CATEGORY_MOVE": "{trips}件のトリップにある{num}件の消耗品を、選んだカテゴリに移します。過去のトリップも更新されます。消耗品は削除されません。",
     "MESSAGE_DELETE_CONSUMABLE_CATEGORY_EMPTY": "このカテゴリを使っているトリップはありません。",
-    "MESSAGE_CATEGORY_TOO_MANY_CONSUMABLES": "すべてのトリップを合わせて、このカテゴリには{total}件の消耗品があり、一度に移動できる{limit}件を超えています。先に{num}件以上を別のカテゴリに移してください。"
+    "MESSAGE_CATEGORY_TOO_MANY_CONSUMABLES": "すべてのトリップを合わせて、このカテゴリには{total}件の消耗品があり、一度に移動できる{limit}件を超えています。先に{num}件以上を別のカテゴリに移してください。",
+    "TITLE_UNSAVED_SIGN_OUT": "まだ保存されていない変更があります",
+    "MESSAGE_CONFIRM_UNSAVED_SIGN_OUT": "この端末の変更の一部が、まだサーバーに保存されていません。接続に問題がある可能性があります。今サインアウトすると、その変更は失われます。",
+    "ACTION_SIGN_OUT_ANYWAY": "サインアウトする"
 }

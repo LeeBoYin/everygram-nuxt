@@ -39,7 +39,7 @@ Exceptions include but are not limited to:
 
 To provide you with the best service, this website will place and access our cookies on your computer. If you do not wish to accept cookies, you can set your browser privacy level to high to refuse cookies, but this may cause some website functions to not work properly.
 
-This website also uses your browser's session storage to keep the session code described in Section 7, the session's start and last activity times, the platform and the type of referring site. These are cleared when you close the tab.
+This website also uses your browser's session storage to keep the session code described in Section 7, the session's start and last activity times, the platform and the type of referring site. These are cleared when you close the tab. After you sign in, a copy of your gear and trips is kept in your browser on this device, so that they open faster. It is removed after you sign out.
 
 ## 7. Usage Statistics
 

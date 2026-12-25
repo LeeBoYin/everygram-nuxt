@@ -330,9 +330,9 @@ const onSignIn = async () => {
     await onSignInWithGoogle();
 };
 
+const { signOut } = useSignOut();
 const onSignOut = async () => {
     isOpen.value = false;
-    await userStore.signOutUser();
-    navigateTo('/');
+    await signOut();
 };
 </script>
