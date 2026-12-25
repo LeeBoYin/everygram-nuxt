@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import {
     test,
     expect,
@@ -35,23 +36,21 @@ const getConfirm = (page: Page) =>
         .locator('[role="dialog"][data-state="open"]')
         .filter({ hasText: 'Discard unsaved changes?' });
 
-const getUserId = (page: Page) =>
-    page.evaluate(() => localStorage.getItem('everygram_local_data_owner')!);
-/** The server refuses changes of a gear of somebody else */
-const setOwner = async (gearId: string, userId: string) => {
+/** Until it is called without an id, the server refuses changes of the gear */
+const refuseChanges = async (gearId?: string) => {
+    const rules = readFileSync('firestore.rules', 'utf8');
+    const rule =
+        'allow update: if isOwner() && isRoleUnchanged() && hasValidGearFields()';
+    expect(rules).toContain(rule);
+    const content = gearId
+        ? rules.replace(rule, `${rule} && gearID != '${gearId}'`)
+        : rules;
     const response = await fetch(
-        `http://127.0.0.1:8080/v1/projects/demo-everygram/databases/(default)/documents/gear/${gearId}?updateMask.fieldPaths=role`,
+        'http://127.0.0.1:8080/emulator/v1/projects/demo-everygram:securityRules',
         {
-            method: 'PATCH',
-            headers: { Authorization: 'Bearer owner' },
+            method: 'PUT',
             body: JSON.stringify({
-                fields: {
-                    role: {
-                        mapValue: {
-                            fields: { [userId]: { stringValue: 'owner' } },
-                        },
-                    },
-                },
+                rules: { files: [{ name: 'firestore.rules', content }] },
             }),
         },
     );
@@ -196,6 +195,10 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         }
         test.skip(true, 'Firebase Emulators not running.');
     });
+    test.afterEach(({}, { status, expectedStatus }) =>
+        // a test may have stopped in between
+        status === expectedStatus ? undefined : refuseChanges(),
+    );
 
     test('desktop: create several gears, back and unsaved prompt', async ({
         page,
@@ -1013,7 +1016,7 @@ test.describe('Gear panel (Firebase Emulators)', () => {
 
         // a failure keeps what was typed
         const gearId = new URL(page.url()).searchParams.get('gear')!;
-        await setOwner(gearId, 'nobody');
+        await refuseChanges(gearId);
         await editField(page, 'privateNote');
         await getInput(page, 'privateNote').fill('Patched floor');
         await page.keyboard.press('Escape');
@@ -1025,7 +1028,7 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         );
         // leaving the field saves once more from a timer: not allowed before that
         await page.evaluate(() => new Promise((done) => setTimeout(done)));
-        await setOwner(gearId, await getUserId(page));
+        await refuseChanges();
         await getInput(page, 'privateNote').press('Escape');
         await expect(getValue(page, 'privateNote')).toHaveText('Patched floor');
 

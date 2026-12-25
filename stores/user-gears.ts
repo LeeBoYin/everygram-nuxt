@@ -1,19 +1,21 @@
-import { isEmpty } from 'lodash-es';
+import { mapValues as _mapValues } from 'lodash-es';
 import {
     collection,
     doc,
     onSnapshot,
     serverTimestamp,
-    getDocsFromServer,
     query,
     where,
-    runTransaction,
 } from 'firebase/firestore';
-import type { DocumentData, DocumentSnapshot } from 'firebase/firestore';
+import type { DocumentData } from 'firebase/firestore';
 import { deleteGearDocs, saveGearImport } from '~/utils/save-gear-import';
 
 const RETRY_DELAY_MS = 2000;
 const MAX_RETRY_DELAY_MS = 30_000;
+// offline, new gears have no time from the server yet
+const SNAPSHOT_OPTIONS = { serverTimestamps: 'estimate' } as const;
+
+type Docs = Record<string, DocumentData>;
 
 export const useUserGearsStore = defineStore('userGearsStore', () => {
     const db = firebaseUtils.getFirestoreDB();
@@ -36,6 +38,11 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
     const unsubscribe = ref<null | (() => void)>(null);
     const isInitialized = ref(false);
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let unsubscribeEarlierCopy: (() => void) | undefined;
+    const stopEarlierCopy = () => {
+        unsubscribeEarlierCopy?.();
+        unsubscribeEarlierCopy = undefined;
+    };
 
     const getGearById = computed(() => (id: string) => gearMap.value[id]);
 
@@ -95,14 +102,39 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         }
 
         const userId = user.value.uid;
-        const userGearsDocRef = doc(db, 'userGears', userId);
 
-        // Create the initial userGears document if needed
-        // check if userGears document is missing, or if gears field is empty (in case of data lost)
-        const needsRebuild = (snap: DocumentSnapshot) =>
-            !snap.exists() || isEmpty(snap.data().gears);
+        const showGears = (docs: Docs) => {
+            // fills in missing fields
+            gearMap.value = reuseUnchanged(
+                gearMap.value,
+                _mapValues(docs, (data, id) => formatDataToGearType(id, data)),
+            );
+            isFirstFetching.value = false;
+        };
 
-        // without the document, the page would keep loading forever
+        // A device that was used with an earlier version has all gears in
+        // `userGears`, but maybe only some of the `gear` docs. Edits of the
+        // others only show up in that copy, until the server has answered.
+        let docsOnDevice: Docs = {};
+        let earlierCopy: Docs | undefined;
+        const showDevice = () => {
+            if (earlierCopy) showGears(earlierCopy);
+            // nothing better to wait for
+            else if (!navigator.onLine) showGears(docsOnDevice);
+        };
+        const listenToEarlierCopy = () => {
+            unsubscribeEarlierCopy = onSnapshot(
+                doc(db, 'userGears', userId),
+                { source: 'cache' },
+                (snapshot) => {
+                    earlierCopy = snapshot.data(SNAPSHOT_OPTIONS)?.gears;
+                    showDevice();
+                },
+                (error) => console.warn('No earlier copy of gears', error),
+            );
+        };
+
+        // without the gears, the page would keep loading forever
         let retryDelay = RETRY_DELAY_MS;
         const retryLater = (action: () => void) => {
             if (!isInitialized.value || user.value?.uid !== userId) return;
@@ -111,91 +143,47 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
             retryDelay = Math.min(retryDelay * 2, MAX_RETRY_DELAY_MS);
         };
 
-        const rebuild = async () => {
-            try {
-                // get all user's gears
-                // (queries are not supported inside client SDK transactions)
-                // from the server: the device may only have some of them
-                const gearDocs = await getDocsFromServer(
-                    query(
-                        gearCollectionRef,
-                        where(`role.${userId}`, '==', constants.ROLES.OWNER),
-                    ),
-                );
-                const userGears: UserGears = {};
-                gearDocs.forEach((gearDoc) => {
-                    const gearData = gearDoc.data();
-                    const gearId = gearDoc.id;
-                    userGears[gearId] = formatDataToGearType(gearId, gearData);
-                });
-
-                await runTransaction(db, async (transaction) => {
-                    // check again, the document may have been written meanwhile
-                    if (needsRebuild(await transaction.get(userGearsDocRef))) {
-                        transaction.set(userGearsDocRef, {
-                            gears: userGears,
-                            created: serverTimestamp(),
-                        });
-                    }
-                });
-            } catch (err) {
-                console.error('Error initializing userGears:', err);
-                retryLater(rebuild);
-            }
-        };
-        let hasCheckedRebuild = false;
-
-        // Listen to userGears document changes
         const listen = () => {
             unsubscribe.value = onSnapshot(
-                userGearsDocRef,
+                query(
+                    gearCollectionRef,
+                    where(`role.${userId}`, '==', constants.ROLES.OWNER),
+                ),
                 // to know when the data of the device is up to date
                 { includeMetadataChanges: true },
-                (doc) => {
-                    const { fromCache } = doc.metadata;
-                    if (!fromCache) isSyncing.value = false;
-                    if (needsRebuild(doc)) {
+                (snapshot) => {
+                    const docs: Docs = Object.fromEntries(
+                        snapshot.docs.map((gearDoc) => [
+                            gearDoc.id,
+                            gearDoc.data(SNAPSHOT_OPTIONS),
+                        ]),
+                    );
+                    if (!snapshot.metadata.fromCache) {
+                        isSyncing.value = false;
+                        markGearsOnDevice(userId);
+                        stopEarlierCopy();
+                    } else if (unsubscribeEarlierCopy) {
+                        docsOnDevice = docs;
+                        showDevice();
+                        return;
+                    } else if (
                         // the server may have more than the device
-                        if (fromCache && navigator.onLine) return;
-                        if (!fromCache && !hasCheckedRebuild) {
-                            hasCheckedRebuild = true;
-                            rebuild();
-                        }
-                    }
-                    const docData = doc.data();
-                    if (!docData || !docData.gears) {
-                        // the document is created by `rebuild`
+                        snapshot.empty &&
+                        isFirstFetching.value &&
+                        navigator.onLine
+                    ) {
                         return;
                     }
-
-                    const userGears: UserGears = {};
-                    // fill in missing gear fields
-                    Object.entries(docData.gears as UserGears).forEach(
-                        ([gearId, gear]) => {
-                            userGears[gearId] = formatDataToGearType(
-                                gearId,
-                                gear,
-                            );
-                        },
-                    );
-
-                    gearMap.value = reuseUnchanged(gearMap.value, userGears);
-
-                    if (isFirstFetching.value) {
-                        isFirstFetching.value = false;
-                    }
+                    showGears(docs);
                 },
                 (error) => {
-                    console.error(
-                        'Error in onSnapshot listener for userGears:',
-                        error,
-                    );
+                    console.error('Error in the listener for gears:', error);
                     // it gets nothing any more after an error
-                    hasCheckedRebuild = false;
                     retryLater(listen);
                 },
             );
         };
+        if (!hasGearsOnDevice(userId)) listenToEarlierCopy();
         listen();
 
         isInitialized.value = true;
@@ -203,6 +191,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
 
     const destroy = () => {
         clearTimeout(retryTimer);
+        stopEarlierCopy();
         if (unsubscribe.value) {
             unsubscribe.value();
             unsubscribe.value = null;
