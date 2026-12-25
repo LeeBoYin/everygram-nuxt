@@ -115,6 +115,11 @@
                     <span>{{ $t('ACTION_SIGN_IN') }}</span>
                 </button>
 
+                <div
+                    role="separator"
+                    class="-mx-1.5 my-1 h-px shrink-0 bg-surface-border"
+                />
+
                 <!-- Language inline expandable submenu -->
                 <button
                     type="button"
@@ -230,6 +235,11 @@
                 </div>
 
                 <!-- Sign out -->
+                <div
+                    v-if="userInfo"
+                    role="separator"
+                    class="-mx-1.5 my-1 h-px shrink-0 bg-surface-border"
+                />
                 <button
                     v-if="userInfo"
                     type="button"
@@ -275,13 +285,16 @@ const {
 } = useThemeMenuItems();
 const { openUserSettingsDialog } = useUserSettingsDialog();
 const { isAdmin } = useAdminRole();
-const { openExportGearsDialog } = useExportGearsDialog();
+const { openExportGearsDialog, preloadExportGearsDialog } =
+    useExportGearsDialog();
 
 const isOpen = ref(false);
 const expandedSection = ref<'locale' | 'theme' | null>(null);
 
 watch(isOpen, (open) => {
-    if (!open) {
+    if (open) {
+        preloadExportGearsDialog();
+    } else {
         expandedSection.value = null;
     }
 });

@@ -10,6 +10,7 @@
         :title="isEditing ? $t('ACTION_EDIT_GEAR') : (gear?.name ?? '')"
         :hide-title="!isEditing"
         :docked="docked"
+        floating-header
         @ready="openFields[0] && focusField(openFields[0])"
         @close="requestClose"
     >
@@ -205,10 +206,13 @@
                     :gear-id="gear.id"
                     :trips="usedInTrips"
                     :trip-id="tripId"
-                    :class="CARD_CLASS"
+                    :class="[CARD_CLASS, 'lg:mt-6']"
                     @close="closeInstead"
                 />
-                <div v-if="group.isPrivate && !isEditing" :class="CARD_CLASS">
+                <div
+                    v-if="group.isPrivate && !isEditing"
+                    :class="[CARD_CLASS, 'lg:mt-6']"
+                >
                     <FormField
                         :label="$t('LABEL_USED_IN_TRIPS')"
                         is-inline
@@ -221,17 +225,25 @@
                             {{ $t('INFO_GEAR_USED_COUNT', 0) }}
                         </p>
                         <!-- on desktop in a new tab: the list and the gear stay -->
-                        <NuxtLink
+                        <component
+                            :is="trip.id === tripId ? 'div' : NuxtLink"
                             v-for="trip in usedInTrips"
                             :key="trip.id"
-                            :to="`/trip/${trip.id}`"
-                            :target="
-                                isLargeScreen && trip.id !== tripId
-                                    ? '_blank'
-                                    : undefined
+                            v-bind="
+                                trip.id === tripId
+                                    ? {}
+                                    : {
+                                          to: `/trip/${trip.id}`,
+                                          target: isLargeScreen
+                                              ? '_blank'
+                                              : undefined,
+                                      }
                             "
-                            class="flex items-center gap-3 -mx-3 px-3 py-2 rounded-lg hover:bg-eg-brown-200/45 dark:hover:bg-surface-hover transition-colors"
-                            @click="trip.id === tripId && closeInstead($event)"
+                            class="flex items-center gap-3 -mx-3 px-3 py-2 rounded-lg transition-colors"
+                            :class="{
+                                'hover:bg-eg-brown-200/45 dark:hover:bg-surface-hover':
+                                    trip.id !== tripId,
+                            }"
                         >
                             <!-- the same shape as on the trip cards of phones -->
                             <span
@@ -272,14 +284,21 @@
                                 <span
                                     class="block text-sm text-color-light tabular-nums"
                                 >
-                                    {{ dataUtils.formatTripDate(trip) }}
+                                    {{ formatTripSummary(trip) }}
                                 </span>
                             </span>
+                            <span
+                                v-if="trip.id === tripId"
+                                class="shrink-0 text-sm text-color-lighter"
+                            >
+                                {{ $t('LABEL_THIS_TRIP') }}
+                            </span>
                             <UIcon
+                                v-else
                                 name="i-material-symbols-light-chevron-right-rounded"
                                 class="size-5 shrink-0 text-color-lighter"
                             />
-                        </NuxtLink>
+                        </component>
                     </FormField>
                 </div>
             </section>
@@ -305,6 +324,7 @@
 </template>
 
 <script setup lang="ts">
+import { NuxtLink } from '#components';
 import type {
     GearChanges,
     GearFormField,
@@ -325,8 +345,8 @@ defineEmits<{
 type DetailField = Exclude<GearFormField, 'photo'>;
 const MAIN_FIELDS: DetailField[] = [
     'name',
-    'weight',
     'category',
+    'weight',
     'brand',
     'description',
 ];
@@ -352,7 +372,7 @@ const { addToGears } = useAddToGears();
 const { showStatus, hideStatus, isInPanel: isStatusInPanel } = useStatusChip();
 const { onArchiveGear, unarchiveGear } = useArchiveGear();
 const { confirmDeleteGear } = useDeleteGear();
-const { successToast, offlinePhotoToast } = useAppToast();
+const { offlinePhotoToast } = useAppToast();
 const { errorToast } = useErrorToast();
 const form = useGearForm();
 const updateGear = useUpdateGear();
@@ -564,12 +584,23 @@ const menuActions = computed<GearAction[]>(() => {
 const unarchive = async (archivedGear: Gear) => {
     try {
         await unarchiveGear(archivedGear);
-        successToast(
+        showStatus(
             t('FEEDBACK_GEAR_UNARCHIVED', { gearName: archivedGear.name }),
+            { isInPanel: true },
         );
     } catch (error) {
         errorToast('Failed to unarchive gear', error);
     }
+};
+
+// short like on the trip cards, so it stays on one line
+const { formatDateString } = useLangUtils();
+const formatTripSummary = (trip: Trip) => {
+    if (!trip.startDate) return '';
+    const date = formatDateString(trip.startDate, '/');
+    if (trip.dateMode !== 'multi') return date;
+    const days = dataUtils.getTripDays(trip);
+    return `${date}・${t('INFO_DAYS', { num: days }, days)}`;
 };
 
 // latest first
@@ -701,7 +732,7 @@ const onEnter = (field: DetailField) => {
         saveChanges();
     } else if (field === 'name') {
         // on a phone it's easy to hit return by mistake: never save with it
-        focusField('weight');
+        focusField('category');
     }
 };
 

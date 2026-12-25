@@ -1,4 +1,5 @@
 import { debounce as _debounce, partition as _partition } from 'lodash-es';
+import { toSearchText } from '~/utils/search-text';
 
 export function useGearCategories<T extends Gear>(
     displayGears: Ref<T[]>,
@@ -43,7 +44,7 @@ export default function () {
     );
 
     const debouncedUpdateFilteredGears = _debounce(() => {
-        const searchText = filterValue.value.toLocaleLowerCase();
+        const searchText = toSearchText(filterValue.value);
         if (!searchText) {
             filteredGears.value = visibleGears.value;
             isFiltered.value = false;
@@ -52,13 +53,13 @@ export default function () {
         // filter by gear name or brand or description
         filteredGears.value = visibleGears.value.filter(
             (gear) =>
-                gear.name.toLocaleLowerCase().includes(searchText) ||
+                toSearchText(gear.name).includes(searchText) ||
                 (gear.brand &&
-                    formatBrand(gear.brand)
-                        .toLocaleLowerCase()
-                        .includes(searchText)) ||
+                    toSearchText(formatBrand(gear.brand)).includes(
+                        searchText,
+                    )) ||
                 (gear.description &&
-                    gear.description.toLocaleLowerCase().includes(searchText)),
+                    toSearchText(gear.description).includes(searchText)),
         );
         isFiltered.value = true;
     }, 500);

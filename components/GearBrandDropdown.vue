@@ -38,11 +38,12 @@
                 ref="listRef"
                 role="listbox"
                 tabindex="-1"
+                :style="{ maxHeight: listMaxHeight }"
                 :class="[
                     'overflow-y-auto flex flex-col gap-0.5',
                     sheet
                         ? 'min-h-0 overscroll-contain'
-                        : 'absolute left-0 right-0 z-50 mt-1.5 max-h-64 bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border p-1.5',
+                        : 'absolute left-0 right-0 z-50 mt-1.5 bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border p-1.5',
                 ]"
             >
                 <template
@@ -122,7 +123,15 @@ const i18n = useI18n();
 const containerRef = ref<HTMLElement | null>(null);
 const inputRef = ref<{ inputRef?: HTMLInputElement } | null>(null);
 const listRef = ref<HTMLElement | null>(null);
-const { isOpen, open, closeOnBlur } = useFieldList(() => props.sheet);
+const { isOpen, open, closeOnBlur, getMaxHeight } = useFieldList(
+    () => props.sheet,
+);
+// a sheet has its own height
+const listMaxHeight = computed(() =>
+    !props.sheet && isOpen.value && containerRef.value
+        ? getMaxHeight(containerRef.value, 256)
+        : undefined,
+);
 const isFiltering = ref(false);
 const highlightedIndex = ref(-1);
 

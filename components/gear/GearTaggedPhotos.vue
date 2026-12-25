@@ -2,7 +2,9 @@
 <template>
     <div v-if="items.length">
         <FormField :label="$t('LABEL_TAGGED_PHOTOS')" is-inline is-stacked>
+            <!-- as far from the title as the trips are from theirs -->
             <PhotoGrid
+                class="mt-2"
                 :photos="photos"
                 :highlight="highlight"
                 :limit="isExpanded ? undefined : MAX_COLLAPSED"

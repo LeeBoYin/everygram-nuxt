@@ -67,8 +67,10 @@ const { formatMonthDateString } = useLangUtils();
     &__hat {
         width: 30px;
         height: 30px;
-        top: 0px;
-        left: 66px;
+        // its base sits on the top right corner of the photo: 4rem wide, 1rem
+        // from the left and centered. In rem, which is larger on an iPhone.
+        top: calc(50% - 2rem - 18px);
+        left: calc(5rem - 14px);
     }
 }
 

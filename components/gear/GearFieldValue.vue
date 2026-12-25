@@ -39,13 +39,23 @@
                 class="inline-block rounded-md px-1.5 py-0.5 text-sm leading-5 bg-surface-subtle text-color-light"
                 >{{ text }}</span
             >
-            <!-- one line: `whitespace-pre-line` keeps line breaks -->
-            <template v-else-if="field === 'acquiredDate' && text"
-                >{{ text
-                }}<span v-if="age" class="text-color-lighter"
-                    >・{{ age }}</span
-                ></template
+            <!-- The age is on its own line on a phone. On desktop only if there
+                 is no room, and then its dot is outside of the left edge. -->
+            <div
+                v-else-if="field === 'acquiredDate' && text"
+                class="overflow-hidden"
             >
+                <div class="lg:flex lg:flex-wrap lg:-ml-[1em]">
+                    <div class="lg:pl-[1em]">{{ text }}</div>
+                    <div
+                        v-if="age"
+                        class="lg:relative lg:pl-[1em] text-color-lighter"
+                    >
+                        <span class="hidden lg:inline absolute left-0">・</span
+                        >{{ age }}
+                    </div>
+                </div>
+            </div>
             <template v-else>{{ text || $t('INFO_NOT_FILLED_IN') }}</template>
         </div>
     </FormField>

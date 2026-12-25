@@ -28,5 +28,22 @@ export default function useFieldList(isSheet: () => boolean) {
     };
     onBeforeUnmount(() => clearTimeout(timer));
 
-    return { isOpen, open, close, closeOnBlur, closeOnEscape };
+    /**
+     * For a list floating below its field: twice `usualHeight` (px) as far as
+     * there is room, never less than it.
+     */
+    const getMaxHeight = (field: HTMLElement, usualHeight: number) => {
+        // a scrolling parent, e.g. the body of a dialog, cuts the list off
+        let edge = window.innerHeight;
+        for (let el = field.parentElement; el; el = el.parentElement) {
+            if (/auto|scroll/.test(getComputedStyle(el).overflowY)) {
+                edge = Math.min(edge, el.getBoundingClientRect().bottom);
+            }
+        }
+        // the gap between the field and the list, and below the list
+        const room = edge - field.getBoundingClientRect().bottom - 22;
+        return `${Math.max(usualHeight, Math.min(usualHeight * 2, room))}px`;
+    };
+
+    return { isOpen, open, close, closeOnBlur, closeOnEscape, getMaxHeight };
 }

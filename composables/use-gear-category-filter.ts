@@ -1,5 +1,8 @@
 const STORAGE_KEY = 'eg_gear_category_filter';
 
+// the carried section always opens without a filter
+const REMEMBERED_SECTION: TripGearType = 'wornGears';
+
 type SavedFilters = Partial<Record<TripGearType, GearCategory[]>>;
 
 const readSaved = (): SavedFilters => {
@@ -13,7 +16,7 @@ const readSaved = (): SavedFilters => {
 
 /**
  * Categories to filter the gears by when adding them to a trip. This device
- * remembers them for each section, also for other trips.
+ * remembers those of the worn section, also for other trips.
  */
 export default function useGearCategoryFilter(
     getSection: () => TripGearType,
@@ -23,15 +26,20 @@ export default function useGearCategoryFilter(
     const picked = ref<GearCategory[]>([]);
 
     const load = () => {
-        const saved = readSaved()[getSection()];
+        const saved =
+            getSection() === REMEMBERED_SECTION
+                ? readSaved()[REMEMBERED_SECTION]
+                : undefined;
         picked.value = Array.isArray(saved) ? saved : [];
     };
     const save = (categories: GearCategory[]) => {
         picked.value = categories;
+        if (getSection() !== REMEMBERED_SECTION) return;
         try {
+            // drops what was once remembered for the other section
             localStorage.setItem(
                 STORAGE_KEY,
-                JSON.stringify({ ...readSaved(), [getSection()]: categories }),
+                JSON.stringify({ [REMEMBERED_SECTION]: categories }),
             );
         } catch {
             // it still filters, but isn't remembered

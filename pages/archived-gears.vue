@@ -125,7 +125,7 @@ const { isPast: isPastTitle } = useScrollPastElement(titleRef);
 const { unarchiveGear } = useArchiveGear();
 const { confirmDeleteGear } = useDeleteGear();
 const i18n = useI18n();
-const { successToast } = useAppToast();
+const { showStatus } = useStatusChip();
 
 // for GearPanel
 const { gearId, openGear, toggleGear } = useGearPanel();
@@ -158,7 +158,7 @@ const archivedGearsByYear = computed(() => {
 
 const onUnarchiveGear = async (gear: Gear) => {
     await unarchiveGear(gear);
-    successToast(i18n.t('FEEDBACK_GEAR_UNARCHIVED', { gearName: gear.name }));
+    showStatus(i18n.t('FEEDBACK_GEAR_UNARCHIVED', { gearName: gear.name }));
 };
 
 useHead({

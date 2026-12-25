@@ -33,8 +33,6 @@
             block
             icon="i-material-symbols-light-download-rounded"
             :label="$t('ACTION_DOWNLOAD_CSV')"
-            :loading="!csv"
-            :disabled="!csv"
             @click="onDownload"
         />
     </div>
@@ -43,7 +41,7 @@
 <script setup lang="ts">
 import Papa from 'papaparse';
 
-const { libraryGears, getExportRows } = useGearCsv();
+const { libraryGears, getExportRows, loadAllLocales } = useGearCsv();
 const userGearsStore = useUserGearsStore();
 const { isFetchingGears } = storeToRefs(userGearsStore);
 const { errorToast } = useErrorToast();
@@ -52,23 +50,26 @@ const archivedNum = computed(
     () => libraryGears.value.filter((gear) => gear.isArchived).length,
 );
 
-// Made before the button is pressed: a download which starts later is not
-// taken as asked for by the user in every browser.
-const csv = ref('');
-watch(
-    libraryGears,
-    async () => {
-        try {
-            csv.value = Papa.unparse(await getExportRows());
-        } catch (error) {
-            errorToast('Failed to export gears', error);
-        }
-    },
-    { immediate: true },
-);
+// Loaded ahead, so the file is made and downloaded right in the tap: a download
+// which starts later is not taken as asked for by the user in every browser.
+let isReady = false;
+const load = async () => {
+    await loadAllLocales();
+    isReady = true;
+};
+// a failure shows when the button is pressed, which tries again
+load().catch(() => {});
 
-const onDownload = () => {
-    const date = dataUtils.formatDateToString(new Date());
-    fileUtils.downloadCsv(`everygram_gear_library_${date}.csv`, csv.value);
+const onDownload = async () => {
+    try {
+        if (!isReady) await load();
+        const date = dataUtils.formatDateToString(new Date());
+        fileUtils.downloadCsv(
+            `everygram_gear_library_${date}.csv`,
+            Papa.unparse(getExportRows()),
+        );
+    } catch (error) {
+        errorToast('Failed to export gears', error);
+    }
 };
 </script>

@@ -141,7 +141,7 @@
                     <AnniversaryGearList
                         :anniversary-gear-list="anniversaryGearList"
                         :upcoming-anniversary-gears="upcomingAnniversaryGears"
-                        @gear-clicked="scrollGearCardIntoView"
+                        @gear-clicked="openGear($event)"
                     />
                 </TapePanel>
             </template>
@@ -205,18 +205,6 @@ usePageTiming().measureDataReady(() => !isFetchingGears.value);
 onMounted(() => {
     analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_GEARS_PAGE);
 });
-
-// for scroll into view
-const scrollGearCardIntoView = (gear: Gear) => {
-    const gearCardElement = document.getElementById(`gear-card-${gear.id}`);
-    if (!gearCardElement) {
-        return;
-    }
-    gearCardElement.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
-    });
-};
 
 const isMobileSearchOpen = ref(false);
 const mobileSearchWrapRef = ref<HTMLElement | null>(null);

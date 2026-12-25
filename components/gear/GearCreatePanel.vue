@@ -105,8 +105,8 @@ const props = defineProps<{
 
 const MAIN_FIELDS: GearFormField[] = [
     'name',
-    'weight',
     'category',
+    'weight',
     'brand',
     'photo',
     'description',
@@ -163,7 +163,7 @@ const onEnter = (field: GearFormField, saveAndClose: () => void) => {
         saveAndClose();
     } else if (field === 'name') {
         // on a phone it's easy to hit return by mistake: never save with it
-        focusField('weight');
+        focusField('category');
     }
 };
 

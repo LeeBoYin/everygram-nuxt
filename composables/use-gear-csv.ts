@@ -63,13 +63,16 @@ export default function useGearCsv() {
             ) as Record<CsvColumn, string>,
     );
 
+    /** The rules speak every language: needed before using them */
+    const loadAllLocales = () =>
+        Promise.all(constants.LOCALES.map((code) => loadLocaleMessages(code)));
+
     /** The current language first. Files can come from any of the others. */
-    const getRules = async (): Promise<CsvGearRules> => {
+    const getRules = (): CsvGearRules => {
         const locales = [
             locale.value,
             ...constants.LOCALES.filter((code) => code !== locale.value),
         ];
-        await Promise.all(locales.map((code) => loadLocaleMessages(code)));
         const translate = (key: string) =>
             locales.map((code) => t(key, {}, { locale: code }));
 
@@ -126,8 +129,11 @@ export default function useGearCsv() {
         };
     };
 
-    /** The rows of an export: gears in use by category, then archived ones */
-    const getExportRows = async () => {
+    /**
+     * The rows of an export: gears in use by category, then archived ones.
+     * After `loadAllLocales`: synchronous, to download in the same tap.
+     */
+    const getExportRows = () => {
         const order = new Map(categoryKeys.value.map((id, i) => [id, i]));
         const getOrder = ({ category }: Gear) =>
             order.get(category) ?? order.size;
@@ -137,7 +143,7 @@ export default function useGearCsv() {
                 getOrder(a) - getOrder(b) ||
                 a.name.localeCompare(b.name, locale.value),
         );
-        return toCsvGearRows(sorted, await getRules());
+        return toCsvGearRows(sorted, getRules());
     };
 
     /** What a .csv or .xlsx file would change. Throws if it can't be read. */
@@ -146,7 +152,8 @@ export default function useGearCsv() {
         const rows = await (isExcel
             ? fileUtils.parseXlsxFile(file)
             : fileUtils.parseCsvFile(file));
-        return parseCsvGearRows(rows, libraryGears.value, await getRules());
+        await loadAllLocales();
+        return parseCsvGearRows(rows, libraryGears.value, getRules());
     };
 
     const toArchiveData = (gear: CsvGear): EditingGear => ({
@@ -250,6 +257,7 @@ export default function useGearCsv() {
         libraryGears,
         columnLabels,
         getExportRows,
+        loadAllLocales,
         compareFile,
         toNewGear,
         toGearUpdate,

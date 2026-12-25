@@ -141,16 +141,22 @@
                             :label="$t('PAGE_GEAR_CATEGORIES')"
                         />
                     </section>
-                    <p
+                    <div
                         v-if="unreadColumns.length"
-                        class="mb-4 px-1 text-sm leading-relaxed text-color-light break-all"
+                        class="mb-4 rounded-xl p-4 bg-error/10 flex items-start gap-2 text-sm leading-relaxed text-color"
                     >
-                        {{
-                            $t('INFO_UNREAD_COLUMNS', {
-                                columns: unreadColumns.join(', '),
-                            })
-                        }}
-                    </p>
+                        <UIcon
+                            name="i-material-symbols-light-error-outline-rounded"
+                            class="size-6 shrink-0 text-danger"
+                        />
+                        <p class="min-w-0 break-all">
+                            {{
+                                $t('INFO_UNREAD_COLUMNS', {
+                                    columns: unreadColumns.join(', '),
+                                })
+                            }}
+                        </p>
+                    </div>
                     <section
                         v-if="invalidRows.length"
                         class="mb-4 rounded-xl p-4 bg-surface-subtle flex flex-col gap-2"
