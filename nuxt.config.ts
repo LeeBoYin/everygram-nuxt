@@ -18,6 +18,8 @@ export default defineNuxtConfig({
             RECAPTCHA_SITE_KEY: process.env.NUXT_PUBLIC_RECAPTCHA_SITE_KEY,
             // Netlify sets it: tells the versions apart in /admin/performance
             APP_VERSION: process.env.COMMIT_REF?.slice(0, 7) || 'unknown',
+            // 'off' removes the offline start from all devices, needs a new build
+            SERVICE_WORKER: process.env.SERVICE_WORKER || 'on',
             // dev only, see `npm run dev:emulator`
             USE_EMULATOR: process.env.NUXT_PUBLIC_USE_EMULATOR,
         },
