@@ -3,6 +3,7 @@ export const useDeleteGear = () => {
     const userGearsStore = useUserGearsStore();
     const { confirmDeleteDialog } = useUiUtils();
     const { errorToast } = useErrorToast();
+    const { offlineToast } = useAppToast();
 
     const onDeleteGear = async (gear: Gear) => {
         try {
@@ -14,6 +15,7 @@ export const useDeleteGear = () => {
     };
 
     const confirmDeleteGear = (gear: Gear) => {
+        if (!navigator.onLine) return offlineToast();
         confirmDeleteDialog({
             message: i18n.t('MESSAGE_CONFIRM_DELETE_GEAR', {
                 gearName: gear.name,

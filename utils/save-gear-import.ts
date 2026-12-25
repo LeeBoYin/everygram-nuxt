@@ -13,7 +13,10 @@ import {
 export type GearImport = {
     db: Firestore;
     userId: string;
-    /** Whole documents, without anything undefined */
+    /**
+     * Whole documents, without anything undefined. They get a new id if they
+     * have none yet.
+     */
     creates: DocumentData[];
     /** Only the fields to write, the ones which are undefined are removed */
     updates: { id: string; gearData: DocumentData }[];
@@ -26,7 +29,7 @@ export type GearImport = {
 const MAX_GEARS = 499;
 
 /** What to write for an update */
-const toUpdatedFields = (gearData: DocumentData) => {
+export const toUpdatedFields = (gearData: DocumentData) => {
     const fields: DocumentData = { ...gearData, updated: serverTimestamp() };
     if (gearData.isArchived === true && !gearData.archived) {
         fields.archived = serverTimestamp();
@@ -75,8 +78,8 @@ export const saveGearImport = async ({
     // Whole values are replaced: merging would mix the old and new brand
     const mergeFields: FieldPath[] = [];
     const createdIds: string[] = [];
-    for (const gearData of creates) {
-        const gearRef = doc(collection(db, 'gear'));
+    for (const { id, ...gearData } of creates) {
+        const gearRef = id ? doc(db, 'gear', id) : doc(collection(db, 'gear'));
         batch.set(gearRef, gearData);
         userGears[gearRef.id] = { ...gearData, id: gearRef.id };
         mergeFields.push(new FieldPath('gears', gearRef.id));

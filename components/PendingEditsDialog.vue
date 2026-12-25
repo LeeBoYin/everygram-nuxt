@@ -8,43 +8,49 @@
     >
         <template #body>
             <ul class="flex flex-col gap-6">
-                <li v-for="trip in failedTrips" :key="trip.tripId">
+                <li v-for="item in failedItems" :key="getKey(item)">
                     <h3 class="font-semibold text-color wrap-anywhere">
-                        {{ trip.title }}
+                        {{ item.title }}
                     </h3>
                     <p class="text-sm text-color-light">
                         {{
-                            trip.fields.map((field) => labels[field]).join(', ')
+                            item.fields.map((field) => labels[field]).join(', ')
                         }}
                     </p>
                     <p
-                        v-if="trip.isMissing"
+                        v-if="item.isMissing"
                         class="mt-1 text-sm text-color-light"
                     >
-                        {{ $t('INFO_FAILED_EDITS_TRIP_MISSING') }}
+                        {{
+                            $t(
+                                item.type === 'gear'
+                                    ? 'INFO_FAILED_EDITS_GEAR_MISSING'
+                                    : 'INFO_FAILED_EDITS_TRIP_MISSING',
+                            )
+                        }}
                     </p>
                     <div class="flex flex-wrap gap-2 mt-3">
                         <UButton
-                            v-if="!trip.isMissing"
+                            v-if="!item.isMissing"
                             color="secondary"
                             :label="$t('ACTION_TRY_AGAIN')"
-                            :loading="retryingId === trip.tripId"
-                            :disabled="!!retryingId"
-                            @click="retry(trip.tripId)"
+                            :loading="retryingKey === getKey(item)"
+                            :disabled="!!retryingKey"
+                            @click="retry(item)"
                         />
                         <UButton
-                            v-if="trip.texts.length"
+                            v-if="item.texts.length"
                             color="neutral"
                             variant="outline"
                             :label="$t('ACTION_COPY_TEXT')"
-                            @click="copy(trip.texts)"
+                            @click="copy(item.texts)"
                         />
                         <UButton
                             color="error"
                             variant="ghost"
                             :label="$t('ACTION_DISCARD')"
-                            :disabled="!!retryingId"
-                            @click="store.discardFailed(trip.tripId)"
+                            :disabled="!!retryingKey"
+                            @click="store.discardFailed(item)"
                         />
                     </div>
                 </li>
@@ -59,36 +65,50 @@ import type { PendingField } from '~/utils/pending-edits';
 const { t } = useI18n();
 const { isOpen, close } = usePendingEditsDialog();
 const store = usePendingEditsStore();
-const { failedTrips } = storeToRefs(store);
+const { failedItems } = storeToRefs(store);
 const { successToast, offlineToast } = useAppToast();
 const { errorToast } = useErrorToast();
 
 const labels = computed<Record<PendingField, string>>(() => ({
-    title: t('LABEL_NAME'),
+    name: t('LABEL_NAME'),
     description: t('LABEL_DESCRIPTION'),
     dates: t('LABEL_TRIP_DATE'),
     gears: t('LABEL_GEARS'),
     consumables: t('LABEL_CONSUMABLES'),
     packing: t('LABEL_PACKING'),
+    weight: t('LABEL_WEIGHT'),
+    category: t('LABEL_CATEGORY'),
+    brand: t('LABEL_BRAND'),
+    photo: t('LABEL_PHOTO'),
+    price: t('LABEL_PRICE'),
+    acquiredDate: t('LABEL_ACQUIRED_DATE'),
+    purchasedFrom: t('LABEL_PURCHASED_FROM'),
+    productUrl: t('LABEL_PRODUCT_URL'),
+    privateNote: t('LABEL_PRIVATE_NOTE'),
+    archived: t('INFO_GEAR_ARCHIVED'),
+    library: t('LABEL_ADD_TO_GEARS'),
 }));
 
 watch(
-    () => failedTrips.value.length,
+    () => failedItems.value.length,
     (length) => {
         if (!length) close();
     },
 );
 
-const retryingId = ref<string>();
-const retry = async (tripId: string) => {
+type FailedItem = (typeof failedItems.value)[number];
+const getKey = ({ type, docId }: FailedItem) => `${type}/${docId}`;
+
+const retryingKey = ref<string>();
+const retry = async (item: FailedItem) => {
     if (!navigator.onLine) return offlineToast();
-    retryingId.value = tripId;
+    retryingKey.value = getKey(item);
     try {
-        await store.retryFailed(tripId);
+        await store.retryFailed(item);
     } catch (error) {
         errorToast(t('ERROR_SAVE_GEAR'), error);
     } finally {
-        retryingId.value = undefined;
+        retryingKey.value = undefined;
     }
 };
 

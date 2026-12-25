@@ -15,6 +15,7 @@ import { deleteGearDocs, saveGearImport } from '~/utils/save-gear-import';
 export const useUserGearsStore = defineStore('userGearsStore', () => {
     const db = firebaseUtils.getFirestoreDB();
     const userStore = useUserStore();
+    const { saveGearEdit, forgetEdits } = usePendingEditsStore();
     const { user } = storeToRefs(userStore);
     const gearCollectionRef = collection(db, 'gear');
     // All of the user's gears. Replaced as a whole and never changed in place.
@@ -190,12 +191,6 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         isInitialized.value = false;
     };
 
-    // a write is only done once the server has it: offline it would keep the
-    // user waiting instead of failing
-    const assertOnline = () => {
-        if (!navigator.onLine) throw new Error('Offline');
-    };
-
     const createGear = async (
         editingGear: EditingGear,
     ): Promise<Gear | null> => {
@@ -203,17 +198,17 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
             return null;
         }
 
-        assertOnline();
-        const userId = user.value.uid;
         try {
-            const gearData = buildNewGear(userId, editingGear);
-            const [gearId] = await saveGearImport({
-                db,
-                userId,
-                creates: [gearData],
-                updates: [],
+            const newGear = buildNewGear(user.value.uid, editingGear);
+            const { role: _role, created: _created, ...gearData } = newGear;
+            const { id: gearId } = doc(gearCollectionRef);
+            await saveGearEdit({
+                gearId,
+                gearName: gearData.name,
+                gearData,
+                isNew: true,
             });
-            return formatDataToGearType(gearId!, gearData);
+            return formatDataToGearType(gearId, newGear);
         } catch (error) {
             console.error(error);
             throw error;
@@ -258,9 +253,8 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         if (!user.value) {
             return;
         }
-        const userId = user.value.uid;
-        assertOnline();
         const { id: _id, ...fields } = gearData;
+        if (!Object.keys(fields).length) return;
         const current = gearMap.value[id];
         // it would leave a gear with only these fields in `userGears`
         if (!current) throw new Error('Document does not exist');
@@ -269,11 +263,10 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
             fields.archived ??= current.archived;
         }
         try {
-            await saveGearImport({
-                db,
-                userId,
-                creates: [],
-                updates: [{ id, gearData: fields }],
+            await saveGearEdit({
+                gearId: id,
+                gearName: fields.name ?? current.name,
+                gearData: fields,
             });
         } catch (error) {
             console.error(error);
@@ -286,9 +279,11 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
             return;
         }
         const userId = user.value.uid;
-        assertOnline();
+        // it would wait for the connection instead of failing
+        if (!navigator.onLine) throw new Error('Offline');
         try {
             await deleteGearDocs(db, userId, id);
+            forgetEdits({ type: 'gear', docId: id });
         } catch (error) {
             console.error(error);
             throw error;

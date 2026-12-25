@@ -8,14 +8,23 @@ import {
     waitForPendingWrites,
 } from 'firebase/firestore';
 import { groupBy as _groupBy } from 'lodash-es';
+import { saveGearImport, toUpdatedFields } from '~/utils/save-gear-import';
 
 // with a slow connection, an edit is treated like one made offline
 const SAVE_TIMEOUT_MS = 3000;
 
+/** What was typed: the user can copy it */
+const TEXT_FIELDS = ['title', 'name', 'description', 'privateNote'];
+
+type EditTarget = Pick<PendingEdit, 'type' | 'docId'>;
+const getEditKey = ({ type, docId }: EditTarget) => `${type}/${docId}`;
+const isOf = (target: EditTarget) => (edit: PendingEdit) =>
+    getEditKey(edit) === getEditKey(target);
+
 /**
- * Saves edits of trips, also without a connection: Firestore shows them at once
- * and sends them later. Keeps track of those the server has not confirmed, see
- * `utils/pending-edits.ts`.
+ * Saves edits of trips and gears, also without a connection: Firestore shows
+ * them at once and sends them later. Keeps track of those the server has not
+ * confirmed, see `utils/pending-edits.ts`.
  */
 export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
     const db = firebaseUtils.getFirestoreDB();
@@ -40,16 +49,17 @@ export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
     const failedEdits = computed(() =>
         edits.value.filter(({ failure }) => failure),
     );
-    const failedTrips = computed(() =>
-        Object.values(_groupBy(failedEdits.value, 'tripId')).map((group) => ({
-            tripId: group[0]!.tripId,
-            title: group.at(-1)!.tripTitle,
+    /** The trips and gears with failed edits */
+    const failedItems = computed(() =>
+        Object.values(_groupBy(failedEdits.value, getEditKey)).map((group) => ({
+            type: group[0]!.type,
+            docId: group[0]!.docId,
+            title: group.at(-1)!.title,
             isMissing:
                 group.some(({ failure }) => failure === 'missing') &&
                 !group.some(({ isNew }) => isNew),
             fields: getPendingFields(group),
-            /** What was typed, to copy it */
-            texts: ['title', 'description'].flatMap((name) => {
+            texts: TEXT_FIELDS.flatMap((name) => {
                 const value = group
                     .flatMap(({ changes }) => changes)
                     .findLast(({ path }) => path === name)?.value;
@@ -58,12 +68,12 @@ export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
         })),
     );
 
-    const getTripRef = (tripId: string) => doc(db, 'trip', tripId);
+    const getRef = ({ type, docId }: EditTarget) => doc(db, type, docId);
 
-    /** `undefined` if it can't be known now, `null` if there is no such trip */
-    const readTripFromServer = async (tripId: string) => {
+    /** `undefined` if it can't be known now, `null` if it doesn't exist */
+    const readFromServer = async (target: EditTarget) => {
         try {
-            const snapshot = await getDocFromServer(getTripRef(tripId));
+            const snapshot = await getDocFromServer(getRef(target));
             return snapshot.exists() ? snapshot.data() : null;
         } catch (error) {
             // the rules deny reading a missing doc
@@ -73,24 +83,22 @@ export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
     };
 
     /** Compares edits which are not on their way any more with the server */
-    const checkTrip = async (tripId: string, ids: string[]) => {
-        const trip = await readTripFromServer(tripId);
-        if (trip === undefined || !user.value) return;
-        const ofTrip = readPendingEdits(user.value.uid).filter(
-            (edit) => edit.tripId === tripId,
-        );
-        const missing = trip
+    const checkEdits = async (target: EditTarget, ids: string[]) => {
+        const data = await readFromServer(target);
+        if (data === undefined || !user.value) return;
+        const ofTarget = readPendingEdits(user.value.uid).filter(isOf(target));
+        const missing = data
             ? getMissingEdits(
-                  ofTrip.filter(({ failure }) => !failure),
-                  trip,
+                  ofTarget.filter(({ failure }) => !failure),
+                  data,
               )
-            : ofTrip;
-        for (const edit of ofTrip) {
+            : ofTarget;
+        for (const edit of ofTarget) {
             if (!ids.includes(edit.id)) continue;
             if (edit.failure || missing.includes(edit)) {
                 writePendingEdit({
                     ...edit,
-                    failure: trip ? 'refused' : 'missing',
+                    failure: data ? 'refused' : 'missing',
                 });
             } else {
                 removePendingEdit(edit);
@@ -111,9 +119,9 @@ export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
         try {
             // takes until there is a connection
             await waitForPendingWrites(db);
-            for (const group of Object.values(_groupBy(earlier, 'tripId'))) {
-                await checkTrip(
-                    group[0]!.tripId,
+            for (const group of Object.values(_groupBy(earlier, getEditKey))) {
+                await checkEdits(
+                    group[0]!,
                     group.map(({ id }) => id),
                 );
             }
@@ -136,8 +144,8 @@ export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
             window.addEventListener('offline', done);
         });
     /** Until the stores have an edit that was just written to the device */
-    const waitForLocalWrite = async (tripId: string) => {
-        await getDocFromCache(getTripRef(tripId)).catch(() => {});
+    const waitForLocalWrite = async (target: EditTarget) => {
+        await getDocFromCache(getRef(target)).catch(() => {});
         await new Promise((resolve) => setTimeout(resolve));
     };
 
@@ -146,7 +154,71 @@ export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
      * takes longer. Throws if the server refuses it before that; later, it
      * becomes one of the `failedEdits`.
      */
-    const saveTripEdit = async ({
+    const saveEdit = async ({
+        type,
+        docId,
+        title,
+        data,
+        isNew,
+        write,
+    }: EditTarget & {
+        title: string;
+        /** Dot notation */
+        data: Record<string, unknown>;
+        isNew?: boolean;
+        write: (userId: string) => Promise<unknown>;
+    }) => {
+        if (!user.value) return;
+        const userId = user.value.uid;
+        const edit: PendingEdit = {
+            id: createPendingEditId(),
+            userId,
+            type,
+            docId,
+            title,
+            ...(isNew && { isNew }),
+            changes: toPendingChanges(data),
+            appVersion,
+        };
+        savingIds.add(edit.id);
+        shownElsewhereIds.value = [...shownElsewhereIds.value, edit.id];
+        writePendingEdit(edit);
+        refresh();
+
+        let isLate = false;
+        const save = async () => {
+            try {
+                await write(userId);
+                removePendingEdit(edit);
+            } catch (error) {
+                // the stores still have it for a moment
+                await waitForLocalWrite(edit);
+                if (!isLate) {
+                    removePendingEdit(edit);
+                    throw error;
+                }
+                console.error('An edit was refused', error);
+                writePendingEdit({ ...edit, failure: 'refused' });
+                checkEdits(edit, [edit.id]); // does it still exist?
+            } finally {
+                savingIds.delete(edit.id);
+                refresh();
+            }
+        };
+        try {
+            await Promise.race([
+                save(),
+                waitUntilTooSlow().then(() => waitForLocalWrite(edit)),
+            ]);
+        } finally {
+            isLate = true;
+            shownElsewhereIds.value = shownElsewhereIds.value.filter(
+                (id) => id !== edit.id,
+            );
+        }
+    };
+
+    const saveTripEdit = ({
         tripId,
         tripTitle,
         data,
@@ -161,25 +233,10 @@ export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
         /** If more than the trip is written */
         write?: () => Promise<unknown>;
     }) => {
-        if (!user.value) return;
-        const userId = user.value.uid;
-        const edit: PendingEdit = {
-            id: createPendingEditId(),
-            userId,
-            tripId,
-            tripTitle,
-            ...(isNew && { isNew }),
-            changes: toPendingChanges(data),
-            appVersion,
-        };
-        savingIds.add(edit.id);
-        shownElsewhereIds.value = [...shownElsewhereIds.value, edit.id];
-        writePendingEdit(edit);
-        refresh();
-
-        const writeTrip = () => {
+        const target = { type: 'trip', docId: tripId } as const;
+        const writeTrip = (userId: string) => {
             if (isNew) {
-                return setDoc(getTripRef(tripId), {
+                return setDoc(getRef(target), {
                     ...data,
                     role: { [userId]: constants.ROLES.OWNER },
                     created: serverTimestamp(),
@@ -189,60 +246,85 @@ export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
             const isPacking = Object.keys(data).every((path) =>
                 /^packing(\.|$)/.test(path),
             );
-            return updateDoc(getTripRef(tripId), {
+            return updateDoc(getRef(target), {
                 ...data,
                 ...(!isPacking && { updated: serverTimestamp() }),
             });
         };
-
-        let isLate = false;
-        const save = async () => {
-            try {
-                await (write ?? writeTrip)();
-                removePendingEdit(edit);
-            } catch (error) {
-                if (!isLate) {
-                    removePendingEdit(edit);
-                    throw error;
-                }
-                console.error('An edit was refused', error);
-                writePendingEdit({ ...edit, failure: 'refused' });
-                checkTrip(tripId, [edit.id]); // is the trip still there?
-            } finally {
-                savingIds.delete(edit.id);
-                refresh();
-            }
-        };
-        try {
-            await Promise.race([
-                save(),
-                waitUntilTooSlow().then(() => waitForLocalWrite(tripId)),
-            ]);
-        } finally {
-            isLate = true;
-            shownElsewhereIds.value = shownElsewhereIds.value.filter(
-                (id) => id !== edit.id,
-            );
-        }
+        return saveEdit({
+            ...target,
+            title: tripTitle,
+            data,
+            isNew,
+            write: write ?? writeTrip,
+        });
     };
 
-    const discardFailed = (tripId: string) => {
-        failedEdits.value
-            .filter((edit) => edit.tripId === tripId)
-            .forEach(removePendingEdit);
+    const saveGearEdit = ({
+        gearId,
+        gearName,
+        gearData,
+        isNew,
+    }: {
+        gearId: string;
+        gearName: string;
+        /** An `undefined` field is removed */
+        gearData: EditingGear;
+        isNew?: boolean;
+    }) =>
+        saveEdit({
+            type: 'gear',
+            docId: gearId,
+            title: gearName,
+            data: isNew ? gearData : toUpdatedFields(gearData),
+            isNew,
+            write: (userId) =>
+                saveGearImport({
+                    db,
+                    userId,
+                    creates: isNew
+                        ? [
+                              {
+                                  ...gearData,
+                                  id: gearId,
+                                  role: { [userId]: constants.ROLES.OWNER },
+                                  created: serverTimestamp(),
+                              },
+                          ]
+                        : [],
+                    updates: isNew ? [] : [{ id: gearId, gearData }],
+                }),
+        });
+
+    const discardFailed = (target: EditTarget) => {
+        failedEdits.value.filter(isOf(target)).forEach(removePendingEdit);
         refresh();
     };
-    const retryFailed = async (tripId: string) => {
-        const failed = failedEdits.value.filter(
-            (edit) => edit.tripId === tripId,
-        );
-        for (const edit of failed) {
-            await saveTripEdit({
-                tripId,
-                tripTitle: edit.tripTitle,
-                data: fromPendingChanges(edit.changes),
-                isNew: edit.isNew,
-            });
+    /** After it was deleted by the user: nothing is left to sync */
+    const forgetEdits = (target: EditTarget) => {
+        edits.value.filter(isOf(target)).forEach(removePendingEdit);
+        refresh();
+    };
+    const retryFailed = async (target: EditTarget) => {
+        for (const edit of failedEdits.value.filter(isOf(target))) {
+            const { docId, title, changes, isNew } = edit;
+            if (edit.type === 'trip') {
+                await saveTripEdit({
+                    tripId: docId,
+                    tripTitle: title,
+                    data: fromPendingChanges(changes),
+                    isNew,
+                });
+            } else {
+                await saveGearEdit({
+                    gearId: docId,
+                    gearName: title,
+                    gearData: Object.fromEntries(
+                        changes.map(({ path, value }) => [path, value]),
+                    ),
+                    isNew,
+                });
+            }
             // kept until then: it stays in the list if it fails again
             removePendingEdit(edit);
         }
@@ -272,8 +354,10 @@ export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
     return {
         waitingEdits,
         failedEdits,
-        failedTrips,
+        failedItems,
         saveTripEdit,
+        saveGearEdit,
+        forgetEdits,
         retryFailed,
         discardFailed,
         initialize,
