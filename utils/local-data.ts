@@ -15,9 +15,9 @@ import {
  * happens when the page loads again.
  */
 const OWNER_KEY = 'everygram_local_data_owner';
-const CLEAR_KEY = 'everygram_local_data_clear';
 // the user whose `gear` docs are all on the device
 const GEARS_KEY = 'everygram_local_data_gears';
+const CLEAR_KEY = 'everygram_local_data_clear';
 const CLEAR_TIMEOUT_MS = 3000;
 const PENDING_TIMEOUT_MS = 3000;
 
