@@ -16,10 +16,30 @@
 
 ## Commands & Verification
 
-Run the lightest relevant checks after edits:
+Getting a change into `develop` should be quick; a release to `master` is where everything is checked.
+
+**Before a PR into `develop`** (aim for about a minute):
+
+- Run `npm run test:unit`, plus only the test files that cover what you changed (one file, not the suite).
+- Do **not** run `npm test`, the whole `npm run test:functions`, `npm run test:e2e` or a production build "to be safe". CI does that.
+- Don't run again what already passed when no file it covers changed.
+- For a risky change (Firestore rules, triggers, offline sync, sign-in), also run the matching slow or signed-in test files, and name them in the PR.
+
+**What CI runs** (`.github/workflows/ci.yml`):
+
+| When                                      | Checks                                                                                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| PR into `develop` (quick)                 | Unit tests, build, JS size, typecheck, public E2E. Rules and fast functions tests only if the PR touches backend or shared code      |
+| Push to `develop` (full)                  | Everything, including slow functions tests, a11y, offline start and signed-in E2E. Doesn't block work; fix a failure before new work |
+| PR into `master`, push to `master` (full) | The same. `CI result` must be green before merging                                                                                   |
+
+**Before merging `develop` into `master`**: `CI result` is green on the release PR (never merge past a failure or a run in progress), the SSR routes below and the changed features work on the `develop` site, and anything the release deploys (functions, rules) is listed in the PR.
+
+Commands:
 
 - Fast unit tests (<1s): `npm run test:unit`
 - Full test suite (requires Java + `firebase-tools`): `npm test` (`test:unit` + `test:rules` + `test:functions`)
+- Fast functions tests (about 1 min, requires Java + `firebase-tools`): `npm run test:functions:fast`. One file: `node scripts/emulators.mjs "node --test tests/functions/<file>.mjs"`
 - Playwright public SSR smoke tests (no Java required): `npm run test:e2e:public`
 - Playwright full E2E smoke tests (requires Java + `firebase-tools` + Chromium): `npm run test:e2e`
 - TypeScript check: `npm run typecheck`
