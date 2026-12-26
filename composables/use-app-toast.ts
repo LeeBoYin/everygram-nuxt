@@ -34,7 +34,7 @@ export default function useAppToast() {
     /** Something to know about which isn't a result or a failure */
     const infoToast = (title: string) => {
         toast.add({
-            color: 'neutral',
+            color: 'primary',
             icon: 'i-material-symbols-light-info-outline-rounded',
             title,
             duration: constants.TOAST_TTL_ERROR,
