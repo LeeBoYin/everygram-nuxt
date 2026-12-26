@@ -515,6 +515,24 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             .click();
         await expect(tent).toBeVisible();
 
+        // so does a tap on its dot or number: the nearest one
+        const markers = editor.getByTestId('share-marker');
+        const showTent = editor.getByRole('button', {
+            name: 'Show the label of Drag Tent',
+        });
+        for (const layout of ['Lines', 'Numbered list']) {
+            await editor.getByRole('tab', { name: 'Post' }).click();
+            await editor.getByRole('button', { name: layout }).click();
+            await expect(markers).toHaveCount(2);
+            const { x, y } = await middleOf(markers.first());
+            await page.mouse.click(x, y);
+            await expect(tent).toHaveCount(0);
+            await expect(stove).toBeVisible();
+            await page.mouse.click(x, y);
+            await expect(showTent).toHaveCount(0);
+            await expect(tent).toBeVisible();
+        }
+
         // opened again, it starts over
         await editor
             .getByRole('button', { name: 'Close', exact: true })
@@ -524,6 +542,23 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await expect(shareButton).toBeEnabled();
         await expectAt(tent, automatic);
         await expectAt(stove, stoveBefore);
+
+        // a reload stays on the same screen
+        await page.reload();
+        await expect(shareButton).toBeEnabled();
+        await editor
+            .getByRole('button', { name: 'Close', exact: true })
+            .click();
+        await expect(editor).toHaveCount(0);
+        await page.reload();
+        await expect(getLabel(page, 'Drag Tent')).toBeVisible();
+        await expect(editor).toHaveCount(0);
+        await waitForOnlyLightbox(page);
+        await page.keyboard.press('Escape');
+        await expect(lightbox).toHaveCount(0);
+        await page.reload();
+        await expect(getThumbnails(page)).toHaveCount(1);
+        await expect(lightbox).toHaveCount(0);
         expect(pageErrors).toEqual([]);
     });
 
@@ -725,6 +760,9 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             'aria-label',
             /Photo Tent 850 g/,
         );
+        // the gear and its photo are still open after a reload
+        await page.reload();
+        await expect(editor.getByTestId('share-image')).toBeEnabled();
         await editor
             .getByRole('button', { name: 'Close', exact: true })
             .click();
@@ -767,6 +805,8 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await expect(
             getLightbox(visitor).getByRole('button', { name: /Tag/ }),
         ).toHaveCount(0);
+        await visitor.reload();
+        await expect(getLabel(visitor, 'Photo Tent')).toBeVisible();
         expect(visitorErrors).toEqual([]);
         await visitorContext.close();
         await page.keyboard.press('Escape');

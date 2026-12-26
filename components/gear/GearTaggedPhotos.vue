@@ -101,17 +101,8 @@ const items = computed(() =>
 );
 const photos = computed(() => items.value.map(({ photo }) => photo));
 
-const isOpen = ref(false);
-const isSharing = ref(false);
-const index = ref(0);
+const { isOpen, isSharing, index, openPhoto } = usePhotoViewer('gear', photos);
 const current = computed(() => items.value[index.value]);
-const openPhoto = (photoIndex: number) => {
-    index.value = photoIndex;
-    isOpen.value = true;
-    analyticsUtils.log(constants.ANALYTICS_EVENTS.OPEN_TRIP_PHOTO, {
-        source: 'gear',
-    });
-};
 watch(
     () => props.gearId,
     () => {

@@ -212,16 +212,16 @@ const onFilesChange = (event: Event) => {
     if (files.length) uploadPhotos(files);
 };
 
-const isOpen = ref(false);
+const {
+    isOpen,
+    isSharing,
+    index,
+    openPhoto: showPhoto,
+} = usePhotoViewer('trip', photos);
 const isEditing = ref(false);
-const index = ref(0);
 const openPhoto = (photoIndex: number) => {
-    index.value = photoIndex;
     isEditing.value = false;
-    isOpen.value = true;
-    analyticsUtils.log(constants.ANALYTICS_EVENTS.OPEN_TRIP_PHOTO, {
-        source: 'trip',
-    });
+    showPhoto(photoIndex);
 };
 const photo = computed(() => tripPhotos.value[index.value]);
 const isFull = computed(
@@ -299,7 +299,6 @@ const menuItems = computed<AppMenuItem[]>(() => [
     },
 ]);
 
-const isSharing = ref(false);
 const viewerPhoto = computed(() => photos.value[index.value]);
 const shareDetails = computed(() =>
     getShareDetails(viewerPhoto.value?.tags ?? [], props.trip),

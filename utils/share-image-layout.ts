@@ -144,7 +144,9 @@ export const getLinesPhoto = (ratio: number, content: Content): ShareRect => {
 
 // list card: numbers on the photo, two columns of rows below it
 export const LIST_ROW_HEIGHT = 58;
-export const LIST_COLUMN_WIDTH = 460;
+const LIST_COLUMN_GAP = 80;
+export const LIST_COLUMN_WIDTH =
+    (CARD_WIDTH - MARGIN * 2 - LIST_COLUMN_GAP) / 2;
 const LIST_GAP = 36;
 /** Below the text of a row */
 const LIST_ROW_PADDING = 12;
@@ -173,6 +175,9 @@ export const layoutList = (
         w,
         h,
     };
+    // one item alone is in the middle
+    const left =
+        anchors.length === 1 ? (CARD_WIDTH - LIST_COLUMN_WIDTH) / 2 : MARGIN;
     const entries = [...anchors]
         .sort((a, b) => a.y - b.y || a.x - b.x || a.id.localeCompare(b.id))
         .map((anchor, index): ListEntry => {
@@ -182,7 +187,7 @@ export const layoutList = (
                 number: index + 1,
                 marker: [photo.x + anchor.x * w, photo.y + anchor.y * h],
                 row: [
-                    MARGIN + column * (LIST_COLUMN_WIDTH + 40),
+                    left + column * (LIST_COLUMN_WIDTH + LIST_COLUMN_GAP),
                     photo.y +
                         h +
                         LIST_GAP +

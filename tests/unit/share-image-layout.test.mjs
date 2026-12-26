@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
+    LIST_COLUMN_WIDTH,
     getCardContent,
     getCardFooter,
     getCardHeight,
@@ -81,6 +82,14 @@ for (const [name, anchors] of Object.entries(cases)) {
                         anchors.map((_, i) => i + 1),
                     );
                     assert.ok(photo.h > 200);
+                    // both columns, or the only item, are in the middle
+                    const [left, right = left] = [
+                        ...new Set(entries.map(({ row }) => row[0])),
+                    ];
+                    assert.equal(left + right + LIST_COLUMN_WIDTH, 1080);
+                    if (right !== left) {
+                        assert.equal(right - left - LIST_COLUMN_WIDTH, 80);
+                    }
                     for (const { row } of entries) {
                         assert.ok(row[1] > photo.y + photo.h);
                         assert.ok(row[1] <= content.bottom);
