@@ -38,17 +38,16 @@
 </template>
 
 <script setup lang="ts">
-import { getApp } from 'firebase/app';
-import { getFirestore, doc, getDoc } from 'firebase/firestore';
+import { getFirestore, doc, getDoc } from '~/utils/firestore/lazy';
 
 // ! the values below are non-reactive //
-const app = getApp();
-const db = getFirestore(app);
 const route = useRoute();
 const tripId = route.params.id as string;
 const { data: tripShareData } = await useAsyncData(
     `trip-og-image-${tripId}`,
     async () => {
+        await loadFirestore();
+        const db = getFirestore();
         const tripShareRef = doc(db, 'tripShare', tripId);
         const tripShareSnap = await getDoc(tripShareRef);
         return tripShareSnap.exists()
@@ -61,6 +60,8 @@ if (!tripShare) {
     // the OG image generator relies on this status to skip the screenshot
     throw createError({ statusCode: 404, fatal: true });
 }
+provideGearCategories(tripShare.gearCategories);
+provideConsumableCategories(tripShare.consumableCategories);
 const sections = useTripShareSections(tripShare);
 
 // set locale

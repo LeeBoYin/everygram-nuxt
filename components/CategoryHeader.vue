@@ -54,6 +54,8 @@
 <script setup lang="ts">
 const props = defineProps<{
     category: GearCategory | ConsumableCategory;
+    /** Gears if left out. The id alone doesn't tell. */
+    kind?: CategoryKind;
     weight?: number;
     showDashedLine?: boolean;
     sticky?: boolean;
@@ -64,9 +66,7 @@ const { gearCategoryToLabel, consumableCategoryToLabel, formatWeight } =
     useLangUtils();
 const { isLargeScreen } = useDeviceMeta();
 
-const isGearCategory = computed(() =>
-    constants.GEAR_CATEGORY_KEYS.includes(props.category as GearCategory),
-);
+const isGearCategory = computed(() => props.kind !== 'consumable');
 const gearCategory = computed(() => props.category as GearCategory);
 const consumableCategory = computed(() => props.category as ConsumableCategory);
 </script>

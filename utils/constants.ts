@@ -1,7 +1,6 @@
 import {
     GEAR_CATEGORIES,
     GEAR_CATEGORY_KEYS,
-    WEARABLE_GEAR_CATEGORY_KEYS,
 } from './constants/gear-categories';
 import {
     CONSUMABLE_CATEGORIES,
@@ -16,6 +15,7 @@ import {
     getGearBrandSearchTerms,
 } from './constants/gear-brands';
 import { ANALYTICS_EVENTS } from './constants/analytics-events';
+import { LIMIT } from './constants/limits';
 
 const ROLES = {
     OWNER: 'owner',
@@ -44,30 +44,6 @@ const EMPTY_TRIP_DATA: Omit<Trip, 'id'> = {
 
 const LOCALES: Locale[] = ['en', 'zh-tw', 'ja', 'ko'];
 
-const LIMIT = {
-    minWeight: 0,
-    maxWeight: 100000,
-    minNameLength: 1,
-    maxNameLength: 100,
-    maxTripDescriptionLength: 2000,
-    importLimit: 200,
-    // gear
-    maxGearDescriptionLength: 200,
-    maxGearArchiveNoteLength: 50,
-    // square
-    gearPhotoWidth: 1280,
-    gearPhotoHeight: 1280,
-    // 16:9
-    tripBannerImageWidth: 1600,
-    tripBannerImageHeight: 900,
-    jpgQuality: 0.7,
-    minQuantity: 1,
-    maxQuantity: 100,
-    maxFractionDigits: 1,
-    avatarPhotoWidth: 512,
-    avatarPhotoHeight: 512,
-};
-
 const STORAGE_PATH = {
     GEAR: 'gear',
     TRIP: 'trip',
@@ -94,6 +70,9 @@ const DEFAULT_TRIP_BANNER_IMAGE_PATH =
 const DEFAULT_TRIP_BANNER_IMAGE_DARK_PATH =
     '/image/illustration/illu-mountains-dark.svg';
 const SITE_DOMAIN = 'https://everygram.app';
+// Sent with callables (`useCallable`). Raise it when the frontend starts to
+// depend on a change of a function, then the function can refuse older ones.
+const CLIENT_API_VERSION = 1;
 
 const BREAK_POINTS = {
     sm: 640,
@@ -150,7 +129,6 @@ export default {
     getGearBrandSearchTerms,
     EMPTY_GEAR_DATA,
     EMPTY_TRIP_DATA,
-    WEARABLE_GEAR_CATEGORY_KEYS,
     LOCALES,
     LIMIT,
     TRIP_DATE_MODE,
@@ -158,6 +136,7 @@ export default {
     DEFAULT_TRIP_BANNER_IMAGE_PATH,
     DEFAULT_TRIP_BANNER_IMAGE_DARK_PATH,
     SITE_DOMAIN,
+    CLIENT_API_VERSION,
     ANALYTICS_EVENTS,
     STORAGE_PATH,
     BREAK_POINTS,

@@ -36,7 +36,7 @@
             v-if="summary.isEmpty"
             :title="$t('INFO_PACKING_EMPTY_TITLE')"
             :description="$t('INFO_PACKING_EMPTY_DESC')"
-            image-src="/image/empty-camping.png"
+            image-src="/image/empty-camping.webp"
         >
             <template #actions>
                 <NuxtLink :to="`/trip/${trip.id}`">
@@ -188,13 +188,13 @@
         </template>
     </div>
 
-    <PageLoading v-else-if="isFetchingTrips" />
+    <PageLoading v-else-if="isLoadingTrip" />
 
     <EmptyState
         v-else
         :title="$t('INFO_TRIP_NOT_FOUND')"
         :description="$t('INFO_TRIP_NOT_FOUND_DESC')"
-        image-src="/image/empty-camping.png"
+        image-src="/image/empty-not-found.webp"
     >
         <template #actions>
             <UButton
@@ -213,7 +213,10 @@ definePageMeta({
 });
 
 const userTripsStore = useUserTripsStore();
-const { trips, isFetchingTrips } = storeToRefs(userTripsStore);
+const { trips, isSyncingTrips } = storeToRefs(userTripsStore);
+const { isOffline } = useNetworkStatus();
+// a trip made on another device is not on this one yet
+const isLoadingTrip = computed(() => isSyncingTrips.value && !isOffline.value);
 const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 const i18n = useI18n();
@@ -225,6 +228,7 @@ const tripId = computed(() => route.params.id as string);
 const trip = computed(() =>
     trips.value.find((item: Trip) => item.id === tripId.value),
 );
+usePageTiming().measureDataReady(() => !!trip.value);
 
 const { gearsInTrip, wornGearsInTrip, consumablesInTrip } = useTripItems(
     trip,
@@ -249,14 +253,12 @@ const filterOptions = computed(() => [
 ]);
 
 onMounted(() => {
-    analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_TRIP_PACKING_PAGE, {
-        trip_id: tripId.value,
-    });
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_TRIP_PACKING_PAGE);
 });
 
 useHead({
     title: () => {
-        if (isFetchingTrips.value) return null;
+        if (!trip.value && isLoadingTrip.value) return null;
         return trip.value
             ? i18n.t('META_TRIP_PACKING_TITLE', { title: trip.value.title })
             : i18n.t('META_TRIP_NOT_FOUND_TITLE');

@@ -6,7 +6,7 @@ import {
     GEAR_CATEGORIES,
     GEAR_CATEGORY_COLORS,
     GEAR_CATEGORY_ICONS,
-    GEAR_CATEGORY_LIMIT,
+    CATEGORY_LIMIT,
     findGearCategory,
     getDefaultGearCategories,
     isCustomGearCategoryId,
@@ -18,12 +18,12 @@ const read = (path) =>
     readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const CUSTOM_ID = 'c_aB3dE6gH9jK2mN5pQ8rS';
 
-test('there is one color per category, and 49 icons, without duplicates', () => {
-    assert.equal(GEAR_CATEGORY_COLORS.length, GEAR_CATEGORY_LIMIT);
-    assert.equal(new Set(GEAR_CATEGORY_COLORS).size, GEAR_CATEGORY_LIMIT);
+test('there is one color per category, and 74 icons, without duplicates', () => {
+    assert.equal(GEAR_CATEGORY_COLORS.length, CATEGORY_LIMIT);
+    assert.equal(new Set(GEAR_CATEGORY_COLORS).size, CATEGORY_LIMIT);
     assert.ok(!GEAR_CATEGORY_COLORS.includes(GEAR_CATEGORIES.others.color));
-    assert.equal(GEAR_CATEGORY_ICONS.length, 49);
-    assert.equal(new Set(GEAR_CATEGORY_ICONS).size, 49);
+    assert.equal(GEAR_CATEGORY_ICONS.length, 74);
+    assert.equal(new Set(GEAR_CATEGORY_ICONS).size, 74);
 });
 
 test('every icon is listed for bundling and exists in the icon set', () => {

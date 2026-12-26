@@ -1,10 +1,17 @@
 name: CI
 
+# Two levels:
+#   - quick: a PR into `develop`. Slow tests are left out, and the backend tests
+#     only run when the PR touches something they cover.
+#   - full: a PR into `master` (a release), and every push to `develop` or `master`.
+#     Nobody waits for the run on `develop`: it finds a problem before the release.
 on:
     push:
         branches: [master, develop]
     pull_request:
         branches: [master, develop]
+    # the full level on any branch, for a risky change
+    workflow_dispatch:
 
 concurrency:
     group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -14,6 +21,40 @@ permissions:
     contents: read
 
 jobs:
+    scope:
+        name: Choose the checks
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        outputs:
+            full: ${{ steps.scope.outputs.full }}
+            backend-groups: ${{ steps.scope.outputs.backend-groups }}
+        steps:
+            # a PR is checked out as a merge commit: its first parent is the base
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 2
+
+            - id: scope
+              env:
+                  QUICK: ${{ github.event_name == 'pull_request' && github.base_ref == 'develop' }}
+              run: |
+                  full=true
+                  groups='["fast","slow-1","slow-2","slow-3"]'
+                  if [ "$QUICK" = true ]; then
+                      full=false
+                      groups='[]'
+                      files=$(git diff --name-only HEAD^1 HEAD)
+                      # what the rules tests and the functions tests read
+                      # (something missing here is still tested after the merge)
+                      backend='^(functions/|functions-vision/|utils/(constants|firestore)/|utils/(category-changes|gear-rules|save-category-change|save-gear-import)\.ts$|types/types\.d\.ts$|tests/functions/|tests/[^/]+$|firestore\.rules$|storage\.rules$|firebase\.json$|package-lock\.json$|scripts/(emulators|test-functions)\.mjs$|\.github/workflows/ci\.yml$)'
+                      if grep -qE "$backend" <<< "$files"; then
+                          groups='["fast"]'
+                      fi
+                  fi
+                  echo "full=$full" >> "$GITHUB_OUTPUT"
+                  echo "backend-groups=$groups" >> "$GITHUB_OUTPUT"
+                  echo "Full: $full, backend tests: $groups" | tee -a "$GITHUB_STEP_SUMMARY"
+
     frontend:
         name: Frontend (unit, build, typecheck)
         runs-on: ubuntu-latest
@@ -34,11 +75,21 @@ jobs:
             - name: Nuxt production build
               run: npm run build
 
+            - name: JavaScript size limit
+              run: npm run check:size
+
             - name: TypeScript check
               run: npm run typecheck
 
     firebase:
-        name: Firebase (functions build, rules & emulator tests)
+        name: Firebase (${{ matrix.group }})
+        needs: scope
+        if: needs.scope.outputs.backend-groups != '[]'
+        strategy:
+            fail-fast: false
+            matrix:
+                # defined in scripts/test-functions.mjs
+                group: ${{ fromJSON(needs.scope.outputs.backend-groups) }}
         runs-on: ubuntu-latest
         timeout-minutes: 15
         steps:
@@ -73,13 +124,14 @@ jobs:
               run: npm install -g firebase-tools@15.37.0
 
             - name: Firestore rules tests
+              if: matrix.group == 'fast'
               run: npm run test:rules
 
-            # `test:functions` runs `scripts/emulators.mjs`, which generates a
+            # This runs `scripts/emulators.mjs`, which generates a
             # throwaway admin SDK key, builds `functions/` and `functions-vision/`,
             # and executes the Cloud Functions emulator test suite.
             - name: Cloud Functions build & emulator tests
-              run: npm run test:functions
+              run: node scripts/test-functions.mjs ${{ matrix.group }}
 
     e2e:
         name: E2E smoke tests (Public SSR)
@@ -98,13 +150,8 @@ jobs:
             - name: Install Playwright Chromium
               run: npx playwright install --with-deps chromium
 
-            # Temporarily run only public SSR smoke tests in CI during UI redesigns;
-            # full authenticated emulator E2E (`npm run test:e2e`) will be re-enabled after UI stabilizes.
             - name: Run Playwright public SSR smoke tests
               run: npm run test:e2e:public
-
-            - name: Run Playwright a11y checks (light & dark)
-              run: npm run test:e2e:a11y
 
             - name: Upload Playwright report on failure
               if: failure()
@@ -113,3 +160,100 @@ jobs:
                   name: playwright-report
                   path: playwright-report/
                   retention-days: 7
+
+    e2e-build:
+        name: E2E (a11y, offline start)
+        needs: scope
+        if: needs.scope.outputs.full == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - run: npm ci
+
+            - name: Install Playwright Chromium
+              run: npx playwright install --with-deps chromium
+
+            - name: Run Playwright a11y checks (light & dark)
+              run: npm run test:e2e:a11y
+
+            - name: Run Playwright offline start checks (production build)
+              run: npm run build && npm run test:e2e:offline
+
+    e2e-signed-in:
+        name: E2E signed in (${{ matrix.shard }}/5)
+        needs: scope
+        if: needs.scope.outputs.full == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        strategy:
+            fail-fast: false
+            matrix:
+                shard: [1, 2, 3, 4, 5]
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+                  cache-dependency-path: |
+                      package-lock.json
+                      functions/package-lock.json
+                      functions-vision/package-lock.json
+
+            - uses: actions/setup-java@v6
+              with:
+                  distribution: temurin
+                  java-version: '21'
+
+            - run: npm ci
+            - run: npm ci --prefix functions
+            - run: npm ci --prefix functions-vision
+
+            - name: Cache the model files
+              uses: actions/cache@v6
+              with:
+                  path: functions-vision/models
+                  key: vision-models-${{ hashFiles('functions-vision/scripts/download-models.mjs') }}
+
+            - name: Install Firebase CLI
+              run: npm install -g firebase-tools@15.37.0
+
+            - name: Install Playwright Chromium
+              run: npx playwright install --with-deps chromium
+
+            - name: Run every Playwright test against the emulators
+              env:
+                  REQUIRE_EMULATOR: 'true'
+              run: node scripts/emulators.mjs "npx playwright test --shard=${{ matrix.shard }}/5"
+
+            - name: Upload Playwright report on failure
+              if: failure()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: playwright-report-signed-in-${{ matrix.shard }}
+                  path: playwright-report/
+                  retention-days: 7
+
+    # One check to look at (or to require in a branch rule), whatever ran above.
+    result:
+        name: CI result
+        needs: [scope, frontend, firebase, e2e, e2e-build, e2e-signed-in]
+        if: always()
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - env:
+                  NEEDS: ${{ toJSON(needs) }}
+              run: |
+                  jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+                  # the quick level skips jobs on purpose, the full level must run them all
+                  jq -e '(.scope.outputs.full == "true") as $full
+                      | all(.[]; .result == "success" or (.result == "skipped" and ($full | not)))' <<< "$NEEDS"

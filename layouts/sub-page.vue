@@ -2,27 +2,24 @@
     <div :class="{ 'page--header-hidden': !isNavVisible }">
         <AppHeader class="page-sticky-header" seamless-mobile>
             <template #left>
-                <NuxtLink
-                    :to="shouldUseHistoryBack ? undefined : backButton.parent"
-                    @click="shouldUseHistoryBack && $router.back()"
-                >
-                    <UButton
-                        class="lg:hidden -ml-2.5"
-                        color="neutral"
-                        variant="ghost"
-                        size="lg"
-                        square
-                        :aria-label="backButton.label"
-                        icon="i-material-symbols-light-arrow-back-rounded"
-                    />
-                    <UButton
-                        class="hidden lg:inline-flex -ml-4"
-                        :label="backButton.label"
-                        color="neutral"
-                        variant="ghost"
-                        icon="i-material-symbols-light-arrow-back-rounded"
-                    />
-                </NuxtLink>
+                <UButton
+                    class="lg:hidden -ml-2.5"
+                    color="neutral"
+                    variant="ghost"
+                    size="lg"
+                    square
+                    :aria-label="backLabel"
+                    icon="i-material-symbols-light-arrow-back-rounded"
+                    @click="goBack"
+                />
+                <UButton
+                    class="hidden lg:inline-flex -ml-4"
+                    :label="backLabel"
+                    color="neutral"
+                    variant="ghost"
+                    icon="i-material-symbols-light-arrow-back-rounded"
+                    @click="goBack"
+                />
             </template>
             <template #navigation>
                 <div
@@ -40,19 +37,20 @@
                 ></div>
             </template>
         </AppHeader>
-        <div class="page-container">
-            <OfflineEmptyState v-if="navigatedWhileOffline" />
-            <slot v-else />
+        <div class="page-body">
+            <div class="page-container">
+                <OfflineEmptyState v-if="navigatedWhileOffline" />
+                <slot v-else />
+            </div>
+            <AppFooter />
         </div>
-        <AppFooter />
         <!-- dialogs available in all sub pages -->
-        <UserSettingsDialog />
     </div>
 </template>
 
 <script setup lang="ts">
 const route = useRoute();
-const { hasLastVisited, previousRoutePath } = useNavigation();
+const { isLargeScreen } = useDeviceMeta();
 const { isNavVisible } = useScrollDirection();
 const { navigatedWhileOffline } = useNetworkStatus();
 
@@ -74,12 +72,24 @@ const backButton = computed<{ label: string; parent: string }>(() => {
                 label: i18n.t('ACTION_BACK_TO_GEARS'),
                 parent: '/gears',
             };
+        case 'gear-categories':
+            // from the menu tab on mobile, from the gears on desktop
+            return isLargeScreen.value
+                ? { label: i18n.t('ACTION_BACK_TO_GEARS'), parent: '/gears' }
+                : { label: i18n.t('ACTION_BACK_TO_MENU'), parent: '/menu' };
         case 'gears-editor':
             return {
                 label: i18n.t('ACTION_BACK_TO_GEARS'),
                 parent: '/gears',
             };
         case 'import-gears-from-lighterpack':
+        case 'import-gears-from-csv':
+            if (route.query.step === 'select') {
+                return {
+                    label: i18n.t('ACTION_PREVIOUS_STEP'),
+                    parent: route.path,
+                };
+            }
             return {
                 label: i18n.t('ACTION_BACK_TO_GEARS'),
                 parent: '/gears',
@@ -87,17 +97,16 @@ const backButton = computed<{ label: string; parent: string }>(() => {
         default:
             return {
                 label: i18n.t('ACTION_BACK'),
-                parent: previousRoutePath.value || '/',
+                parent: '/',
             };
     }
 });
 
-// Only pop browser history when the previous page actually matches the
-// logical parent; otherwise navigating directly avoids back-button loops
-// (e.g. /trips -> /trip/:id/packing -> /trip/:id -> back to /trips).
-const shouldUseHistoryBack = computed(
-    () =>
-        hasLastVisited.value &&
-        previousRoutePath.value === backButton.value.parent,
+const { previousPath, goBack } = useBack(() => backButton.value.parent);
+// doesn't name a page which it won't go to
+const backLabel = computed(() =>
+    previousPath.value && previousPath.value !== backButton.value.parent
+        ? i18n.t('ACTION_BACK')
+        : backButton.value.label,
 );
 </script>

@@ -33,41 +33,39 @@
     <TripPageLayout v-if="trip">
         <template #header>
             <div ref="tripHeaderWrapRef">
-                <TripHeader :trip="trip">
-                    <template #banner-actions>
-                        <ImageUploadButton
-                            ref="bannerUploadRef"
-                            :path="`${constants.STORAGE_PATH.TRIP}/${trip.id}`"
-                            :label="
-                                trip.bannerImage
-                                    ? $t('ACTION_CHANGE_PHOTO')
-                                    : $t('ACTION_UPLOAD_PHOTO')
-                            "
+                <TripDesktopHeader
+                    v-if="isLargeScreen"
+                    :key="trip.id"
+                    :trip="trip"
+                    class="mb-6"
+                >
+                    <template #actions>
+                        <TripShareButton
+                            :trip="trip"
                             severity="contrast"
                             outlined
-                            button-class="hidden lg:inline-flex"
-                            @upload-complete="onUploadBannerImage"
+                            raised
+                        />
+                        <MoreActionsMenuButton
+                            severity="contrast"
+                            outlined
+                            raised
+                            button-class="px-2!"
+                            :items="moreActionsMenuItems"
                         />
                     </template>
-                    <template #actions>
-                        <div v-if="isLargeScreen" class="flex gap-2">
-                            <TripShareButton
-                                :trip="trip"
-                                severity="contrast"
-                                outlined
-                                raised
-                            />
-                            <MoreActionsMenuButton
-                                severity="contrast"
-                                outlined
-                                raised
-                                size="large"
-                                :items="moreActionsMenuItems"
-                            />
-                        </div>
+                    <template #photos>
+                        <TripPhotoSection :trip="trip" compact />
                     </template>
-                </TripHeader>
+                </TripDesktopHeader>
+                <TripHeader v-else :trip="trip" />
             </div>
+            <TripPhotoSection
+                v-if="!isLargeScreen"
+                :key="trip.id"
+                :trip="trip"
+                class="mb-6"
+            />
         </template>
         <template #side>
             <TripWeightInfo
@@ -85,6 +83,7 @@
             <TripItemSection
                 :title="$t('LABEL_CONSUMABLES')"
                 :summary="sections.consumables"
+                kind="consumable"
             >
                 <template #header-actions>
                     <ActionButtonsGroup
@@ -94,7 +93,10 @@
                             {
                                 icon: 'i-material-symbols-light-add-rounded',
                                 label: $t('ACTION_CREATE'),
-                                onClick: () => onCreateConsumable(),
+                                onClick: () =>
+                                    closeGearPanelThen(() =>
+                                        onCreateConsumable(),
+                                    ),
                             },
                         ]"
                         :size="isLargeScreen ? 'medium' : 'small'"
@@ -103,7 +105,12 @@
                 <template #category-body="{ items }">
                     <ConsumableDataTable
                         :consumables="items"
-                        @consumable-edit="onEditConsumable"
+                        @consumable-edit="
+                            (consumable: Consumable) =>
+                                closeGearPanelThen(() =>
+                                    onEditConsumable(consumable),
+                                )
+                        "
                         @consumable-delete="onDeleteConsumable"
                         editable
                     />
@@ -119,11 +126,11 @@
             />
         </template>
     </TripPageLayout>
-    <TripPageSkeleton v-else-if="isFetchingTrips" />
+    <TripPageSkeleton v-else-if="isLoadingTrip" />
     <EmptyState
         :title="$t('INFO_TRIP_NOT_FOUND')"
         :description="$t('INFO_TRIP_NOT_FOUND_DESC')"
-        image-src="/image/empty-camping.png"
+        image-src="/image/empty-not-found.webp"
         v-else
     >
         <template #actions>
@@ -140,14 +147,16 @@
         @complete="onCompleteSelectGears"
         @cancel="isSelectingGears = false"
     />
-    <GearEditorDialog
-        :is-in-trip-page="true"
-        @complete-create="onCompleteCreateGearInTrip"
+    <GearPanel
+        v-if="trip"
+        ref="gearPanel"
+        :trip-id="trip.id"
+        @remove="gearActions.remove"
     />
-    <GearQuantityEditorDialog @complete-edit="onCompleteEditQuantity" />
+    <GearArchiveDialog />
     <TripInfoEditorDialog />
     <TripCloneDialog />
-    <ConsumableEditorDialog :tripId="tripId" />
+    <ConsumablePanel :trip-id="tripId" />
 </template>
 
 <script setup lang="ts">
@@ -156,7 +165,10 @@ definePageMeta({
     layout: 'sub-page',
 });
 const userTripsStore = useUserTripsStore();
-const { trips, isFetchingTrips } = storeToRefs(userTripsStore);
+const { trips, isSyncingTrips } = storeToRefs(userTripsStore);
+const { isOffline } = useNetworkStatus();
+// a trip made on another device is not on this one yet
+const isLoadingTrip = computed(() => isSyncingTrips.value && !isOffline.value);
 const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 const i18n = useI18n();
@@ -166,6 +178,9 @@ const tripId = computed(() => route.params.id as string);
 const trip = computed(() =>
     trips.value.find((trip: Trip) => trip.id === tripId.value),
 );
+// to get there without a connection
+onNuxtReady(() => preloadRouteComponents(`/trip/${tripId.value}/packing`));
+usePageTiming().measureDataReady(() => !!trip.value);
 
 const { gearsInTrip, wornGearsInTrip, consumablesInTrip } = useTripItems(
     trip,
@@ -175,15 +190,15 @@ const sections = useTripSections(
     gearsInTrip,
     wornGearsInTrip,
     consumablesInTrip,
+    useGearCategoryList().categoryKeys,
+    useConsumableCategoryList().categoryKeys,
 );
-const {
-    gearActions,
-    isSelectingGears,
-    selectorProps,
-    onCompleteSelectGears,
-    onCompleteCreateGearInTrip,
-    onCompleteEditQuantity,
-} = useTripGearActions(trip, tripId);
+const gearPanel = useTemplateRef('gearPanel');
+/** Every dialog of this page opens through it: never on top of the panel */
+const closeGearPanelThen = (next: () => void) =>
+    gearPanel.value ? gearPanel.value.closeThen(next) : next();
+const { gearActions, isSelectingGears, selectorProps, onCompleteSelectGears } =
+    useTripGearActions(trip, tripId, closeGearPanelThen);
 
 // for TripInfoEditor & TripCloneDialog
 const { onEditTrip } = useEditTrip();
@@ -192,8 +207,24 @@ const { onCloneTrip } = useCloneTrip();
 // consumables
 const { onCreateConsumable, onEditConsumable } = useEditConsumable();
 
-const { confirmDeleteDialog } = useUiUtils();
+const { confirmDeleteDialog, confirmRemoveTaggedItem } = useUiUtils();
+const userTripPhotosStore = useUserTripPhotosStore();
 const onDeleteConsumable = (consumable: Consumable) => {
+    const item = { type: 'consumable', itemId: consumable.id } as const;
+    const tagCount = userTripPhotosStore.countTagsInTrip(tripId.value, item);
+    if (tagCount) {
+        confirmRemoveTaggedItem({
+            name: consumable.name,
+            count: tagCount,
+            onAccept: () =>
+                userTripPhotosStore.removeItemWithTags(
+                    tripId.value,
+                    'consumables',
+                    item,
+                ),
+        });
+        return;
+    }
     confirmDeleteDialog({
         message: i18n.t('MESSAGE_CONFIRM_DELETE_CONSUMABLE', {
             consumableName: consumable.name,
@@ -218,10 +249,9 @@ const hasPackableItems = computed(
         consumablesInTrip.value.length > 0,
 );
 
-const bannerUploadRef = ref<{ openFilePicker: () => void } | null>(null);
-
 const moreActionsMenuItems = computed<AppMenuItem[]>(() => [
-    ...(hasPackableItems.value
+    // on desktop the card next to the list leads there
+    ...(hasPackableItems.value && !isLargeScreen.value
         ? [
               {
                   icon: 'i-material-symbols-light-checklist-rounded',
@@ -235,21 +265,20 @@ const moreActionsMenuItems = computed<AppMenuItem[]>(() => [
     ...(!isLargeScreen.value
         ? [
               {
-                  icon: 'i-material-symbols-light-image-outline-rounded',
-                  label: i18n.t('ACTION_CHANGE_COVER_PHOTO'),
-                  command: () => bannerUploadRef.value?.openFilePicker(),
+                  icon: 'i-material-symbols-light-edit-outline-rounded',
+                  label: i18n.t('ACTION_EDIT_TRIP'),
+                  command: () =>
+                      closeGearPanelThen(
+                          () => trip.value && onEditTrip(trip.value),
+                      ),
               },
           ]
         : []),
     {
-        icon: 'i-material-symbols-light-edit-outline-rounded',
-        label: i18n.t('ACTION_EDIT_TRIP'),
-        command: () => trip.value && onEditTrip(trip.value),
-    },
-    {
         icon: 'i-material-symbols-light-content-copy-outline-rounded',
         label: i18n.t('ACTION_CLONE_TRIP'),
-        command: () => trip.value && onCloneTrip(trip.value),
+        command: () =>
+            closeGearPanelThen(() => trip.value && onCloneTrip(trip.value)),
     },
     {
         icon: 'i-material-symbols-light-delete-outline-rounded',
@@ -259,35 +288,13 @@ const moreActionsMenuItems = computed<AppMenuItem[]>(() => [
     },
 ]);
 
-const onUploadBannerImage = ({
-    downloadUrl,
-    fileName,
-}: {
-    downloadUrl: string;
-    fileName: string;
-}) => {
-    if (trip.value) {
-        userTripsStore.updateTrip({
-            id: trip.value.id,
-            tripData: {
-                bannerImage: {
-                    url: downloadUrl,
-                    fileName,
-                },
-            },
-        });
-        analyticsUtils.log(
-            constants.ANALYTICS_EVENTS.UPLOAD_TRIP_BANNER_IMAGE,
-            {
-                trip_id: trip.value.id,
-            },
-        );
-    }
-};
+onMounted(() => {
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_TRIP_PAGE);
+});
 
 useHead({
     title: () => {
-        if (isFetchingTrips.value) return null;
+        if (!trip.value && isLoadingTrip.value) return null;
         return trip.value
             ? i18n.t('META_TRIP_TITLE', { title: trip.value.title })
             : i18n.t('META_TRIP_NOT_FOUND_TITLE');

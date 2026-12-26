@@ -51,6 +51,7 @@ const LABELS = {
         sleeping: '睡眠系統',
         tools: '工具配備',
         others: '未分類',
+        custom: '自訂分類',
     },
     archiveReason: {
         unused: '沒在用',
@@ -61,7 +62,7 @@ const LABELS = {
         broken: '已損壞',
         other: '其他',
     },
-    source: { manual: '手動新增', csv: 'CSV 匯入', lp: 'LighterPack 匯入' },
+    source: { manual: '手動新增', csv: '試算表匯入', lp: 'LighterPack 匯入' },
     dateMode: { single: '單日', multi: '多日' },
     descriptionLength: {
         '0': '沒寫',
@@ -76,6 +77,12 @@ const LABELS = {
 } satisfies Record<string, Record<string, string>>;
 
 export type AdminLabelType = keyof typeof LABELS;
+
+// unknown keys are shown as they are
+export const formatAdminLabel = (type: AdminLabelType, key: string) => {
+    const labels: Record<string, string> = LABELS[type];
+    return labels[key] ?? key;
+};
 
 export const formatAdminLocale = (locale: Locale | null) =>
     locale ? (LABELS.locale[locale] ?? locale) : '未設定';

@@ -1,29 +1,26 @@
-import { debounce as _debounce } from 'lodash-es';
+import { debounce as _debounce, partition as _partition } from 'lodash-es';
+import { toSearchText } from '~/utils/search-text';
 
 export function useGearCategories<T extends Gear>(
     displayGears: Ref<T[]>,
     isFiltered: Ref<boolean>,
 ) {
+    const { categoryKeys } = useGearCategoryList();
     const gearsGroupByCategory = computed(() =>
-        dataUtils.groupGearsByCategory(displayGears.value),
+        dataUtils.groupGearsByCategory(displayGears.value, categoryKeys.value),
     );
-    const nonEmptyGearCategories = computed(() =>
-        constants.GEAR_CATEGORY_KEYS.filter(
+    // the ones with gears first. Uncategorized is only there when it has some.
+    const displayGearCategories = computed(() => {
+        const [filled, empty] = _partition(
+            categoryKeys.value,
             (category) => gearsGroupByCategory.value[category],
-        ),
-    );
-    const emptyGearCategories = computed(() =>
-        isFiltered.value
-            ? []
-            : constants.GEAR_CATEGORY_KEYS.filter(
-                  (category) => !gearsGroupByCategory.value[category],
-              ),
-    );
-    const displayGearCategories = computed(() =>
-        isFiltered.value
-            ? nonEmptyGearCategories.value
-            : [...nonEmptyGearCategories.value, ...emptyGearCategories.value],
-    );
+        );
+        if (isFiltered.value) return filled;
+        return [
+            ...filled,
+            ...empty.filter((category) => category !== 'others'),
+        ];
+    });
 
     return { gearsGroupByCategory, displayGearCategories };
 }
@@ -32,6 +29,7 @@ export default function () {
     const userGearsStore = useUserGearsStore();
     const { formatBrand } = useLangUtils();
     const { visibleGears, isFetchingGears } = storeToRefs(userGearsStore);
+    const { isFetchingCategories } = storeToRefs(useUserGearCategoriesStore());
 
     // filter
     const filterValue = ref<string>('');
@@ -46,7 +44,7 @@ export default function () {
     );
 
     const debouncedUpdateFilteredGears = _debounce(() => {
-        const searchText = filterValue.value.toLocaleLowerCase();
+        const searchText = toSearchText(filterValue.value);
         if (!searchText) {
             filteredGears.value = visibleGears.value;
             isFiltered.value = false;
@@ -55,13 +53,13 @@ export default function () {
         // filter by gear name or brand or description
         filteredGears.value = visibleGears.value.filter(
             (gear) =>
-                gear.name.toLocaleLowerCase().includes(searchText) ||
+                toSearchText(gear.name).includes(searchText) ||
                 (gear.brand &&
-                    formatBrand(gear.brand)
-                        .toLocaleLowerCase()
-                        .includes(searchText)) ||
+                    toSearchText(formatBrand(gear.brand)).includes(
+                        searchText,
+                    )) ||
                 (gear.description &&
-                    gear.description.toLocaleLowerCase().includes(searchText)),
+                    toSearchText(gear.description).includes(searchText)),
         );
         isFiltered.value = true;
     }, 500);
@@ -194,7 +192,9 @@ export default function () {
 
     return {
         visibleGears,
-        isFetchingGears,
+        isFetchingGears: computed(
+            () => isFetchingGears.value || isFetchingCategories.value,
+        ),
         filterValue,
         isFiltered,
         displayGears,

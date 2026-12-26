@@ -16,15 +16,7 @@
                     class="w-full aspect-[2/1] bg-surface-subtle flex items-center justify-center text-color-lightest"
                 >
                     <UIcon
-                        :name="
-                            getCategoryIconName(
-                                (
-                                    constants.GEAR_CATEGORIES[
-                                        displayingGear.category
-                                    ] ?? constants.GEAR_CATEGORIES.others
-                                ).icon,
-                            )
-                        "
+                        :name="getCategoryIconName(displayingIcon)"
                         class="size-14"
                     />
                 </div>
@@ -79,8 +71,12 @@
 
 <script lang="ts" setup>
 const { isLargeScreen } = useDeviceMeta();
-const { displayingGear, isOpenGearCardDialog, closeGearCardDialog } =
-    useGearCardDialog();
+const {
+    displayingGear,
+    displayingIcon,
+    isOpenGearCardDialog,
+    closeGearCardDialog,
+} = useGearCardDialog();
 const isImgLoaded = ref(false);
 const displayImageUrl = computed(() =>
     displayingGear.value ? dataUtils.getGearPhotoUrl(displayingGear.value) : '',

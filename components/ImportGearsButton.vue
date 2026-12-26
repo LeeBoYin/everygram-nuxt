@@ -45,7 +45,6 @@ withDefaults(
     },
 );
 
-const emit = defineEmits<{ 'import-csv': [] }>();
 const { isLargeScreen } = useDeviceMeta();
 const i18n = useI18n();
 const router = useRouter();
@@ -60,7 +59,9 @@ const menuItems = computed<AppMenuItem[]>(() => {
         },
         {
             label: i18n.t('ACTION_IMPORT_FROM_CSV_FILE'),
-            command: () => emit('import-csv'),
+            command: () => {
+                router.push('/import-gears-from-csv');
+            },
         },
     ];
 });

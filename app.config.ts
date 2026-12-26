@@ -186,11 +186,13 @@ export default defineAppConfig({
             slots: {
                 base: 'rounded-lg border-0 placeholder:text-color-lighter cursor-pointer transition-colors',
                 content:
-                    'max-h-[min(15rem,var(--reka-select-content-available-height,15rem))] min-w-(--reka-select-trigger-width) w-auto bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border overflow-hidden origin-(--reka-select-content-transform-origin) pointer-events-auto data-[state=closed]:pointer-events-none! flex flex-col',
+                    'max-h-[min(30rem,var(--reka-select-content-available-height,30rem))] min-w-(--reka-select-trigger-width) w-auto bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border overflow-hidden origin-(--reka-select-content-transform-origin) pointer-events-auto data-[state=closed]:pointer-events-none! flex flex-col',
                 group: 'p-1.5 isolate',
                 item: 'group relative w-full flex items-center select-none outline-none cursor-pointer before:absolute before:z-[-1] before:inset-px before:rounded-lg data-disabled:cursor-not-allowed data-disabled:opacity-75 text-color data-highlighted:not-data-disabled:text-color data-highlighted:not-data-disabled:before:bg-eg-brown-200/55 hover:before:bg-eg-brown-200/55 dark:data-highlighted:not-data-disabled:before:bg-surface-hover dark:hover:before:bg-surface-hover transition-colors before:transition-colors',
                 itemLeadingIcon:
                     'shrink-0 text-color-lighter group-data-highlighted:not-group-data-disabled:text-color-light transition-colors',
+                itemTrailingIcon:
+                    'shrink-0 text-eg-brown-600 dark:text-[#c4b299]',
             },
             variants: {
                 variant: {
@@ -201,11 +203,13 @@ export default defineAppConfig({
                         base: 'h-10 px-3.5 text-base leading-6 gap-2',
                         item: 'px-3 py-2.5 text-base gap-2.5',
                         itemLeadingIcon: 'size-6',
+                        itemTrailingIcon: 'size-6',
                     },
                     lg: {
                         base: 'h-11 px-3.5 text-base leading-6 gap-2',
                         item: 'px-3 py-2.5 text-base gap-2.5',
                         itemLeadingIcon: 'size-6',
+                        itemTrailingIcon: 'size-6',
                     },
                 },
             },
@@ -338,7 +342,7 @@ export default defineAppConfig({
             slots: {
                 base: 'w-full rounded-lg border-0 appearance-none placeholder:text-color-lighter disabled:cursor-not-allowed disabled:opacity-75 transition-colors',
                 content:
-                    'max-h-[min(16rem,var(--reka-combobox-content-available-height,16rem))] min-w-(--reka-combobox-trigger-width) w-auto bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border overflow-hidden data-[state=open]:animate-[scale-in_100ms_var(--ease-out)] data-[state=closed]:animate-[scale-out_100ms_var(--ease-out)] origin-(--reka-combobox-content-transform-origin) pointer-events-auto flex flex-col',
+                    'max-h-[min(32rem,var(--reka-combobox-content-available-height,32rem))] min-w-(--reka-combobox-trigger-width) w-auto bg-surface-overlay shadow-lg rounded-xl ring-1 ring-surface-border overflow-hidden data-[state=open]:animate-[scale-in_100ms_var(--ease-out)] data-[state=closed]:animate-[scale-out_100ms_var(--ease-out)] origin-(--reka-combobox-content-transform-origin) pointer-events-auto flex flex-col',
                 group: 'p-1.5 isolate flex flex-col gap-0.5',
                 item: 'group relative w-full flex items-center select-none outline-none cursor-pointer before:absolute before:z-[-1] before:inset-px before:rounded-lg data-disabled:cursor-not-allowed data-disabled:opacity-60 text-color data-highlighted:not-data-disabled:text-color data-highlighted:not-data-disabled:before:bg-eg-brown-200/55 hover:before:bg-eg-brown-200/55 dark:data-highlighted:not-data-disabled:before:bg-surface-hover dark:hover:before:bg-surface-hover transition-colors before:transition-colors',
                 itemLeadingIcon:

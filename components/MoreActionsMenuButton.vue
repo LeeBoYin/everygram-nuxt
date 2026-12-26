@@ -3,7 +3,7 @@
         <div v-if="isLargeScreen">
             <UDropdownMenu
                 :items="dropdownItems"
-                :content="{ align: props.align || 'end' }"
+                :content="{ align: props.align || 'end', onCloseAutoFocus }"
                 :modal="false"
             >
                 <UButton
@@ -40,6 +40,7 @@
                 :class="buttonClass"
                 square
                 aria-haspopup="true"
+                :aria-expanded="isOpenBottomMenu"
                 @click="openBottomMenu"
             />
             <BottomSheetMenu
@@ -65,6 +66,8 @@ const props = defineProps<{
     severity?: string;
     size?: 'small' | 'large';
     buttonClass?: string;
+    /** Without separators */
+    isFlat?: boolean;
 }>();
 
 const { isLargeScreen } = useDeviceMeta();
@@ -80,9 +83,7 @@ const buttonSize = computed(() =>
     props.size === 'large' ? 'lg' : props.size === 'small' ? 'sm' : 'md',
 );
 
-const triggerIconName = computed(
-    () => props.icon || 'i-material-symbols-light-more-vert',
-);
+const triggerIconName = computed(() => props.icon || 'i-eg-ellipsis');
 
 const dropdownItems = computed(() => {
     const groups = groupMenuItems(props.items).map(({ items }) =>
@@ -93,8 +94,15 @@ const dropdownItems = computed(() => {
             onSelect: () => item.command?.(),
         })),
     );
-    return groups.length > 1 ? groups : groups[0] || [];
+    return groups.length > 1 && !props.isFlat ? groups : groups.flat();
 });
+
+// an action may have moved the focus on to a field, which would close again
+const onCloseAutoFocus = (event: Event) => {
+    if (document.activeElement?.matches('input, textarea')) {
+        event.preventDefault();
+    }
+};
 
 const hasOpenedBottomMenu = ref(false);
 const isOpenBottomMenu = ref(false);

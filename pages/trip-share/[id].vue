@@ -68,10 +68,7 @@
             <!-- Author, Weight Summary Strip & Description -->
             <div class="p-3 lg:p-5 flex flex-col gap-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <TripShareOwnerLabel
-                        :tripShare="tripShare"
-                        :is-self="isOwnerViewing"
-                    />
+                    <TripShareOwnerLabel :tripShare="tripShare" />
                     <div
                         class="grid w-full gap-y-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4 text-xs bg-surface-subtle/80 rounded-xl px-3.5 py-2"
                         :class="
@@ -158,7 +155,12 @@
                 <TripDescription
                     v-if="tripShare.description"
                     :trip="tripShare"
+                    toggle-on-click
                     class="[--trip-description-fade:var(--surface-card)]"
+                />
+                <TripSharePhotos
+                    v-if="tripShare.photos?.length"
+                    :trip-share="tripShare"
                 />
             </div>
         </div>
@@ -168,6 +170,18 @@
             v-if="sections.packWeight > 0"
             :sections="sections"
         />
+
+        <!-- about the list below -->
+        <p
+            class="flex items-start gap-2 px-4 py-3 rounded-2xl bg-eg-brown-300/35 dark:bg-white/8 text-sm leading-6 text-color-light"
+            data-testid="gear-list-disclaimer"
+        >
+            <UIcon
+                name="i-material-symbols-light-warning-outline-rounded"
+                class="size-5 mt-0.5 shrink-0"
+            />
+            {{ $t('INFO_GEAR_LIST_DISCLAIMER') }}
+        </p>
 
         <!-- Gear & Consumable Sections -->
         <div class="flex flex-col gap-6">
@@ -184,6 +198,7 @@
                 compact-title
                 :title="$t('LABEL_CONSUMABLES')"
                 :summary="sections.consumables"
+                kind="consumable"
             >
                 <template #category-body="{ items }">
                     <ConsumableDataTable :consumables="items" />
@@ -221,10 +236,7 @@
                     () =>
                         analyticsUtils.log(
                             constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
-                            {
-                                trip_id: tripShare?.id,
-                                page_name: 'trip-share',
-                            },
+                            { page_name: 'trip-share' },
                         )
                 "
             >
@@ -243,7 +255,7 @@
         v-else
         :title="$t('INFO_TRIP_NOT_FOUND')"
         :description="$t('INFO_TRIP_NOT_FOUND_DESC')"
-        image-src="/image/empty-camping.png"
+        image-src="/image/empty-not-found.webp"
     >
         <template #actions>
             <!-- back to home -->
@@ -269,10 +281,7 @@
                     () =>
                         analyticsUtils.log(
                             constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
-                            {
-                                trip_id: tripShare?.id,
-                                page_name: 'trip-share',
-                            },
+                            { page_name: 'trip-share' },
                         )
                 "
             >
@@ -293,10 +302,7 @@
                     () =>
                         analyticsUtils.log(
                             constants.ANALYTICS_EVENTS.CLICK_CTA_BUTTON,
-                            {
-                                trip_id: tripShare?.id,
-                                page_name: 'trip-share',
-                            },
+                            { page_name: 'trip-share' },
                         )
                 "
             >
@@ -311,9 +317,7 @@
 </template>
 
 <script setup lang="ts">
-import { getApp } from 'firebase/app';
-import { getFirestore, doc, getDoc } from 'firebase/firestore';
-import { getFunctions, httpsCallable } from 'firebase/functions';
+import { getFirestore, doc, getDoc } from '~/utils/firestore/lazy';
 
 definePageMeta({
     layout: 'public-page',
@@ -322,13 +326,13 @@ definePageMeta({
 const { isNavVisible } = useLayoutScrollDirection();
 
 // ! the values below are non-reactive //
-const app = getApp();
-const db = getFirestore(app);
 const route = useRoute();
 const tripId = route.params.id as string;
 const { data: shareData } = await useAsyncData(
     `trip-share-${tripId}`,
     async () => {
+        await loadFirestore();
+        const db = getFirestore();
         const tripShareRef = doc(db, 'tripShare', tripId);
         const tripMetaRef = doc(db, 'tripMeta', tripId);
         const [tripShareSnap, tripMetaSnap] = await Promise.all([
@@ -347,10 +351,13 @@ const { data: shareData } = await useAsyncData(
 );
 const tripShare: TripShare | null = shareData.value?.tripShare ?? null;
 const tripMeta: TripMeta | null = shareData.value?.tripMeta ?? null;
+provideGearCategories(tripShare?.gearCategories);
+provideConsumableCategories(tripShare?.consumableCategories);
 const sections = useTripShareSections(tripShare);
 
 const mobileBannerImage = computed(() =>
-    tripShare ? dataUtils.getTripBannerImageUrl(tripShare, 'sm') : '',
+    // a phone screen has about 3 pixels for each point: `sm` would be blurry
+    tripShare ? dataUtils.getTripBannerImageUrl(tripShare, 'md') : '',
 );
 const desktopBannerImage = computed(() =>
     tripShare ? dataUtils.getTripBannerImageUrl(tripShare) : '',
@@ -458,13 +465,11 @@ useSeoMeta({
 onMounted(() => {
     if (!tripShare) return;
 
-    analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_TRIP_SHARE_PAGE, {
-        trip_id: tripId,
-    });
+    analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_TRIP_SHARE_PAGE);
     incrementTripShareViewIfFirstVisit(tripId);
 });
 
-function incrementTripShareViewIfFirstVisit(tripId: string) {
+async function incrementTripShareViewIfFirstVisit(tripId: string) {
     const STORAGE_KEY = 'eg_viewed_tids';
     let viewedIds: Set<string>;
 
@@ -483,8 +488,12 @@ function incrementTripShareViewIfFirstVisit(tripId: string) {
 
     // increment view count only if this is the first visit
     try {
+        await waitForPageLoad();
+        const { getFunctions, httpsCallable } =
+            await import('firebase/functions');
+        await startAppCheck();
         // Specify the region to match the deployed function
-        const functions = getFunctions(app, 'asia-northeast1');
+        const functions = getFunctions(undefined, 'asia-northeast1');
         const incrementView = httpsCallable(
             functions,
             'incrementTripShareView',

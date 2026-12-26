@@ -1,5 +1,12 @@
 <template>
-    <div class="trip-description">
+    <div
+        ref="root"
+        :class="[
+            'trip-description',
+            { 'cursor-pointer': toggleOnClick && isShowReadMore },
+        ]"
+        @click="onClick"
+    >
         <div class="relative">
             <div
                 ref="contentRef"
@@ -8,7 +15,7 @@
             >
                 <MarkdownRenderer
                     :content="trip.description"
-                    :class="['text-color line-height-3']"
+                    class="text-color"
                 />
             </div>
             <!-- gradient background at the bottom -->
@@ -45,7 +52,7 @@
                 trailing
                 class="px-0 hover:bg-transparent active:bg-transparent text-color-light hover:text-color"
                 icon="i-material-symbols-light-keyboard-arrow-up-rounded"
-                @click="isExpanded = false"
+                @click="collapse"
             />
         </div>
     </div>
@@ -54,11 +61,41 @@
 <script lang="ts" setup>
 const props = defineProps<{
     trip: Trip | TripShare;
+    /** A click anywhere on it expands and collapses it */
+    toggleOnClick?: boolean;
 }>();
 const maxHeight = 100;
 const contentRef = ref<HTMLElement | null>(null);
 const isShowReadMore = ref(false);
 const isExpanded = ref(false);
+
+const root = useTemplateRef('root');
+const collapse = async () => {
+    isExpanded.value = false;
+    await nextTick();
+    // its top may be far above: what follows would be shown instead
+    if (!root.value) return;
+    const { scrollMarginTop } = getComputedStyle(root.value);
+    if (root.value.getBoundingClientRect().top < parseFloat(scrollMarginTop)) {
+        root.value.scrollIntoView({ block: 'start' });
+    }
+};
+
+let wasExpanded = false;
+const onClick = (event: MouseEvent) => {
+    if (!props.toggleOnClick || !isShowReadMore.value) return;
+    // links keep working, and the button does it itself
+    if ((event.target as HTMLElement).closest('a, button')) return;
+    const isSelecting = getSelection()?.type === 'Range';
+    if (event.detail <= 1) wasExpanded = isExpanded.value;
+    if (!isSelecting) {
+        if (isExpanded.value) collapse();
+        else isExpanded.value = true;
+    } else if (event.detail > 1) {
+        // selecting a word starts with a click: take that one back
+        isExpanded.value = wasExpanded;
+    }
+};
 
 const updateShowReadMore = () => {
     if (!contentRef.value) return;
@@ -90,6 +127,10 @@ watch(
 
 <style lang="scss">
 .trip-description {
+    scroll-margin-top: calc(var(--app-header-height, 0px) + 1rem);
+    .markdown-content {
+        line-height: 1.5;
+    }
     &__bottom-gradient {
         background: linear-gradient(
             to bottom,

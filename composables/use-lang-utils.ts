@@ -2,6 +2,9 @@ import { round as _round, snakeCase as _snakeCase, isNaN } from 'lodash-es';
 export default function () {
     const i18n = useI18n();
     const userMetaStore = useUserMetaStore();
+    const { getCategoryLabel } = useGearCategoryList();
+    const { getCategoryLabel: getConsumableCategoryLabel } =
+        useConsumableCategoryList();
     const { errorToast } = useErrorToast();
 
     return {
@@ -56,7 +59,12 @@ export default function () {
             }
             return brand?.custom || '';
         },
-        formatPrice: (currency: CurrencyCode, price: number) => {
+        formatPrice: (
+            currency: CurrencyCode,
+            price: number,
+            /** `TWD 1,200` instead of the symbol, which many currencies share */
+            { hasCode = false } = {},
+        ) => {
             if (
                 typeof price !== 'number' ||
                 isNaN(price) ||
@@ -71,6 +79,7 @@ export default function () {
                 return new Intl.NumberFormat(i18n.locale.value, {
                     style: 'currency',
                     currency,
+                    currencyDisplay: hasCode ? 'code' : 'symbol',
                     minimumFractionDigits: 0,
                     maximumFractionDigits: fraction,
                 }).format(price);
@@ -145,17 +154,9 @@ export default function () {
             }
             return i18n.t('INFO_ACQUIRED_DAYS_AGO', { days }, days);
         },
-        gearCategoryToLabel: (category: GearCategory) => {
-            if (!constants.GEAR_CATEGORY_KEYS.includes(category)) {
-                return i18n.t('GEAR_CATEGORY_OTHERS');
-            }
-            return i18n.t(`GEAR_CATEGORY_${category.toUpperCase()}`);
-        },
-        consumableCategoryToLabel: (category: ConsumableCategory) => {
-            if (!constants.CONSUMABLE_CATEGORY_KEYS.includes(category)) {
-                return i18n.t('CONSUMABLE_CATEGORY_OTHERS');
-            }
-            return i18n.t(`CONSUMABLE_CATEGORY_${category.toUpperCase()}`);
-        },
+        gearCategoryToLabel: (category: GearCategory) =>
+            getCategoryLabel(category),
+        consumableCategoryToLabel: (category: ConsumableCategory) =>
+            getConsumableCategoryLabel(category),
     };
 }

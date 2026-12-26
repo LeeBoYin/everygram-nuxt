@@ -21,10 +21,11 @@ test('all 45 events are listed, each with a module and a label', () => {
     }
 });
 
-test('every event of the app is in the schema', () => {
-    for (const name of Object.values(ANALYTICS_EVENTS)) {
-        assert.ok(names.includes(name), name);
-    }
+test('the app and the schema have the same events', () => {
+    assert.deepEqual(
+        Object.values(ANALYTICS_EVENTS).toSorted(),
+        names.toSorted(),
+    );
 });
 
 test('every default category is an allowed value', () => {

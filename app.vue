@@ -1,8 +1,5 @@
 <template>
-    <UApp
-        :toaster="{ position: 'top-center' }"
-        :tooltip="{ delayDuration: 0 }"
-    >
+    <UApp :toaster="{ position: 'top-center' }" :tooltip="{ delayDuration: 0 }">
         <div
             :class="{
                 'eg-push-enter': navTransition === 'push',
@@ -14,13 +11,21 @@
             </NuxtLayout>
         </div>
         <OfflineBanner />
+        <LazyPendingEditsDialog v-if="hasPendingEdits" />
+        <AppStatusChip />
+        <AppUpdatePrompt />
         <AppConfirmDialog />
-        <GearCardDialog />
+        <SignInCover />
+        <LazyGearCardDialog />
+        <LazyExportGearsDialog />
+        <LazyUserSettingsDialog v-if="hasOpenedUserSettings" />
     </UApp>
 </template>
 
 <script setup lang="ts">
 const i18n = useI18n();
+const { hasOpened: hasPendingEdits } = usePendingEditsDialog();
+const { hasOpened: hasOpenedUserSettings } = useUserSettingsDialog();
 const colorMode = useColorMode();
 const navTransition = useState<'push' | 'pop' | null>(
     'eg-nav-transition',

@@ -3,8 +3,6 @@ import {
     HttpsError,
     onCall,
 } from 'firebase-functions/v2/https';
-import { load as cheerioLoad } from 'cheerio';
-import Papa from 'papaparse';
 import { fetchTextWithLimit } from '../utils/fetch-text-with-limit';
 
 // share IDs are currently 6 chars of [0-9a-z], leave room for older or longer ones
@@ -30,6 +28,10 @@ export const getLighterPackPackData = onCall(
         const csvUrl = `https://lighterpack.com/csv/${listId}`;
         const pageUrl = `https://lighterpack.com/r/${listId}`;
         try {
+            // loaded on use: every function loads this file when it starts
+            const [{ load: cheerioLoad }, { default: Papa }] =
+                await Promise.all([import('cheerio'), import('papaparse')]);
+
             // 1. fetch CSV in a promise
             const fetchCsvPromise = (async () => {
                 const csvText = await fetchTextWithLimit(csvUrl, FETCH_LIMITS);

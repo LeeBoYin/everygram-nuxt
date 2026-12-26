@@ -1,21 +1,4 @@
-import Compressor from 'compressorjs';
-
-let cachedWebpSupport: boolean | null = null;
-const supportsWebpEncoding = (): boolean => {
-    if (cachedWebpSupport !== null) return cachedWebpSupport;
-    if (!import.meta.client) return false;
-    try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 1;
-        canvas.height = 1;
-        cachedWebpSupport = canvas
-            .toDataURL('image/webp')
-            .startsWith('data:image/webp');
-    } catch {
-        cachedWebpSupport = false;
-    }
-    return cachedWebpSupport;
-};
+import { encodeImage } from '~/utils/image-encoding';
 
 export default function (
     options?: PhotoCompressorOptions & {
@@ -54,37 +37,28 @@ export default function (
         if (!file) {
             return;
         }
-        const isImageSupported = await fileUtils.supportsImage(
-            selectedFilePath.value,
-        );
-        if (!isImageSupported) {
-            errorToast(i18n.t('ERROR_IMAGE_FORMAT_NOT_SUPPORTED'));
-            return;
-        }
         try {
             isCompressing.value = true;
-            compressedFile.value = await new Promise<Blob>((resolve) => {
-                new Compressor(file, {
-                    ...options,
-                    mimeType: supportsWebpEncoding()
-                        ? 'image/webp'
-                        : 'image/jpeg',
-                    convertSize: 0, // always re-encode through canvas to strip EXIF/GPS
-                    checkOrientation: true,
-                    retainExif: false,
-                    quality: constants.LIMIT.jpgQuality,
-                    success: (result) => {
-                        resolve(result);
-                    },
-                    error: (error) => {
-                        errorToast(error.message);
-                        resolve(file);
-                    },
-                });
-            });
+            const isImageSupported = await fileUtils.supportsImage(
+                selectedFilePath.value,
+            );
+            if (!isImageSupported) {
+                errorToast(i18n.t('ERROR_IMAGE_FORMAT_NOT_SUPPORTED'));
+                return;
+            }
+            compressedFile.value = await encodeImage(file, options).catch(
+                (error) => {
+                    if (navigator.onLine) throw error;
+                    // It may not be loaded yet. The form keeps the photo, and
+                    // `uploadFile` encodes it once there is a connection.
+                    errorToast(i18n.t('ERROR_UPLOAD_PHOTO'), error);
+                    return file;
+                },
+            );
             options?.onFileCompressed?.(compressedFile.value);
         } catch (error) {
-            errorToast('Failed to compress image', error);
+            errorToast(i18n.t('ERROR_UPLOAD_PHOTO'), error);
+            onRemoveFile();
         } finally {
             isCompressing.value = false;
         }

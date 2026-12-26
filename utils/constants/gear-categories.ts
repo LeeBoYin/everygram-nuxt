@@ -1,4 +1,4 @@
-const GEAR_CATEGORIES: Record<GearCategory, CategoryData> = {
+const GEAR_CATEGORIES: Record<DefaultGearCategory, CategoryData> = {
     accessories: {
         icon: 'atr',
         color: '#A795B9',
@@ -40,12 +40,12 @@ const GEAR_CATEGORIES: Record<GearCategory, CategoryData> = {
         color: '#848A7A',
     },
     others: {
-        icon: 'more_horiz',
+        icon: 'label_off',
         color: '#BDC1C3',
     },
 };
 
-const GEAR_CATEGORY_KEYS: GearCategory[] = [
+const GEAR_CATEGORY_KEYS: DefaultGearCategory[] = [
     'packs',
     'clothing',
     'shelter',
@@ -59,16 +59,11 @@ const GEAR_CATEGORY_KEYS: GearCategory[] = [
     'others',
 ];
 
-const WEARABLE_GEAR_CATEGORY_KEYS: GearCategory[] = [
-    'clothing',
-    'accessories',
-    'electronics',
-    'others',
-];
-
 // without `others`
-const GEAR_CATEGORY_LIMIT = 14;
-const GEAR_CATEGORY_NAME_MAX_LENGTH = 20;
+const CATEGORY_LIMIT = 14;
+const CATEGORY_NAME_MAX_LENGTH = 20;
+// a category with more gears can't be deleted: all of them move at once
+const CATEGORY_MAX_MOVED_ITEMS = 100;
 
 // one color per category. `others` has its own gray, which can't be picked.
 // firestore.rules has the same list, as well as the icons below.
@@ -133,12 +128,59 @@ const GEAR_CATEGORY_ICONS: string[] = [
     'table_restaurant',
     'soap',
     'menu_book',
+    // from CONSUMABLE_CATEGORY_ICONS
+    'restaurant',
+    'rice_bowl',
+    'bakery_dining',
+    'egg',
+    'nutrition',
+    'set_meal',
+    'kebab_dining',
+    'soup_kitchen',
+    'cookie',
+    'icecream',
+    'water_drop',
+    'local_drink',
+    'emoji_food_beverage',
+    'sports_bar',
+    'wine_bar',
+    'propane_tank',
+    'candle',
+    'health_and_beauty',
+    'clean_hands',
+    'dentistry',
+    'laundry',
+    'pest_control',
+    'pill',
+    'healing',
+    'medical_mask',
 ];
 
 const isCustomGearCategoryId = (
     value: unknown,
 ): value is CustomGearCategoryId =>
     typeof value === 'string' && /^c_[A-Za-z0-9]{20}$/.test(value);
+
+/** A category as `firestore.rules` accept it in the saved list */
+const isGearCategoryConfig = (value: unknown): value is GearCategoryConfig => {
+    if (!value || typeof value !== 'object') return false;
+    const { id, name, icon, color, ...rest } = value as Record<string, unknown>;
+    const isCustom = isCustomGearCategoryId(id);
+    return (
+        !Object.keys(rest).length &&
+        (isCustom ||
+            (id !== 'others' &&
+                GEAR_CATEGORY_KEYS.includes(id as DefaultGearCategory))) &&
+        // only a default category can be without a name
+        (name === undefined
+            ? !isCustom
+            : typeof name === 'string' &&
+              name.length <= CATEGORY_NAME_MAX_LENGTH &&
+              !!name.trim()) &&
+        GEAR_CATEGORY_ICONS.includes(icon as string) &&
+        GEAR_CATEGORY_COLORS.includes(color as string)
+    );
+};
 
 const getDefaultGearCategories = (): GearCategoryConfig[] =>
     GEAR_CATEGORY_KEYS.flatMap((id) =>
@@ -167,11 +209,12 @@ export {
     GEAR_CATEGORY_COLORS,
     GEAR_CATEGORY_ICONS,
     GEAR_CATEGORY_KEYS,
-    GEAR_CATEGORY_LIMIT,
-    GEAR_CATEGORY_NAME_MAX_LENGTH,
-    WEARABLE_GEAR_CATEGORY_KEYS,
+    CATEGORY_LIMIT,
+    CATEGORY_MAX_MOVED_ITEMS,
+    CATEGORY_NAME_MAX_LENGTH,
     findGearCategory,
     getDefaultGearCategories,
     isCustomGearCategoryId,
+    isGearCategoryConfig,
     resolveGearCategories,
 };

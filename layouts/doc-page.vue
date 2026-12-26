@@ -12,21 +12,16 @@
                         alt="App Logo"
                     />
                 </NuxtLink>
-                <NuxtLink
-                    :to="hasLastVisited ? undefined : fallbackBackPath"
-                    class="lg:hidden"
-                    @click="hasLastVisited && $router.back()"
-                >
-                    <UButton
-                        class="-ml-2.5"
-                        color="neutral"
-                        variant="ghost"
-                        size="lg"
-                        square
-                        :aria-label="$t('ACTION_BACK')"
-                        icon="i-material-symbols-light-arrow-back-rounded"
-                    />
-                </NuxtLink>
+                <UButton
+                    class="lg:hidden -ml-2.5"
+                    color="neutral"
+                    variant="ghost"
+                    size="lg"
+                    square
+                    :aria-label="$t('ACTION_BACK')"
+                    icon="i-material-symbols-light-arrow-back-rounded"
+                    @click="goBack"
+                />
             </template>
             <template #navigation>
                 <div
@@ -81,7 +76,6 @@
             </div>
         </div>
         <AppFooter />
-        <UserSettingsDialog />
     </div>
 </template>
 
@@ -99,14 +93,13 @@ withDefaults(
 
 const userStore = useUserStore();
 const { user } = storeToRefs(userStore);
-const { hasLastVisited } = useNavigation();
 const { isNavVisible } = useScrollDirection();
 const mobileTitleRef = ref<HTMLElement | null>(null);
 const { isPast: isPastTitle } = useScrollPastElement(mobileTitleRef, {
     topOffsetPx: 56,
 });
 
-const fallbackBackPath = computed(() => (user.value ? '/gears' : '/'));
+const { goBack } = useBack(() => (user.value ? '/gears' : '/'));
 </script>
 
 <style lang="scss">
@@ -126,7 +119,7 @@ const fallbackBackPath = computed(() => (user.value ? '/gears' : '/'));
             pointer-events: none;
             background-image:
                 url('/image/doc-page-banner-pattern.png'),
-                url('/image/doc-page-banner-bg.png');
+                url('/image/doc-page-banner-bg.webp');
             background-position:
                 top left,
                 center right;

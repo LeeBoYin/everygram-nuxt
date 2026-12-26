@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
     // Uses the modern `netlify` Nitro preset (Netlify Functions 2.0 / native ESM / Node 24).
@@ -14,9 +15,11 @@ export default defineNuxtConfig({
             FIREBASE_MESSAGING_SENDER_ID:
                 process.env.NUXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
             FIREBASE_APP_ID: process.env.NUXT_PUBLIC_FIREBASE_APP_ID,
-            FIREBASE_MEASUREMENT_ID:
-                process.env.NUXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
             RECAPTCHA_SITE_KEY: process.env.NUXT_PUBLIC_RECAPTCHA_SITE_KEY,
+            // Netlify sets it: tells the versions apart in /admin/performance
+            APP_VERSION: process.env.COMMIT_REF?.slice(0, 7) || 'unknown',
+            // 'off' removes the offline start from all devices, needs a new build
+            SERVICE_WORKER: process.env.SERVICE_WORKER || 'on',
             // dev only, see `npm run dev:emulator`
             USE_EMULATOR: process.env.NUXT_PUBLIC_USE_EMULATOR,
         },
@@ -110,16 +113,31 @@ export default defineNuxtConfig({
         '/gears': { ssr: false },
         '/gears-editor': { ssr: false },
         '/archived-gears': { ssr: false },
+        '/gear-categories': { ssr: false },
         '/trips': { ssr: false },
         '/trip/**': { ssr: false },
         '/menu': { ssr: false },
         '/import-gears-from-lighterpack': { ssr: false },
+        '/import-gears-from-csv': { ssr: false },
         '/admin/**': { ssr: false },
+    },
+    vite: {
+        resolve: {
+            alias: {
+                // 45 KB gzip in every page that is never used
+                re2js: fileURLToPath(
+                    new URL('./scripts/re2js-stub.mjs', import.meta.url),
+                ),
+            },
+        },
     },
     modules: ['@nuxt/ui', '@pinia/nuxt', '@nuxtjs/i18n'],
     icon: {
         mode: 'svg',
+        // own drawings, used as `i-eg-<file name>`
+        customCollections: [{ prefix: 'eg', dir: './assets/icons' }],
         clientBundle: {
+            includeCustomCollections: true,
             scan: {
                 globInclude: [
                     '**/*.{vue,jsx,tsx,md,mdc,mdx}',

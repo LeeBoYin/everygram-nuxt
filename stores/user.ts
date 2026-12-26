@@ -1,4 +1,5 @@
 import {
+    browserPopupRedirectResolver,
     getAuth,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
@@ -9,10 +10,31 @@ import {
     getRedirectResult,
     GoogleAuthProvider,
     updateProfile,
+    getAdditionalUserInfo,
 } from 'firebase/auth';
-import type { User } from 'firebase/auth';
+import type { Auth, User } from 'firebase/auth';
 
 export type GoogleSignInResult = 'signed_in' | 'redirect' | 'cancelled';
+
+// email sign-in has no screen yet
+const logGoogleSignIn = (isNewUser: boolean) => {
+    const { SIGN_IN, SIGN_UP } = constants.ANALYTICS_EVENTS;
+    analyticsUtils.log(isNewUser ? SIGN_UP : SIGN_IN, {
+        sign_in_method: 'google',
+    });
+};
+
+const leaveForGoogle = async (auth: Auth, provider: GoogleAuthProvider) => {
+    markGoogleRedirectPending();
+    const undoReturnUrl = returnToGearsAfterRedirect();
+    try {
+        await signInWithRedirect(auth, provider, browserPopupRedirectResolver);
+    } catch (error) {
+        consumeGoogleRedirectPending();
+        undoReturnUrl();
+        throw error;
+    }
+};
 
 export const useUserStore = defineStore('userStore', () => {
     const auth = getAuth();
@@ -21,11 +43,13 @@ export const useUserStore = defineStore('userStore', () => {
     // false until the persisted session is restored: `user` is null meanwhile
     // even for a signed-in user, so do not show signed-out UI before this
     const isAuthReady = ref(false);
+    const isSigningOut = ref(false);
     const unsubscribeOnAuthStateChangedRef = ref<null | (() => void)>(null);
 
     return {
         user,
         isAuthReady,
+        isSigningOut,
         isLoggedIn: computed(() => user.value !== null),
         initialize: () => {
             if (isInitialized.value) {
@@ -33,11 +57,18 @@ export const useUserStore = defineStore('userStore', () => {
             }
             unsubscribeOnAuthStateChangedRef.value = onAuthStateChanged(
                 auth,
-                (authUser) => {
-                    user.value = authUser || null;
+                async (authUser) => {
+                    // the other stores use Firestore as soon as there is a user
+                    if (authUser) await loadFirestoreUntilDone();
+                    // it may have changed meanwhile
+                    user.value = auth.currentUser;
                 },
             );
-            waitForAuthReady().then(() => {
+            waitForAuthReady().then(async (authUser) => {
+                if (authUser) {
+                    await loadFirestoreUntilDone();
+                    user.value = auth.currentUser;
+                }
                 isAuthReady.value = true;
             });
 
@@ -76,34 +107,45 @@ export const useUserStore = defineStore('userStore', () => {
                 throw error;
             }
         },
+        /** Then loads the home page, see `plugins/user-store-init.client.ts` */
         signOutUser: async () => {
+            isSigningOut.value = true;
+            // before signing out, while it still counts as this user
+            analyticsUtils.log(constants.ANALYTICS_EVENTS.SIGN_OUT);
+            analyticsUtils.endSession();
+            // the other tabs look at it as soon as they notice
+            const keepLocalData = releaseLocalData();
+            const userId = auth.currentUser?.uid;
             try {
                 await signOut(auth);
-                analyticsUtils.log(constants.ANALYTICS_EVENTS.SIGN_OUT);
+                if (userId) clearPendingEdits(userId);
             } catch (error) {
+                keepLocalData();
+                isSigningOut.value = false;
                 console.error(error);
                 throw error;
             }
         },
         signInWithGoogle: async (): Promise<GoogleSignInResult> => {
+            loadFirestore().catch(() => {}); // ready when signed in
             const provider = new GoogleAuthProvider();
 
             if (isStandaloneDisplay()) {
-                markGoogleRedirectPending();
-                await signInWithRedirect(auth, provider);
+                await leaveForGoogle(auth, provider);
                 return 'redirect';
             }
 
             try {
-                await signInWithPopup(auth, provider);
-                analyticsUtils.log(constants.ANALYTICS_EVENTS.SIGN_IN, {
-                    sign_in_method: 'google',
-                });
+                const result = await signInWithPopup(
+                    auth,
+                    provider,
+                    browserPopupRedirectResolver,
+                );
+                logGoogleSignIn(!!getAdditionalUserInfo(result)?.isNewUser);
                 return 'signed_in';
             } catch (error) {
                 if (shouldFallbackToRedirect(error)) {
-                    markGoogleRedirectPending();
-                    await signInWithRedirect(auth, provider);
+                    await leaveForGoogle(auth, provider);
                     return 'redirect';
                 }
                 if (isPopupCancelledError(error)) {
@@ -115,12 +157,13 @@ export const useUserStore = defineStore('userStore', () => {
         },
         handleGoogleRedirectResult: async (): Promise<boolean> => {
             try {
-                const result = await getRedirectResult(auth);
+                const result = await getRedirectResult(
+                    auth,
+                    browserPopupRedirectResolver,
+                );
                 const wasRedirectPending = consumeGoogleRedirectPending();
                 if (result?.user) {
-                    analyticsUtils.log(constants.ANALYTICS_EVENTS.SIGN_IN, {
-                        sign_in_method: 'google',
-                    });
+                    logGoogleSignIn(!!getAdditionalUserInfo(result)?.isNewUser);
                     return true;
                 }
                 // Some browsers restore the session via onAuthStateChanged even
@@ -128,9 +171,11 @@ export const useUserStore = defineStore('userStore', () => {
                 if (wasRedirectPending) {
                     const authUser = await waitForAuthReady();
                     if (authUser) {
-                        analyticsUtils.log(constants.ANALYTICS_EVENTS.SIGN_IN, {
-                            sign_in_method: 'google',
-                        });
+                        // no result to ask: a new account signed in
+                        // for the first time when it was created
+                        const { creationTime, lastSignInTime } =
+                            authUser.metadata;
+                        logGoogleSignIn(creationTime === lastSignInTime);
                         return true;
                     }
                 }

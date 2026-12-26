@@ -66,7 +66,7 @@ const ARCHIVE_REASONS = [
 ];
 const DATE_MODES = ['single', 'multi'];
 
-const ANALYTICS_EVENT_DEFINITIONS: Record<string, AnalyticsEventDefinition> = {
+const ANALYTICS_EVENT_DEFINITIONS = {
     // acquisition and account
     view_landing_page: {
         module: 'acquisition',
@@ -225,7 +225,17 @@ const ANALYTICS_EVENT_DEFINITIONS: Record<string, AnalyticsEventDefinition> = {
         params: { locale: LOCALES },
     },
     click_feedback_button: { module: 'other', label: '點擊意見回饋' },
-};
+} satisfies Record<string, AnalyticsEventDefinition>;
+
+type Definitions = typeof ANALYTICS_EVENT_DEFINITIONS;
+export type AnalyticsEventName = keyof Definitions;
+export type EventParamKey = {
+    [Name in AnalyticsEventName]: Definitions[Name] extends {
+        params: infer Params;
+    }
+        ? keyof Params
+        : never;
+}[AnalyticsEventName];
 
 // Counted per session, each step after the one before it. Results are kept
 // forever by key: change the steps only together with a new key.
@@ -303,10 +313,46 @@ const ANALYTICS_FUNNELS: Record<string, AnalyticsFunnelDefinition> = {
     },
 };
 
+// Core Web Vitals with the limits of Google, then our own two
+const PERFORMANCE_METRICS: Record<
+    PerformanceMetricName,
+    PerformanceMetricDefinition
+> = {
+    lcp: { label: '主要內容出現（LCP）', good: 2500, poor: 4000, max: 120_000 },
+    inp: { label: '操作反應（INP）', good: 200, poor: 500, max: 60_000 },
+    cls: { label: '版面位移（CLS）', good: 0.1, poor: 0.25, max: 100 },
+    fcp: { label: '第一個畫面（FCP）', good: 1800, poor: 3000, max: 120_000 },
+    ttfb: { label: '伺服器回應（TTFB）', good: 800, poor: 1800, max: 120_000 },
+    data_ready: {
+        label: '看到第一批資料',
+        good: 2500,
+        poor: 4000,
+        max: 120_000,
+    },
+    save: { label: '儲存花費', good: 1000, poor: 3000, max: 120_000 },
+};
+
+// never a path: it has ids
+const PERFORMANCE_PAGES = [
+    'home',
+    'public-trips',
+    'trip-share',
+    'gears',
+    'trips',
+    'trip',
+    'packing',
+    'other',
+];
+
+const PERFORMANCE_LOADS: PerformanceLoad[] = ['cold', 'warm', 'in_app'];
+
 export {
     ANALYTICS_EVENT_DEFINITIONS,
     ANALYTICS_FUNNELS,
     ANALYTICS_MODULE_LABELS,
     ANALYTICS_PLATFORMS,
     ANALYTICS_REFERRERS,
+    PERFORMANCE_LOADS,
+    PERFORMANCE_METRICS,
+    PERFORMANCE_PAGES,
 };

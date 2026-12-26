@@ -28,6 +28,9 @@ export { onTripCountsChanged } from './event-handlers/on-trip-counts-changed';
 export { onUserMetaWritten } from './event-handlers/on-user-meta-written';
 
 // callable functions
+export { setTripPublished } from './callable-functions/set-trip-published';
+export { changeGearCategory } from './callable-functions/change-gear-category';
+export { importGears } from './callable-functions/import-gears';
 export { incrementTripShareView } from './callable-functions/increment-tripshare-view';
 export { onUserProfileUpdated } from './callable-functions/on-user-profile-updated';
 export { getLighterPackPackData } from './callable-functions/get-lighter-pack-data';

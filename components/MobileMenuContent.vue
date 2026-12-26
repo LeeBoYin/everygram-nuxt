@@ -57,6 +57,32 @@
             <span>管理後台</span>
         </button>
 
+        <NuxtLink
+            v-if="user"
+            to="/gear-categories"
+            class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors cursor-pointer"
+            @click="emit('close')"
+        >
+            <UIcon
+                name="i-material-symbols-light-folder-managed-outline-rounded"
+                class="size-6 text-color-lighter shrink-0"
+            />
+            <span>{{ $t('PAGE_GEAR_CATEGORIES') }}</span>
+        </NuxtLink>
+
+        <button
+            v-if="user"
+            type="button"
+            class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors cursor-pointer"
+            @click="onOpenExport"
+        >
+            <UIcon
+                name="i-material-symbols-light-file-export-outline-rounded"
+                class="size-6 text-color-lighter shrink-0"
+            />
+            <span>{{ $t('ACTION_EXPORT_GEARS') }}</span>
+        </button>
+
         <!-- Language switcher -->
         <button
             type="button"
@@ -113,12 +139,12 @@
         <button
             v-if="user"
             type="button"
-            class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-danger hover:bg-[#fdf4f3] active:bg-[#fae8e6] dark:hover:bg-[#e5928c]/15 dark:active:bg-[#e5928c]/22 transition-colors cursor-pointer"
+            class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-left text-base text-color hover:bg-eg-brown-200/55 active:bg-eg-brown-200/80 dark:hover:bg-surface-hover dark:active:bg-surface-subtle transition-colors cursor-pointer"
             @click="onSignOut"
         >
             <UIcon
                 name="i-material-symbols-light-logout-rounded"
-                class="size-6 opacity-80 shrink-0"
+                class="size-6 text-color-lighter shrink-0"
             />
             <span>{{ $t('ACTION_SIGN_OUT') }}</span>
         </button>
@@ -221,6 +247,9 @@ const userInfo = computed<UserInfo | null>(() =>
 const { currentThemeLabel, currentThemeIcon } = useThemeMenuItems();
 const { openUserSettingsDialog } = useUserSettingsDialog();
 const { isAdmin } = useAdminRole();
+const { openExportGearsDialog, preloadExportGearsDialog } =
+    useExportGearsDialog();
+onMounted(preloadExportGearsDialog);
 const { onSignInWithGoogle, isSigningIn } = useSignIn();
 const { canInstall, hasNativePrompt, triggerNativeInstall } = usePwaInstall();
 
@@ -243,15 +272,20 @@ const onOpenSettings = () => {
     openUserSettingsDialog();
 };
 
+const onOpenExport = () => {
+    emit('close');
+    openExportGearsDialog();
+};
+
 const onOpenAdmin = () => {
     emit('close');
     navigateTo('/admin');
 };
 
+const { signOut } = useSignOut();
 const onSignOut = async () => {
     emit('close');
-    await userStore.signOutUser();
-    navigateTo('/');
+    await signOut();
 };
 
 const onClickFeedback = () => {

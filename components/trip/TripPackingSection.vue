@@ -29,7 +29,11 @@
             :key="group.category"
             class="flex flex-col gap-2"
         >
-            <CategoryHeader :category="group.category" show-dashed-line>
+            <CategoryHeader
+                :kind="section === 'consumables' ? 'consumable' : 'gear'"
+                :category="group.category"
+                show-dashed-line
+            >
                 <template #actions>
                     <div
                         :class="[
@@ -84,6 +88,8 @@ const emit = defineEmits<{
     toggle: [section: TripPackingSection, itemId: string];
 }>();
 
+const { categoryKeys } = useGearCategoryList();
+const { categoryKeys: consumableCategoryKeys } = useConsumableCategoryList();
 const getSortedGroups = <
     Category extends PackingCategory,
     Item extends GearWithQuantity | Consumable,
@@ -109,13 +115,16 @@ const getSortedGroups = <
 const sortedCategories = computed(() =>
     props.section === 'consumables'
         ? getSortedGroups(
-              constants.CONSUMABLE_CATEGORY_KEYS,
-              dataUtils.groupConsumablesByCategory(props.items),
+              consumableCategoryKeys.value,
+              dataUtils.groupConsumablesByCategory(
+                  props.items,
+                  consumableCategoryKeys.value,
+              ),
               (item) => item,
           )
         : getSortedGroups(
-              constants.GEAR_CATEGORY_KEYS,
-              dataUtils.groupGearsByCategory(props.items),
+              categoryKeys.value,
+              dataUtils.groupGearsByCategory(props.items, categoryKeys.value),
               (gear) => ({
                   id: gear.id,
                   name: gear.name,

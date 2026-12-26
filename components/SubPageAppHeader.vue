@@ -11,8 +11,13 @@
 
 <script setup lang="ts">
 const shouldRender = ref(false);
-onMounted(() => {
-    // wait for the next tick to ensure the target slots are rendered
-    shouldRender.value = true;
-});
+let frame = 0;
+// a page can be ready before the layout around it is in the document
+const renderWhenShown = () => {
+    if (document.getElementById('app-header-mobile-actions-slot'))
+        shouldRender.value = true;
+    else frame = requestAnimationFrame(renderWhenShown);
+};
+onMounted(renderWhenShown);
+onBeforeUnmount(() => cancelAnimationFrame(frame));
 </script>

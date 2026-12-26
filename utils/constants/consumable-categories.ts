@@ -1,4 +1,4 @@
-const CONSUMABLE_CATEGORIES: Record<ConsumableCategory, CategoryData> = {
+const CONSUMABLE_CATEGORIES: Record<DefaultConsumableCategory, CategoryData> = {
     food: {
         icon: 'restaurant',
         color: '#A7A4A2',
@@ -24,12 +24,12 @@ const CONSUMABLE_CATEGORIES: Record<ConsumableCategory, CategoryData> = {
         color: '#A7A4A2',
     },
     others: {
-        icon: 'more_horiz',
+        icon: 'label_off',
         color: '#BBBBBB',
     },
 };
 
-const CONSUMABLE_CATEGORY_KEYS: ConsumableCategory[] = [
+const CONSUMABLE_CATEGORY_KEYS: DefaultConsumableCategory[] = [
     'food',
     'drinks',
     'fuel',
@@ -80,8 +80,25 @@ const CONSUMABLE_CATEGORY_ICONS: string[] = [
     'medical_mask',
 ];
 
+// all of them are gray, or they would mix up with the gears of a trip
+const CONSUMABLE_CATEGORY_COLOR = CONSUMABLE_CATEGORIES.food.color;
+
+/** Like `resolveGearCategories` */
+const resolveConsumableCategories = (
+    list: ConsumableCategoryConfig[] | null | undefined,
+): ConsumableCategoryConfig[] =>
+    Array.isArray(list)
+        ? list
+        : CONSUMABLE_CATEGORY_KEYS.flatMap((id) =>
+              id === 'others'
+                  ? []
+                  : [{ id, icon: CONSUMABLE_CATEGORIES[id].icon }],
+          );
+
 export {
     CONSUMABLE_CATEGORIES,
+    CONSUMABLE_CATEGORY_COLOR,
     CONSUMABLE_CATEGORY_ICONS,
     CONSUMABLE_CATEGORY_KEYS,
+    resolveConsumableCategories,
 };

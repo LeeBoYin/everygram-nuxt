@@ -12,6 +12,9 @@ on:
             - 'utils/constants/analytics-schema.ts'
             - 'utils/constants/gear-brands.ts'
             - 'utils/constants/gear-categories.ts'
+            - 'utils/constants/limits.ts'
+            - 'utils/category-changes.ts'
+            - 'utils/gear-rules.ts'
             # read by functions/scripts/sync-shared-constants.mjs (OG card text and logo)
             - 'i18n/locales/**'
             - 'public/image/logo-horizontal.svg'

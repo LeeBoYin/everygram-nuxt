@@ -60,7 +60,6 @@
             <slot />
         </div>
         <AppFooter class="relative z-1" />
-        <UserSettingsDialog />
     </div>
 </template>
 

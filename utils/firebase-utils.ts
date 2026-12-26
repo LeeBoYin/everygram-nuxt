@@ -1,4 +1,4 @@
-import { getFirestore } from 'firebase/firestore';
+import { getFirestore } from './firestore/lazy.ts';
 
 const getFirestoreDB = () => getFirestore();
 

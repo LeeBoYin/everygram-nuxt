@@ -6,20 +6,22 @@ const otherSection = (type: TripGearType): TripGearType =>
 export default function useTripGearActions(
     trip: Ref<Trip | undefined>,
     tripId: Ref<string>,
+    /** Closes the gear panel first, so no dialog opens on top of it */
+    closeGearPanelThen: (next: () => void) => void,
 ) {
     const userTripsStore = useUserTripsStore();
     const userGearsStore = useUserGearsStore();
+    const userTripPhotosStore = useUserTripPhotosStore();
     const i18n = useI18n();
-    const { successToast } = useAppToast();
+    const { offlineToast } = useAppToast();
+    const { showStatus } = useStatusChip();
     const { errorToast } = useErrorToast();
-    const { confirmDeleteDialog } = useUiUtils();
-    const { onCreateGear, onEditGear } = useEditGear();
-    const { onEditQuantity, editingGearWithQuantity } = useEditQuantity();
+    const { confirmDeleteDialog, confirmRemoveTaggedItem } = useUiUtils();
+    const { openCreate, openGear, toggleGear } = useGearPanel();
+    const { addToGears } = useAddToGears();
 
     const isSelectingGears = ref(false);
     const selectingGearType = ref<TripGearType>('gears');
-    const creatingGearType = ref<TripGearType>('gears');
-    const editingQuantityGearType = ref<TripGearType>('gears');
 
     watch(tripId, () => {
         isSelectingGears.value = false;
@@ -33,18 +35,14 @@ export default function useTripGearActions(
         const getIsDisabled = (gear: Gear) => Boolean(selected[gear.id]);
 
         return {
-            categories: isWorn
-                ? constants.WEARABLE_GEAR_CATEGORY_KEYS
-                : undefined,
+            section,
             dialogTitle: i18n.t(
                 isWorn
                     ? 'ACTION_SELECT_WORN_GEARS'
                     : 'ACTION_SELECT_BASE_GEARS',
             ),
             actionLabel: i18n.t('ACTION_ADD_TO_TRIP'),
-            noGearHint: i18n.t(
-                isWorn ? 'INFO_NO_USER_WEARABLE_GEARS' : 'INFO_NO_USER_GEARS',
-            ),
+            noGearHint: i18n.t('INFO_NO_USER_GEARS'),
             getIsDisabled,
             getGearHint(gear: Gear) {
                 if (getIsDisabled(gear)) return i18n.t('INFO_ADDED');
@@ -55,83 +53,74 @@ export default function useTripGearActions(
         };
     });
 
-    const onCompleteSelectGears = (selectedGears: TripGear[]) => {
-        userTripsStore.setGearsToTrip(
+    const onCompleteSelectGears = async (selectedGears: TripGear[]) => {
+        const saving = userTripsStore.setGearsToTrip(
             tripId.value,
             selectedGears,
             selectingGearType.value,
         );
+        // closed at once, without waiting for the write
         isSelectingGears.value = false;
-    };
-
-    const onCompleteCreateGearInTrip = (gear: Gear) => {
-        userTripsStore.setGearsToTrip(
-            tripId.value,
-            [{ id: gear.id, quantity: 1 }],
-            creatingGearType.value,
-        );
-    };
-
-    const onCompleteEditQuantity = (quantity: number) => {
-        if (!editingGearWithQuantity.value) {
-            return;
+        await saving;
+        if (selectedGears.length) {
+            analyticsUtils.log(constants.ANALYTICS_EVENTS.ADD_GEAR_TO_TRIP, {
+                source: 'library',
+            });
         }
-        userTripsStore.setGearsToTrip(
-            tripId.value,
-            [
-                {
-                    id: editingGearWithQuantity.value.id,
-                    quantity,
-                },
-            ],
-            editingQuantityGearType.value,
-        );
-    };
-
-    const onAddGearToGears = async (gear: Gear) => {
-        if (!gear.isForOneTrip) {
-            return;
-        }
-        await userGearsStore.updateGear({
-            id: gear.id,
-            gearData: {
-                isForOneTrip: false,
-            },
-        });
-        successToast(
-            i18n.t('INFO_GEAR_ADDED_TO_GEARS', {
-                gearName: gear.name,
-            }),
-        );
     };
 
     const onRemoveGear = async (gear: Gear, type: TripGearType) => {
+        const item = { type: 'gear', itemId: gear.id } as const;
+        // the tags stay when the gear is still in the other section
+        const tagCount = trip.value?.[otherSection(type)]?.[gear.id]
+            ? 0
+            : userTripPhotosStore.countTagsInTrip(tripId.value, item);
+        const removeFromTrip = () =>
+            tagCount
+                ? userTripPhotosStore.removeItemWithTags(
+                      tripId.value,
+                      type,
+                      item,
+                  )
+                : userTripsStore.removeGearsFromTrip(
+                      tripId.value,
+                      [gear.id],
+                      type,
+                  );
+
         if (gear.isForOneTrip) {
+            // deletes the gear, which needs the server
+            if (!navigator.onLine) return offlineToast();
             confirmDeleteDialog({
-                message: i18n.t('MESSAGE_CONFIRM_DELETE_GEAR_FROM_TRIP', {
-                    gearName: gear.name,
-                }),
-                header: i18n.t('ACTION_REMOVE_FROM_TRIP'),
+                message: tagCount
+                    ? i18n.t(
+                          'MESSAGE_CONFIRM_DELETE_TAGGED_GEAR_FROM_TRIP',
+                          { gearName: gear.name, count: tagCount },
+                          tagCount,
+                      )
+                    : i18n.t('MESSAGE_CONFIRM_DELETE_GEAR_FROM_TRIP', {
+                          gearName: gear.name,
+                      }),
+                header: i18n.t('ACTION_DELETE_GEAR'),
                 toastSummary: i18n.t('FEEDBACK_GEAR_DELETED_FROM_TRIP'),
                 onAccept: async () => {
                     try {
-                        await userTripsStore.removeGearsFromTrip(
-                            tripId.value,
-                            [gear.id],
-                            type,
-                        );
+                        await removeFromTrip();
                         await userGearsStore.deleteGear(gear.id);
                     } catch (error) {
                         errorToast('Failed to remove gear from trip', error);
+                        return false;
                     }
                 },
             });
+        } else if (tagCount) {
+            confirmRemoveTaggedItem({
+                name: gear.name,
+                count: tagCount,
+                onAccept: removeFromTrip,
+            });
         } else {
-            await userTripsStore.removeGearsFromTrip(
-                tripId.value,
-                [gear.id],
-                type,
-            );
+            await removeFromTrip();
         }
     };
 
@@ -144,7 +133,7 @@ export default function useTripGearActions(
                 from,
                 to,
             );
-            successToast(
+            showStatus(
                 i18n.t(
                     to === 'gears'
                         ? 'FEEDBACK_GEAR_MOVED_TO_GEARS'
@@ -159,23 +148,16 @@ export default function useTripGearActions(
 
     const gearActions = {
         select(section: TripGearType) {
-            selectingGearType.value = section;
-            isSelectingGears.value = true;
+            closeGearPanelThen(() => {
+                selectingGearType.value = section;
+                isSelectingGears.value = true;
+            });
         },
-        create(section: TripGearType) {
-            creatingGearType.value = section;
-            onCreateGear(
-                section === 'wornGears'
-                    ? { categories: constants.WEARABLE_GEAR_CATEGORY_KEYS }
-                    : undefined,
-            );
-        },
-        edit: onEditGear,
-        editQuantity(gear: GearWithQuantity, section: TripGearType) {
-            editingQuantityGearType.value = section;
-            onEditQuantity(gear);
-        },
-        addToGears: onAddGearToGears,
+        create: (section: TripGearType) =>
+            closeGearPanelThen(() => openCreate({ section })),
+        open: (gear: Gear) => toggleGear(gear),
+        edit: (gear: Gear) => openGear(gear, { edit: true }),
+        addToGears,
         remove: onRemoveGear,
         move: onMoveGear,
     };
@@ -185,8 +167,6 @@ export default function useTripGearActions(
         isSelectingGears,
         selectorProps,
         onCompleteSelectGears,
-        onCompleteCreateGearInTrip,
-        onCompleteEditQuantity,
     };
 }
 

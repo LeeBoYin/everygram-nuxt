@@ -7,20 +7,21 @@ import {
     uniqueId as _uniqueId,
     isNaN,
 } from 'lodash-es';
+import { isCustomGearCategoryId } from './constants/gear-categories.ts';
 const groupGearsByCategory = <T extends Gear>(
     gears: T[],
+    categoryKeys: GearCategory[],
 ): Partial<Record<GearCategory, T[]>> =>
     _groupBy(gears, (gear) =>
-        constants.GEAR_CATEGORY_KEYS.includes(gear.category)
-            ? gear.category
-            : 'others',
+        categoryKeys.includes(gear.category) ? gear.category : 'others',
     );
 
 const groupConsumablesByCategory = <T extends Consumable>(
     consumables: T[],
+    categoryKeys: ConsumableCategory[],
 ): Partial<Record<ConsumableCategory, T[]>> =>
     _groupBy(consumables, (consumable) =>
-        constants.CONSUMABLE_CATEGORY_KEYS.includes(consumable.category)
+        categoryKeys.includes(consumable.category)
             ? consumable.category
             : 'others',
     );
@@ -80,6 +81,11 @@ const getWornGearsInTrip = (
         (gear): gear is Gear => Boolean(gear),
     );
 };
+
+const getTripShareIcon = ({ isPublished }: Trip) =>
+    isPublished
+        ? 'i-material-symbols-light-link-2-rounded'
+        : 'i-material-symbols-light-ios-share-rounded';
 
 const formatDateToString = (date: Date): string => {
     const d = new Date(date);
@@ -220,7 +226,10 @@ const formatFormStateToEditingGear = (formState: any): EditingGear => {
     if ('category' in formState) {
         gearData.category =
             typeof formState?.category === 'string' &&
-            constants.GEAR_CATEGORY_KEYS.includes(formState.category)
+            (constants.GEAR_CATEGORY_KEYS.includes(
+                formState.category as DefaultGearCategory,
+            ) ||
+                isCustomGearCategoryId(formState.category))
                 ? formState.category
                 : 'others';
     }
@@ -246,6 +255,19 @@ const formatFormStateToEditingGear = (formState: any): EditingGear => {
             formState.privateNote.length > 0
                 ? formState.privateNote
                 : undefined;
+    }
+
+    // purchasedFrom (optional)
+    if ('purchasedFrom' in formState) {
+        gearData.purchasedFrom =
+            (typeof formState?.purchasedFrom === 'string' &&
+                formState.purchasedFrom.trim()) ||
+            undefined;
+    }
+
+    // productUrl (optional)
+    if ('productUrl' in formState) {
+        gearData.productUrl = normalizeProductUrl(formState.productUrl);
     }
 
     // currency and price (optional)
@@ -330,6 +352,7 @@ export default {
     getTripWeightTotal,
     getGearsInTrip,
     getWornGearsInTrip,
+    getTripShareIcon,
     formatDateToString,
     formatDateString,
     validateDateString,

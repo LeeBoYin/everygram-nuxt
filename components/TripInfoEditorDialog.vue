@@ -1,59 +1,19 @@
 <template>
     <UModal
+        v-if="isLargeScreen"
         :open="isOpen"
         :title="editingTrip ? $t('ACTION_EDIT_TRIP') : $t('ACTION_CREATE_TRIP')"
         :ui="{ content: 'sm:max-w-[50rem]' }"
-        @update:open="
-            (value: boolean) => {
-                if (!value) {
-                    $emit('cancel');
-                    onCancelEditTrip();
-                }
-            }
-        "
+        :dismissible="!isSaving"
+        @update:open="(value: boolean) => !value && requestClose()"
     >
         <template v-if="isOpen" #body>
-            <div class="grid grid-cols-12 gap-4">
-                <!-- primary data: left column -->
-                <div class="col-span-12 lg:col-span-5">
-                    <TripTitleAndDateFields
-                        v-model:title="formState.title"
-                        v-model:date-mode="formState.dateMode"
-                        v-model:start-date="formState.startDate"
-                        v-model:end-date="formState.endDate"
-                        :title-errors="vuelidate.title.$errors"
-                        :title-invalid="vuelidate.title.$error"
-                        :autofocus="!editingTrip"
-                        @submit="onSubmit"
-                    />
-                </div>
-                <!-- secondary data: right column -->
-                <div class="col-span-12 lg:col-span-7">
-                    <!-- textarea form field for trip description -->
-                    <FormField :label="$t('LABEL_DESCRIPTION')">
-                        <UTextarea
-                            v-model="formState.description"
-                            class="w-full"
-                            :rows="6"
-                            autoresize
-                            :highlight="vuelidate.description.$error"
-                            :color="
-                                vuelidate.description.$error
-                                    ? 'error'
-                                    : 'primary'
-                            "
-                            :maxlength="
-                                constants.LIMIT.maxTripDescriptionLength
-                            "
-                        />
-                        <HintInfo
-                            :description="$t('INFO_MARKDOWN_SUPPORTED')"
-                            size="xs"
-                            class="mt-1"
-                        />
-                    </FormField>
-                </div>
-            </div>
+            <TripInfoFields
+                :form="formState"
+                :vuelidate="vuelidate"
+                :autofocus="!editingTrip"
+                @submit="onSubmit"
+            />
         </template>
         <template #footer>
             <div class="flex justify-end gap-2.5 w-full">
@@ -62,12 +22,7 @@
                     variant="ghost"
                     color="neutral"
                     :disabled="isSaving"
-                    @click="
-                        () => {
-                            $emit('cancel');
-                            onCancelEditTrip();
-                        }
-                    "
+                    @click="requestClose"
                 />
                 <UButton
                     color="secondary"
@@ -80,10 +35,28 @@
             </div>
         </template>
     </UModal>
+    <TaskPanel
+        v-else
+        :open="isOpen"
+        :title="$t(isEditing ? 'ACTION_EDIT_TRIP' : 'ACTION_CREATE_TRIP')"
+        :is-editing="isEditing"
+        :is-creating-one="!isEditing"
+        :is-dirty="isDirty"
+        :submit="submit"
+        :validate="() => vuelidate.$validate()"
+        @focus-first="onFocusFirst"
+        @close="onCancelEditTrip"
+    >
+        <div ref="fieldsRef">
+            <TripInfoFields :form="formState" :vuelidate="vuelidate" />
+        </div>
+    </TaskPanel>
 </template>
 
 <script setup lang="ts">
 import useVuelidate from '@vuelidate/core';
+import { deleteField } from '~/utils/firestore/lazy';
+import { pick as _pick } from 'lodash-es';
 
 const {
     onCompleteCreateTrip,
@@ -94,6 +67,7 @@ const {
     editingTrip,
 } = useEditTrip();
 const { errorToast } = useErrorToast();
+const { isLargeScreen } = useDeviceMeta();
 
 const isOpen = computed(() => isAddingTrip.value || isEditingTrip.value);
 
@@ -104,7 +78,6 @@ const emit = defineEmits<{
 }>();
 
 const userTripsStore = useUserTripsStore();
-const { trips } = storeToRefs(userTripsStore);
 
 // form state and validation rules
 const initialFormState = {
@@ -152,16 +125,45 @@ watch(isOpen, (newValue) => {
                 new Date(editingTrip.value?.endDate)) ||
             initialFormState.endDate;
         vuelidate.value.$reset();
+        isEditing.value = !!editingTrip.value;
+        savedState.value = getState();
     }
 });
 
-const isSaving = ref<boolean>(false);
-const onSubmit = async () => {
-    const valid = await vuelidate.value.$validate();
-    if (!valid) {
-        return;
-    }
+// kept while the sheet closes
+const isEditing = ref(false);
+const getState = () => JSON.stringify(formState);
+const savedState = ref('');
+const isDirty = computed(() => getState() !== savedState.value);
 
+const fieldsRef = ref<HTMLElement | null>(null);
+// on a phone the keyboard would cover what is there to be edited
+const onFocusFirst = () => {
+    if (!isEditing.value) fieldsRef.value?.querySelector('input')?.focus();
+};
+
+/** The rest may have been changed on another device meanwhile */
+const getChangedTripData = (trip: Trip, tripData: EditingTrip) => {
+    // only valid together
+    const dates = ['dateMode', 'startDate', 'endDate'] as const;
+    const isChanged = (key: 'title' | 'description' | (typeof dates)[number]) =>
+        key in tripData && (tripData[key] ?? '') !== (trip[key] ?? '');
+    return _pick(tripData, [
+        ...(['title', 'description'] as const).filter(isChanged),
+        ...(dates.some(isChanged) ? dates : []),
+    ]);
+};
+
+const isSaving = ref<boolean>(false);
+/** Returns the name of the trip, or nothing when a field is invalid */
+const submit = async () => {
+    if (!(await vuelidate.value.$validate())) return undefined;
+
+    // both dates were cleared
+    const isDateRemoved =
+        !!editingTrip.value?.startDate &&
+        !formState.startDate &&
+        !(formState.dateMode === 'multi' && formState.endDate);
     const tripData = {
         title: formState.title,
         description: formState.description,
@@ -178,37 +180,59 @@ const onSubmit = async () => {
                 startDate: dataUtils.formatDateToString(formState.startDate),
                 endDate: dataUtils.formatDateToString(formState.startDate),
             }),
+        ...(isDateRemoved && {
+            startDate: deleteField() as unknown as undefined,
+            endDate: deleteField() as unknown as undefined,
+        }),
     };
 
+    if (editingTrip.value) {
+        await userTripsStore.updateTrip({
+            id: editingTrip.value.id,
+            tripData: getChangedTripData(editingTrip.value, tripData),
+        });
+        const updatedTrip = userTripsStore.getTripById(editingTrip.value.id);
+        if (updatedTrip) {
+            emit('complete-edit', updatedTrip);
+        }
+    } else {
+        const tripId = await userTripsStore.createTrip(tripData);
+        if (!tripId) {
+            throw new Error('Failed to create trip');
+        }
+        const createdTrip = userTripsStore.getTripById(tripId);
+        if (createdTrip) {
+            emit('complete-create', createdTrip);
+        }
+        analyticsUtils.log(constants.ANALYTICS_EVENTS.CREATE_TRIP, {
+            date_mode: tripData.dateMode,
+        });
+    }
+    savedState.value = getState();
+    return tripData.title;
+};
+// the sheet of a phone asks by itself, see `TaskPanel`
+const isDialogOpen = () => isLargeScreen.value && isOpen.value;
+const { confirmLeave } = useUnsavedGuard({
+    isActive: isDialogOpen,
+    // not while saving: opening the new trip must not ask
+    isDirty: () => isDialogOpen() && !isSaving.value && isDirty.value,
+});
+const requestClose = () => {
+    if (isSaving.value) return;
+    confirmLeave(() => {
+        emit('cancel');
+        onCancelEditTrip();
+    });
+};
+
+const onSubmit = async () => {
+    const isCreating = isAddingTrip.value;
     try {
         isSaving.value = true;
-        if (editingTrip.value) {
-            await userTripsStore.updateTrip({
-                id: editingTrip.value.id,
-                tripData,
-            });
-            const updatedTrip = userTripsStore.getTripById(
-                editingTrip.value.id,
-            );
-            if (updatedTrip) {
-                emit('complete-edit', updatedTrip);
-            }
-            onCompleteEditTrip();
-        } else {
-            const tripId = await userTripsStore.createTrip(tripData);
-            if (!tripId) {
-                throw new Error('Failed to create trip');
-            }
-            const createdTrip = userTripsStore.getTripById(tripId);
-            if (createdTrip) {
-                emit('complete-create', createdTrip);
-            }
-            onCompleteCreateTrip();
-            analyticsUtils.log(constants.ANALYTICS_EVENTS.CREATE_TRIP, {
-                date_mode: tripData.dateMode,
-                user_trip_num: trips.value.length,
-            });
-        }
+        if ((await submit()) === undefined) return;
+        if (isCreating) onCompleteCreateTrip();
+        else onCompleteEditTrip();
     } catch (error) {
         errorToast('Failed to save trip', error);
     } finally {

@@ -4,7 +4,7 @@ const GEAR_BRANDS: Record<string, BrandData> = {
     '3m': { name: '3M' },
     '4t2': { name: '4T2' },
     '5050-workshop': { name: '5050 WORKSHOP' },
-    'and-wonder': { name: 'and wonder' },
+    'and-wonder': { name: 'and wander' },
     'atelier-blue-bottle': { name: 'atelier Blue bottle' },
     'beast-runners': { name: 'Beast Runners' },
     'bed-rocks': { name: 'Bed Rocks' },

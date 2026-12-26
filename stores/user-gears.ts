@@ -1,25 +1,32 @@
-import { cloneDeep as _cloneDeep, isEmpty } from 'lodash-es';
+import { mapValues as _mapValues, omit as _omit } from 'lodash-es';
 import {
     collection,
     doc,
     onSnapshot,
     serverTimestamp,
-    getDoc,
-    getDocs,
     query,
     where,
-    deleteField,
-    runTransaction,
-    writeBatch,
-} from 'firebase/firestore';
-import type { DocumentData, DocumentSnapshot } from 'firebase/firestore';
+} from '~/utils/firestore/lazy';
+import type { DocumentData } from 'firebase/firestore';
+import { deleteGearDocs } from '~/utils/save-gear-import';
+
+const RETRY_DELAY_MS = 2000;
+const MAX_RETRY_DELAY_MS = 30_000;
+const IMPORT_WAIT_MS = 3000;
+// offline, new gears have no time from the server yet
+const SNAPSHOT_OPTIONS = { serverTimestamps: 'estimate' } as const;
+
+type Docs = Record<string, DocumentData>;
 
 export const useUserGearsStore = defineStore('userGearsStore', () => {
-    const db = firebaseUtils.getFirestoreDB();
+    const { getFirestoreDB } = firebaseUtils;
     const userStore = useUserStore();
+    const { saveGearEdit, forgetEdits } = usePendingEditsStore();
     const { user } = storeToRefs(userStore);
-    const gearCollectionRef = collection(db, 'gear');
-    const gearMap = ref<UserGears>({}); // gearMap is the local state that holds all user's gears
+    const getGearCollectionRef = () => collection(getFirestoreDB(), 'gear');
+    const { callFunction } = useCallable();
+    // All of the user's gears. Replaced as a whole and never changed in place.
+    const gearMap = shallowRef<UserGears>({});
     const gears = computed(() => Object.values(gearMap.value));
     const visibleGears = computed(() =>
         gears.value.filter((gear) => !gear.isForOneTrip && !gear.isArchived),
@@ -28,8 +35,16 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         gears.value.filter((gear) => gear.isArchived),
     );
     const isFirstFetching = ref(true);
+    // what is shown may still be the data kept on the device
+    const isSyncing = ref(true);
     const unsubscribe = ref<null | (() => void)>(null);
     const isInitialized = ref(false);
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let unsubscribeEarlierCopy: (() => void) | undefined;
+    const stopEarlierCopy = () => {
+        unsubscribeEarlierCopy?.();
+        unsubscribeEarlierCopy = undefined;
+    };
 
     const getGearById = computed(() => (id: string) => gearMap.value[id]);
 
@@ -76,7 +91,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         return gear as Gear;
     };
 
-    const initialize = async () => {
+    const initialize = () => {
         if (isInitialized.value || !user.value) {
             console.error('initialize useUserGearsStore fail');
             return;
@@ -89,79 +104,96 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         }
 
         const userId = user.value.uid;
-        const userGearsDocRef = doc(db, 'userGears', userId);
 
-        // Create the initial userGears document if needed
-        // check if userGears document is missing, or if gears field is empty (in case of data lost)
-        const needsRebuild = (snap: DocumentSnapshot) =>
-            !snap.exists() || isEmpty(snap.data().gears);
+        const showGears = (docs: Docs) => {
+            // fills in missing fields
+            gearMap.value = reuseUnchanged(
+                gearMap.value,
+                _mapValues(docs, (data, id) => formatDataToGearType(id, data)),
+            );
+            isFirstFetching.value = false;
+        };
 
-        try {
-            if (needsRebuild(await getDoc(userGearsDocRef))) {
-                // get all user's gears
-                // (queries are not supported inside client SDK transactions)
-                const gearDocs = await getDocs(
-                    query(
-                        gearCollectionRef,
-                        where(`role.${userId}`, '==', constants.ROLES.OWNER),
-                    ),
-                );
-                const userGears: UserGears = {};
-                gearDocs.forEach((gearDoc) => {
-                    const gearData = gearDoc.data();
-                    const gearId = gearDoc.id;
-                    userGears[gearId] = formatDataToGearType(gearId, gearData);
-                });
+        // A device that was used with an earlier version has all gears in
+        // `userGears`, but maybe only some of the `gear` docs. Edits of the
+        // others only show up in that copy, until the server has answered.
+        let docsOnDevice: Docs = {};
+        let earlierCopy: Docs | undefined;
+        const showDevice = () => {
+            if (earlierCopy) showGears(earlierCopy);
+            // nothing better to wait for
+            else if (!navigator.onLine) showGears(docsOnDevice);
+        };
+        const listenToEarlierCopy = () => {
+            unsubscribeEarlierCopy = onSnapshot(
+                doc(getFirestoreDB(), 'userGears', userId),
+                { source: 'cache' },
+                (snapshot) => {
+                    earlierCopy = snapshot.data(SNAPSHOT_OPTIONS)?.gears;
+                    showDevice();
+                },
+                (error) => console.warn('No earlier copy of gears', error),
+            );
+        };
 
-                await runTransaction(db, async (transaction) => {
-                    // check again, the document may have been written meanwhile
-                    if (needsRebuild(await transaction.get(userGearsDocRef))) {
-                        transaction.set(userGearsDocRef, {
-                            gears: userGears,
-                            created: serverTimestamp(),
-                        });
+        // without the gears, the page would keep loading forever
+        let retryDelay = RETRY_DELAY_MS;
+        const retryLater = (action: () => void) => {
+            if (!isInitialized.value || user.value?.uid !== userId) return;
+            clearTimeout(retryTimer);
+            retryTimer = setTimeout(action, retryDelay);
+            retryDelay = Math.min(retryDelay * 2, MAX_RETRY_DELAY_MS);
+        };
+
+        const listen = () => {
+            unsubscribe.value = onSnapshot(
+                query(
+                    getGearCollectionRef(),
+                    where(`role.${userId}`, '==', constants.ROLES.OWNER),
+                ),
+                // to know when the data of the device is up to date
+                { includeMetadataChanges: true },
+                (snapshot) => {
+                    const docs: Docs = Object.fromEntries(
+                        snapshot.docs.map((gearDoc) => [
+                            gearDoc.id,
+                            gearDoc.data(SNAPSHOT_OPTIONS),
+                        ]),
+                    );
+                    if (!snapshot.metadata.fromCache) {
+                        isSyncing.value = false;
+                        markGearsOnDevice(userId);
+                        stopEarlierCopy();
+                    } else if (unsubscribeEarlierCopy) {
+                        docsOnDevice = docs;
+                        showDevice();
+                        return;
+                    } else if (
+                        // the server may have more than the device
+                        snapshot.empty &&
+                        isFirstFetching.value &&
+                        navigator.onLine
+                    ) {
+                        return;
                     }
-                });
-            }
-        } catch (err) {
-            console.error('Error initializing userGears:', err);
-        }
-
-        // Listen to userGears document changes
-        unsubscribe.value = onSnapshot(
-            userGearsDocRef,
-            async (doc) => {
-                const docData = doc.data();
-                if (!docData || !docData.gears) {
-                    // Document creation is now handled by the transaction above
-                    return;
-                }
-
-                const userGears = _cloneDeep(docData.gears) as UserGears;
-
-                // fill in missing gear fields
-                Object.entries(userGears).forEach(([gearId, gear]) => {
-                    userGears[gearId] = formatDataToGearType(gearId, gear);
-                });
-
-                gearMap.value = userGears;
-
-                if (isFirstFetching.value) {
-                    isFirstFetching.value = false;
-                }
-            },
-            (error) => {
-                console.error(
-                    'Error in onSnapshot listener for userGears:',
-                    error,
-                );
-            },
-        );
+                    showGears(docs);
+                },
+                (error) => {
+                    console.error('Error in the listener for gears:', error);
+                    // it gets nothing any more after an error
+                    retryLater(listen);
+                },
+            );
+        };
+        if (!hasGearsOnDevice(userId)) listenToEarlierCopy();
+        listen();
 
         isInitialized.value = true;
     };
 
     const destroy = () => {
+        clearTimeout(retryTimer);
+        stopEarlierCopy();
         if (unsubscribe.value) {
             unsubscribe.value();
             unsubscribe.value = null;
@@ -170,6 +202,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         // reset all ref values
         gearMap.value = {};
         isFirstFetching.value = true;
+        isSyncing.value = true;
         isInitialized.value = false;
     };
 
@@ -181,66 +214,70 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         }
 
         try {
-            // Create a new gear document reference with an auto-generated ID
-            const userId = user.value.uid;
-            const gearDocRef = doc(gearCollectionRef);
-            const gearId = gearDocRef.id;
-            const gearData = buildNewGear(userId, editingGear);
-
-            // Add new gear to userGears document
-            const userGearsDocRef = doc(db, 'userGears', userId);
-            const formattedGear = formatDataToGearType(gearId, gearData);
-
-            await runTransaction(db, async (transaction) => {
-                transaction.set(gearDocRef, gearData);
-                // merge, so it also works before userGears has been created
-                transaction.set(
-                    userGearsDocRef,
-                    { gears: { [gearId]: formattedGear } },
-                    { merge: true },
-                );
+            const newGear = buildNewGear(user.value.uid, editingGear);
+            const { role: _role, created: _created, ...gearData } = newGear;
+            const { id: gearId } = doc(getGearCollectionRef());
+            await saveGearEdit({
+                gearId,
+                gearName: gearData.name,
+                gearData,
+                isNew: true,
             });
-
-            return formattedGear;
+            return formatDataToGearType(gearId, newGear);
         } catch (error) {
             console.error(error);
             throw error;
         }
     };
 
-    const createGears = async (gears: EditingGear[]) => {
+    /** For `importGears`, so that trying again does not add a gear twice */
+    const createGearId = () => doc(getGearCollectionRef()).id;
+
+    /** The listener hears of new gears a moment after they were saved */
+    const waitForGears = (ids: string[]) =>
+        new Promise<void>((resolve) => {
+            const done = () => {
+                clearTimeout(timer);
+                stop();
+                resolve();
+            };
+            const timer = setTimeout(done, IMPORT_WAIT_MS);
+            const stop = watch(gearMap, (map) => {
+                if (ids.every((id) => map[id])) done();
+            });
+            if (ids.every((id) => gearMap.value[id])) done();
+        });
+
+    /** Creates and updates up to `LIMIT.importLimit` gears: all or none */
+    const importGears = async ({
+        creates,
+        updates,
+    }: Record<
+        'creates' | 'updates',
+        { id: string; gearData: EditingGear }[]
+    >) => {
         if (!user.value) {
             return;
         }
-        // merging an empty `gears` map would replace the whole map
-        if (!gears.length) {
-            return;
-        }
-        const userId = user.value.uid;
         try {
-            // no reads needed, so a batch is enough
-            // a batch holds up to 500 writes: at most constants.LIMIT.importLimit
-            // (200) gears plus 1 userGears write, well within the limit
-            const batch = writeBatch(db);
-            const userGearsDocRef = doc(db, 'userGears', userId);
-            const newGears: Record<string, Gear> = {};
-            gears.forEach((gear) => {
-                // Create a new gear document reference with an auto-generated ID
-                const gearDocRef = doc(gearCollectionRef);
-                const gearId = gearDocRef.id;
-                const gearData = buildNewGear(userId, gear);
-                batch.set(gearDocRef, gearData);
-
-                // Add new gear to userGears document
-                newGears[gearId] = formatDataToGearType(gearId, gearData);
+            await callFunction('importGears', {
+                creates: creates.map(({ id, gearData }) => ({
+                    id,
+                    gearData: toImportedGear({
+                        ..._omit(constants.EMPTY_GEAR_DATA, 'role'),
+                        ...gearData,
+                    }),
+                })),
+                updates: updates.map(({ id, gearData }) => ({
+                    id,
+                    gearData: toImportedGear(gearData),
+                })),
             });
-            // merge, so it also works before userGears has been created
-            batch.set(userGearsDocRef, { gears: newGears }, { merge: true });
-            await batch.commit();
         } catch (error) {
             console.error(error);
             throw error;
         }
+        await waitForGears(creates.map(({ id }) => id));
     };
 
     const updateGear = async ({
@@ -253,68 +290,20 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         if (!user.value) {
             return;
         }
-        const userId = user.value.uid;
+        const { id: _id, ...fields } = gearData;
+        if (!Object.keys(fields).length) return;
+        const current = gearMap.value[id];
+        // it would leave a gear with only these fields in `userGears`
+        if (!current) throw new Error('Document does not exist');
+        if (fields.isArchived && current.isArchived && current.archived) {
+            // keep the date, it was archived before
+            fields.archived ??= current.archived;
+        }
         try {
-            // use transaction to update gear data and userGears document
-            await runTransaction(db, async (transaction) => {
-                const gearRef = doc(db, 'gear', id);
-                const userGearsDocRef = doc(db, 'userGears', userId);
-
-                // Read the documents
-                const [gearDocSnap, userGearsDocSnap] = await Promise.all([
-                    transaction.get(gearRef),
-                    transaction.get(userGearsDocRef),
-                ]);
-                if (!gearDocSnap.exists() || !userGearsDocSnap.exists()) {
-                    throw new Error('Document does not exist');
-                }
-
-                const formattedGearData: any = {
-                    ...gearData,
-                    updated: serverTimestamp(),
-                };
-                delete formattedGearData.id; // remove id from gearData
-
-                // archive / unarchive  gear
-                const hasGearBeenArchived =
-                    gearDocSnap.data()?.isArchived || false;
-                if (!hasGearBeenArchived && gearData.isArchived === true) {
-                    // set archived timestamp if isArchived is set from false to true
-                    formattedGearData.archived = serverTimestamp();
-                } else if (
-                    hasGearBeenArchived &&
-                    gearData.isArchived === false
-                ) {
-                    // clear archive data if isArchived is set from true to false (explicitly)
-                    formattedGearData.isArchived = undefined;
-                    formattedGearData.archived = undefined;
-                    formattedGearData.archiveNote = undefined;
-                    formattedGearData.archiveReason = undefined;
-                }
-
-                // clear imgUrl if photo is provided
-                const hasImgUrl = gearDocSnap.data()?.imgUrl;
-                if (gearData.photo && hasImgUrl) {
-                    formattedGearData.imgUrl = undefined;
-                }
-
-                // update gear data
-                const gearDataToUpdate = { ...formattedGearData };
-                // replace undefined value with deleteField()
-                Object.entries(gearDataToUpdate).forEach(([key, value]) => {
-                    if (value === undefined) {
-                        gearDataToUpdate[key] = deleteField();
-                    }
-                });
-                transaction.update(gearRef, gearDataToUpdate);
-
-                // update userGears document
-                transaction.update(userGearsDocRef, {
-                    [`gears.${id}`]: formatDataToGearType(id, {
-                        ...gearDocSnap.data(),
-                        ...formattedGearData,
-                    }),
-                });
+            await saveGearEdit({
+                gearId: id,
+                gearName: fields.name ?? current.name,
+                gearData: fields,
             });
         } catch (error) {
             console.error(error);
@@ -327,41 +316,11 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
             return;
         }
         const userId = user.value.uid;
+        // it would wait for the connection instead of failing
+        if (!navigator.onLine) throw new Error('Offline');
         try {
-            // use transaction to delete gear data and userGears document
-            await runTransaction(db, async (transaction) => {
-                const gearRef = doc(db, 'gear', id);
-                const userGearsDocRef = doc(db, 'userGears', userId);
-
-                // Read the documents
-                const [gearDocSnap, userGearsDocSnap] = await Promise.all([
-                    // rules deny reading a missing gear doc, so permission-denied
-                    // means its existence cannot be confirmed
-                    transaction.get(gearRef).catch((error) => {
-                        if (error?.code !== 'permission-denied') {
-                            throw error;
-                        }
-                        console.warn(
-                            `deleteGear: cannot read gear ${id}, only removing it from userGears`,
-                        );
-                        return null;
-                    }),
-                    transaction.get(userGearsDocRef),
-                ]);
-                if (!userGearsDocSnap.exists()) {
-                    throw new Error('Document does not exist');
-                }
-
-                // delete gear data
-                // if it is gone, still remove the stale userGears entry
-                if (gearDocSnap?.exists()) {
-                    transaction.delete(gearRef);
-                }
-                // delete userGears document
-                transaction.update(userGearsDocRef, {
-                    [`gears.${id}`]: deleteField(),
-                });
-            });
+            await deleteGearDocs(getFirestoreDB(), userId, id);
+            forgetEdits({ type: 'gear', docId: id });
         } catch (error) {
             console.error(error);
             throw error;
@@ -374,11 +333,13 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         visibleGears,
         archivedGears,
         isFetchingGears: isFirstFetching,
+        isSyncingGears: isSyncing,
         getGearById,
         initialize,
         destroy,
         createGear,
-        createGears,
+        createGearId,
+        importGears,
         updateGear,
         deleteGear,
     };

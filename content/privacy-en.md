@@ -39,10 +39,34 @@ Exceptions include but are not limited to:
 
 To provide you with the best service, this website will place and access our cookies on your computer. If you do not wish to accept cookies, you can set your browser privacy level to high to refuse cookies, but this may cause some website functions to not work properly.
 
-## 7. Amendments to the Privacy Policy
+This website also uses your browser's session storage to keep the session code described in Section 7, the session's start and last activity times, the platform and the type of referring site. These are cleared when you close the tab. After you sign in, a copy of your gear and trips is kept in your browser on this device, so that they open faster. It is removed after you sign out.
+
+## 7. Usage Statistics
+
+To understand how its features are used, this website collects usage data itself:
+
+1. **What is collected**: events for feature use and page views, the time they happened, a few fixed options (such as a gear category or the size range of an import), the platform (desktop, phone or tablet, or installed app), the version of the website, and the type of site you came from (such as a search engine or a social network). It also includes how long loading and actions take, with the type of page and the version of the website; whom these performance figures belong to is not recorded. The names and contents of your gear and trips are not included, and the address of the referring page is not recorded.
+2. **How you are told apart**: signed-in members by a code made by hashing their account identifier, which contains no name or email address; visitors who are not signed in only by a random session code stored in that browser tab.
+3. **Purpose**: only to understand how features are used and to improve the services of this website. The data is not used for advertising and is not sold.
+4. **Retention**: individual event records are deleted automatically after about 90 days. After that, only totals that cannot identify individuals are kept.
+5. **Your choice**: if the "Global Privacy Control" (GPC) setting is turned on in your browser, this website does not collect the data above.
+
+## 8. Content You Upload
+
+You can add gear and trip data to this website, and upload a profile picture, gear photos, trip covers, and trip photos. This content is handled as follows:
+
+1. **Purpose**: it is used to provide the features of this website, such as showing your gear and trips, and creating thumbnails, trip share pages, and share preview images.
+2. **Information stored in photos**: the photos you upload are compressed again on your device, which removes information such as where they were taken (GPS), before they are uploaded.
+3. **Gear tags**: when you tag gear in a trip photo, the servers of this website automatically analyze the photo to find the outline of the gear, which is used to show the tags. The photo is not sent to an external AI service for this.
+4. **Importing from LighterPack**: when you import gear from LighterPack, this website sends the name, category, and description of the gear in the list, whether it is worn, and the names of the gear categories you have customized on this website to an AI service provided by Anthropic, which is used to identify the brand and category of the gear. Your name, email address, and account identifier are not included.
+5. **What is public**: trips you have not published are not shown to other users. Once you publish a trip, anyone can see your display name and profile picture, and the trip's name, description, dates, cover, photos and their tags, and its lists of gear and consumables (including the photos and descriptions of the gear). The private notes, prices, acquired dates, places of purchase, and product links of your gear, and your packing progress, are not made public.
+6. **Photo links**: every photo has its own web address, and anyone who has the address can open the photo without signing in. The address keeps working until the photo is deleted, even if the trip is not published or has been unpublished.
+7. **Deletion**: you can delete your gear, your trips, and their photos at any time. When a photo is deleted or replaced, this website automatically deletes the stored file. When you change your profile picture, the old file is not deleted automatically; to have it deleted, please use the contact information at the bottom of this page. Content that others have already saved, as well as copies cached by browsers, search engines, or social platforms, may continue to exist.
+
+## 9. Amendments to the Privacy Policy
 
 This website's privacy policy may be amended at any time in response to needs. The revised terms will be published on the website.
 
-## 8. Contact Information
+## 10. Contact Information
 
 If you have any questions about this website's privacy policy, or wish to request changes or removal of your personal data, please go to the "Feedback" page and fill out the form.

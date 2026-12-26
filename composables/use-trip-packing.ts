@@ -13,7 +13,7 @@ export function useTripPacking(
     const userTripsStore = useUserTripsStore();
     const { errorToast } = useErrorToast();
     const confirm = useConfirmDialog();
-    const { successToast } = useAppToast();
+    const { showStatus } = useStatusChip();
     const i18n = useI18n();
 
     const pendingChanges = ref<Record<string, PendingChange>>({});
@@ -105,6 +105,8 @@ export function useTripPacking(
         }, FLUSH_DEBOUNCE_MS);
     };
 
+    // the first check after entering the page, also of a list packed in part
+    let hasStartedPacking = false;
     const toggleItem = (section: TripPackingSection, itemId: string) => {
         const tripId = trip.value?.id;
         if (!tripId) {
@@ -120,10 +122,14 @@ export function useTripPacking(
             [key]: { section, itemId, packed: nextPacked },
         };
 
+        if (nextPacked && !hasStartedPacking) {
+            hasStartedPacking = true;
+            analyticsUtils.log(constants.ANALYTICS_EVENTS.START_TRIP_PACKING);
+        }
+
         if (!wasComplete && nextPacked && summary.value.isComplete) {
             analyticsUtils.log(
                 constants.ANALYTICS_EVENTS.COMPLETE_TRIP_PACKING,
-                { trip_id: tripId },
             );
         }
 
@@ -141,10 +147,8 @@ export function useTripPacking(
         isPendingReset.value = true;
         try {
             await userTripsStore.resetTripPacking(tripId);
-            analyticsUtils.log(constants.ANALYTICS_EVENTS.RESET_TRIP_PACKING, {
-                trip_id: tripId,
-            });
-            successToast(i18n.t('FEEDBACK_PACKING_RESET'));
+            analyticsUtils.log(constants.ANALYTICS_EVENTS.RESET_TRIP_PACKING);
+            showStatus(i18n.t('FEEDBACK_PACKING_RESET'));
         } catch (error) {
             errorToast('Failed to reset packing checklist', error);
         } finally {

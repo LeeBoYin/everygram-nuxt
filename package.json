@@ -5,6 +5,7 @@
     "scripts": {
         "build": "nuxt build",
         "dev": "nuxt dev",
+        "check:size": "node scripts/check-bundle-size.mjs",
         "generate": "nuxt generate",
         "preview": "nuxt preview",
         "typecheck": "nuxt typecheck",
@@ -14,8 +15,10 @@
         "test": "npm run test:unit && npm run test:rules && npm run test:functions",
         "test:unit": "node --no-experimental-require-module --test tests/unit/*.test.mjs",
         "test:rules": "firebase emulators:exec --only firestore --project demo-everygram \"node --test tests/*.test.mjs\"",
-        "test:functions": "node scripts/emulators.mjs \"node --test --test-concurrency=1 tests/functions/*.mjs\"",
-        "test:e2e:public": "playwright test tests/e2e/public-ssr.spec.ts",
+        "test:functions": "node scripts/test-functions.mjs",
+        "test:functions:fast": "node scripts/test-functions.mjs fast",
+        "test:e2e:public": "playwright test tests/e2e/public-ssr.spec.ts tests/e2e/app-update.spec.ts tests/e2e/android-back.spec.ts",
+        "test:e2e:offline": "playwright test --config playwright.offline.config.ts",
         "test:e2e:a11y": "playwright test tests/e2e/a11y.spec.ts",
         "test:e2e": "REQUIRE_EMULATOR=true node scripts/emulators.mjs \"npx playwright test\"",
         "emulator": "node scripts/emulators.mjs",
@@ -58,7 +61,9 @@
         "marked": "^18.3.0",
         "papaparse": "^5.7.1",
         "pinia": "^4.0.3",
-        "ua-parser-js": "^2.0.10"
+        "read-excel-file": "^9.3.32",
+        "ua-parser-js": "^2.0.10",
+        "web-vitals": "^6.2.3"
     },
     "lint-staged": {
         "**/*": "prettier --write --ignore-unknown"

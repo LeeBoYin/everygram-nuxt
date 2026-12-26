@@ -1,9 +1,13 @@
+<!-- z-60: always above other panels and dialogs, whichever was mounted first -->
 <template>
     <UModal
-        v-model:open="isOpen"
+        :open="isOpen"
         :title="options?.header"
         :dismissible="!isAccepting"
-        :ui="{ content: 'sm:max-w-md' }"
+        :ui="{ overlay: 'z-60', content: 'z-60 sm:max-w-md' }"
+        @update:open="
+            (value: boolean) => !value && !isAccepting && handleReject()
+        "
     >
         <template #body>
             <div class="flex items-start gap-3">
@@ -20,6 +24,7 @@
         <template #footer>
             <div class="flex justify-end gap-2.5 w-full">
                 <UButton
+                    v-if="!options?.hideReject"
                     color="neutral"
                     variant="ghost"
                     :disabled="isAccepting"

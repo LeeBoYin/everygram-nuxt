@@ -1,34 +1,28 @@
+<!-- The whole area opens the file picker and takes a dropped file -->
 <template>
-    <div class="flex flex-col gap-4 w-full">
+    <div class="w-full">
         <div
             :class="[
-                'file-upload-drop-zone flex flex-col gap-5 items-center justify-center text-center text-color-light cursor-pointer w-full h-44 border border-dashed border-surface-border-strong bg-surface-card hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors rounded-xl p-8',
-                { 'bg-eg-brown-50 border-eg-brown-400 dark:bg-surface-hover dark:border-[#c4b299]': isHovering },
+                'file-upload-drop-zone flex flex-col gap-2 items-center justify-center text-center text-color-light cursor-pointer w-full h-44 border border-dashed border-surface-border-strong bg-surface-card hover:bg-eg-brown-50 dark:hover:bg-surface-hover transition-colors rounded-xl p-8 outline-primary/25 focus-visible:outline-3',
+                {
+                    'bg-eg-brown-50 border-eg-brown-400 dark:bg-surface-hover dark:border-[#c4b299]':
+                        isHovering,
+                },
             ]"
+            role="button"
+            tabindex="0"
             @dragover.prevent="onDragOver"
             @dragleave.prevent="onDragLeave"
-            @drop.prevent="
-                (event) => {
-                    !isLoading && onDrop(event);
-                }
-            "
-            @click="
-                () => {
-                    !props.isLoading && openFilePicker();
-                }
-            "
+            @drop.prevent="onDrop"
+            @click="openFilePicker"
+            @keydown.enter.prevent="openFilePicker"
+            @keydown.space.prevent="openFilePicker"
         >
-            <span class="text-base">
-                {{ description || $t('INFO_DROP_FILE_HERE') }}
-            </span>
-            <UButton
-                :label="buttonLabel || $t('ACTION_UPLOAD_FILE')"
-                color="neutral"
-                variant="outline"
-                icon="i-material-symbols-light-upload-rounded"
-                :loading="isLoading"
-                :disabled="isLoading"
+            <UIcon
+                name="i-material-symbols-light-upload-rounded"
+                class="size-8"
             />
+            <slot />
         </div>
         <input
             type="file"
@@ -41,11 +35,8 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
-    description?: string;
-    buttonLabel?: string;
+defineProps<{
     accept?: string;
-    isLoading?: boolean;
 }>();
 const emit = defineEmits<{
     'file-selected': [file: File];

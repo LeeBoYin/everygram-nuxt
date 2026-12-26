@@ -1,38 +1,84 @@
+<!-- Tells about the connection, and about edits the server doesn't have yet -->
 <template>
-    <Transition name="offline-banner">
-        <div
-            v-if="isOffline && !navigatedWhileOffline"
-            role="status"
-            aria-live="polite"
-            class="fixed top-3 left-1/2 -translate-x-1/2 z-[1300] max-w-[calc(100vw-2rem)]"
-        >
-            <div
-                class="flex items-center gap-2 px-4 py-2 rounded-full bg-surface-900 text-surface-0 dark:bg-surface-card dark:text-color border border-surface-border shadow-lg text-sm whitespace-nowrap"
-            >
-                <UIcon
-                    name="i-material-symbols-light-wifi-off-rounded"
-                    class="size-4 shrink-0 text-[var(--ui-error)]"
-                />
-                <span class="truncate">{{ $t('INFO_OFFLINE_BANNER') }}</span>
-            </div>
-        </div>
-    </Transition>
+    <!-- the messages of `AppStatusChip` are at the same place -->
+    <StatusChip
+        :open="!isStatusOpen && !navigatedWhileOffline && !!chip"
+        :icon="shownChip.icon"
+        :icon-class="shownChip.isError ? 'text-[var(--ui-error)]' : undefined"
+        :action-label="shownChip.hasAction ? $t('ACTION_VIEW') : undefined"
+        @action="open"
+    >
+        {{ shownChip.text }}
+    </StatusChip>
 </template>
 
 <script setup lang="ts">
-const { isOffline, navigatedWhileOffline } = useNetworkStatus();
-</script>
+// most edits take less: nothing to tell
+const SYNCING_DELAY_MS = 2000;
 
-<style scoped>
-.offline-banner-enter-active,
-.offline-banner-leave-active {
-    transition:
-        opacity 180ms ease,
-        transform 180ms ease;
-}
-.offline-banner-enter-from,
-.offline-banner-leave-to {
-    opacity: 0;
-    transform: translate(-50%, -8px);
-}
-</style>
+const { t } = useI18n();
+const { user } = storeToRefs(useUserStore());
+const { isOffline, navigatedWhileOffline } = useNetworkStatus();
+const { isOpen: isStatusOpen } = useStatusChip();
+const { open } = usePendingEditsDialog();
+const { waitingEdits, failedEdits } = storeToRefs(usePendingEditsStore());
+
+const isSlow = ref(false);
+let timer: ReturnType<typeof setTimeout> | undefined;
+watch(
+    () => waitingEdits.value.length > 0,
+    (isWaiting) => {
+        clearTimeout(timer);
+        isSlow.value = false;
+        if (!isWaiting) return;
+        timer = setTimeout(() => (isSlow.value = true), SYNCING_DELAY_MS);
+    },
+    { immediate: import.meta.client },
+);
+onBeforeUnmount(() => clearTimeout(timer));
+
+type Chip = {
+    icon: string;
+    text: string;
+    isError?: boolean;
+    hasAction?: boolean;
+};
+const chip = computed<Chip | undefined>(() => {
+    const num = waitingEdits.value.length;
+    if (isOffline.value) {
+        return {
+            icon: 'i-material-symbols-light-wifi-off-rounded',
+            isError: true,
+            text: num
+                ? t('INFO_OFFLINE_PENDING', { num })
+                : user.value
+                  ? t('INFO_OFFLINE')
+                  : t('INFO_OFFLINE_TITLE'),
+        };
+    }
+    if (failedEdits.value.length) {
+        return {
+            icon: 'i-material-symbols-light-error-outline-rounded',
+            isError: true,
+            text: t('INFO_FAILED_EDITS', { num: failedEdits.value.length }),
+            hasAction: true,
+        };
+    }
+    if (num && isSlow.value) {
+        return {
+            icon: 'i-material-symbols-light-sync-rounded',
+            text: t('INFO_SYNCING_EDITS', { num }),
+        };
+    }
+    return undefined;
+});
+// kept while the chip fades out
+const shownChip = shallowRef<Chip>({ icon: '', text: '' });
+watch(
+    chip,
+    (newChip) => {
+        if (newChip) shownChip.value = newChip;
+    },
+    { immediate: true },
+);
+</script>

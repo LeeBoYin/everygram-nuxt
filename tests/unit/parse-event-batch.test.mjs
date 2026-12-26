@@ -5,6 +5,7 @@ import {
     MAX_BODY_BYTES,
     createRateLimiter,
     filterEvents,
+    filterMetrics,
     parseEventBatch,
     resolveEnv,
     toEventTime,
@@ -14,6 +15,9 @@ import {
     ANALYTICS_EVENT_DEFINITIONS,
     ANALYTICS_PLATFORMS,
     ANALYTICS_REFERRERS,
+    PERFORMANCE_LOADS,
+    PERFORMANCE_METRICS,
+    PERFORMANCE_PAGES,
 } from '../../utils/constants/analytics-schema.ts';
 
 const schema = {
@@ -49,6 +53,8 @@ test('a valid request is parsed', () => {
         platform: 'desktop',
         referrer: 'direct',
         events: [{ name: 'view_gears_page', ageMs: 0, params: {} }],
+        metrics: [],
+        appVersion: 'unknown',
     });
     assert.equal(parse({ idToken: 'id' }).idToken, 'id');
     assert.equal(parse({ idToken: null }).idToken, undefined);
@@ -186,4 +192,53 @@ test('the rate limiter forgets everything rather than grow forever', () => {
     assert.equal(isAllowed('a', 1), false);
     assert.ok(isAllowed('c', 2));
     assert.ok(isAllowed('a', 3));
+});
+
+const metric = (overrides) => ({
+    name: 'lcp',
+    value: 1234,
+    page: 'gears',
+    load: 'cold',
+    ageMs: 0,
+    ...overrides,
+});
+
+test('metrics share the limit of the events and may come alone', () => {
+    assert.ok(parse({ events: [], metrics: [metric()] }));
+    assert.ok(parse({ metrics: Array(19).fill(metric()) }));
+    assert.equal(parse({ metrics: Array(20).fill(metric()) }), null);
+    assert.equal(parse({ metrics: {} }), null);
+});
+
+test('the version is a short commit hash or unknown', () => {
+    assert.equal(parse({ appVersion: '8fb7666' }).appVersion, '8fb7666');
+    for (const appVersion of ['8FB7666', '8fb76661', 'v1', 1, null]) {
+        assert.equal(parse({ appVersion }).appVersion, 'unknown');
+    }
+});
+
+test('unknown metrics and impossible values are dropped', () => {
+    const filter = (metrics) =>
+        filterMetrics(metrics, {
+            metrics: PERFORMANCE_METRICS,
+            pages: PERFORMANCE_PAGES,
+            loads: PERFORMANCE_LOADS,
+        });
+    assert.deepEqual(filter([metric({ uid: 'secret' })]), [
+        { name: 'lcp', value: 1234, page: 'gears', load: 'cold' },
+    ]);
+    assert.equal(filter([metric({ name: 'cls', value: 0.05 })]).length, 1);
+    for (const overrides of [
+        { name: 'constructor' },
+        { name: 1 },
+        { value: -1 },
+        { value: 120_001 },
+        { value: '1' },
+        { value: undefined },
+        { page: '/trip/abc' },
+        { load: 'hot' },
+    ]) {
+        assert.deepEqual(filter([metric(overrides)]), []);
+    }
+    assert.deepEqual(filter([null, 'lcp', []]), []);
 });

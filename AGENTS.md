@@ -16,10 +16,30 @@
 
 ## Commands & Verification
 
-Run the lightest relevant checks after edits:
+Getting a change into `develop` should be quick; a release to `master` is where everything is checked.
+
+**Before a PR into `develop`** (aim for about a minute):
+
+- Run `npm run test:unit`, plus only the test files that cover what you changed (one file, not the suite).
+- Do **not** run `npm test`, the whole `npm run test:functions`, `npm run test:e2e` or a production build "to be safe". CI does that.
+- Don't run again what already passed when no file it covers changed.
+- For a risky change (Firestore rules, triggers, offline sync, sign-in), also run the matching slow or signed-in test files, and name them in the PR.
+
+**What CI runs** (`.github/workflows/ci.yml`):
+
+| When                                      | Checks                                                                                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| PR into `develop` (quick)                 | Unit tests, build, JS size, typecheck, public E2E. Rules and fast functions tests only if the PR touches backend or shared code      |
+| Push to `develop` (full)                  | Everything, including slow functions tests, a11y, offline start and signed-in E2E. Doesn't block work; fix a failure before new work |
+| PR into `master`, push to `master` (full) | The same. `CI result` must be green before merging                                                                                   |
+
+**Before merging `develop` into `master`**: `CI result` is green on the release PR (never merge past a failure or a run in progress), the SSR routes below and the changed features work on the `develop` site, and anything the release deploys (functions, rules) is listed in the PR.
+
+Commands:
 
 - Fast unit tests (<1s): `npm run test:unit`
 - Full test suite (requires Java + `firebase-tools`): `npm test` (`test:unit` + `test:rules` + `test:functions`)
+- Fast functions tests (about 1 min, requires Java + `firebase-tools`): `npm run test:functions:fast`. One file: `node scripts/emulators.mjs "node --test tests/functions/<file>.mjs"`
 - Playwright public SSR smoke tests (no Java required): `npm run test:e2e:public`
 - Playwright full E2E smoke tests (requires Java + `firebase-tools` + Chromium): `npm run test:e2e`
 - TypeScript check: `npm run typecheck`
@@ -34,6 +54,7 @@ Key SSR routes that must stay healthy on build / Netlify Deploy Preview:
 ## Git & Netlify Quota Rules
 
 - `master` is the production branch and `develop` is the development/staging integration branch (with Netlify branch deploys). Create stage/feature branches from `develop`, open PRs into `develop`, and merge `develop` into `master` when releasing to production. Never commit directly to `master`.
+- **`develop` Netlify deploys are opt-in** (`[context.develop]` `ignore` in `netlify.toml` skips builds by default). Before pushing or merging a change into `develop` that may need a live check, **ask the developer** whether they want to trigger a Netlify build on `develop`. Only include `[deploy netlify]` in the commit message when the developer explicitly chooses yes; never add it automatically.
 - Include `[skip netlify]` in intermediate commit messages on refactor branches to conserve Netlify build minutes. Omit `[skip netlify]` only when a Deploy Preview is needed (e.g. stage completion or SSR/Netlify preset checks).
 - **PR description format**: When opening or updating a PR, base the description on **all** commits in the PR (not just the latest ones), summarize what changed and why in **plain Traditional Chinese**, and annotate each bullet with its corresponding **short commit hash** (e.g. ``(`a23355d`)``).
 

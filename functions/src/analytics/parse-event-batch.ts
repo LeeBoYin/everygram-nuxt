@@ -7,6 +7,8 @@ export const MAX_EVENTS = 20;
 export const MAX_EVENT_AGE_MS = 60 * 60 * 1000; // 1 hour
 export const MAX_SESSION_AGE_MS = 24 * 60 * 60 * 1000;
 
+export const UNKNOWN_VERSION = 'unknown';
+const VERSION_PATTERN = /^[0-9a-f]{7}$/;
 const UUID_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STAGING_ORIGIN_PATTERN =
@@ -25,6 +27,12 @@ export type ParsedEvent = {
     params: Record<string, unknown>; // not filtered yet
 };
 
+export type PerformanceSchema = {
+    metrics: Record<string, PerformanceMetricDefinition>;
+    pages: readonly string[];
+    loads: readonly string[];
+};
+
 export type ParsedEventBatch = {
     batchId: string;
     sessionId: string;
@@ -34,6 +42,8 @@ export type ParsedEventBatch = {
     platform: AnalyticsPlatform;
     referrer: AnalyticsReferrer;
     events: ParsedEvent[];
+    metrics: unknown[]; // not checked yet
+    appVersion: string;
 };
 
 export type FilteredEvent = {
@@ -95,6 +105,8 @@ export const parseEventBatch = (
         platform,
         referrer,
         events,
+        metrics = [],
+        appVersion,
     } = data;
     if (
         !isUuid(batchId) ||
@@ -104,8 +116,9 @@ export const parseEventBatch = (
         !schema.referrers.includes(referrer as string) ||
         (idToken != null && typeof idToken !== 'string') ||
         !Array.isArray(events) ||
-        events.length === 0 ||
-        events.length > MAX_EVENTS
+        !Array.isArray(metrics) ||
+        events.length + metrics.length === 0 ||
+        events.length + metrics.length > MAX_EVENTS
     ) {
         return null;
     }
@@ -121,6 +134,11 @@ export const parseEventBatch = (
         platform: platform as AnalyticsPlatform,
         referrer: referrer as AnalyticsReferrer,
         events: parsed as ParsedEvent[],
+        metrics,
+        appVersion:
+            typeof appVersion === 'string' && VERSION_PATTERN.test(appVersion)
+                ? appVersion
+                : UNKNOWN_VERSION,
     };
 };
 
@@ -148,6 +166,36 @@ export const filterEvents = (
                 name,
                 ageMs,
                 ...(kept.length > 0 && { params: Object.fromEntries(kept) }),
+            },
+        ];
+    });
+
+/** Drops unknown metrics, pages and loads, and impossible values. */
+export const filterMetrics = (
+    metrics: unknown[],
+    { metrics: definitions, pages, loads }: PerformanceSchema,
+): PerformanceSample[] =>
+    metrics.flatMap((metric) => {
+        if (!isObject(metric)) return [];
+        const { name, value, page, load } = metric;
+        const definition =
+            typeof name === 'string' && Object.hasOwn(definitions, name)
+                ? definitions[name]
+                : undefined;
+        if (
+            !definition ||
+            !isAge(value, definition.max) ||
+            !pages.includes(page as string) ||
+            !loads.includes(load as string)
+        ) {
+            return [];
+        }
+        return [
+            {
+                name: name as PerformanceMetricName,
+                value,
+                page: page as string,
+                load: load as PerformanceLoad,
             },
         ];
     });

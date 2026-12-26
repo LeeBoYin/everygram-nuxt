@@ -37,26 +37,30 @@
                 ></div>
             </template>
         </AppHeader>
-        <div class="page-container pb-[90px] lg:pb-0">
-            <OfflineEmptyState v-if="navigatedWhileOffline" />
-            <template v-else>
-                <!-- Mobile iOS-style Large Title -->
-                <div
-                    ref="largeTitleRef"
-                    class="lg:hidden flex items-baseline justify-between gap-3 pt-1 pb-4"
-                >
-                    <h1 class="text-2xl font-bold text-color tracking-tight">
-                        {{ mobilePageTitle }}
-                    </h1>
+        <div class="page-body">
+            <div class="page-container pb-[90px] lg:pb-0">
+                <OfflineEmptyState v-if="navigatedWhileOffline" />
+                <template v-else>
+                    <!-- Mobile iOS-style Large Title -->
                     <div
-                        id="user-page-mobile-subtitle-slot"
-                        class="shrink-0"
-                    ></div>
-                </div>
-                <slot />
-            </template>
+                        ref="largeTitleRef"
+                        class="lg:hidden flex items-baseline justify-between gap-3 pt-1 pb-4"
+                    >
+                        <h1
+                            class="text-2xl font-bold text-color tracking-tight"
+                        >
+                            {{ mobilePageTitle }}
+                        </h1>
+                        <div
+                            id="user-page-mobile-subtitle-slot"
+                            class="shrink-0"
+                        ></div>
+                    </div>
+                    <slot />
+                </template>
+            </div>
+            <AppFooter />
         </div>
-        <AppFooter />
         <!-- mobile floating bottom tab bar -->
         <nav
             aria-label="Mobile Navigation"
@@ -73,7 +77,6 @@
             </div>
         </nav>
         <!-- dialogs available in all user pages -->
-        <UserSettingsDialog />
     </div>
 </template>
 

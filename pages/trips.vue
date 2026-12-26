@@ -71,7 +71,6 @@
                                 <MoreActionsMenuButton
                                     size="small"
                                     text
-                                    button-class="md:bg-surface-card/85 md:hover:bg-surface-card md:text-color md:backdrop-blur-sm"
                                     :items="getTripMenuItems(trip)"
                                 />
                             </div>
@@ -84,7 +83,7 @@
             v-else
             :title="$t('INFO_NO_USER_TRIPS')"
             :description="$t('INFO_NO_USER_TRIPS_DESC')"
-            image-src="/image/empty-camping.png"
+            image-src="/image/empty-camping.webp"
         >
             <template #actions>
                 <NuxtLink to="/gears">
@@ -109,6 +108,7 @@
     </div>
     <TripInfoEditorDialog />
     <TripCloneDialog />
+    <TripShareDialog :trip="sharingTrip" @close="sharingTripId = undefined" />
     <input
         ref="bannerFileInput"
         type="file"
@@ -135,6 +135,7 @@ const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 const userTripsStore = useUserTripsStore();
 const { trips, isFetchingTrips } = storeToRefs(userTripsStore);
+usePageTiming().measureDataReady(() => !isFetchingTrips.value);
 const { onCreateTrip, onEditTrip } = useEditTrip();
 const { onCloneTrip } = useCloneTrip();
 const { confirmDeleteTrip } = useDeleteTrip();
@@ -173,9 +174,6 @@ const {
                 });
                 analyticsUtils.log(
                     constants.ANALYTICS_EVENTS.UPLOAD_TRIP_BANNER_IMAGE,
-                    {
-                        trip_id: tripId,
-                    },
                 );
             }
         } catch (error) {
@@ -193,7 +191,18 @@ const onChangeTripCoverPhoto = (trip: Trip) => {
     openBannerFilePicker();
 };
 
+const sharingTripId = ref<string>();
+// from the store: it changes when the trip is published
+const sharingTrip = computed(() =>
+    trips.value.find(({ id }) => id === sharingTripId.value),
+);
+
 const getTripMenuItems = (trip: Trip): AppMenuItem[] => [
+    {
+        icon: dataUtils.getTripShareIcon(trip),
+        label: i18n.t(trip.isPublished ? 'LABEL_PUBLISHED' : 'ACTION_SHARE'),
+        command: () => (sharingTripId.value = trip.id),
+    },
     ...(!tripPacking.getTripPackingSummary(trip, gearMap.value).isEmpty
         ? [
               {

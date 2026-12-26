@@ -34,12 +34,7 @@
                         :aria-label="$t('ACTION_VIEW_ARCHIVES')"
                     />
                 </NuxtLink>
-                <ImportGearsButton
-                    @import-csv="isImportDialogOpen = true"
-                    type="icon"
-                    variant="ghost"
-                    size="lg"
-                />
+                <ImportGearsButton type="icon" variant="ghost" size="lg" />
                 <UButton
                     color="secondary"
                     size="lg"
@@ -47,7 +42,7 @@
                     class="rounded-full"
                     icon="i-material-symbols-light-add-rounded"
                     :aria-label="$t('ACTION_CREATE_GEAR')"
-                    @click="() => onCreateGear()"
+                    @click="onCreateGear()"
                 />
             </template>
         </UserPageMobileHeader>
@@ -81,25 +76,32 @@
             v-model="filterValue"
             :count="displayGears.length"
             :is-filtered="isFiltered"
+            v-slot="{ isNarrow }"
         >
-            <!-- view archive -->
-            <NuxtLink to="/archived-gears">
-                <UButton
-                    color="neutral"
-                    :variant="isLargeScreen ? 'ghost' : 'outline'"
-                    size="lg"
-                    icon="i-material-symbols-light-inventory-2-outline-rounded"
-                    :square="!isLargeScreen"
-                    :label="
-                        isLargeScreen ? $t('ACTION_VIEW_ARCHIVES') : undefined
-                    "
-                />
-            </NuxtLink>
+            <!-- view archive: only an icon next to an open gear -->
+            <UTooltip
+                :text="$t('ACTION_VIEW_ARCHIVES')"
+                :content="{ side: 'bottom' }"
+                :disabled="!isNarrow"
+            >
+                <NuxtLink to="/archived-gears">
+                    <UButton
+                        color="neutral"
+                        :variant="isLargeScreen ? 'ghost' : 'outline'"
+                        size="lg"
+                        icon="i-material-symbols-light-inventory-2-outline-rounded"
+                        :square="!isLargeScreen || isNarrow"
+                        :label="
+                            isLargeScreen && !isNarrow
+                                ? $t('ACTION_VIEW_ARCHIVES')
+                                : undefined
+                        "
+                        :aria-label="$t('ACTION_VIEW_ARCHIVES')"
+                    />
+                </NuxtLink>
+            </UTooltip>
             <!-- import gears -->
-            <ImportGearsButton
-                @import-csv="isImportDialogOpen = true"
-                :type="isLargeScreen ? 'text' : 'icon'"
-            />
+            <ImportGearsButton :type="isLargeScreen ? 'text' : 'icon'" />
             <!-- create gear (Primary CTA: Sky Blue) -->
             <UButton
                 color="secondary"
@@ -110,7 +112,7 @@
                         ? $t('ACTION_CREATE_GEAR')
                         : $t('ACTION_CREATE')
                 "
-                @click="() => onCreateGear()"
+                @click="onCreateGear()"
             />
         </GearLibraryToolbar>
         <GearLibrarySections
@@ -120,7 +122,10 @@
             :is-mobile-search-active="isMobileSearchActive"
             :usage-counts="usageCounts"
             sticky-toolbar
-            @gear-edit="onEditGear"
+            can-manage-categories
+            :active-gear-id="gearId"
+            @gear-click="toggleGear"
+            @gear-edit="openGear($event, { edit: true })"
             @gear-archive="onArchiveGear"
             @gear-delete="confirmDeleteGear"
             @create="onCreateGear({ category: $event })"
@@ -136,7 +141,7 @@
                     <AnniversaryGearList
                         :anniversary-gear-list="anniversaryGearList"
                         :upcoming-anniversary-gears="upcomingAnniversaryGears"
-                        @gear-clicked="scrollGearCardIntoView"
+                        @gear-clicked="openGear($event)"
                     />
                 </TapePanel>
             </template>
@@ -146,7 +151,7 @@
         v-else
         :title="$t('INFO_NO_USER_GEARS')"
         :description="$t('INFO_NO_USER_GEARS_DESC')"
-        image-src="/image/empty-gear.png"
+        image-src="/image/empty-gear.webp"
     >
         <template #actions>
             <UButton
@@ -154,19 +159,12 @@
                 icon="i-material-symbols-light-add-rounded"
                 class="rounded-lg"
                 :label="$t('ACTION_CREATE_GEAR')"
-                @click="() => onCreateGear()"
+                @click="onCreateGear()"
             />
-            <ImportGearsButton
-                @import-csv="isImportDialogOpen = true"
-                type="text"
-            />
+            <ImportGearsButton type="text" />
         </template>
     </EmptyState>
-    <ImportGearsDialog
-        :is-open="isImportDialogOpen"
-        @close="isImportDialogOpen = false"
-    />
-    <GearEditorDialog />
+    <GearPanel ref="gearPanel" docked />
     <GearArchiveDialog />
 </template>
 
@@ -176,13 +174,15 @@ definePageMeta({
     layout: 'user-page',
 });
 
-const isImportDialogOpen = ref(false);
 const usageCounts = useGearUsageCounts();
 const { isLargeScreen } = useDeviceMeta();
 const i18n = useI18n();
 
-// for GearEditor
-const { onCreateGear, onEditGear } = useEditGear();
+// for GearPanel
+const { gearId, openCreate, openGear, toggleGear } = useGearPanel();
+const gearPanel = useTemplateRef('gearPanel');
+const onCreateGear = (options?: Parameters<typeof openCreate>[0]) =>
+    gearPanel.value?.closeThen(() => openCreate(options));
 // for GearArchive
 const { onArchiveGear } = useArchiveGear();
 // for delete gear
@@ -201,21 +201,10 @@ const {
     upcomingAnniversaryGears,
 } = useDisplayGears();
 
+usePageTiming().measureDataReady(() => !isFetchingGears.value);
 onMounted(() => {
     analyticsUtils.log(constants.ANALYTICS_EVENTS.VIEW_GEARS_PAGE);
 });
-
-// for scroll into view
-const scrollGearCardIntoView = (gear: Gear) => {
-    const gearCardElement = document.getElementById(`gear-card-${gear.id}`);
-    if (!gearCardElement) {
-        return;
-    }
-    gearCardElement.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
-    });
-};
 
 const isMobileSearchOpen = ref(false);
 const mobileSearchWrapRef = ref<HTMLElement | null>(null);

@@ -3,13 +3,8 @@
         :open="isOpen"
         :title="$t('ACTION_CLONE_TRIP')"
         :ui="{ content: 'sm:max-w-[30rem]' }"
-        @update:open="
-            (value: boolean) => {
-                if (!value) {
-                    onCancel();
-                }
-            }
-        "
+        :dismissible="!isSaving"
+        @update:open="(value: boolean) => !value && requestClose()"
     >
         <template v-if="isOpen && cloningTrip" #body>
             <div class="flex flex-col">
@@ -216,7 +211,7 @@
                     variant="ghost"
                     color="neutral"
                     :disabled="isSaving"
-                    @click="onCancel"
+                    @click="requestClose"
                 />
                 <UButton
                     color="secondary"
@@ -236,10 +231,9 @@ import useVuelidate from '@vuelidate/core';
 const { isCloningTrip, cloningTrip, onCompleteCloneTrip, onCancelCloneTrip } =
     useCloneTrip();
 const { errorToast } = useErrorToast();
-const { successToast } = useAppToast();
+const { showStatus } = useStatusChip();
 const i18n = useI18n();
 const userTripsStore = useUserTripsStore();
-const { trips } = storeToRefs(userTripsStore);
 const userGearsStore = useUserGearsStore();
 const { gearMap } = storeToRefs(userGearsStore);
 
@@ -376,6 +370,7 @@ watch(isOpen, (open) => {
         formState.includeDescription = false;
         formState.includeArchivedGears = false;
         vuelidate.value.$reset();
+        openedState.value = JSON.stringify(formState);
     }
 });
 
@@ -385,6 +380,17 @@ const onCancel = () => {
 };
 
 const isSaving = ref<boolean>(false);
+const openedState = ref('');
+const { confirmLeave } = useUnsavedGuard({
+    isActive: () => isOpen.value,
+    isDirty: () =>
+        isOpen.value &&
+        !isSaving.value &&
+        JSON.stringify(formState) !== openedState.value,
+});
+const requestClose = () => {
+    if (!isSaving.value) confirmLeave(onCancel);
+};
 const onSubmit = async () => {
     if (!cloningTrip.value) {
         return;
@@ -434,11 +440,9 @@ const onSubmit = async () => {
             throw new Error('Failed to clone trip');
         }
         analyticsUtils.log(constants.ANALYTICS_EVENTS.CLONE_TRIP, {
-            trip_id: sourceTrip.id,
             date_mode: clonedTripData.dateMode,
-            user_trip_num: trips.value.length,
         });
-        successToast(
+        showStatus(
             i18n.t('FEEDBACK_TRIP_CLONED', {
                 tripName: clonedTripData.title,
             }),

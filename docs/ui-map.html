@@ -532,10 +532,9 @@
                     'EmptyState',
                     'GearsSelectorDialog',
                     'GearEditorDialog',
-                    'GearQuantityEditorDialog',
                     'TripInfoEditorDialog',
                     'TripCloneDialog',
-                    'ConsumableEditorDialog',
+                    'ConsumablePanel',
                 ],
                 lib: ['UIcon', 'UButton'],
                 layout: 'sub-page',
@@ -1544,10 +1543,9 @@
                 lib: [],
                 parents: [
                     'TripTitleAndDateFields',
-                    'ConsumableEditorDialog',
+                    'ConsumablePanel',
                     'GearArchiveDialog',
                     'GearEditorDialog',
-                    'GearQuantityEditorDialog',
                     'TripCloneDialog',
                     'TripInfoEditorDialog',
                     'UserSettingsDialog',
@@ -1624,7 +1622,7 @@
                 deps: [],
                 lib: [],
                 parents: [
-                    'ConsumableEditorDialog',
+                    'ConsumablePanel',
                     'GearEditDataTable',
                     'GearEditorDialog',
                 ],
@@ -1709,7 +1707,7 @@
                 deps: ['GearCategoryAvatar', 'ConsumableCategoryAvatar'],
                 lib: [],
                 parents: [
-                    'ConsumableEditorDialog',
+                    'ConsumablePanel',
                     'GearEditorDialog',
                     'GearInfos',
                     'GearSelectDataTable',
@@ -2285,15 +2283,6 @@
                 pages: ['pages/archived-gears', 'pages/gears'],
                 group: '裝備與消耗品操作',
             },
-            GearQuantityEditorDialog: {
-                f: 'components/GearQuantityEditorDialog.vue',
-                lines: 60,
-                deps: ['FormField'],
-                lib: ['UModal', 'UInputNumber', 'UButton'],
-                parents: ['pages/trip/[id]/index'],
-                pages: ['pages/trip/[id]/index'],
-                group: '裝備與消耗品操作',
-            },
             ConsumableDataTable: {
                 f: 'components/ConsumableDataTable.vue',
                 lines: 72,
@@ -2303,8 +2292,8 @@
                 pages: ['pages/trip-share/[id]', 'pages/trip/[id]/index'],
                 group: '裝備與消耗品操作',
             },
-            ConsumableEditorDialog: {
-                f: 'components/ConsumableEditorDialog.vue',
+            ConsumablePanel: {
+                f: 'components/ConsumablePanel.vue',
                 lines: 257,
                 deps: ['FormField', 'WeightUnitAddon', 'CategoryLabel'],
                 lib: [

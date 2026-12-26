@@ -15,8 +15,8 @@
         </template>
     </SubPageAppHeader>
     <PageLoading v-if="isFetchingGears" />
-    <div v-else-if="archivedGears.length" class="grid grid-cols-12 gap-4">
-        <div class="col-span-12 lg:col-span-10 lg:col-start-2">
+    <div v-else-if="archivedGears.length" class="@container">
+        <div class="lg:@min-[60rem]:w-10/12 mx-auto">
             <div class="flex flex-col gap-2 lg:gap-4">
                 <!-- header -->
                 <div
@@ -53,13 +53,15 @@
                                     :gear="gear"
                                     :action-items="[
                                         'edit',
-                                        'edit-archive',
                                         'unarchive',
                                         'delete',
                                     ]"
-                                    photoClickable
-                                    @gear-edit="onEditGear"
-                                    @gear-edit-archive="onEditArchivedGear"
+                                    clickable
+                                    :is-active="gear.id === gearId"
+                                    @gear-click="toggleGear"
+                                    @gear-edit="
+                                        openGear($event, { edit: true })
+                                    "
                                     @gear-unarchive="onUnarchiveGear"
                                     @gear-delete="confirmDeleteGear"
                                 >
@@ -79,11 +81,15 @@
                                             :used-count="
                                                 usageCounts.get(gear.id)
                                             "
-                                            :infos="[
-                                                'usedCount',
-                                                'price',
-                                                'archived',
-                                            ]"
+                                            :infos="
+                                                isLargeScreen
+                                                    ? [
+                                                          'usedCount',
+                                                          'price',
+                                                          'archived',
+                                                      ]
+                                                    : ['usedCount', 'archived']
+                                            "
                                             class="text-color-light"
                                         />
                                     </template>
@@ -99,10 +105,9 @@
         v-else
         :title="$t('INFO_NO_ARCHIVED_GEARS')"
         :description="$t('INFO_NO_ARCHIVED_GEARS_DESC')"
-        image-src="/image/empty-gear-fade.png"
+        image-src="/image/empty-archived.webp"
     />
-    <GearEditorDialog />
-    <GearArchiveDialog />
+    <GearPanel docked />
 </template>
 
 <script lang="ts" setup>
@@ -115,16 +120,15 @@ const userGearsStore = useUserGearsStore();
 const usageCounts = useGearUsageCounts();
 const { isFetchingGears, archivedGears } = storeToRefs(userGearsStore);
 const titleRef = ref<HTMLElement | null>(null);
+const { isLargeScreen } = useDeviceMeta();
 const { isPast: isPastTitle } = useScrollPastElement(titleRef);
 const { unarchiveGear } = useArchiveGear();
 const { confirmDeleteGear } = useDeleteGear();
 const i18n = useI18n();
-const { successToast } = useAppToast();
+const { showStatus } = useStatusChip();
 
-// for GearEditor
-const { onEditGear } = useEditGear();
-// for GearArchive
-const { onEditArchivedGear } = useArchiveGear();
+// for GearPanel
+const { gearId, openGear, toggleGear } = useGearPanel();
 
 // group archived gears by year from archived timestamp, others if archived timestamp is not available
 const archivedGearsByYear = computed(() => {
@@ -154,7 +158,7 @@ const archivedGearsByYear = computed(() => {
 
 const onUnarchiveGear = async (gear: Gear) => {
     await unarchiveGear(gear);
-    successToast(i18n.t('FEEDBACK_GEAR_UNARCHIVED', { gearName: gear.name }));
+    showStatus(i18n.t('FEEDBACK_GEAR_UNARCHIVED', { gearName: gear.name }));
 };
 
 useHead({

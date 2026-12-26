@@ -1,6 +1,12 @@
 import { computed, unref, type MaybeRef } from 'vue';
-import { GEAR_CATEGORY_KEYS } from '../utils/constants/gear-categories.ts';
-import { CONSUMABLE_CATEGORY_KEYS } from '../utils/constants/consumable-categories.ts';
+import {
+    GEAR_CATEGORY_KEYS,
+    resolveGearCategories,
+} from '../utils/constants/gear-categories.ts';
+import {
+    CONSUMABLE_CATEGORY_KEYS,
+    resolveConsumableCategories,
+} from '../utils/constants/consumable-categories.ts';
 import dataUtils from '../utils/data-utils.ts';
 
 type TripItem = GearWithQuantity | Consumable;
@@ -51,12 +57,16 @@ export default function useTripSections(
     gears: MaybeRef<GearWithQuantity[]>,
     wornGears: MaybeRef<GearWithQuantity[]>,
     consumables: MaybeRef<Consumable[]>,
+    categoryKeys: MaybeRef<GearCategory[]> = GEAR_CATEGORY_KEYS,
+    consumableCategoryKeys: MaybeRef<
+        ConsumableCategory[]
+    > = CONSUMABLE_CATEGORY_KEYS,
 ) {
     const gearSection = (items: MaybeRef<GearWithQuantity[]>) =>
         computed(() =>
             summarize(
                 unref(items),
-                GEAR_CATEGORY_KEYS,
+                unref(categoryKeys),
                 (gear) => (+gear.weight || 0) * gear.quantity,
             ),
         );
@@ -66,7 +76,7 @@ export default function useTripSections(
     const supplies = computed(() =>
         summarize(
             unref(consumables),
-            CONSUMABLE_CATEGORY_KEYS,
+            unref(consumableCategoryKeys),
             dataUtils.getConsumableWeight,
         ),
     );
@@ -87,5 +97,15 @@ export function useTripShareSections(share: TripShare | null) {
         Object.values(share?.gears ?? {}),
         Object.values(share?.wornGears ?? {}),
         Object.values(share?.consumables ?? {}),
+        [
+            ...resolveGearCategories(share?.gearCategories).map(({ id }) => id),
+            'others',
+        ],
+        [
+            ...resolveConsumableCategories(share?.consumableCategories).map(
+                ({ id }) => id,
+            ),
+            'others',
+        ],
     );
 }

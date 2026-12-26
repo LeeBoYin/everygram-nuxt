@@ -169,7 +169,7 @@ declare global {
     };
 
     type GearRole = 'owner' | 'co-owner';
-    type GearCategory =
+    type DefaultGearCategory =
         | 'accessories'
         | 'packs'
         | 'clothing'
@@ -183,11 +183,12 @@ declare global {
         | 'others';
     // id of a category created by the user: `c_` + 20 letters or digits
     type CustomGearCategoryId = `c_${string}`;
+    type GearCategory = DefaultGearCategory | CustomGearCategoryId;
     // `name` is missing for a default category which was not renamed, so it is
     // still translated. `icon` is a key of GEAR_CATEGORY_ICONS and `color` one of
     // GEAR_CATEGORY_COLORS.
     type GearCategoryConfig = {
-        id: Exclude<GearCategory, 'others'> | CustomGearCategoryId;
+        id: Exclude<DefaultGearCategory, 'others'> | CustomGearCategoryId;
         name?: string;
         icon: string;
         color: string;
@@ -201,8 +202,6 @@ declare global {
 
     type GearAction =
         | 'edit'
-        | 'edit-archive'
-        | 'edit-qty'
         | 'add-to-gears'
         | 'archive'
         | 'unarchive'
@@ -233,6 +232,8 @@ declare global {
         price?: number;
         currency?: CurrencyCode;
         acquiredDate?: string; // ISO string or Date
+        purchasedFrom?: string; // shop, gift, second-hand..., for owner only
+        productUrl?: string; // http(s) only, for owner only
         imgUrl?: {
             sm: string;
             lg: string;
@@ -356,7 +357,7 @@ declare global {
 
     type UserAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
-    type ConsumableCategory =
+    type DefaultConsumableCategory =
         | 'food'
         | 'drinks'
         | 'fuel'
@@ -364,10 +365,14 @@ declare global {
         | 'sanitary'
         | 'medical'
         | 'others';
+    type ConsumableCategory =
+        DefaultConsumableCategory | CustomConsumableCategoryId;
     // like `GearCategoryConfig`, but always gray. `icon` is a key of
     // CONSUMABLE_CATEGORY_ICONS.
     type ConsumableCategoryConfig = {
-        id: Exclude<ConsumableCategory, 'others'> | CustomConsumableCategoryId;
+        id:
+            | Exclude<DefaultConsumableCategory, 'others'>
+            | CustomConsumableCategoryId;
         name?: string;
         icon: string;
     };
@@ -400,18 +405,6 @@ declare global {
         aliases?: string[];
     };
 
-    type EventParamKey =
-        | 'consumable_category'
-        | 'container_name'
-        | 'date_mode'
-        | 'gear_category'
-        | 'import_gear_num'
-        | 'locale'
-        | 'page_name'
-        | 'sign_in_method'
-        | 'trip_id'
-        | 'user_trip_num'
-        | 'user_gear_num';
     // archived: user_num, trip_num
 
     type PhotoCompressorOptions = {
@@ -491,6 +484,25 @@ declare global {
         isNewVisitorOnly?: true;
     };
 
+    // real device performance, see utils/constants/analytics-schema.ts
+    type PerformanceMetricName =
+        'lcp' | 'inp' | 'cls' | 'fcp' | 'ttfb' | 'data_ready' | 'save';
+    type PerformanceMetricDefinition = {
+        label: string; // shown in /admin, Traditional Chinese only
+        good: number; // up to and including this
+        poor: number; // above this
+        max: number; // anything above is a mistake
+    };
+    // `cold`: the code of the app had to be downloaded, `warm`: it was cached,
+    // `in_app`: without loading the page
+    type PerformanceLoad = 'cold' | 'warm' | 'in_app';
+    type PerformanceSample = {
+        name: PerformanceMetricName;
+        value: number; // milliseconds, `cls` has no unit
+        page: string;
+        load: PerformanceLoad;
+    };
+
     // body of `recordEvents`, sent as `text/plain`
     type EventBatchRequest = {
         batchId: string; // UUID, kept when a batch is sent again
@@ -505,6 +517,33 @@ declare global {
             ageMs: number;
             params?: Record<string, string>;
         }[];
+        metrics?: (PerformanceSample & { ageMs: number })[];
+        appVersion: string; // short commit hash, or `unknown`
+    };
+
+    // `performanceBatches/{batchId}`, kept for about 90 days. Without the
+    // member and the session
+    type PerformanceBatch = {
+        env: AnalyticsEnv;
+        platform: AnalyticsPlatform;
+        appVersion: string; // short commit hash, or `unknown`
+        samples: PerformanceSample[];
+        receivedAt: Timestamp;
+        expireAt: Timestamp; // TTL field
+    };
+
+    // `performanceDaily/{env}_{YYYY-MM-DD}`, kept forever
+    type PerformanceDaily = {
+        env: AnalyticsEnv;
+        date: string;
+        total: number; // can be more than what `samplesJson` has room for
+        // PerformanceRow[] as JSON: an array would be indexed per element
+        samplesJson: string;
+        computedAt: Timestamp;
+    };
+    type PerformanceRow = PerformanceSample & {
+        platform: AnalyticsPlatform;
+        version: string;
     };
 
     // `analyticsBatches/{batchId}`, kept for about 90 days
@@ -516,6 +555,8 @@ declare global {
         isExcluded?: true; // admins: `events` is empty, the session is ignored
         platform: AnalyticsPlatform;
         referrer: AnalyticsReferrer;
+        // short commit hash. Versions which show `userGears` don't send it
+        appVersion?: string;
         events: {
             name: string;
             at: Timestamp;
@@ -572,6 +613,11 @@ declare global {
             guestSessions: number;
         };
         events: Record<string, AnalyticsPeriodCount>;
+        // missing if none of the days has it
+        withoutVersion?: {
+            sessions: number; // one that goes past midnight counts twice
+            lastDate?: string; // the last day there was one
+        };
     };
 
     // days are dates in Asia/Taipei
@@ -579,6 +625,9 @@ declare global {
         date: string; // same as the doc id
         active: { members: number; guestSessions: number };
         events: Record<string, AnalyticsCount>;
+        // active sessions of an `appVersion` that is not known. Days before
+        // this was counted don't have it
+        withoutVersion?: number;
     };
 
     // `analyticsDaily/{YYYY-MM-DD}`, kept forever

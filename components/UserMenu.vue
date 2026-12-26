@@ -88,6 +88,17 @@
                         />
                         <span>{{ $t('ACTION_USER_SETTINGS') }}</span>
                     </button>
+                    <button
+                        type="button"
+                        class="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-md text-left text-color hover:bg-surface-hover transition-colors cursor-pointer"
+                        @click="onOpenExport"
+                    >
+                        <UIcon
+                            name="i-material-symbols-light-file-export-outline-rounded"
+                            class="size-6 text-color-lighter shrink-0"
+                        />
+                        <span>{{ $t('ACTION_EXPORT_GEARS') }}</span>
+                    </button>
                 </template>
                 <!-- Guest sign-in -->
                 <button
@@ -103,6 +114,11 @@
                     />
                     <span>{{ $t('ACTION_SIGN_IN') }}</span>
                 </button>
+
+                <div
+                    role="separator"
+                    class="-mx-1.5 my-1 h-px shrink-0 bg-surface-border"
+                />
 
                 <!-- Language inline expandable submenu -->
                 <button
@@ -219,6 +235,11 @@
                 </div>
 
                 <!-- Sign out -->
+                <div
+                    v-if="userInfo"
+                    role="separator"
+                    class="-mx-1.5 my-1 h-px shrink-0 bg-surface-border"
+                />
                 <button
                     v-if="userInfo"
                     type="button"
@@ -264,12 +285,16 @@ const {
 } = useThemeMenuItems();
 const { openUserSettingsDialog } = useUserSettingsDialog();
 const { isAdmin } = useAdminRole();
+const { openExportGearsDialog, preloadExportGearsDialog } =
+    useExportGearsDialog();
 
 const isOpen = ref(false);
 const expandedSection = ref<'locale' | 'theme' | null>(null);
 
 watch(isOpen, (open) => {
-    if (!open) {
+    if (open) {
+        preloadExportGearsDialog();
+    } else {
         expandedSection.value = null;
     }
 });
@@ -308,14 +333,19 @@ const onOpenSettings = () => {
     openUserSettingsDialog();
 };
 
+const onOpenExport = () => {
+    isOpen.value = false;
+    openExportGearsDialog();
+};
+
 const onSignIn = async () => {
     isOpen.value = false;
     await onSignInWithGoogle();
 };
 
+const { signOut } = useSignOut();
 const onSignOut = async () => {
     isOpen.value = false;
-    await userStore.signOutUser();
-    navigateTo('/');
+    await signOut();
 };
 </script>

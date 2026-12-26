@@ -15,7 +15,18 @@
 
 ## 1. 從入口到畫面
 
-[app.vue](../app.vue) 以 `UApp` 提供全站通知與提示設定，內層由 `NuxtLayout` 和 `NuxtPage` 切換當前畫面。`OfflineBanner`、`AppConfirmDialog`、`GearCardDialog` 是版型外的同層元件。網站進入 SPA 前另有 [載入畫面](../spa-loading-template.html)。[error.vue](../error.vue) 單獨匯入 `public-page`。
+[app.vue](../app.vue) 以 `UApp` 提供全站通知與提示設定，內層由 `NuxtLayout` 和 `NuxtPage` 切換當前畫面。`OfflineBanner`、`AppStatusChip`、`AppConfirmDialog`、`GearCardDialog` 是版型外的同層元件。網站進入 SPA 前另有 [載入畫面](../spa-loading-template.html)。[error.vue](../error.vue) 單獨匯入 `public-page`。
+
+回饋訊息只有兩種，全站同一規則：
+
+- 小膠囊（`useStatusChip().showStatus`）：使用者剛做的事成功了（已儲存、已複製、已還原、已移除、已移動、已發佈、已重置、已匯入等），可附「復原」。
+- 大提示（`useAppToast` 的 `errorToast`／`offlineToast`）：失敗、離線，或需要使用者處理的事。
+
+管理後台不在此規則內。
+
+返回按鈕一律用 [useBack](../composables/use-back.ts)：App 內有上一頁就回上一頁，沒有（直接開連結、重新整理後）才去固定的上層頁。
+
+對話框點背景等於取消；有未儲存內容時先詢問，處理中的視窗與分類衝突視窗不能關。
 
 ```mermaid
 flowchart TD
@@ -57,6 +68,7 @@ flowchart TD
 | [/archived-gears](../pages/archived-gears.vue)                               | 封存裝備            | sub-page    | SPA      |    9 |     32 |
 | [/gears-editor](../pages/gears-editor.vue)                                   | 批次編輯裝備        | sub-page    | SPA      |    4 |     13 |
 | [/import-gears-from-lighterpack](../pages/import-gears-from-lighterpack.vue) | 從 LighterPack 匯入 | sub-page    | SPA      |    4 |     26 |
+| [/import-gears-from-csv](../pages/import-gears-from-csv.vue)                 | 從 CSV 匯入         | sub-page    | SPA      |      |        |
 | [/trip/:id](../pages/trip/[id]/index.vue)                                    | 行程詳情與編輯      | sub-page    | SPA      |   21 |     52 |
 | [/trip/:id/packing](../pages/trip/[id]/packing.vue)                          | 打包清單            | sub-page    | SPA      |    6 |     16 |
 | [/public-trips](../pages/public-trips.vue)                                   | 公開行程列表        | public-page | SPA      |    3 |      7 |
@@ -105,18 +117,18 @@ flowchart TD
 ```
 
 - `GearCardList` 管網格與迴圈。`GearLibrarySections` 將卡片與資訊欄位放進插槽。裝備庫依分類顯示，封存頁依年份顯示。`GearInfos` 動態選出重量、使用次數、價格等欄位。點照片或卡片由 `useGearCardDialog` 開啟全站的裝備詳情。
-- LighterPack 匯入使用可勾選卡片。CSV 匯入走 `ImportGearsButton → ImportGearsDialog → GearSelectDataTable`。行程新增裝備也透過 `GearsSelectorDialog` 使用同一張選取表。
-- `GearDataTable` 顯示行程裝備，`GearEditDataTable` 負責批次編輯，`GearSelectDataTable` 管理選取與篩選。建議保留三個互動邊界，優先共用照片、名稱、欄位格式和列樣式。
+- LighterPack 匯入使用可勾選卡片。LighterPack 與 CSV 匯入各有獨立頁面，挑選步驟共用 `ImportGearsWidget`；CSV 頁也接受 `.xlsx`（`read-excel-file`，選到 Excel 檔才載入），解析都在 `utils/csv-gears.ts`。行程新增裝備使用 `GearsSelectorDialog`。
+- `GearDataTable` 顯示行程裝備，`GearEditDataTable` 負責批次編輯。建議保留兩個互動邊界，優先共用照片、名稱、欄位格式和列樣式。
 
 ### 私人行程、公開分享與 OG 圖
 
 `TripPageLayout` 位於 `components/trip/`，是具名插槽容器。私人行程與公開分享都從頁面傳入下列內容。
 
-| 插槽     | 共用                                                           | 私人行程                                               | 公開分享                   |
-| -------- | -------------------------------------------------------------- | ------------------------------------------------------ | -------------------------- |
-| `header` | `TripHeader → TripDate`、`TripDescription → MarkdownRenderer`  | 封面上傳、分享與操作                                   | 作者資訊、擁有者操作       |
-| `side`   | `TripWeightInfo → WeightBarChart`                              | 另有 `TripPackingCard`                                 | 桌面版建立裝備清單按鈕     |
-| `main`   | `TripItemSection` 負責分組與小計，`category-body` 插槽放入表格 | `TripGearSection` 封裝背包與穿戴操作，消耗品由頁面提供 | 唯讀，穿戴清單有資料時顯示 |
+| 插槽     | 共用                                                           | 私人行程                                                                                                   | 公開分享                   |
+| -------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `header` | `TripDate`、`TripDescription → MarkdownRenderer`               | 手機 `TripHeader`；桌機 `TripDesktopHeader`，可直接編輯（`useTripAutosave`），含照片、封面上傳、分享與操作 | 作者資訊、照片、擁有者操作 |
+| `side`   | `TripWeightInfo → WeightBarChart`                              | 另有 `TripPackingCard`                                                                                     | 桌面版建立裝備清單按鈕     |
+| `main`   | `TripItemSection` 負責分組與小計，`category-body` 插槽放入表格 | `TripGearSection` 封裝背包與穿戴操作，消耗品由頁面提供                                                     | 唯讀，穿戴清單有資料時顯示 |
 
 `TripList` 也透過插槽共用 `TripCard`，兩個列表各自決定連結、卡片動作與重量來源。OG 圖僅沿用 `TripWeightInfo` 與 `UserAvatar`，不套整張分享頁。
 
@@ -153,7 +165,7 @@ flowchart TD
 
 ### 選單與狀態（9）
 
-[AppConfirmDialog](../components/AppConfirmDialog.vue)、[BottomSheet](../components/BottomSheet.vue)、[BottomSheetMenu](../components/BottomSheetMenu.vue)、[MoreActionsMenuButton](../components/MoreActionsMenuButton.vue)、[OfflineBanner](../components/OfflineBanner.vue)、[OfflineEmptyState](../components/OfflineEmptyState.vue)、[PageLoading](../components/PageLoading.vue)、[EmptyState](../components/EmptyState.vue)、[HintInfo](../components/HintInfo.vue)
+[AppConfirmDialog](../components/AppConfirmDialog.vue)、[BottomSheet](../components/BottomSheet.vue)、[BottomSheetMenu](../components/BottomSheetMenu.vue)、[MoreActionsMenuButton](../components/MoreActionsMenuButton.vue)、[OfflineBanner](../components/OfflineBanner.vue)、[StatusChip](../components/StatusChip.vue)、[AppStatusChip](../components/AppStatusChip.vue)、[OfflineEmptyState](../components/OfflineEmptyState.vue)、[PageLoading](../components/PageLoading.vue)、[EmptyState](../components/EmptyState.vue)、[HintInfo](../components/HintInfo.vue)
 
 ### 版面與文字（10）
 
@@ -161,7 +173,7 @@ flowchart TD
 
 ### 表單與上傳（8）
 
-[FormField](../components/FormField.vue)、[SearchTextInput](../components/SearchTextInput.vue)、[SegmentedSelect](../components/SegmentedSelect.vue)、[DatePickerInput](../components/DatePickerInput.vue)、[WeightUnitAddon](../components/WeightUnitAddon.vue)、[ImageUploadBox](../components/ImageUploadBox.vue)、[ImageUploadButton](../components/ImageUploadButton.vue)、[FileUploadDropZone](../components/FileUploadDropZone.vue)
+[FormField](../components/FormField.vue)、[SearchTextInput](../components/SearchTextInput.vue)、[InputWithButton](../components/InputWithButton.vue)、[SegmentedSelect](../components/SegmentedSelect.vue)、[DatePickerInput](../components/DatePickerInput.vue)、[WeightUnitAddon](../components/WeightUnitAddon.vue)、[ImageUploadBox](../components/ImageUploadBox.vue)、[ImageUploadButton](../components/ImageUploadButton.vue)、[FileUploadDropZone](../components/FileUploadDropZone.vue)
 
 ### 分類與重量（7）
 
@@ -173,19 +185,19 @@ flowchart TD
 
 ### 裝備與消耗品操作（12）
 
-[GearActionsMenuButton](../components/GearActionsMenuButton.vue)、[GearDataTable](../components/GearDataTable.vue)、[GearEditDataTable](../components/GearEditDataTable.vue)、[GearSelectDataTable](../components/GearSelectDataTable.vue)、[GearsSelectorDialog](../components/GearsSelectorDialog.vue)、[GearPhotoEditable](../components/GearPhotoEditable.vue)、[GearBrandDropdown](../components/GearBrandDropdown.vue)、[GearEditorDialog](../components/GearEditorDialog.vue)、[GearArchiveDialog](../components/GearArchiveDialog.vue)、[GearQuantityEditorDialog](../components/GearQuantityEditorDialog.vue)、[ConsumableDataTable](../components/ConsumableDataTable.vue)、[ConsumableEditorDialog](../components/ConsumableEditorDialog.vue)
+[GearActionsMenuButton](../components/GearActionsMenuButton.vue)、[GearDataTable](../components/GearDataTable.vue)、[GearEditDataTable](../components/GearEditDataTable.vue)、[GearsSelectorDialog](../components/GearsSelectorDialog.vue)、[GearPhotoEditable](../components/GearPhotoEditable.vue)、[GearBrandDropdown](../components/GearBrandDropdown.vue)、[GearPanel](../components/gear/GearPanel.vue)、[GearArchiveDialog](../components/GearArchiveDialog.vue)、[ConsumableDataTable](../components/ConsumableDataTable.vue)、[ConsumablePanel](../components/ConsumablePanel.vue)
 
 ### 匯入（3）
 
-[ImportGearsButton](../components/ImportGearsButton.vue)、[ImportGearsDialog](../components/ImportGearsDialog.vue)、[ImportGearsWidget](../components/ImportGearsWidget.vue)
+[ImportGearsButton](../components/ImportGearsButton.vue)、[ImportCategoriesSuggestion](../components/ImportCategoriesSuggestion.vue)、[ImportNotes](../components/ImportNotes.vue)、[ImportGearsWidget](../components/ImportGearsWidget.vue)
 
-### 行程列表與表單（6）
+### 行程列表與表單（8）
 
-[TripTitleAndDateFields](../components/TripTitleAndDateFields.vue)、[TripList](../components/TripList.vue)、[TripCard](../components/TripCard.vue)、[TripCardSkeleton](../components/TripCardSkeleton.vue)、[TripInfoEditorDialog](../components/TripInfoEditorDialog.vue)、[TripCloneDialog](../components/TripCloneDialog.vue)
+[TripTitleAndDateFields](../components/TripTitleAndDateFields.vue)、[TripDateFields](../components/TripDateFields.vue)、[TripList](../components/TripList.vue)、[TripCard](../components/TripCard.vue)、[TripCardSkeleton](../components/TripCardSkeleton.vue)、[TripInfoEditorDialog](../components/TripInfoEditorDialog.vue)、[TripInfoFields](../components/TripInfoFields.vue)、[TripCloneDialog](../components/TripCloneDialog.vue)
 
-### 行程詳情與分享（10）
+### 行程詳情與分享（13）
 
-[TripItemSection](../components/trip/TripItemSection.vue)、[TripPageLayout](../components/trip/TripPageLayout.vue)、[TripHeader](../components/trip/TripHeader.vue)、[TripDate](../components/trip/TripDate.vue)、[TripDescription](../components/trip/TripDescription.vue)、[TripWeightInfo](../components/trip/TripWeightInfo.vue)、[TripGearSection](../components/trip/TripGearSection.vue)、[TripShareButton](../components/trip/TripShareButton.vue)、[TripShareContent](../components/trip/TripShareContent.vue)、[TripShareOwnerLabel](../components/trip/TripShareOwnerLabel.vue)
+[TripItemSection](../components/trip/TripItemSection.vue)、[TripPageLayout](../components/trip/TripPageLayout.vue)、[TripHeader](../components/trip/TripHeader.vue)、[TripDesktopHeader](../components/trip/TripDesktopHeader.vue)、[TripCoverActions](../components/trip/TripCoverActions.vue)、[TripShareDialog](../components/trip/TripShareDialog.vue)、[TripDate](../components/trip/TripDate.vue)、[TripDescription](../components/trip/TripDescription.vue)、[TripWeightInfo](../components/trip/TripWeightInfo.vue)、[TripGearSection](../components/trip/TripGearSection.vue)、[TripShareButton](../components/trip/TripShareButton.vue)、[TripShareContent](../components/trip/TripShareContent.vue)、[TripShareOwnerLabel](../components/trip/TripShareOwnerLabel.vue)
 
 ### 打包清單（3）
 
@@ -201,11 +213,11 @@ flowchart TD
 
 ## 6. 影響畫面的其他檔案
 
-| 層級     | 入口與用途                                                                                                                                                                                                                                                                                                 |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 框架     | [package.json](../package.json)、[nuxt.config.ts](../nuxt.config.ts) 確認 Nuxt 4、Nuxt UI 4、Tailwind CSS 4、混合 SSR/SPA 與載入順序。舊版指南的 PrimeVue 描述已落後於現況                                                                                                                                 |
-| 設計系統 | [app.config.ts](../app.config.ts) 定義 Nuxt UI 預設、圖示、尺寸和變體。[tailwind.css](../assets/css/tailwind.css)、[eg-custom.scss](../assets/theme/eg-custom.scss)、[色票](../assets/theme/_eg-colors.scss)、[斷點](../assets/theme/_breakpoints.scss) 定義色階、語意色、容器與斷點。部分基礎色票重複定義 |
-| 互動     | [頁面轉場](../plugins/page-transitions.client.ts)、[PWA 手勢](../plugins/pwa-gestures.client.ts)、[置頂判斷](../plugins/sticky-near-top.ts)、[鍵盤與可視區](../composables/use-keyboard-viewport.ts)、[分頁捲動位置](../composables/use-tab-scroll-memory.ts)                                              |
-| 全站狀態 | [確認視窗](../composables/use-confirm-dialog.ts)、[裝備詳情](../composables/use-gear-card-dialog.ts)、[使用者設定](../composables/use-user-settings-dialog.ts)、[連線狀態](../composables/use-network-status.ts)                                                                                           |
+| 層級     | 入口與用途                                                                                                                                                                                                                                                                                                         |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 框架     | [package.json](../package.json)、[nuxt.config.ts](../nuxt.config.ts) 確認 Nuxt 4、Nuxt UI 4、Tailwind CSS 4、混合 SSR/SPA 與載入順序。舊版指南的 PrimeVue 描述已落後於現況                                                                                                                                         |
+| 設計系統 | [app.config.ts](../app.config.ts) 定義 Nuxt UI 預設、圖示、尺寸和變體。[tailwind.css](../assets/css/tailwind.css)、[eg-custom.scss](../assets/theme/eg-custom.scss)、[色票](../assets/theme/_eg-colors.scss)、[斷點](../assets/theme/_breakpoints.scss) 定義色階、語意色、容器與斷點。部分基礎色票重複定義         |
+| 互動     | [頁面轉場](../plugins/page-transitions.client.ts)、[PWA 手勢](../plugins/pwa-gestures.client.ts)、[Android 返回鍵](../plugins/android-back.client.ts)、[置頂判斷](../plugins/sticky-near-top.ts)、[鍵盤與可視區](../composables/use-keyboard-viewport.ts)、[分頁捲動位置](../composables/use-tab-scroll-memory.ts) |
+| 全站狀態 | [確認視窗](../composables/use-confirm-dialog.ts)、[裝備詳情](../composables/use-gear-card-dialog.ts)、[使用者設定](../composables/use-user-settings-dialog.ts)、[連線狀態](../composables/use-network-status.ts)                                                                                                   |
 
 **盤點方法**　以 Git 追蹤的 Vue 檔、Vue SFC 模板語法樹、Nuxt 產生的元件名稱、路由設定、手動版型引用及 `GearInfos` 動態元件對照。每條路徑包含所有條件分支，可達不代表同時掛載。檔案與引用數是這次版本的快照，重構後需重新核對。

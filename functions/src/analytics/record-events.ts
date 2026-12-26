@@ -7,12 +7,18 @@ import {
     ANALYTICS_EVENT_DEFINITIONS,
     ANALYTICS_PLATFORMS,
     ANALYTICS_REFERRERS,
+    PERFORMANCE_LOADS,
+    PERFORMANCE_METRICS,
+    PERFORMANCE_PAGES,
 } from '../shared/analytics-schema';
 import {
     AnalyticsSchema,
     MAX_BODY_BYTES,
+    PerformanceSchema,
+    UNKNOWN_VERSION,
     createRateLimiter,
     filterEvents,
+    filterMetrics,
     parseEventBatch,
     resolveEnv,
     toEventTime,
@@ -21,6 +27,7 @@ import {
 
 const ANALYTICS_HASH_KEY = defineSecret('ANALYTICS_HASH_KEY');
 
+const HOUR_MS = 60 * 60 * 1000;
 const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 const FIRESTORE_ALREADY_EXISTS = 6;
 
@@ -28,6 +35,12 @@ const SCHEMA: AnalyticsSchema = {
     events: ANALYTICS_EVENT_DEFINITIONS,
     platforms: ANALYTICS_PLATFORMS,
     referrers: ANALYTICS_REFERRERS,
+};
+
+const PERFORMANCE_SCHEMA: PerformanceSchema = {
+    metrics: PERFORMANCE_METRICS,
+    pages: PERFORMANCE_PAGES,
+    loads: PERFORMANCE_LOADS,
 };
 
 // best effort only, it resets with the instance. App Check and `maxInstances`
@@ -124,7 +137,12 @@ export const recordEvents = onRequest(
         if (droppedCount > 0) {
             console.warn('recordEvents dropped events', { droppedCount });
         }
-        if (events.length === 0) return end(204);
+        // on the test site there is hardly anybody but admins
+        const samples =
+            isAdmin && env === 'production'
+                ? []
+                : filterMetrics(batch.metrics, PERFORMANCE_SCHEMA);
+        if (events.length === 0 && samples.length === 0) return end(204);
 
         // an admin's batch is stored empty, so the daily statistics can also
         // leave out what the session did before signing in
@@ -141,6 +159,9 @@ export const recordEvents = onRequest(
                   }),
             platform: batch.platform,
             referrer: batch.referrer,
+            ...(batch.appVersion !== UNKNOWN_VERSION && {
+                appVersion: batch.appVersion,
+            }),
             events: isAdmin
                 ? []
                 : events.map(({ name, ageMs, params }) => ({
@@ -152,13 +173,43 @@ export const recordEvents = onRequest(
             expireAt: Timestamp.fromMillis(receivedAt + RETENTION_MS),
         };
 
+        const receivedHour = receivedAt - (receivedAt % HOUR_MS);
+        const storedPerformance: PerformanceBatch = {
+            env,
+            platform: batch.platform,
+            appVersion: batch.appVersion,
+            samples,
+            // only the hour: the exact time would lead to the member
+            receivedAt: Timestamp.fromMillis(receivedHour),
+            expireAt: Timestamp.fromMillis(receivedHour + RETENTION_MS),
+        };
+
         try {
             // `create` fails for a batch which was sent before, so sending one
             // again never counts twice
-            await getFirestore()
-                .collection('analyticsBatches')
-                .doc(batch.batchId)
-                .create(stored);
+            const db = getFirestore();
+            const writes = db.batch();
+            if (events.length > 0) {
+                writes.create(
+                    db.collection('analyticsBatches').doc(batch.batchId),
+                    stored,
+                );
+            }
+            if (samples.length > 0) {
+                writes.create(
+                    db
+                        .collection('performanceBatches')
+                        // the same for a batch which is sent again
+                        .doc(
+                            toMemberKey(
+                                batch.batchId,
+                                ANALYTICS_HASH_KEY.value(),
+                            ),
+                        ),
+                    storedPerformance,
+                );
+            }
+            await writes.commit();
         } catch (error) {
             if (toErrorCode(error) !== FIRESTORE_ALREADY_EXISTS) {
                 console.error(
