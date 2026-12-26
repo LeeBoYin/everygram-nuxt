@@ -27,6 +27,9 @@ jobs:
         env:
             # shown as the app version
             COMMIT_REF: ${{ github.sha }}
+            # Nitro sees GitHub Actions before Netlify and would build a Node server
+            # (no `dist/`), so name the preset
+            NITRO_PRESET: netlify
             # public values (they are in the browser bundle): repository variables, not secrets
             NUXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NUXT_PUBLIC_FIREBASE_API_KEY }}
             NUXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NUXT_PUBLIC_FIREBASE_APP_ID }}
