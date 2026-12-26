@@ -12,17 +12,30 @@
                         alt="App Logo"
                     />
                 </NuxtLink>
-                <span
-                    :class="[
-                        'lg:hidden text-base font-semibold text-color truncate transition-all duration-200',
-                        showCompactTitle
-                            ? 'opacity-100 translate-y-0'
-                            : 'opacity-0 translate-y-1 pointer-events-none',
-                    ]"
-                    :aria-hidden="!showCompactTitle"
-                >
-                    {{ mobilePageTitle }}
-                </span>
+                <!-- the title takes its place while scrolling. The other pages
+                     have enough in their header already. -->
+                <div class="lg:hidden grid items-center min-w-0">
+                    <img
+                        v-if="route.name === 'menu'"
+                        :class="[
+                            'app-header__logo col-start-1 row-start-1 h-5 w-auto transition-opacity duration-200',
+                            { 'opacity-0': showCompactTitle },
+                        ]"
+                        src="/image/logo-horizontal.svg"
+                        alt="Everygram"
+                    />
+                    <span
+                        :class="[
+                            'col-start-1 row-start-1 text-base font-semibold text-color truncate transition-all duration-200',
+                            showCompactTitle
+                                ? 'opacity-100 translate-y-0'
+                                : 'opacity-0 translate-y-1 pointer-events-none',
+                        ]"
+                        :aria-hidden="!showCompactTitle"
+                    >
+                        {{ mobilePageTitle }}
+                    </span>
+                </div>
             </template>
             <template #navigation>
                 <UserNavButtons class="hidden lg:flex" />
