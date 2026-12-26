@@ -92,9 +92,11 @@ const createPhotoFile = async (
     page: Page,
     color: string,
     [width, height]: [number, number],
+    /** The middle of something to tag, relative to the photo */
+    object?: { x: number; y: number },
 ) => {
     const dataUrl = await page.evaluate(
-        ({ color, width, height }) => {
+        ({ color, width, height, object }) => {
             const canvas = document.createElement('canvas');
             canvas.width = width;
             canvas.height = height;
@@ -104,9 +106,19 @@ const createPhotoFile = async (
             gradient.addColorStop(1, '#dfe7ea');
             context.fillStyle = gradient;
             context.fillRect(0, 0, width, height);
+            if (object) {
+                const size = width * 0.3;
+                context.fillStyle = '#c0392b';
+                context.fillRect(
+                    width * object.x - size / 2,
+                    height * object.y - size / 2,
+                    size,
+                    size,
+                );
+            }
             return canvas.toDataURL('image/png');
         },
-        { color, width, height },
+        { color, width, height, object },
     );
     return {
         name: `${color}.png`,
@@ -1074,12 +1086,15 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await signInWithEmulator(page);
         await createGear(page, 'Phone Tent', '850', { isPhone: true });
         await createTrip(page);
-        await page
-            .getByTestId('trip-photo-input')
-            .setInputFiles([
-                await createPhotoFile(page, '#2f5d50', [1500, 2000]),
-                await createPhotoFile(page, '#27466b', [2000, 1500]),
-            ]);
+        await page.getByTestId('trip-photo-input').setInputFiles([
+            // or the outline of its tag, which is found after a moment, is
+            // the whole photo: then there is no place next to the tag
+            await createPhotoFile(page, '#2f5d50', [1500, 2000], {
+                x: 0.3,
+                y: 0.3,
+            }),
+            await createPhotoFile(page, '#27466b', [2000, 1500]),
+        ]);
         await expect(getThumbnails(page)).toHaveCount(2, { timeout: 30_000 });
         await getThumbnails(page).first().tap();
         const lightbox = getLightbox(page);
