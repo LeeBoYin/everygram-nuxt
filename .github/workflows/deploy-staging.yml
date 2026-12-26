@@ -1,0 +1,110 @@
+name: Deploy staging
+
+# Builds `develop` here and uploads it to https://staging--everygram.netlify.app, so it
+# uses no Netlify build minutes. Started by `/staging` (see AGENTS.md) or "Run workflow".
+on:
+    workflow_dispatch:
+
+# Never cancel an upload halfway: a newer run waits for it.
+concurrency:
+    group: deploy-staging
+    cancel-in-progress: false
+
+permissions:
+    contents: read
+
+env:
+    NETLIFY_CLI: netlify-cli@27.33.0
+    STAGING_URL: https://staging--everygram.netlify.app
+
+jobs:
+    # Runs the code and npm packages of the repo, so it gets no Netlify token.
+    build:
+        name: Build
+        if: github.ref == 'refs/heads/develop'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        env:
+            # shown as the app version
+            COMMIT_REF: ${{ github.sha }}
+            # public values (they are in the browser bundle): repository variables, not secrets
+            NUXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NUXT_PUBLIC_FIREBASE_API_KEY }}
+            NUXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NUXT_PUBLIC_FIREBASE_APP_ID }}
+            NUXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NUXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+            NUXT_PUBLIC_FIREBASE_DATABASE_URL: ${{ vars.NUXT_PUBLIC_FIREBASE_DATABASE_URL }}
+            NUXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NUXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+            NUXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NUXT_PUBLIC_FIREBASE_PROJECT_ID }}
+            NUXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NUXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+            NUXT_PUBLIC_RECAPTCHA_SITE_KEY: ${{ vars.NUXT_PUBLIC_RECAPTCHA_SITE_KEY }}
+        steps:
+            - name: Check the variables
+              run: |
+                  missing=0
+                  for name in API_KEY APP_ID AUTH_DOMAIN DATABASE_URL MESSAGING_SENDER_ID PROJECT_ID STORAGE_BUCKET; do
+                      key="NUXT_PUBLIC_FIREBASE_$name"
+                      [ -n "${!key}" ] || { echo "::error::Repository variable $key is not set"; missing=1; }
+                  done
+                  [ -n "$NUXT_PUBLIC_RECAPTCHA_SITE_KEY" ] || { echo "::error::Repository variable NUXT_PUBLIC_RECAPTCHA_SITE_KEY is not set"; missing=1; }
+                  exit $missing
+
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - run: npm ci
+
+            - name: Build
+              run: npx --yes "$NETLIFY_CLI" build --offline --context branch-deploy
+
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: staging-site
+                  path: |
+                      dist/
+                      .netlify/
+                      netlify.toml
+                  include-hidden-files: true
+                  if-no-files-found: error
+                  retention-days: 1
+
+    deploy:
+        name: Upload to Netlify
+        needs: build
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        # The token lives in this environment, which only allows the `develop` branch.
+        environment:
+            name: staging
+            url: ${{ env.STAGING_URL }}
+        steps:
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+
+            - uses: actions/download-artifact@v8
+              with:
+                  name: staging-site
+
+            # `--alias` keeps the live site as it is. Never add `--prod` here.
+            - name: Upload
+              env:
+                  NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+              run: |
+                  [ -n "$NETLIFY_AUTH_TOKEN" ] || { echo "::error::NETLIFY_AUTH_TOKEN is not set in the 'staging' environment"; exit 1; }
+                  npx --yes "$NETLIFY_CLI" deploy --no-build --alias staging --skip-functions-cache --site everygram
+
+            - name: Check the staging site
+              run: |
+                  version="${GITHUB_SHA::7}"
+                  for attempt in 1 2 3 4 5 6; do
+                      if curl -sf -m 20 "$STAGING_URL/release-notes" | grep -qF "APP_VERSION:\"$version\""; then
+                          echo "Staging runs $version: $STAGING_URL" | tee -a "$GITHUB_STEP_SUMMARY"
+                          exit 0
+                      fi
+                      sleep 5
+                  done
+                  echo "::error::$STAGING_URL does not show version $version"
+                  exit 1

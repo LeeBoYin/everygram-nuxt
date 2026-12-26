@@ -33,7 +33,7 @@ Getting a change into `develop` should be quick; a release to `master` is where 
 | Push to `develop` (full)                  | Everything, including slow functions tests, a11y, offline start and signed-in E2E. Doesn't block work; fix a failure before new work |
 | PR into `master`, push to `master` (full) | The same. `CI result` must be green before merging                                                                                   |
 
-**Before merging `develop` into `master`**: `CI result` is green on the release PR (never merge past a failure or a run in progress), the SSR routes below and the changed features work on the `develop` site, and anything the release deploys (functions, rules) is listed in the PR.
+**Before merging `develop` into `master`**: `CI result` is green on the release PR (never merge past a failure or a run in progress), the SSR routes below and the changed features work on the staging site (`/staging`), and anything the release deploys (functions, rules) is listed in the PR.
 
 Commands:
 
@@ -53,16 +53,29 @@ Key SSR routes that must stay healthy on build / Netlify Deploy Preview:
 
 ## Git & Netlify Quota Rules
 
-- `master` is the production branch and `develop` is the development/staging integration branch (with Netlify branch deploys). Create stage/feature branches from `develop`, open PRs into `develop`, and merge `develop` into `master` when releasing to production. Never commit directly to `master`.
-- **`develop` Netlify deploys are opt-in** (`[context.develop]` `ignore` in `netlify.toml` skips builds by default). Before pushing or merging a change into `develop` that may need a live check, **ask the developer** whether they want to trigger a Netlify build on `develop`. Only include `[deploy netlify]` in the commit message when the developer explicitly chooses yes; never add it automatically.
+- `master` is the production branch and `develop` is the development/staging integration branch. Create stage/feature branches from `develop`, open PRs into `develop`, and merge `develop` into `master` when releasing to production. Never commit directly to `master`.
+- **The staging site is updated on request**, not on every push: see **Publish to staging** below. Netlify only builds `master`; branch deploys for `develop` are off, so `[deploy netlify]` in a commit message no longer does anything.
+- **Never create a Git branch named `staging`**: a Netlify branch deploy with that name would take over the address of the staging site.
 - Include `[skip netlify]` in intermediate commit messages on refactor branches to conserve Netlify build minutes. Omit `[skip netlify]` only when a Deploy Preview is needed (e.g. stage completion or SSR/Netlify preset checks).
 - **PR description format**: When opening or updating a PR, base the description on **all** commits in the PR (not just the latest ones), summarize what changed and why in **plain Traditional Chinese**, and annotate each bullet with its corresponding **short commit hash** (e.g. ``(`a23355d`)``).
+
+### Publish to staging (`/staging`)
+
+Follow this when the developer asks to update the staging site (`/staging` in Claude Code, `.claude/skills/staging/SKILL.md`). It publishes the latest `origin/develop` to `https://staging--everygram.netlify.app`. GitHub Actions builds and uploads it (`.github/workflows/deploy-staging.yml`), so it needs write access to the repo but no Netlify access, and uses no Netlify build minutes.
+
+1. `git fetch origin develop`, then tell the developer which commit goes out. Mention local or unmerged work that is not in it.
+2. Start it with `gh workflow run deploy-staging.yml --ref develop`, find the new run with `gh run list --workflow deploy-staging.yml --limit 1`, and wait with `gh run watch <id> --exit-status`.
+3. The run fails if the site does not show the new version. When it passes, check the SSR routes and report the commit and the URL. If it fails, report the error; do not upload by hand to get around it.
+
+The staging site uses the **production** Firebase data, and functions and rules that are only on `develop` are not live there yet.
+
+GitHub only starts the workflow once the file is also on `master`. Its settings are the repository variables `NUXT_PUBLIC_*` (the same values as in Netlify) and the secret `NETLIFY_AUTH_TOKEN` in the `staging` environment, which only allows `develop`.
 
 ### Release to production (`/release`)
 
 Follow this when the developer asks to release `develop` to `master` (`/release` in Claude Code, `.claude/skills/release/SKILL.md`). Netlify's automatic deploy is the normal path; the local upload is only for when the team's build minutes are used up (the legacy Free plan keeps the live site up but stops new builds until the monthly reset).
 
-1. Run the release checks under **Commands & Verification** on the release PR (`develop` into `master`). If the `develop` site cannot build because the minutes are used up, check on a draft deploy instead (steps under **Local build and upload**, from `origin/develop`).
+1. Run the release checks under **Commands & Verification** on the release PR (`develop` into `master`). Update the staging site first (`/staging`) and check there; it does not need Netlify build minutes.
 2. **Confirm with the developer before merging**: list what goes live, including functions and rules, and wait for a clear yes. Merging publishes.
 3. Merge, then wait for Netlify's production deploy of the merge commit (`netlify api listSiteDeploys`). When it is `ready`, check the SSR routes on `https://everygram.app` and finish.
 4. Use the local path **only** when Netlify did not build because the build minutes are used up. A failed build, a deploy still running, or a reason you cannot confirm means stop and report: never upload around a real failure. We have not yet seen how Netlify records a build refused for minutes; the first time, show the developer what you found and add it here.

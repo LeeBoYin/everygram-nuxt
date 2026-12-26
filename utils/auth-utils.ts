@@ -40,7 +40,7 @@ export const isStandaloneDisplay = () =>
 const FIRST_PARTY_AUTH_HOSTNAMES = new Set([
     'everygram.app',
     'www.everygram.app',
-    'develop--everygram.netlify.app',
+    'staging--everygram.netlify.app',
 ]);
 const GOOGLE_REDIRECT_PENDING_KEY = 'everygram_google_redirect_pending';
 
