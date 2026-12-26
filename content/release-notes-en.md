@@ -13,7 +13,7 @@
 - **Share tagged photos as images**
   Turn a tagged trip photo into an image for your Instagram story or post. Choose the layout, background and details to show, and drag the labels to where you want them.
 - **Updated import**
-  Gears imported from LighterPack or Excel / CSV now go into your own categories, and you can preview them and pick which ones to import. Importing from a spreadsheet now takes three steps, supports Excel (.xlsx) files and comes with a template that includes your categories.
+  Gears imported from LighterPack or Excel / CSV now go into your own categories, and it's easier to see and pick which ones to import. Spreadsheet import now supports Excel (.xlsx) files, and its template includes your categories.
 - **Export your gear library**
   Download your whole gear library as a CSV file to back it up. Edit it in a spreadsheet and import it again to update many gears at once.
 - **Redesigned trip page**
