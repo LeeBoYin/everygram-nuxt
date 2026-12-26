@@ -32,4 +32,5 @@ playwright-report
 test-results
 
 # Claude Code local files
-.claude/
+.claude/*
+!.claude/skills/
