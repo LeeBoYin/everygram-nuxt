@@ -145,14 +145,6 @@
                                 color="neutral"
                                 variant="outline"
                                 size="lg"
-                                icon="i-material-symbols-light-replay-rounded"
-                                :label="$t('ACTION_SEE_FEATURES_AGAIN')"
-                                @click="openOnboarding"
-                            />
-                            <UButton
-                                color="neutral"
-                                variant="outline"
-                                size="lg"
                                 trailing
                                 icon="i-material-symbols-light-arrow-forward-rounded"
                                 :label="$t('ACTION_CREATE_TRIP_FIRST')"
@@ -181,7 +173,7 @@
     <GearArchiveDialog />
     <TripInfoEditorDialog />
     <OnboardingTour
-        :is-new-user="!isFetchingGears && !visibleGears.length"
+        :is-ready="!isFetchingGears"
         @create-trip="onCreateFirstTrip"
         @create-gear="onCreateGear()"
     />
@@ -203,7 +195,6 @@ const gearPanel = useTemplateRef('gearPanel');
 const onCreateGear = (options?: Parameters<typeof openCreate>[0]) =>
     gearPanel.value?.closeThen(() => openCreate(options));
 const { onCreateFirstTrip } = useEditTrip();
-const { open: openOnboarding } = useOnboarding();
 // for GearArchive
 const { onArchiveGear } = useArchiveGear();
 // for delete gear

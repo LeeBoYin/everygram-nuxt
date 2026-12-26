@@ -78,14 +78,6 @@
                     image-src="/image/empty-camping.webp"
                 >
                     <template #actions>
-                        <UButton
-                            color="neutral"
-                            variant="outline"
-                            size="lg"
-                            icon="i-material-symbols-light-replay-rounded"
-                            :label="$t('ACTION_SEE_FEATURES_AGAIN')"
-                            @click="openOnboarding"
-                        />
                         <NuxtLink to="/gears">
                             <UButton
                                 color="neutral"
@@ -117,7 +109,7 @@
     <TripInfoEditorDialog />
     <TripCloneDialog />
     <OnboardingTour
-        :is-new-user="!isFetchingGears && !visibleGears.length"
+        :is-ready="!isFetchingGears"
         @create-trip="onCreateFirstTrip"
         @create-gear="onCreateFirstGear"
     />
@@ -150,7 +142,6 @@ const userTripsStore = useUserTripsStore();
 const { trips, isFetchingTrips } = storeToRefs(userTripsStore);
 usePageTiming().measureDataReady(() => !isFetchingTrips.value);
 const { onCreateTrip, onCreateFirstTrip, onEditTrip } = useEditTrip();
-const { open: openOnboarding } = useOnboarding();
 const { openCreate } = useGearPanel();
 // the form of a gear belongs to the library
 const onCreateFirstGear = async () => {

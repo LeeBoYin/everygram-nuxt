@@ -93,6 +93,10 @@ const openSecondDevice = async (browser: Browser, userId: string) => {
     const { email } = (await response.json()).users[0];
     const context = await browser.newContext();
     const page = await context.newPage();
+    // the tour would cover the page
+    await page.addInitScript(() =>
+        localStorage.setItem('everygram_onboarding_seen', '1'),
+    );
     await page.goto('/');
     const popupPromise = page.waitForEvent('popup');
     await page

@@ -7,8 +7,7 @@ const isOpen = ref(false);
 export default function useOnboarding() {
     return {
         isOpen,
-        open: () => (isOpen.value = true),
-        /** Opens it by itself, only for someone who hasn't closed it yet */
+        /** Only for someone who hasn't closed it yet */
         openOnce: () => {
             try {
                 if (localStorage.getItem(SEEN_KEY)) return;

@@ -90,8 +90,8 @@ const SAMPLE_TAGS = [
 ];
 
 const props = defineProps<{
-    /** Loaded, and the library has no gear */
-    isNewUser: boolean;
+    /** The page has loaded */
+    isReady: boolean;
 }>();
 const emit = defineEmits<{ 'create-trip': []; 'create-gear': [] }>();
 
@@ -115,10 +115,10 @@ const start = async (event: 'create-trip' | 'create-gear') => {
 };
 
 watch(
-    () => props.isNewUser,
-    (isNewUser) => isNewUser && openOnce(),
+    () => props.isReady,
+    (isReady) => isReady && openOnce(),
 );
-onMounted(() => props.isNewUser && openOnce());
+onMounted(() => props.isReady && openOnce());
 // left open by going to another page
 onBeforeUnmount(() => (isOpen.value = false));
 </script>
