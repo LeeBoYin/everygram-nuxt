@@ -7,9 +7,11 @@ import {
     limit,
     startAfter,
     getDocs,
+} from '~/utils/firestore/lazy';
+import type {
+    OrderByDirection,
     QueryDocumentSnapshot,
 } from 'firebase/firestore';
-import type { OrderByDirection } from 'firebase/firestore';
 import { ref } from 'vue';
 
 export const usePublicTripsStore = defineStore('publicTripsStore', () => {
@@ -31,6 +33,7 @@ export const usePublicTripsStore = defineStore('publicTripsStore', () => {
         error.value = null;
 
         try {
+            await loadFirestore();
             const db = getFirestore();
             const { sort, order } = searchParams.value;
             const orderDir = order as OrderByDirection;

@@ -1,12 +1,10 @@
-import {
-    doc,
-    runTransaction,
-    serverTimestamp,
-    type DocumentReference,
-    type DocumentSnapshot,
-    type Firestore,
-    type Transaction,
+import type {
+    DocumentReference,
+    DocumentSnapshot,
+    Firestore,
+    Transaction,
 } from 'firebase/firestore';
+import { doc, runTransaction, serverTimestamp } from './firestore/lazy.ts';
 import { resolveConsumableCategories } from './constants/consumable-categories.ts';
 import { resolveGearCategories } from './constants/gear-categories.ts';
 import {

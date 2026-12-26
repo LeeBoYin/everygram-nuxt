@@ -11,7 +11,10 @@ import {
     toPendingChanges,
     writePendingEdit,
 } from '../../utils/pending-edits.ts';
+import { loadFirestoreSdk } from '../../utils/firestore/lazy.ts';
 import { toUpdatedFields } from '../../utils/save-gear-import.ts';
+
+await loadFirestoreSdk();
 
 const createEdit = (changes, other) => ({
     id: createPendingEditId(),

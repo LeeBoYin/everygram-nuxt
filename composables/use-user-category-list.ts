@@ -1,4 +1,4 @@
-import { collection, doc, onSnapshot } from 'firebase/firestore';
+import { collection, doc, onSnapshot } from '~/utils/firestore/lazy';
 import { mapValues as _mapValues, pickBy as _pickBy } from 'lodash-es';
 import { CATEGORY_LIMIT } from '~/utils/constants/gear-categories';
 
@@ -25,7 +25,7 @@ export default function useUserCategoryList<T extends CategoryConfig>({
     /** The category of each item which can be moved, by its id in `movedIds` */
     itemCategories: ComputedRef<Record<string, string>>;
 }) {
-    const db = firebaseUtils.getFirestoreDB();
+    const { getFirestoreDB } = firebaseUtils;
     const { user } = storeToRefs(useUserStore());
     const { $i18n } = useNuxtApp();
 
@@ -84,7 +84,7 @@ export default function useUserCategoryList<T extends CategoryConfig>({
     const initialize = () => {
         if (unsubscribe || !user.value) return;
         unsubscribe = onSnapshot(
-            doc(db, 'userMeta', user.value.uid),
+            doc(getFirestoreDB(), 'userMeta', user.value.uid),
             (snapshot) => {
                 savedList.value = (snapshot.data() as UserMeta | undefined)?.[
                     field
@@ -120,7 +120,7 @@ export default function useUserCategoryList<T extends CategoryConfig>({
         const saving = queue.then(async () => {
             if (!navigator.onLine) throw new Error('Offline');
             const result = await saveChange({
-                db,
+                db: getFirestoreDB(),
                 userId,
                 change,
                 getLabel,
@@ -154,7 +154,7 @@ export default function useUserCategoryList<T extends CategoryConfig>({
     const createCategory = async (
         fields: CategoryFields & { name: string },
     ) => {
-        const id = `c_${doc(collection(db, 'gear')).id}`;
+        const id = `c_${doc(collection(getFirestoreDB(), 'gear')).id}`;
         const category = { ...fields, id, name: fields.name.trim() };
         return { ...(await save({ type: 'create', category })), category };
     };

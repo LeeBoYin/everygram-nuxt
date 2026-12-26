@@ -6,7 +6,7 @@ import {
     limit,
     orderBy,
     query,
-} from 'firebase/firestore';
+} from '~/utils/firestore/lazy';
 
 // the stats functions scan all data and may run for up to 5 minutes
 const CALLABLE_TIMEOUT_MS = 300_000;

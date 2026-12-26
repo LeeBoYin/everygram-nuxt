@@ -34,7 +34,7 @@
 </template>
 
 <script setup lang="ts">
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc } from '~/utils/firestore/lazy';
 
 const TOP_LIMIT = 20;
 const COLUMNS = [

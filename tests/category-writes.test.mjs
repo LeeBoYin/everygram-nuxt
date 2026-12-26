@@ -18,6 +18,7 @@ import {
     saveConsumableCategoryChange,
     saveGearCategoryChange,
 } from '../utils/save-category-change.ts';
+import { loadFirestoreSdk } from '../utils/firestore/lazy.ts';
 import { resolveConsumableCategories } from '../utils/constants/consumable-categories.ts';
 import { getDefaultGearCategories } from '../utils/constants/gear-categories.ts';
 
@@ -31,6 +32,7 @@ let testEnv;
 let db;
 before(async () => {
     setLogLevel('error');
+    await loadFirestoreSdk();
     testEnv = await initializeTestEnvironment({
         // not the project of the other files, which clear it while this runs
         projectId: 'demo-everygram-categories',

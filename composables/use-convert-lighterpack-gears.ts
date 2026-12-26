@@ -140,6 +140,7 @@ export const useConvertLighterpackGears = () => {
         try {
             const { getFunctions, httpsCallable } =
                 await import('firebase/functions');
+            await startAppCheck();
             const functions = getFunctions(firebaseApp, 'asia-northeast1');
             const callable = httpsCallable<
                 { rows: (string | number)[][] },

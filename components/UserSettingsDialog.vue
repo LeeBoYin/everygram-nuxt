@@ -103,6 +103,8 @@ watch(
             vuelidate.value.$reset();
         }
     },
+    // it is loaded when it opens for the first time
+    { immediate: true },
 );
 
 const isDirty = () =>
@@ -160,6 +162,7 @@ async function onSubmit() {
         try {
             const { getFunctions, httpsCallable } =
                 await import('firebase/functions');
+            await startAppCheck();
             const functions = getFunctions(undefined, 'asia-northeast1');
             const onUserProfileUpdated = httpsCallable(
                 functions,

@@ -57,11 +57,18 @@ export const useUserStore = defineStore('userStore', () => {
             }
             unsubscribeOnAuthStateChangedRef.value = onAuthStateChanged(
                 auth,
-                (authUser) => {
-                    user.value = authUser || null;
+                async (authUser) => {
+                    // the other stores use Firestore as soon as there is a user
+                    if (authUser) await loadFirestoreUntilDone();
+                    // it may have changed meanwhile
+                    user.value = auth.currentUser;
                 },
             );
-            waitForAuthReady().then(() => {
+            waitForAuthReady().then(async (authUser) => {
+                if (authUser) {
+                    await loadFirestoreUntilDone();
+                    user.value = auth.currentUser;
+                }
                 isAuthReady.value = true;
             });
 
@@ -120,6 +127,7 @@ export const useUserStore = defineStore('userStore', () => {
             }
         },
         signInWithGoogle: async (): Promise<GoogleSignInResult> => {
+            loadFirestore().catch(() => {}); // ready when signed in
             const provider = new GoogleAuthProvider();
 
             if (isStandaloneDisplay()) {

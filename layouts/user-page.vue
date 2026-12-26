@@ -77,7 +77,6 @@
             </div>
         </nav>
         <!-- dialogs available in all user pages -->
-        <UserSettingsDialog />
     </div>
 </template>
 

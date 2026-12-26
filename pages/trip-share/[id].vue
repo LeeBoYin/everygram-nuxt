@@ -317,9 +317,7 @@
 </template>
 
 <script setup lang="ts">
-import { getApp } from 'firebase/app';
-import { getFirestore, doc, getDoc } from 'firebase/firestore';
-import { getFunctions, httpsCallable } from 'firebase/functions';
+import { getFirestore, doc, getDoc } from '~/utils/firestore/lazy';
 
 definePageMeta({
     layout: 'public-page',
@@ -328,13 +326,13 @@ definePageMeta({
 const { isNavVisible } = useLayoutScrollDirection();
 
 // ! the values below are non-reactive //
-const app = getApp();
-const db = getFirestore(app);
 const route = useRoute();
 const tripId = route.params.id as string;
 const { data: shareData } = await useAsyncData(
     `trip-share-${tripId}`,
     async () => {
+        await loadFirestore();
+        const db = getFirestore();
         const tripShareRef = doc(db, 'tripShare', tripId);
         const tripMetaRef = doc(db, 'tripMeta', tripId);
         const [tripShareSnap, tripMetaSnap] = await Promise.all([
@@ -471,7 +469,7 @@ onMounted(() => {
     incrementTripShareViewIfFirstVisit(tripId);
 });
 
-function incrementTripShareViewIfFirstVisit(tripId: string) {
+async function incrementTripShareViewIfFirstVisit(tripId: string) {
     const STORAGE_KEY = 'eg_viewed_tids';
     let viewedIds: Set<string>;
 
@@ -490,8 +488,12 @@ function incrementTripShareViewIfFirstVisit(tripId: string) {
 
     // increment view count only if this is the first visit
     try {
+        await waitForPageLoad();
+        const { getFunctions, httpsCallable } =
+            await import('firebase/functions');
+        await startAppCheck();
         // Specify the region to match the deployed function
-        const functions = getFunctions(app, 'asia-northeast1');
+        const functions = getFunctions(undefined, 'asia-northeast1');
         const incrementView = httpsCallable(
             functions,
             'incrementTripShareView',

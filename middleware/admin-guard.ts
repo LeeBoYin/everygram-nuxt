@@ -21,4 +21,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
     if (to.meta.requiresOwner && adminRole !== 'owner') {
         return navigateTo('/admin');
     }
+    // the pages read from it right away
+    await loadFirestore();
 });

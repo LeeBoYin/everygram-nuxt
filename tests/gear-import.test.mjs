@@ -18,6 +18,7 @@ import {
     where,
 } from 'firebase/firestore';
 import { deleteGearDocs, saveGearImport } from '../utils/save-gear-import.ts';
+import { loadFirestoreSdk } from '../utils/firestore/lazy.ts';
 
 const UID = 'writer';
 const photo = { url: 'https://example.com/a.jpg', fileName: 'a.jpg' };
@@ -26,6 +27,7 @@ let testEnv;
 let db;
 before(async () => {
     setLogLevel('error');
+    await loadFirestoreSdk();
     testEnv = await initializeTestEnvironment({
         // not the project of the other files, which clear it while this runs
         projectId: 'demo-everygram-gear-import',

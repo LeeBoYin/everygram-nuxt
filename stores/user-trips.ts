@@ -9,14 +9,14 @@ import {
     where,
     deleteField,
     serverTimestamp,
-} from 'firebase/firestore';
+} from '~/utils/firestore/lazy';
 
 export const useUserTripsStore = defineStore('userTripsStore', () => {
-    const db = firebaseUtils.getFirestoreDB();
+    const { getFirestoreDB } = firebaseUtils;
     const userStore = useUserStore();
     const { saveTripEdit, forgetEdits } = usePendingEditsStore();
     const { user } = storeToRefs(userStore);
-    const tripCollectionRef = collection(db, 'trip');
+    const getTripCollectionRef = () => collection(getFirestoreDB(), 'trip');
     // replaced as a whole and never changed in place
     const trips = shallowRef<Trip[]>([]);
     const tripMap = shallowRef<Record<string, Trip>>({});
@@ -35,7 +35,7 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
         }
         unsubscribe.value = onSnapshot(
             query(
-                tripCollectionRef,
+                getTripCollectionRef(),
                 where(`role.${user.value.uid}`, '==', constants.ROLES.OWNER),
             ),
             // to know when the data of the device is up to date
@@ -91,7 +91,7 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
             return;
         }
         try {
-            const { id } = doc(tripCollectionRef);
+            const { id } = doc(getTripCollectionRef());
             const { role: _role, ...data } = {
                 ...constants.EMPTY_TRIP_DATA,
                 ...trip,
@@ -136,7 +136,7 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
             }
             // it would wait for the connection instead of failing
             if (!navigator.onLine) throw new Error('Offline');
-            await updateDoc(doc(tripCollectionRef, id), {
+            await updateDoc(doc(getTripCollectionRef(), id), {
                 ...data,
                 updated: serverTimestamp(),
             });
@@ -152,7 +152,7 @@ export const useUserTripsStore = defineStore('userTripsStore', () => {
             return;
         }
         try {
-            await deleteDoc(doc(tripCollectionRef, id));
+            await deleteDoc(doc(getTripCollectionRef(), id));
             forgetEdits({ type: 'trip', docId: id });
         } catch (error) {
             console.error(error);

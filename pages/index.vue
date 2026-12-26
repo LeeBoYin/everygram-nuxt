@@ -136,7 +136,6 @@
             <AppFooter />
         </div>
     </div>
-    <UserSettingsDialog />
 </template>
 
 <script setup lang="ts">
