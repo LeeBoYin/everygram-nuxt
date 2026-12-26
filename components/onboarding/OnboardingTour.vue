@@ -1,6 +1,6 @@
 <!-- The main features of the app, then where to start -->
 <template>
-    <OnboardingFeatureTour :open="isOpen" :steps="steps" @close="close">
+    <OnboardingFeatureTour :open="isOpen" :steps="steps">
         <template #media="{ index }">
             <!-- shrunk to the width of the sheet: CSS `zoom` differs on iOS -->
             <div
