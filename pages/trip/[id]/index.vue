@@ -76,7 +76,7 @@
         </template>
         <template #main>
             <UButton
-                v-if="importSources.length && !hasImported(tripId)"
+                v-if="importSources.length && !hasPackableItems"
                 color="neutral"
                 variant="outline"
                 size="xl"
@@ -173,7 +173,6 @@
         v-model:open="isImporting"
         :trip="trip"
         :sources="importSources"
-        @imported="markImported(tripId)"
     />
 </template>
 
@@ -222,8 +221,7 @@ const importSources = computed(() =>
 );
 const isImporting = ref(false);
 const openImport = () => closeGearPanelThen(() => (isImporting.value = true));
-// once used, the button moves into the menu
-const { hasImported, markImported } = useImportedTrips();
+// the button is there to start an empty trip; after that it is in the menu
 /** Every dialog of this page opens through it: never on top of the panel */
 const closeGearPanelThen = (next: () => void) =>
     gearPanel.value ? gearPanel.value.closeThen(next) : next();
@@ -304,7 +302,7 @@ const moreActionsMenuItems = computed<AppMenuItem[]>(() => [
               },
           ]
         : []),
-    ...(importSources.value.length && hasImported(tripId.value)
+    ...(importSources.value.length && hasPackableItems.value
         ? [
               {
                   icon: 'i-material-symbols-light-download-rounded',
