@@ -199,7 +199,7 @@
     "INFO_IMPORT_CSV_CATEGORIES_DESC": "分類欄請填你的分類名稱，找不到的會歸到「未分類」，之後都能再修改。",
     "INFO_IMPORT_CSV_GEARS_DESC": "只有名稱是必填;讀取後可以先預覽，再挑選要匯入的裝備;一次最多匯入 {max} 件裝備",
     "INFO_IMPORT_GEARS_FROM_LIGHTERPACK": "從 LighterPack 讀取到 {num} 件",
-    "INFO_IMPORT_LIGHTERPACK_GEARS_DESC": "讀取資料後可以先預覽，再挑選要匯入的裝備;標示為 consumable 的物品不會匯入;一次最多匯入 {max} 件裝備",
+    "INFO_IMPORT_LIGHTERPACK_GEARS_DESC": "讀取資料後可以先預覽，再挑選要匯入的裝備;標示為 consumable 的物品不會匯入;一次最多匯入 {max} 件裝備;匯入時會將裝備的名稱、分類、說明與是否穿著，以及你自訂的分類名稱，傳送給 Anthropic 提供的 AI 服務，用來判斷品牌與分類，不包含你的姓名、電子郵件或帳號識別碼",
     "INFO_IMPORT_LIGHTERPACK_CATEGORIES": "建議先設定好自己的分類",
     "INFO_IMPORT_LIGHTERPACK_CATEGORIES_DESC": "匯入時會自動設定品牌，並歸到你現有的分類，之後都能再修改。",
     "INFO_INVALID_GEAR_REASON_BRAND_LENGTH": "品牌名稱過長",
