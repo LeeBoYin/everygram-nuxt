@@ -1,4 +1,5 @@
-<!-- Steps with a picture each, one at a time: a dialog, on a phone a sheet -->
+<!-- Steps with a picture each, one at a time: a dialog, on a phone a sheet. It
+     can't be dismissed: the actions of the last step have to close it. -->
 <template>
     <component
         :is="isLargeScreen ? UModal : BottomSheet"
@@ -6,6 +7,7 @@
         :is-open="open"
         :title="step?.title"
         :description="step?.description"
+        :dismissible="false"
         v-bind="
             isLargeScreen
                 ? {
@@ -14,8 +16,6 @@
                   }
                 : {}
         "
-        @update:open="(value: boolean) => !value && onClose()"
-        @close="onClose"
     >
         <template #[slotName]>
             <div
@@ -31,15 +31,6 @@
                     >
                         <slot name="media" :index="index" />
                     </div>
-                    <UButton
-                        color="neutral"
-                        variant="outline"
-                        square
-                        class="absolute top-3 right-3 rounded-full"
-                        icon="i-material-symbols-light-close-rounded"
-                        :aria-label="$t('ACTION_CLOSE')"
-                        @click="onClose"
-                    />
                 </div>
                 <div class="flex flex-col gap-5 px-6 lg:px-8 pt-6 lg:pb-7">
                     <div
@@ -52,7 +43,7 @@
                             {{ step.title }}
                         </h2>
                         <p
-                            class="text-base text-color-light text-balance whitespace-pre-line"
+                            class="w-full max-w-[17rem] lg:max-w-[24rem] mx-auto text-base text-color-light whitespace-pre-line"
                         >
                             {{ step.description }}
                         </p>
@@ -104,12 +95,9 @@ const props = defineProps<{
     open: boolean;
     steps: { title: string; description: string }[];
 }>();
-const emit = defineEmits<{ close: [] }>();
-// a sheet which was never opened says it closed as well
-const onClose = () => props.open && emit('close');
 
 const { isLargeScreen } = useDeviceMeta();
-/** It opens by itself: a focus ring on the close button would stand out */
+/** It opens by itself: a focus ring on the first button would stand out */
 const focusDialog = (event: Event) => {
     event.preventDefault();
     (event.target as HTMLElement).focus();
