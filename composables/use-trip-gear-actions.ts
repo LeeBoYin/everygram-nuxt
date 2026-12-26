@@ -17,6 +17,7 @@ export default function useTripGearActions(
     const { showStatus } = useStatusChip();
     const { errorToast } = useErrorToast();
     const { confirmDeleteDialog, confirmRemoveTaggedItem } = useUiUtils();
+    const { deleteWithUndo } = useGearDeletion();
     const { openCreate, openGear, toggleGear } = useGearPanel();
     const { addToGears } = useAddToGears();
 
@@ -102,16 +103,14 @@ export default function useTripGearActions(
                           gearName: gear.name,
                       }),
                 header: i18n.t('ACTION_DELETE_GEAR'),
-                toastSummary: i18n.t('FEEDBACK_GEAR_DELETED_FROM_TRIP'),
-                onAccept: async () => {
-                    try {
-                        await removeFromTrip();
-                        await userGearsStore.deleteGear(gear.id);
-                    } catch (error) {
-                        errorToast('Failed to remove gear from trip', error);
-                        return false;
-                    }
-                },
+                onAccept: () =>
+                    deleteWithUndo(gear, {
+                        message: i18n.t('FEEDBACK_GEAR_DELETED_FROM_TRIP'),
+                        onDelete: async () => {
+                            await removeFromTrip();
+                            await userGearsStore.deleteGear(gear.id);
+                        },
+                    }),
             });
         } else if (tagCount) {
             confirmRemoveTaggedItem({

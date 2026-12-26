@@ -2,17 +2,12 @@ export const useDeleteGear = () => {
     const i18n = useI18n();
     const userGearsStore = useUserGearsStore();
     const { confirmDeleteDialog } = useUiUtils();
-    const { errorToast } = useErrorToast();
+    const { deleteWithUndo } = useGearDeletion();
     const { offlineToast } = useAppToast();
 
     const onDeleteGear = async (gear: Gear) => {
-        try {
-            await userGearsStore.deleteGear(gear.id);
-            analyticsUtils.log(constants.ANALYTICS_EVENTS.DELETE_GEAR);
-        } catch (error) {
-            errorToast('Failed to delete gear', error);
-            return false;
-        }
+        await userGearsStore.deleteGear(gear.id);
+        analyticsUtils.log(constants.ANALYTICS_EVENTS.DELETE_GEAR);
     };
 
     const confirmDeleteGear = (gear: Gear) => {
@@ -22,10 +17,11 @@ export const useDeleteGear = () => {
                 gearName: gear.name,
             }),
             header: i18n.t('ACTION_DELETE_GEAR'),
-            toastSummary: i18n.t('FEEDBACK_GEAR_DELETED'),
-            onAccept: async () => {
-                return onDeleteGear(gear);
-            },
+            onAccept: () =>
+                deleteWithUndo(gear, {
+                    message: i18n.t('FEEDBACK_GEAR_DELETED'),
+                    onDelete: () => onDeleteGear(gear),
+                }),
         });
     };
 
