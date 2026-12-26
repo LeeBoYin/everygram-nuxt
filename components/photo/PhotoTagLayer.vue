@@ -1,6 +1,7 @@
 <!--
     The tags on top of a photo, which has the size of `width` and `height`.
-    While editing, tags can be dragged, moved with the arrow keys and removed.
+    While editing, tags can be dragged, moved with the arrow keys and removed with
+    the Delete key.
     Otherwise the tag of the item at the mouse stands out, with its outline.
     A click or tap selects it, to show its details: in place of its label, or on a
     phone below the photo. A phone also has no room for many labels: there, only
@@ -77,28 +78,13 @@
                 }"
                 v-on="isEditing ? getDragListeners(tag) : {}"
             >
-                <span
-                    class="min-w-0 py-1 pl-2.5 text-balance wrap-anywhere"
-                    :class="{ 'pr-2.5': !hasRemoveButton }"
+                <span class="min-w-0 py-1 px-2.5 text-balance wrap-anywhere"
                     ><span class="line-clamp-2"
                         ><span class="photo-tag__text">{{
                             isCompact ? tag.brand || tag.name : tag.title
                         }}</span></span
                     ></span
                 >
-                <button
-                    v-if="hasRemoveButton"
-                    type="button"
-                    class="grid place-items-center size-7 shrink-0 rounded-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white"
-                    :aria-label="$t('ACTION_REMOVE_TAG', { name: tag.name })"
-                    @pointerdown.stop
-                    @click.stop="$emit('remove', tag)"
-                >
-                    <UIcon
-                        name="i-material-symbols-light-close-rounded"
-                        class="size-5"
-                    />
-                </button>
             </span>
         </div>
         <div
@@ -170,8 +156,6 @@ const editingClass = computed(() =>
         ? 'pointer-events-auto touch-none select-none cursor-grab active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-white'
         : '',
 );
-
-const hasRemoveButton = computed(() => props.isEditing && !props.isCompact);
 
 // the tag of the item at the mouse comes before the selected one
 const hoveredId = ref<string>();

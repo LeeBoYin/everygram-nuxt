@@ -7,7 +7,7 @@
         ref="box"
         class="relative size-full overflow-hidden"
         @click.capture="onClickCapture"
-        @click="!isEditing && $emit('clickPhoto')"
+        @click="onClickBox"
     >
         <div
             class="absolute bg-surface-subtle"
@@ -144,8 +144,14 @@ const { rect, isZoomed, isPinching, resetZoom, onClickCapture } = usePinchZoom({
 watch([() => props.photo.id, () => props.isActive, boxSize], resetZoom);
 watch(isZoomed, (value) => emit('zoom', value));
 
+// a phone shows the card of a tag below the photo: the first tap closes it
+const isCardOpen = () => !!props.isCompact && !!props.selectedId;
+const onClickBox = () => {
+    if (!props.isEditing) emit('clickPhoto');
+    else if (isCardOpen()) emit('select');
+};
 const onClick = (event: MouseEvent) => {
-    if (!props.isEditing) return;
+    if (!props.isEditing || isCardOpen()) return;
     emit('select');
     const { left, top } = (
         event.currentTarget as HTMLElement

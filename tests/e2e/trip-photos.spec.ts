@@ -633,6 +633,11 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             'added to the trip',
         );
 
+        // only the card of the selected tag can remove it
+        await expect(
+            lightbox.getByRole('button', { name: /Remove the tag/ }),
+        ).toHaveCount(1);
+
         // next to the place, ready to type. Clicking elsewhere moves it there.
         await clickPhoto(page, 0.1, 0.1);
         const picker = page.getByRole('dialog', { name: 'Select a Gear' });
@@ -1125,6 +1130,14 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await expect(
             card.getByRole('button', { name: /Remove the tag/ }),
         ).toBeVisible();
+        // a tap next to it only closes the card, the next one adds a tag
+        await tapPhoto(0.7, 0.7);
+        await expect(card).toHaveCount(0);
+        await waitForOnlyLightbox(page);
+        await tapPhoto(0.7, 0.7);
+        await expect(getOpenDialog(page)).toContainText('Select a Gear to Tag');
+        await page.keyboard.press('Escape');
+        await waitForOnlyLightbox(page);
         await lightbox.getByRole('button', { name: 'Done' }).tap();
         await expect(card).toHaveCount(0);
 

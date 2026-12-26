@@ -43,7 +43,7 @@
                 @click="$emit('remove')"
             >
                 <UIcon
-                    name="i-material-symbols-light-close-rounded"
+                    name="i-material-symbols-light-remove-rounded"
                     class="size-5"
                 />
             </button>

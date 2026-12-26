@@ -192,7 +192,7 @@
                     <SegmentedSelect
                         v-model="format"
                         :options="formats"
-                        size="lg"
+                        size="xs"
                         class="self-center"
                         :aria-label="$t('LABEL_IMAGE_RATIO')"
                     />
