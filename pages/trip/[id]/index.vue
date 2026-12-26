@@ -76,7 +76,7 @@
         </template>
         <template #main>
             <UButton
-                v-if="importSources.length"
+                v-if="importSources.length && !hasImported(tripId)"
                 color="neutral"
                 variant="outline"
                 size="xl"
@@ -84,7 +84,7 @@
                 class="bg-surface-card"
                 icon="i-material-symbols-light-content-copy-outline-rounded"
                 :label="$t('ACTION_IMPORT_TRIP_GEARS')"
-                @click="closeGearPanelThen(() => (isImporting = true))"
+                @click="openImport"
             />
             <TripGearSection
                 section="gears"
@@ -173,6 +173,7 @@
         v-model:open="isImporting"
         :trip="trip"
         :sources="importSources"
+        @imported="markImported(tripId)"
     />
 </template>
 
@@ -220,6 +221,9 @@ const importSources = computed(() =>
         ),
 );
 const isImporting = ref(false);
+const openImport = () => closeGearPanelThen(() => (isImporting.value = true));
+// once used, the button moves into the menu
+const { hasImported, markImported } = useImportedTrips();
 /** Every dialog of this page opens through it: never on top of the panel */
 const closeGearPanelThen = (next: () => void) =>
     gearPanel.value ? gearPanel.value.closeThen(next) : next();
@@ -297,6 +301,15 @@ const moreActionsMenuItems = computed<AppMenuItem[]>(() => [
                       closeGearPanelThen(
                           () => trip.value && onEditTrip(trip.value),
                       ),
+              },
+          ]
+        : []),
+    ...(importSources.value.length && hasImported(tripId.value)
+        ? [
+              {
+                  icon: 'i-material-symbols-light-download-rounded',
+                  label: i18n.t('ACTION_IMPORT_TRIP_GEARS'),
+                  command: openImport,
               },
           ]
         : []),

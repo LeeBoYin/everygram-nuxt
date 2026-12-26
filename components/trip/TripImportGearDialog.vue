@@ -103,6 +103,7 @@ const props = defineProps<{
     sources: Trip[];
 }>();
 const isOpen = defineModel<boolean>('open', { required: true });
+const emit = defineEmits<{ imported: [] }>();
 
 const userTripsStore = useUserTripsStore();
 const { gearMap } = storeToRefs(useUserGearsStore());
@@ -203,6 +204,7 @@ const onSubmit = async () => {
                 },
             ) as EditingTrip,
         });
+        emit('imported');
         isOpen.value = false;
     } catch (error) {
         errorToast('Failed to import gear', error);
