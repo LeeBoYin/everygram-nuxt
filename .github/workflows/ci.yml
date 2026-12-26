@@ -187,7 +187,7 @@ jobs:
               run: npm run build && npm run test:e2e:offline
 
     e2e-signed-in:
-        name: E2E signed in (${{ matrix.shard }}/3)
+        name: E2E signed in (${{ matrix.shard }}/5)
         needs: scope
         if: needs.scope.outputs.full == 'true'
         runs-on: ubuntu-latest
@@ -195,7 +195,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                shard: [1, 2, 3]
+                shard: [1, 2, 3, 4, 5]
         steps:
             - uses: actions/checkout@v7
 
@@ -232,7 +232,7 @@ jobs:
             - name: Run every Playwright test against the emulators
               env:
                   REQUIRE_EMULATOR: 'true'
-              run: node scripts/emulators.mjs "npx playwright test --shard=${{ matrix.shard }}/3"
+              run: node scripts/emulators.mjs "npx playwright test --shard=${{ matrix.shard }}/5"
 
             - name: Upload Playwright report on failure
               if: failure()
