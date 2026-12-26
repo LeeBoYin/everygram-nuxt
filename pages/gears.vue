@@ -1,7 +1,7 @@
 <!-- a page to list all gear the user has -->
 <template>
     <GearListSkeleton v-if="isFetchingGears" />
-    <div v-else-if="visibleGears.length" class="flex flex-col gap-4 lg:gap-6">
+    <div v-else class="flex flex-col gap-4 lg:gap-6">
         <!-- mobile header actions & subtitle -->
         <UserPageMobileHeader>
             <template #subtitle>
@@ -104,6 +104,7 @@
             <ImportGearsButton :type="isLargeScreen ? 'text' : 'icon'" />
             <!-- create gear (Primary CTA: Sky Blue) -->
             <UButton
+                v-if="visibleGears.length"
                 color="secondary"
                 size="lg"
                 icon="i-material-symbols-light-add-rounded"
@@ -131,6 +132,33 @@
             @create="onCreateGear({ category: $event })"
         >
             <template #before-categories>
+                <div
+                    v-if="!visibleGears.length && !isFiltered"
+                    class="bg-surface-card rounded-xl px-4 lg:px-8"
+                >
+                    <EmptyState
+                        :title="$t('INFO_EMPTY_LIBRARY_TITLE')"
+                        image-src="/image/empty-gear.webp"
+                    >
+                        <template #actions>
+                            <UButton
+                                color="secondary"
+                                size="lg"
+                                icon="i-material-symbols-light-add-rounded"
+                                :label="$t('ACTION_CREATE_GEAR')"
+                                @click="onCreateGear()"
+                            />
+                            <NuxtLink to="/trips">
+                                <UButton
+                                    color="neutral"
+                                    variant="outline"
+                                    size="lg"
+                                    :label="$t('ACTION_CREATE_TRIP_FIRST')"
+                                />
+                            </NuxtLink>
+                        </template>
+                    </EmptyState>
+                </div>
                 <TapePanel
                     v-if="
                         !isFiltered &&
@@ -147,25 +175,9 @@
             </template>
         </GearLibrarySections>
     </div>
-    <EmptyState
-        v-else
-        :title="$t('INFO_NO_USER_GEARS')"
-        :description="$t('INFO_NO_USER_GEARS_DESC')"
-        image-src="/image/empty-gear.webp"
-    >
-        <template #actions>
-            <UButton
-                color="secondary"
-                icon="i-material-symbols-light-add-rounded"
-                class="rounded-lg"
-                :label="$t('ACTION_CREATE_GEAR')"
-                @click="onCreateGear()"
-            />
-            <ImportGearsButton type="text" />
-        </template>
-    </EmptyState>
     <GearPanel ref="gearPanel" docked />
     <GearArchiveDialog />
+    <OnboardingTour :is-ready="!isFetchingGears" />
 </template>
 
 <script setup lang="ts">

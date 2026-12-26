@@ -273,12 +273,16 @@ export default defineAppConfig({
         },
         modal: {
             slots: {
-                content: 'bg-surface-overlay',
-                header: 'relative flex items-start gap-2 p-5 sm:px-6',
+                // no lines between header, body and footer
+                content: 'bg-surface-overlay divide-y-0',
+                header: 'relative flex items-start gap-2 p-5 pb-2 sm:px-6',
                 title: 'text-xl font-semibold text-color leading-7 pr-10',
                 description: 'mt-1 text-sm text-color-light',
                 close: 'absolute top-3.5 end-4',
-                footer: 'flex items-center justify-end gap-2.5 p-4 sm:px-6',
+                // the top padding keeps the focus ring of the first field inside
+                // without a footer the body ends the dialog, so it has more room
+                body: 'pt-1 pb-2 last:pb-6 sm:pt-1 sm:pb-2 sm:last:pb-6',
+                footer: 'flex items-center justify-end gap-2.5 p-4 pb-6 sm:px-6',
             },
             variants: {
                 overlay: {

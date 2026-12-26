@@ -12,6 +12,10 @@ export async function isEmulatorRunning(): Promise<boolean> {
 }
 
 export async function signInWithEmulator(page: Page) {
+    // the tour of a new account would cover the page
+    await page.addInitScript(() =>
+        localStorage.setItem('everygram_onboarding_seen', '1'),
+    );
     await page.goto('/');
 
     const signInButton = page

@@ -1,113 +1,96 @@
 <template>
     <div class="flex flex-col gap-8">
-        <template v-if="isFetchingTrips || trips.length > 0">
-            <UserPageMobileHeader>
-                <template #subtitle>
-                    <USkeleton
-                        v-if="isFetchingTrips"
-                        class="h-4 w-16 rounded-md animate-eg-skeleton bg-surface-subtle"
-                    />
-                    <div v-else class="text-sm text-color-light tabular-nums">
-                        {{
-                            $t(
-                                'INFO_TRIP_NUM',
-                                { num: trips.length },
-                                trips.length,
-                            )
-                        }}
-                    </div>
-                </template>
-                <template #actions>
-                    <UButton
-                        color="secondary"
-                        size="lg"
-                        square
-                        class="rounded-full"
-                        icon="i-material-symbols-light-add-rounded"
-                        :aria-label="$t('ACTION_CREATE_TRIP')"
-                        @click="onCreateTrip"
-                    />
-                </template>
-            </UserPageMobileHeader>
-            <SectionTitleBar
-                class="hidden lg:flex lg:sticky lg:z-20 lg:bg-surface-ground/95 lg:backdrop-blur-sm lg:py-3 lg:-my-3"
-                style="top: var(--app-header-height)"
-            >
+        <UserPageMobileHeader>
+            <template #subtitle>
                 <USkeleton
                     v-if="isFetchingTrips"
-                    class="h-5 w-20 rounded-md animate-eg-skeleton bg-surface-subtle"
+                    class="h-4 w-16 rounded-md animate-eg-skeleton bg-surface-subtle"
                 />
-                <div v-else class="text-base text-color-light tabular-nums">
+                <div v-else class="text-sm text-color-light tabular-nums">
                     {{
                         $t('INFO_TRIP_NUM', { num: trips.length }, trips.length)
                     }}
                 </div>
-                <UButton
-                    color="secondary"
-                    size="lg"
-                    icon="i-material-symbols-light-add-rounded"
-                    :label="$t('ACTION_CREATE_TRIP')"
-                    @click="onCreateTrip"
-                />
-            </SectionTitleBar>
-            <TripList
-                :trips="sortedTrips"
-                :isFetching="isFetchingTrips"
-                compact
-                v-slot="{ trip }"
-            >
-                <NuxtLink :to="`/trip/${trip.id}`">
-                    <TripCard
-                        :key="trip.id"
-                        :trip="trip"
-                        :is-public="trip.isPublished"
-                        compact
-                        :pack-weight="
-                            dataUtils.getTripPackWeight(trip, gearMap)
-                        "
-                    >
-                        <template #actions>
-                            <div @click.prevent.stop>
-                                <MoreActionsMenuButton
-                                    size="small"
-                                    text
-                                    :items="getTripMenuItems(trip)"
-                                />
-                            </div>
-                        </template>
-                    </TripCard>
-                </NuxtLink>
-            </TripList>
-        </template>
-        <EmptyState
-            v-else
-            :title="$t('INFO_NO_USER_TRIPS')"
-            :description="$t('INFO_NO_USER_TRIPS_DESC')"
-            image-src="/image/empty-camping.webp"
-        >
+            </template>
             <template #actions>
-                <NuxtLink to="/gears">
-                    <UButton
-                        color="neutral"
-                        variant="outline"
-                        size="lg"
-                        trailing
-                        icon="i-material-symbols-light-arrow-forward-rounded"
-                        :label="$t('ACTION_CREATE_GEAR_IN_GEARS')"
-                    />
-                </NuxtLink>
                 <UButton
                     color="secondary"
                     size="lg"
+                    square
+                    class="rounded-full"
                     icon="i-material-symbols-light-add-rounded"
-                    :label="$t('ACTION_CREATE_TRIP')"
+                    :aria-label="$t('ACTION_CREATE_TRIP')"
                     @click="onCreateTrip"
                 />
             </template>
-        </EmptyState>
+        </UserPageMobileHeader>
+        <SectionTitleBar
+            v-if="!hasNoTrips"
+            class="hidden lg:flex lg:sticky lg:z-20 lg:bg-surface-ground/95 lg:backdrop-blur-sm lg:py-3 lg:-my-3"
+            style="top: var(--app-header-height)"
+        >
+            <USkeleton
+                v-if="isFetchingTrips"
+                class="h-5 w-20 rounded-md animate-eg-skeleton bg-surface-subtle"
+            />
+            <div v-else class="text-base text-color-light tabular-nums">
+                {{ $t('INFO_TRIP_NUM', { num: trips.length }, trips.length) }}
+            </div>
+            <UButton
+                color="secondary"
+                size="lg"
+                icon="i-material-symbols-light-add-rounded"
+                :label="$t('ACTION_CREATE_TRIP')"
+                @click="onCreateTrip"
+            />
+        </SectionTitleBar>
+        <TripList
+            v-if="isFetchingTrips || trips.length > 0"
+            :trips="sortedTrips"
+            :isFetching="isFetchingTrips"
+            compact
+            v-slot="{ trip }"
+        >
+            <NuxtLink :to="`/trip/${trip.id}`">
+                <TripCard
+                    :key="trip.id"
+                    :trip="trip"
+                    :is-public="trip.isPublished"
+                    compact
+                    :pack-weight="dataUtils.getTripPackWeight(trip, gearMap)"
+                >
+                    <template #actions>
+                        <div @click.prevent.stop>
+                            <MoreActionsMenuButton
+                                size="small"
+                                text
+                                :items="getTripMenuItems(trip)"
+                            />
+                        </div>
+                    </template>
+                </TripCard>
+            </NuxtLink>
+        </TripList>
+        <div v-else class="bg-surface-card rounded-xl px-4 lg:px-8">
+            <EmptyState
+                :title="$t('INFO_EMPTY_TRIPS_TITLE')"
+                image-src="/image/empty-camping.webp"
+            >
+                <template #actions>
+                    <UButton
+                        color="secondary"
+                        size="lg"
+                        icon="i-material-symbols-light-add-rounded"
+                        :label="$t('ACTION_CREATE_TRIP')"
+                        @click="onCreateTrip"
+                    />
+                </template>
+            </EmptyState>
+        </div>
     </div>
     <TripInfoEditorDialog />
     <TripCloneDialog />
+    <OnboardingTour :is-ready="!isFetchingGears" />
     <TripShareDialog :trip="sharingTrip" @close="sharingTripId = undefined" />
     <input
         ref="bannerFileInput"
@@ -132,10 +115,13 @@ if (import.meta.client && route.query.source === 'pwa') {
 }
 
 const userGearsStore = useUserGearsStore();
-const { gearMap } = storeToRefs(userGearsStore);
+const { gearMap, visibleGears, isFetchingGears } = storeToRefs(userGearsStore);
 const userTripsStore = useUserTripsStore();
 const { trips, isFetchingTrips } = storeToRefs(userTripsStore);
 usePageTiming().measureDataReady(() => !isFetchingTrips.value);
+const hasNoTrips = computed(
+    () => !isFetchingTrips.value && !trips.value.length,
+);
 const { onCreateTrip, onEditTrip } = useEditTrip();
 const { onCloneTrip } = useCloneTrip();
 const { confirmDeleteTrip } = useDeleteTrip();

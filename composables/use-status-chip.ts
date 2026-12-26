@@ -1,6 +1,6 @@
 const DURATION_MS = 1800;
 // long enough to notice the button and reach it
-const UNDO_DURATION_MS = 6000;
+export const UNDO_DURATION_MS = 6000;
 
 const isOpen = ref(false);
 const message = ref('');

@@ -8,6 +8,7 @@ import {
     where,
 } from '~/utils/firestore/lazy';
 import type { DocumentData } from 'firebase/firestore';
+import { UNDO_DURATION_MS } from '~/composables/use-status-chip';
 import { deleteGearDocs } from '~/utils/save-gear-import';
 
 const RETRY_DELAY_MS = 2000;
@@ -16,7 +17,16 @@ const IMPORT_WAIT_MS = 3000;
 // offline, new gears have no time from the server yet
 const SNAPSHOT_OPTIONS = { serverTimestamps: 'estimate' } as const;
 
+// a bit longer than the undo button is shown
+const DELETION_DELAY_MS = UNDO_DURATION_MS + 500;
+const MAX_DELETION_MS = 3000;
+
 type Docs = Record<string, DocumentData>;
+type GearDeletion = {
+    timer: ReturnType<typeof setTimeout>;
+    /** Deletes it now. Never rejects. */
+    run: () => Promise<void>;
+};
 
 export const useUserGearsStore = defineStore('userGearsStore', () => {
     const { getFirestoreDB } = firebaseUtils;
@@ -26,7 +36,14 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
     const getGearCollectionRef = () => collection(getFirestoreDB(), 'gear');
     const { callFunction } = useCallable();
     // All of the user's gears. Replaced as a whole and never changed in place.
-    const gearMap = shallowRef<UserGears>({});
+    const savedGears = shallowRef<UserGears>({});
+    // to be deleted, unless the user takes it back
+    const deletions = shallowRef<ReadonlyMap<string, GearDeletion>>(new Map());
+    const gearMap = computed<UserGears>(() =>
+        deletions.value.size
+            ? _omit(savedGears.value, [...deletions.value.keys()])
+            : savedGears.value,
+    );
     const gears = computed(() => Object.values(gearMap.value));
     const visibleGears = computed(() =>
         gears.value.filter((gear) => !gear.isForOneTrip && !gear.isArchived),
@@ -107,8 +124,8 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
 
         const showGears = (docs: Docs) => {
             // fills in missing fields
-            gearMap.value = reuseUnchanged(
-                gearMap.value,
+            savedGears.value = reuseUnchanged(
+                savedGears.value,
                 _mapValues(docs, (data, id) => formatDataToGearType(id, data)),
             );
             isFirstFetching.value = false;
@@ -187,6 +204,8 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         };
         if (!hasGearsOnDevice(userId)) listenToEarlierCopy();
         listen();
+        resumeDeletions(userId);
+        document.addEventListener('visibilitychange', onVisibilityChange);
 
         isInitialized.value = true;
     };
@@ -199,8 +218,12 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
             unsubscribe.value = null;
         }
 
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        for (const { timer } of deletions.value.values()) clearTimeout(timer);
+        deletions.value = new Map();
+
         // reset all ref values
-        gearMap.value = {};
+        savedGears.value = {};
         isFirstFetching.value = true;
         isSyncing.value = true;
         isInitialized.value = false;
@@ -327,6 +350,85 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         }
     };
 
+    /** Hides a gear, and runs `onDelete` at `deleteAt` */
+    const addDeletion = (
+        id: string,
+        deleteAt: number,
+        onDelete: () => Promise<unknown>,
+    ) => {
+        let isRunning = false;
+        let result: Promise<void> | undefined;
+        const remove = () => {
+            clearTimeout(timer);
+            const rest = new Map(deletions.value);
+            rest.delete(id);
+            deletions.value = rest;
+        };
+        const run = () => {
+            clearTimeout(timer);
+            isRunning = true;
+            result ??= onDelete().then(remove, remove);
+            return result;
+        };
+        const timer = setTimeout(run, Math.max(0, deleteAt - Date.now()));
+        deletions.value = new Map(deletions.value).set(id, { timer, run });
+        return { remove, isRunning: () => isRunning };
+    };
+    /**
+     * Hides a gear right away, and runs `onDelete` a moment later. The server
+     * also removes a deleted gear from trips and photos, and its own photo:
+     * waiting is the only way to undo all of that. Returns how to undo it,
+     * which tells whether it was in time.
+     */
+    const deleteGearLater = (
+        id: string,
+        {
+            onDelete,
+            onError,
+        }: {
+            onDelete: () => Promise<unknown>;
+            /** The gear is back */
+            onError: (error: unknown) => void;
+        },
+    ) => {
+        const userId = user.value!.uid;
+        const deleteAt = Date.now() + DELETION_DELAY_MS;
+        saveGearDeletion(userId, id, deleteAt);
+        const { remove, isRunning } = addDeletion(id, deleteAt, () =>
+            onDelete()
+                .catch(onError)
+                .then(() => removeGearDeletion(userId, id)),
+        );
+        return () => {
+            if (isRunning()) return false;
+            removeGearDeletion(userId, id);
+            remove();
+            return true;
+        };
+    };
+    /** Those left when the app was closed. The server cleans up the trips. */
+    const resumeDeletions = (userId: string) => {
+        for (const { gearId, deleteAt } of readGearDeletions(userId)) {
+            addDeletion(gearId, deleteAt, async () => {
+                if (!hasGearDeletion(userId, gearId)) return;
+                // offline, it is sent later
+                await deleteGearDocs(getFirestoreDB(), userId, gearId);
+                forgetEdits({ type: 'gear', docId: gearId });
+                removeGearDeletion(userId, gearId);
+            });
+        }
+    };
+    /** Before leaving: nothing can be undone any more */
+    const finishDeletions = () =>
+        Promise.race([
+            Promise.all([...deletions.value.values()].map(({ run }) => run())),
+            new Promise((resolve) => setTimeout(resolve, MAX_DELETION_MS)),
+        ]);
+    // the app may be closed from here without another event
+    const onVisibilityChange = () => {
+        if (document.visibilityState === 'hidden') finishDeletions();
+    };
+
     return {
         gears,
         gearMap,
@@ -342,5 +444,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         importGears,
         updateGear,
         deleteGear,
+        deleteGearLater,
+        finishDeletions,
     };
 });

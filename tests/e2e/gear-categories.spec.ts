@@ -93,6 +93,10 @@ const openSecondDevice = async (browser: Browser, userId: string) => {
     const { email } = (await response.json()).users[0];
     const context = await browser.newContext();
     const page = await context.newPage();
+    // the tour would cover the page
+    await page.addInitScript(() =>
+        localStorage.setItem('everygram_onboarding_seen', '1'),
+    );
     await page.goto('/');
     const popupPromise = page.waitForEvent('popup');
     await page
@@ -137,6 +141,12 @@ test.describe('Gear categories', () => {
                     });
                 }),
         );
+        // the listeners hear of the change before the backend answers
+        await page.route('**/changeGearCategory', async (route) => {
+            const response = await route.fetch();
+            await new Promise((r) => setTimeout(r, 1500));
+            await route.fulfill({ response });
+        });
         await openDelete(page, 'Tools');
         await chooseTarget(page, 'Packs');
         await confirmDelete(page);
@@ -148,6 +158,45 @@ test.describe('Gear categories', () => {
             .click();
         await expect(getRow(page, 'Tools')).toContainText('2');
         await expect(getRow(page, 'Packs')).toContainText('1');
+    });
+
+    test('from the field of a gear: manage them, and create up to the limit', async ({
+        page,
+    }) => {
+        await page.goto('/gears');
+        await page.getByText('Gear 0').first().click();
+        await expect(page).toHaveURL(/gear=/);
+        const panel = page.locator('.form-panel[data-state="open"]');
+        const openList = async () => {
+            await panel.locator('[data-value="category"]').click();
+            await expect(page.getByRole('listbox')).toBeVisible();
+        };
+        await openList();
+        await page
+            .getByRole('listbox')
+            .getByRole('link', { name: 'Manage Categories' })
+            .click();
+        await expect(page).toHaveURL(/\/gear-categories$/);
+        await page.getByRole('button', { name: 'Back to Gears' }).click();
+        await expect(page).toHaveURL(/\/gears\?gear=/);
+
+        const limit = page.getByText('You have reached the limit of 14');
+        for (const name of ['One', 'Two', 'Three', 'Four']) {
+            await expect(limit).toHaveCount(0);
+            await openList();
+            await page.getByRole('option', { name: 'New category' }).click();
+            await page.locator('#category-name').fill(name);
+            await page.keyboard.press('Enter');
+            await expect(page.locator('#category-name')).toHaveCount(0);
+            await expect(
+                panel.locator('[data-value="category"]'),
+            ).toContainText(name);
+        }
+        await expect(limit.first()).toBeVisible();
+        await openList();
+        await expect(
+            page.getByRole('option', { name: 'New category' }),
+        ).toHaveCount(0);
     });
 
     for (const isStale of [false, true]) {

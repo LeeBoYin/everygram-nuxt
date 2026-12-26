@@ -4,6 +4,7 @@ import {
     analyzeTripCloneSource,
     buildClonedTripData,
     buildClonedTripTitle,
+    buildImportedTripData,
 } from '../../utils/trip-clone.ts';
 
 const makeGear = (id, overrides = {}) => ({
@@ -229,5 +230,43 @@ test('buildClonedTripData respects all include flags set to false', () => {
         gears: {},
         wornGears: {},
         consumables: {},
+    });
+});
+
+test('importing adds only what the trip does not have', () => {
+    const gearMap = {
+        a: { id: 'a' },
+        b: { id: 'b' },
+        c: { id: 'c' },
+        d: { id: 'd', isForOneTrip: true },
+    };
+    const source = {
+        description: 'not imported',
+        gears: { a: { id: 'a', quantity: 2 }, b: { id: 'b', quantity: 1 } },
+        wornGears: { c: { id: 'c', quantity: 1 }, d: { id: 'd', quantity: 1 } },
+        consumables: {
+            x: { id: 'x', name: 'Food', weight: 1, category: 'food' },
+        },
+    };
+    // `a` is worn there, `b` is already packed
+    const target = {
+        gears: { b: { id: 'b', quantity: 5 } },
+        wornGears: { a: { id: 'a', quantity: 1 } },
+    };
+    const options = {
+        includeBaseGears: true,
+        includeWornGears: true,
+        includeConsumables: true,
+        includeArchivedGears: false,
+        generateId: () => 'new',
+    };
+    assert.deepEqual(buildImportedTripData(source, target, gearMap, options), {
+        'wornGears.c': { id: 'c', quantity: 1 },
+        'consumables.new': {
+            id: 'new',
+            name: 'Food',
+            weight: 1,
+            category: 'food',
+        },
     });
 });

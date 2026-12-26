@@ -776,9 +776,12 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await page.addStyleTag({
             content: '#__nuxt { min-height: 3000px }',
         });
+        // one further down the page: the one in the header is at the very top,
+        // and tapping it would scroll back there
         const createButton = page
             .getByRole('button', { name: 'Create Gear' })
-            .first();
+            .filter({ visible: true })
+            .last();
         await expect(createButton).toBeVisible();
         const getScroll = () => page.evaluate(() => window.scrollY);
         await expect
@@ -1242,6 +1245,35 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await expect(page).toHaveURL(/\/gears$/);
         await expect(getCard(page, 'Older Tent')).toHaveCount(0);
         await expect(getCard(page, 'Quilt')).toHaveCount(1);
+
+        // taken back, for good
+        await clickUndo(page);
+        await expect(getCard(page, 'Older Tent')).toHaveCount(1);
+        await page.reload();
+        await expect(getCard(page, 'Older Tent')).toHaveCount(1);
+
+        // closing the app right after deleting doesn't bring it back
+        await openMenu(getCard(page, 'Older Tent'));
+        await clickMenuItem(page, 'Delete');
+        await page
+            .getByRole('dialog', { name: 'Delete Gear' })
+            .getByRole('button', { name: 'Delete' })
+            .click();
+        await expect(getCard(page, 'Older Tent')).toHaveCount(0);
+        await page.reload();
+        await expect(getCard(page, 'Quilt')).toHaveCount(1);
+        await expect(getCard(page, 'Older Tent')).toHaveCount(0);
+        await expect
+            .poll(() =>
+                page.evaluate(
+                    () =>
+                        Object.keys(localStorage).filter((key) =>
+                            key.startsWith('everygram_gear_deletion:'),
+                        ).length,
+                ),
+            )
+            .toBe(0);
+        await expect(getCard(page, 'Older Tent')).toHaveCount(0);
     });
 
     test('desktop: view and edit gears of a trip', async ({ page }) => {

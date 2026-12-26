@@ -48,7 +48,7 @@
 
 - **Firebase Storage Free Tier (Blaze no-cost quota)**: **1 GB / day** (~30 GB / month) download egress, 5 GB stored.
 - **Current Gap**: `composables/use-storage.ts` uploads user-generated images (gear photos, trip banners, user avatars) via `uploadBytes(fileRef, file)` without `cacheControl` metadata. New OG images generated in `functions/src/callable-functions/generate-trip-og-image.ts` now set `cacheControl: 'public, max-age=86400'`.
-- **Recommended Quick Win (pre-R2)**: When next modifying image upload flows (e.g. Trip Multi-Photos in Product Roadmap), add `cacheControl: 'public, max-age=31536000, immutable'` in `composables/use-storage.ts` for UUID-named immutable uploads so browsers & CDNs do not re-download unchanged images.
+- **Recommended Quick Win (pre-R2)**: When next modifying image upload flows (e.g. Trip Multi-Photos in the PRD), add `cacheControl: 'public, max-age=31536000, immutable'` in `composables/use-storage.ts` for UUID-named immutable uploads so browsers & CDNs do not re-download unchanged images.
 
 ### When to Introduce Cloudflare R2 ($0 Egress)
 

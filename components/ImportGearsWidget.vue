@@ -142,7 +142,9 @@
             v-else
             :title="errorMessage || emptyTitle"
             :description="errorMessage ? undefined : emptyDescription"
-            image-src="/image/empty-archived.webp"
+            :image-src="
+                (!errorMessage && emptyImageSrc) || '/image/empty-archived.webp'
+            "
         >
             <template v-if="$slots['empty-actions']" #actions>
                 <slot name="empty-actions" />
@@ -169,6 +171,7 @@ const props = defineProps<{
     }[];
     emptyTitle: string;
     emptyDescription?: string;
+    emptyImageSrc?: string;
 }>();
 
 const emit = defineEmits<{

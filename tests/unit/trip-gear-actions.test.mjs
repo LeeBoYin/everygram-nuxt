@@ -36,6 +36,7 @@ test('gear selection, creation and moves target the active section', async (t) =
         useAppToast: () => ({}),
         useStatusChip: () => ({ showStatus: () => {} }),
         useErrorToast: () => ({ errorToast: assert.fail }),
+        useGearDeletion: () => ({}),
     };
     Object.assign(globalThis, imports);
     t.after(() => {
@@ -112,6 +113,7 @@ test('removing a tagged gear asks first, and removes its tags', async (t) => {
     const removedWithTags = [];
     const dialogs = [];
     const deleted = [];
+    const deletions = [];
     const imports = {
         useUserTripsStore: () => ({
             removeGearsFromTrip: async (...args) => removed.push(args),
@@ -133,6 +135,9 @@ test('removing a tagged gear asks first, and removes its tags', async (t) => {
         useAppToast: () => ({}),
         useStatusChip: () => ({ showStatus: () => {} }),
         useErrorToast: () => ({ errorToast: assert.fail }),
+        useGearDeletion: () => ({
+            deleteWithUndo: (gear, options) => deletions.push(options),
+        }),
     };
     Object.assign(globalThis, imports);
     t.after(() => {
@@ -167,6 +172,9 @@ test('removing a tagged gear asks first, and removes its tags', async (t) => {
         'MESSAGE_CONFIRM_DELETE_TAGGED_GEAR_FROM_TRIP',
     );
     await dialog.onAccept();
+    // nothing is removed while it can be undone
+    assert.deepEqual([removedWithTags, deleted], [[], []]);
+    await deletions.pop().onDelete();
     assert.deepEqual(removedWithTags.pop(), tags('tagged'));
     assert.deepEqual(deleted, ['tagged']);
 });

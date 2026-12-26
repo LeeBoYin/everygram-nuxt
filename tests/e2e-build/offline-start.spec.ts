@@ -31,7 +31,7 @@ test('the app starts without a connection', async ({ page, context }) => {
     expect(await isStoredPage(page)).toBe(false);
 
     await context.setOffline(true);
-    await page.goto('/gears?source=pwa');
+    await page.goto('/gears');
     expect(await isStoredPage(page)).toBe(true);
     // the app runs and has its texts: it sends someone who is not signed in home
     await expect(page).toHaveURL(/\/$/);
