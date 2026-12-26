@@ -977,7 +977,8 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         ).toBeVisible();
         await visitor.close();
 
-        // 4. on a phone, a tap on the gear shows its tag without the outline
+        // 4. on a phone, which shows no outline, only a tap on the dot or label
+        // counts: elsewhere on the gear it hides everything, like next to it
         const phoneContext = await browser.newContext({
             ...devices['Pixel 7'],
             locale: 'en-US',
@@ -987,11 +988,18 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await phone.waitForLoadState('networkidle');
         await getThumbnails(phone).first().tap();
         const phoneBox = await getPhotoBox(phone);
-        const tapBag = () =>
+        const tapBag = (dx = 0, dy = 0) =>
             phone.touchscreen.tap(
-                phoneBox.x + phoneBox.width * (BAG.x - 0.1),
-                phoneBox.y + phoneBox.height * (BAG.y - 0.15),
+                phoneBox.x + phoneBox.width * (BAG.x + dx),
+                phoneBox.y + phoneBox.height * (BAG.y + dy),
             );
+        const dots = getSlide(phone).locator('.photo-tag__dot');
+        await expect(dots).toHaveCount(2);
+        await tapBag(-0.1, -0.15);
+        await expect(dots).toHaveCount(0);
+        await expect(getCard(phone)).toHaveCount(0);
+        await tapBag(-0.1, -0.15);
+        await expect(dots).toHaveCount(2);
         await tapBag();
         await expect.poll(() => isDimmed(phone, 'Outline Cup')).toBe(1);
         expect(await isDimmed(phone, 'Outline Bag')).toBe(0);
