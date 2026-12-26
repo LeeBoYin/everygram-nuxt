@@ -38,6 +38,7 @@ export default function useCategoryEditor({
     const { getLabel } = store;
     const { showStatus, hideStatus } = useStatusChip();
     const { errorToast } = useErrorToast();
+    const { infoToast } = useAppToast();
     const confirm = useConfirmDialog();
 
     const inform = (header: string, message: string) =>
@@ -335,6 +336,10 @@ export default function useCategoryEditor({
                 result,
                 t(createdMessage, { name: result.category.name }),
             );
+            // the page of the categories says it above the list
+            if (isInPanel && result.list.length >= CATEGORY_LIMIT) {
+                infoToast(t('INFO_CATEGORY_LIMIT', { num: CATEGORY_LIMIT }));
+            }
             return true;
         } catch (error) {
             if (isCategoryError(error, 'limit')) {

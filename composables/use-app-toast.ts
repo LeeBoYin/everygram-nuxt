@@ -31,6 +31,16 @@ export default function useAppToast() {
         });
     };
 
+    /** Something to know about which isn't a result or a failure */
+    const infoToast = (title: string) => {
+        toast.add({
+            color: 'neutral',
+            icon: 'i-material-symbols-light-info-outline-rounded',
+            title,
+            duration: constants.TOAST_TTL_ERROR,
+        });
+    };
+
     const offlineToast = () => {
         const { $i18n } = useNuxtApp();
         errorToast($i18n.t('INFO_OFFLINE_BANNER'), {
@@ -49,6 +59,7 @@ export default function useAppToast() {
     return {
         successToast,
         errorToast,
+        infoToast,
         offlineToast,
         offlinePhotoToast,
     };

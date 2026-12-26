@@ -64,6 +64,10 @@
                 />
             </template>
         </USelect>
+        <!-- the labels of a list only take text -->
+        <Teleport v-if="hintTarget" :to="hintTarget">
+            <CategoryManageHint @leave="isListOpen = false" />
+        </Teleport>
         <CategoryCreator
             v-model:open="isCreating"
             :kind="kind"
@@ -117,6 +121,17 @@ const root = useTemplateRef<HTMLElement>('root');
 const select = useTemplateRef<{ viewportRef?: HTMLElement }>('select');
 const hasMore = useHasMoreBelow(() => select.value?.viewportRef);
 
+const hintTarget = shallowRef<HTMLElement | null>();
+watch(
+    () => select.value?.viewportRef,
+    (viewport) => {
+        hintTarget.value = viewport?.querySelector<HTMLElement>(
+            '[data-slot="label"]',
+        );
+    },
+    { flush: 'post' },
+);
+
 // creating a category from the list
 const NEW_CATEGORY = 'new';
 const getInput = () =>
@@ -135,9 +150,10 @@ const items = computed(() => [
         {
             type: 'label' as const,
             value: undefined,
-            label: t('INFO_MANAGE_CATEGORIES_HINT', { page: t('PAGE_GEARS') }),
+            // filled with `CategoryManageHint`
+            label: '',
             // wraps instead of making the list wider
-            class: 'w-0 min-w-full px-3 py-2 text-sm font-normal text-color-light',
+            class: 'w-0 min-w-full p-0 font-normal',
         },
     ],
     ...(!isFull.value
