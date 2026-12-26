@@ -54,6 +54,7 @@ Key SSR routes that must stay healthy on build / Netlify Deploy Preview:
 ## Git & Netlify Quota Rules
 
 - `master` is the production branch and `develop` is the development/staging integration branch (with Netlify branch deploys). Create stage/feature branches from `develop`, open PRs into `develop`, and merge `develop` into `master` when releasing to production. Never commit directly to `master`.
+- **`develop` Netlify deploys are opt-in** (`[context.develop]` `ignore` in `netlify.toml` skips builds by default). Before pushing or merging a change into `develop` that may need a live check, **ask the developer** whether they want to trigger a Netlify build on `develop`. Only include `[deploy netlify]` in the commit message when the developer explicitly chooses yes; never add it automatically.
 - Include `[skip netlify]` in intermediate commit messages on refactor branches to conserve Netlify build minutes. Omit `[skip netlify]` only when a Deploy Preview is needed (e.g. stage completion or SSR/Netlify preset checks).
 - **PR description format**: When opening or updating a PR, base the description on **all** commits in the PR (not just the latest ones), summarize what changed and why in **plain Traditional Chinese**, and annotate each bullet with its corresponding **short commit hash** (e.g. ``(`a23355d`)``).
 
