@@ -93,6 +93,10 @@ const openSecondDevice = async (browser: Browser, userId: string) => {
     const { email } = (await response.json()).users[0];
     const context = await browser.newContext();
     const page = await context.newPage();
+    // the tour would cover the page
+    await page.addInitScript(() =>
+        localStorage.setItem('everygram_onboarding_seen', '1'),
+    );
     await page.goto('/');
     const popupPromise = page.waitForEvent('popup');
     await page
@@ -137,6 +141,12 @@ test.describe('Gear categories', () => {
                     });
                 }),
         );
+        // the listeners hear of the change before the backend answers
+        await page.route('**/changeGearCategory', async (route) => {
+            const response = await route.fetch();
+            await new Promise((r) => setTimeout(r, 1500));
+            await route.fulfill({ response });
+        });
         await openDelete(page, 'Tools');
         await chooseTarget(page, 'Packs');
         await confirmDelete(page);
