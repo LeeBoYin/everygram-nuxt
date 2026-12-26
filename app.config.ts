@@ -273,7 +273,8 @@ export default defineAppConfig({
         },
         modal: {
             slots: {
-                content: 'bg-surface-overlay',
+                // no lines between header, body and footer
+                content: 'bg-surface-overlay divide-y-0',
                 header: 'relative flex items-start gap-2 p-5 sm:px-6',
                 title: 'text-xl font-semibold text-color leading-7 pr-10',
                 description: 'mt-1 text-sm text-color-light',
