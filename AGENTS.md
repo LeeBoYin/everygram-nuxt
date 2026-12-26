@@ -55,6 +55,7 @@ Key SSR routes that must stay healthy on build / Netlify Deploy Preview:
 
 - `master` is the production branch and `develop` is the development/staging integration branch. Create stage/feature branches from `develop`, open PRs into `develop`, and merge `develop` into `master` when releasing to production. Never commit directly to `master`.
 - **The staging site is updated on request**, not on every push: see **Publish to staging** below. Netlify only builds `master`; branch deploys for `develop` are off, so `[deploy netlify]` in a commit message no longer does anything.
+- **Sync `master` back into `develop` right away**: when a PR that does not come from `develop` is merged into `master` (usually functions or rules that go live first), open a sync PR into `develop` as described in **Sync `master` into `develop`** below.
 - **Never create a Git branch named `staging`**: a Netlify branch deploy with that name would take over the address of the staging site.
 - Include `[skip netlify]` in intermediate commit messages on refactor branches to conserve Netlify build minutes. Omit `[skip netlify]` only when a Deploy Preview is needed (e.g. stage completion or SSR/Netlify preset checks).
 - **PR description format**: When opening or updating a PR, base the description on **all** commits in the PR (not just the latest ones), summarize what changed and why in **plain Traditional Chinese**, and annotate each bullet with its corresponding **short commit hash** (e.g. ``(`a23355d`)``).
@@ -63,13 +64,28 @@ Key SSR routes that must stay healthy on build / Netlify Deploy Preview:
 
 Follow this when the developer asks to update the staging site (`/staging` in Claude Code, `.claude/skills/staging/SKILL.md`). It publishes the latest `origin/develop` to `https://staging--everygram.netlify.app`. GitHub Actions builds and uploads it (`.github/workflows/deploy-staging.yml`), so it needs write access to the repo but no Netlify access, and uses no Netlify build minutes.
 
-1. `git fetch origin develop`, then tell the developer which commit goes out. Mention local or unmerged work that is not in it.
-2. Start it with `gh workflow run deploy-staging.yml --ref develop`, find the new run with `gh run list --workflow deploy-staging.yml --limit 1`, and wait with `gh run watch <id> --exit-status`.
-3. The run fails if the site does not show the new version. When it passes, check the SSR routes and report the commit and the URL. If it fails, report the error; do not upload by hand to get around it.
+1. `git fetch origin develop master`, then tell the developer which commit goes out. Mention local or unmerged work that is not in it.
+2. Check that `develop` has everything from `master`:
 
-The staging site uses the **production** Firebase data, and functions and rules that are only on `develop` are not live there yet.
+    ```bash
+    git diff --stat origin/develop "$(git merge-tree --write-tree origin/develop origin/master | head -1)"
+    ```
+
+    No output means nothing is missing. Compare files like this, not commits: every release leaves merge commits only on `master`. If something is missing or conflicts, list it and **ask the developer** before syncing (see below). Publish after the sync PR is merged.
+
+3. List the functions and rules that are on `develop` but not on `master` (`git diff --stat origin/master origin/develop -- functions functions-vision firestore.rules storage.rules firestore.indexes.json utils/constants utils/category-changes.ts utils/gear-rules.ts`). They are not live, so say which features can fail on staging. This does not stop the publish.
+4. Start it with `gh workflow run deploy-staging.yml --ref develop`, find the new run with `gh run list --workflow deploy-staging.yml --limit 1`, and wait with `gh run watch <id> --exit-status`.
+5. The run stops if `develop` is missing changes from `master`, and fails if the site does not show the new version. When it passes, check the SSR routes and report the commit and the URL. If it fails, report the error; do not upload by hand to get around it.
+
+The staging site uses the **production** Firebase data, so only read when checking it.
 
 GitHub only starts the workflow once the file is also on `master`. Its settings are the repository variables `NUXT_PUBLIC_*` (the same values as in Netlify) and the secret `NETLIFY_AUTH_TOKEN` in the `staging` environment, which only allows `develop`.
+
+#### Sync `master` into `develop`
+
+1. Create a branch from `origin/develop` (for example `chore/sync-master`) and run `git merge origin/master`. If there are conflicts, show the developer how you would solve them before committing.
+2. Open a PR into `develop` that lists what comes in, and wait for `CI result`.
+3. Merge it once the developer agrees, with a **merge commit**. Never squash: Git would not know that `master` is merged, and the same changes could conflict again.
 
 ### Release to production (`/release`)
 

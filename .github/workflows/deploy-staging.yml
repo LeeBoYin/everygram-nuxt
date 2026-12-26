@@ -47,7 +47,38 @@ jobs:
                   [ -n "$NUXT_PUBLIC_RECAPTCHA_SITE_KEY" ] || { echo "::error::Repository variable NUXT_PUBLIC_RECAPTCHA_SITE_KEY is not set"; missing=1; }
                   exit $missing
 
+            # full history: the next step compares `develop` with `master`
             - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+
+            # Backend changes often reach `master` first. Merges in memory and compares
+            # the files, because every release leaves merge commits only on `master`.
+            - name: Compare with master
+              run: |
+                  status=0
+                  merged=$(git merge-tree --write-tree --name-only HEAD origin/master) || status=$?
+                  if [ "$status" -gt 1 ]; then
+                      echo "::error::Could not compare develop with master"
+                      exit 1
+                  fi
+                  if [ "$status" -eq 1 ]; then
+                      echo "$merged"
+                      echo "::error::master has changes that conflict with develop. Sync master into develop first, see AGENTS.md"
+                      exit 1
+                  fi
+                  if ! git diff --quiet HEAD "$merged"; then
+                      git diff --stat HEAD "$merged"
+                      echo "::error::develop is missing changes from master. Sync master into develop first, see AGENTS.md"
+                      exit 1
+                  fi
+                  backend=$(git diff --name-only origin/master HEAD -- functions functions-vision \
+                      firestore.rules storage.rules firestore.indexes.json \
+                      utils/constants utils/category-changes.ts utils/gear-rules.ts)
+                  if [ -n "$backend" ]; then
+                      echo "$backend"
+                      echo "::warning::Backend changes on develop are not live yet, features that need them can fail on staging: $(tr '\n' ' ' <<< "$backend")"
+                  fi
 
             - uses: actions/setup-node@v7
               with:
