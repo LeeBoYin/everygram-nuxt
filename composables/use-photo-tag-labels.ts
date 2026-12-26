@@ -18,6 +18,15 @@ export type ViewerTag = TripPhotoTag & {
 export type ViewerPhoto = Pick<TripPhoto, 'id' | 'image' | 'thumbnail'> & {
     tags: ViewerTag[];
 };
+/** What the share image shows of a tag */
+export type ShareTagDetail = {
+    name: string;
+    /** Empty without one */
+    brand: string;
+    /** Of one of them */
+    weight: number;
+    quantity: number;
+};
 type TaggableItems = {
     gears: Record<string, Gear | undefined>;
     consumables: Record<string, Consumable | undefined>;
@@ -84,5 +93,25 @@ export default function usePhotoTagLabels() {
         consumables: trip.consumables ?? {},
     });
 
-    return { toViewerPhoto, getTaggableItems };
+    /** By the id of the tag, for a photo of this trip */
+    const getShareDetails = (
+        tags: ViewerTag[],
+        { gears, wornGears, consumables }: Trip,
+    ): Record<string, ShareTagDetail> =>
+        Object.fromEntries(
+            tags.map(({ id, itemId, name, brand, gear, consumable }) => [
+                id,
+                {
+                    name,
+                    brand,
+                    weight: Number((gear ?? consumable)?.weight) || 0,
+                    quantity: gear
+                        ? (gears[itemId]?.quantity ?? 0) +
+                          (wornGears[itemId]?.quantity ?? 0)
+                        : (consumable?.quantity ?? 1),
+                },
+            ]),
+        );
+
+    return { toViewerPhoto, getTaggableItems, getShareDetails };
 }

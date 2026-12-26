@@ -181,20 +181,9 @@ describe('moved labels', () => {
             rects.slice(i + 1).forEach((o) => assert.ok(!overlaps(rect, o))),
         );
     });
-    test('a label leaves a moved dot, and stays inside', () => {
-        const [rect] = rectsOf(make([[300, 300]]), {
-            dots: [{ point: [300, 300], isMoved: true }],
-        });
-        assert.ok(!overlaps(rect, { x: 285, y: 285, w: 30, h: 30 }));
+    test('a label stays inside', () => {
         const [outside] = rectsOf(make([[5000, -5000]]), {});
         assert.deepEqual([outside.x + outside.w, outside.y], [840, -40]);
-    });
-    test('a moved number stays the same number', () => {
-        const [first, ...rest] = spread(4);
-        const content = getCardContent('story', true, 'list');
-        const moved = { ...first, x: 0.9, y: 0.9, origin: [first.x, first.y] };
-        const { entries } = layoutList([...rest, moved], 4 / 3, content);
-        assert.equal(entries.find(({ id }) => id === first.id).number, 1);
     });
 });
 

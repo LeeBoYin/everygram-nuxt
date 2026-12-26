@@ -21,7 +21,10 @@
                       },
                       ui: { content: 'w-88' },
                   }
-                : { isOpen: open }
+                : {
+                      isOpen: open,
+                      class: isKeyboardOpen && 'photo-tag-picker--keyboard',
+                  }
         "
         @update:open="(value: boolean) => !value && $emit('close')"
         @close="$emit('close')"
@@ -32,7 +35,12 @@
                 :class="
                     isLargeScreen
                         ? 'max-h-[min(28rem,var(--reka-popover-content-available-height))]'
-                        : '-mx-5 h-[calc(var(--visual-viewport-height,100dvh)*0.75)]'
+                        : [
+                              '-mx-5',
+                              isKeyboardOpen
+                                  ? 'h-[calc(var(--visual-viewport-height)-3rem)]'
+                                  : 'h-[calc(var(--visual-viewport-height,100dvh)*0.75)]',
+                          ]
                 "
             >
                 <h2
@@ -208,6 +216,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const { isLargeScreen } = useDeviceMeta();
+const { isKeyboardOpen } = useKeyboardViewport();
 const { formatBrand, formatWeight } = useLangUtils();
 const { gearMap, visibleGears } = storeToRefs(useUserGearsStore());
 
@@ -325,3 +334,14 @@ const onSelect = ({ gear, consumable, isInTrip }: Item) => {
     }
 };
 </script>
+
+<style>
+/* The keyboard covers the page without making it smaller: above it instead */
+.photo-tag-picker--keyboard {
+    bottom: calc(
+        100dvh - var(--visual-viewport-offset-top, 0px) -
+            var(--visual-viewport-height, 100dvh)
+    ) !important;
+    padding-bottom: 0 !important;
+}
+</style>

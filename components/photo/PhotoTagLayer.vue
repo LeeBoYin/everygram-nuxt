@@ -62,7 +62,7 @@
             <span
                 v-if="isLabelled(tag)"
                 :ref="(element) => setLabelRef(tag.id, element)"
-                class="photo-tag__part absolute flex items-center w-max max-w-[min(60%,11rem)] rounded-[14px] bg-[#3d3630]/75 text-sm leading-5 text-white"
+                class="photo-tag__part absolute flex items-center w-max max-w-[min(60%,150px)] rounded-[14px] bg-[#3d3630]/75 text-sm leading-5 text-white"
                 :class="[
                     editingClass,
                     // hidden until its size is known
@@ -80,11 +80,10 @@
                 <span
                     class="min-w-0 py-1 pl-2.5 text-balance wrap-anywhere"
                     :class="{ 'pr-2.5': !hasRemoveButton }"
-                    ><span class="photo-tag__text"
-                        >{{ isCompact ? tag.brand || tag.name : tag.title }}
-                        <span class="whitespace-nowrap"
-                            >· {{ tag.weight }}</span
-                        ></span
+                    ><span class="line-clamp-2"
+                        ><span class="photo-tag__text">{{
+                            isCompact ? tag.brand || tag.name : tag.title
+                        }}</span></span
                     ></span
                 >
                 <button
@@ -228,10 +227,7 @@ const measure = () => {
     for (const element of labels.values()) {
         element.style.width = '';
         const text = element.querySelector<HTMLElement>('.photo-tag__text')!;
-        const spare =
-            text.parentElement!.clientWidth -
-            text.offsetWidth -
-            (hasRemoveButton.value ? 10 : 20);
+        const spare = text.parentElement!.clientWidth - text.offsetWidth;
         if (spare > 1)
             element.style.width = `${Math.ceil(element.offsetWidth - spare) + 1}px`;
     }

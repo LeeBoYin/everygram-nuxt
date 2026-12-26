@@ -291,9 +291,7 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         expect(pageErrors).toEqual([]);
     });
 
-    test('move the labels, points and numbers of a share image', async ({
-        page,
-    }) => {
+    test('move the labels of a share image', async ({ page }) => {
         test.setTimeout(120_000);
         await signInWithEmulator(page);
         const pageErrors: string[] = [];
@@ -327,11 +325,8 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
 
         const editor = page.getByTestId('photo-share-editor');
         const shareButton = editor.getByTestId('share-image');
-        const resetButton = editor.getByTestId('share-reset');
         const label = (name: string) =>
             editor.getByRole('button', { name: `Hide the label of ${name}` });
-        const point = (name: string) =>
-            editor.getByRole('button', { name: `Move the point of ${name}` });
         const middleOf = async (target: Locator) => {
             const box = (await target.boundingBox())!;
             return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -357,17 +352,29 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         const tent = label('Drag Tent');
         const stove = label('Drag Stove');
         await expect(shareButton).toBeEnabled();
-        await expect(resetButton).toHaveCount(0);
         const automatic = await middleOf(tent);
         const stoveBefore = await middleOf(stove);
 
         // the label is moved, not hidden, and the other one stays
         const down = { x: automatic.x + 20, y: automatic.y + 50 };
+        // without a loading state for every move
+        await shareButton.evaluate((button: HTMLButtonElement) => {
+            const state = window as unknown as { wasDisabled: boolean };
+            state.wasDisabled = false;
+            new MutationObserver(() => {
+                state.wasDisabled ||= button.disabled;
+            }).observe(button, { attributes: true });
+        });
         await drag(tent, down);
         await expectAt(tent, down);
         await expectAt(stove, stoveBefore);
-        await expect(resetButton).toBeVisible();
-        await expect(shareButton).toBeEnabled();
+        await page.waitForTimeout(500);
+        expect(
+            await page.evaluate(
+                () =>
+                    (window as unknown as { wasDisabled: boolean }).wasDisabled,
+            ),
+        ).toBe(false);
 
         // the one below makes room
         await drag(tent, stoveBefore);
@@ -383,28 +390,21 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
                 b.y + b.height <= a.y,
         ).toBe(true);
 
-        // the point, then the number of the same gear in the list
-        const pointBefore = await middleOf(point('Drag Tent'));
-        const pointAfter = { x: pointBefore.x + 40, y: pointBefore.y - 20 };
-        await drag(point('Drag Tent'), pointAfter);
-        await expectAt(point('Drag Tent'), pointAfter);
-        await editor.getByRole('button', { name: 'Numbered list' }).click();
-        const number = point('Drag Tent');
-        const numberBefore = await middleOf(number);
-        const numberAfter = { x: numberBefore.x + 10, y: numberBefore.y + 60 };
-        await drag(number, numberAfter);
-        await expectAt(number, numberAfter);
-
         // with the keyboard
-        await number.focus();
+        await tent.focus();
         await page.keyboard.press('Shift+ArrowLeft');
         await expect
-            .poll(async () => (await middleOf(number)).x)
-            .toBeLessThan(numberAfter.x - 5);
+            .poll(async () => (await middleOf(tent)).x)
+            .toBeLessThan(stoveBefore.x - 5);
 
-        // kept for the other formats, and a tap still hides a label
+        // the rows of the list stay where they are
+        await editor.getByRole('button', { name: 'Numbered list' }).click();
+        const row = await middleOf(tent);
+        await drag(tent, { x: row.x + 10, y: row.y - 60 });
+        await expectAt(tent, row);
+
+        // a tap still hides a label
         await editor.getByRole('tab', { name: 'Original' }).click();
-        await expect(resetButton).toBeVisible();
         await tent.click();
         await expect(tent).toHaveCount(0);
         await editor
@@ -412,10 +412,13 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             .click();
         await expect(tent).toBeVisible();
 
-        await editor.getByRole('tab', { name: 'Story' }).click();
-        await editor.getByRole('button', { name: /lines/i }).click();
-        await resetButton.click();
-        await expect(resetButton).toHaveCount(0);
+        // opened again, it starts over
+        await editor
+            .getByRole('button', { name: 'Close', exact: true })
+            .click();
+        await expect(editor).toHaveCount(0);
+        await lightbox.getByRole('button', { name: 'Share as Image' }).click();
+        await expect(shareButton).toBeEnabled();
         await expectAt(tent, automatic);
         await expectAt(stove, stoveBefore);
         expect(pageErrors).toEqual([]);
@@ -610,6 +613,19 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await getThumbnails(panel).scrollIntoViewIfNeeded();
         await getThumbnails(panel).click();
         await expect(getLabel(page, 'Photo Tent')).toBeVisible();
+        await getLightbox(page)
+            .getByRole('button', { name: 'Share as Image' })
+            .click();
+        const editor = page.getByTestId('photo-share-editor');
+        await expect(editor.getByTestId('share-image')).toBeEnabled();
+        await expect(editor.locator('canvas')).toHaveAttribute(
+            'aria-label',
+            /Photo Tent 850 g/,
+        );
+        await editor
+            .getByRole('button', { name: 'Close', exact: true })
+            .click();
+        await expect(editor).toHaveCount(0);
         await getLightbox(page)
             .getByRole('link', { name: 'Photo Trip' })
             .click();
@@ -893,6 +909,20 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         });
         const page = await context.newPage();
         page.setDefaultTimeout(10_000);
+        // a keyboard makes the visual viewport smaller, not the page
+        await page.addInitScript(() => {
+            const viewport = window.visualViewport!;
+            const state = window as unknown as {
+                setKeyboard: (height: number) => void;
+            };
+            state.setKeyboard = (height) => {
+                Object.defineProperty(viewport, 'height', {
+                    configurable: true,
+                    get: () => window.innerHeight - height,
+                });
+                viewport.dispatchEvent(new Event('resize'));
+            };
+        });
         await signInWithEmulator(page);
         await createGear(page, 'Phone Tent', '850', { isPhone: true });
         await createTrip(page);
@@ -920,7 +950,30 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         // 1. the new tag is selected, to be deleted from its card
         await tagButton.tap();
         await tapPhoto(0.3, 0.3);
-        await getOpenDialog(page).getByText('Phone Tent').tap();
+        const sheet = getOpenDialog(page);
+        const setKeyboard = (height: number) =>
+            page.evaluate(
+                (value) =>
+                    (
+                        window as unknown as {
+                            setKeyboard: (height: number) => void;
+                        }
+                    ).setKeyboard(value),
+                height,
+            );
+        const getBottom = async () => {
+            const { y, height } = (await sheet.boundingBox())!;
+            return y + height;
+        };
+        const screen = page.viewportSize()!.height;
+        await expect.poll(getBottom).toBeCloseTo(screen, 0);
+        await setKeyboard(320);
+        await expect.poll(getBottom).toBeCloseTo(screen - 320, 0);
+        expect((await sheet.boundingBox())!.y).toBeGreaterThanOrEqual(0);
+        await expect(sheet.getByPlaceholder('Search')).toBeInViewport();
+        await setKeyboard(0);
+        await expect.poll(getBottom).toBeCloseTo(screen, 0);
+        await sheet.getByText('Phone Tent').tap();
         await getOpenDialog(page)
             .getByRole('button', { name: 'Base Gears' })
             .tap();
@@ -983,6 +1036,37 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await expect(tagButton).toBeVisible(); // moving is not a tap
         await pinch(120, 20);
         await expect.poll(getZoom).toBe(1);
+
+        // the same in the share editor, where the labels grow as well
+        await lightbox.getByRole('button', { name: 'Share as Image' }).tap();
+        const editor = page.getByTestId('photo-share-editor');
+        await expect(editor.getByTestId('share-image')).toBeEnabled();
+        const widthOf = async (target: Locator) =>
+            (await target.boundingBox())!.width;
+        const shareCard = editor.getByTestId('share-card');
+        const shareLabel = editor.getByRole('button', {
+            name: 'Hide the label of Phone Tent',
+        });
+        const cardWidth = await widthOf(shareCard);
+        const labelWidth = await widthOf(shareLabel);
+        await pinch(40, 100);
+        await expect
+            .poll(async () => (await widthOf(shareCard)) / cardWidth)
+            .toBeCloseTo(2.5, 1);
+        expect((await widthOf(shareLabel)) / labelWidth).toBeCloseTo(2.5, 1);
+        const cardLeft = (await shareCard.boundingBox())!.x;
+        await touch('touchStart', [[300, 600]]);
+        for (let step = 1; step <= 5; step++) {
+            await touch('touchMove', [[300 - step * 20, 600]]);
+        }
+        await touch('touchEnd', []);
+        await expect
+            .poll(async () => (await shareCard.boundingBox())!.x)
+            .toBeLessThan(cardLeft - 60);
+        await pinch(120, 20);
+        await expect.poll(() => widthOf(shareCard)).toBeCloseTo(cardWidth, 0);
+        await editor.getByRole('button', { name: 'Close', exact: true }).tap();
+        await expect(editor).toHaveCount(0);
 
         // 4. right after a swipe, the buttons already are for the new photo
         await page.evaluate(async () => {

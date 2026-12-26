@@ -431,8 +431,6 @@
     "ACTION_SHOW_LABEL": "Show the label of {name}",
     "ACTION_SHOW_ALL_LABELS": "Show All Labels",
     "ACTION_HIDE_ALL_LABELS": "Hide All Labels",
-    "ACTION_RESET_POSITIONS": "Reset Positions",
-    "ACTION_MOVE_POINT": "Move the point of {name}",
     "TEXT_MOVE_WITH_ARROW_KEYS": "Drag, or use the arrow keys to move",
     "LABEL_IMAGE_RATIO": "Image ratio",
     "LABEL_SHARE_FORMAT_STORY": "Story",

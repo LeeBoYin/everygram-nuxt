@@ -47,7 +47,6 @@ export type ShareGeometry = {
     hits: { id: string; rect: ShareRect }[];
     hidden: { id: string; x: number; y: number }[];
     photo: ShareRect;
-    dots: { id: string; x: number; y: number; radius: number }[];
     /** The rows of a list stay where they are */
     hasMovableLabels: boolean;
 };
@@ -104,6 +103,8 @@ const INSIDE_LABEL_MAX_WIDTH = 290;
 const INSIDE_LINE_HEIGHT = 34;
 const INSIDE_DETAIL_MAX_WIDTH = 260;
 const LIST_DETAIL_MAX_WIDTH = 190;
+/** Between the two texts of a label */
+const SEPARATOR = '・';
 const DOT_RADIUS = 11;
 const NUMBER_RADIUS = 24;
 /** How far a moved label may stick out of the photo, on a card with a margin */
@@ -246,7 +247,6 @@ export const drawShareImage = (
         hits: [],
         hidden: [],
         photo: { x: 0, y: 0, w: CARD_WIDTH, h: height },
-        dots: [],
         hasMovableLabels: isOriginal || card.layout === 'lines',
     };
 
@@ -259,8 +259,10 @@ export const drawShareImage = (
     ) => {
         const texts = new Map(
             tags.map((tag) => {
-                const detail = fit(tag.detail, INSIDE_DETAIL_MAX_WIDTH, 25);
-                const extra = detail ? measure(detail, 25) + 12 : 0;
+                const detail =
+                    tag.detail &&
+                    SEPARATOR + fit(tag.detail, INSIDE_DETAIL_MAX_WIDTH, 25);
+                const extra = measure(detail, 25);
                 const widthOf = (lines: string[]) =>
                     Math.max(
                         ...lines.map(
@@ -323,10 +325,7 @@ export const drawShareImage = (
                           x: bounds.x - photoRect.x,
                           y: bounds.y - photoRect.y,
                       },
-                      dots: all.map((tag) => ({
-                          point: toPhoto(tag),
-                          isMoved: !!tag.origin,
-                      })),
+                      dots: all.map(toPhoto),
                       fixed: moves.fixed,
                       isMoving: !!card.isMoving,
                   },
@@ -340,15 +339,7 @@ export const drawShareImage = (
             rect: { ...rect, x: photoRect.x + rect.x, y: photoRect.y + rect.y },
         }));
         labels.forEach(({ dot, end }) => lead([dot, end]));
-        labels.forEach(({ id, dot }) => {
-            circle(...dot, DOT_RADIUS, 4);
-            geometry.dots.push({
-                id,
-                x: dot[0],
-                y: dot[1],
-                radius: DOT_RADIUS,
-            });
-        });
+        labels.forEach(({ dot }) => circle(...dot, DOT_RADIUS, 4));
         geometry.hits.push(...labels.map(({ id, rect }) => ({ id, rect })));
         // the one that is dragged is on top
         const isOnTop = ({ id }: { id: string }) => id === moves?.fixed;
@@ -374,7 +365,7 @@ export const drawShareImage = (
             const last = lines[lines.length - 1]!;
             write(
                 detail,
-                rect.x + 18 + measure(last, 27, 500) + 12,
+                rect.x + 18 + measure(last, 27, 500),
                 rect.y + 34 + (lines.length - 1) * INSIDE_LINE_HEIGHT,
                 25,
                 colors.pillMuted,
@@ -472,12 +463,6 @@ export const drawShareImage = (
     for (const { id, number, marker, row } of layout.entries) {
         const tag = tags.find((item) => item.id === id)!;
         circle(...marker, NUMBER_RADIUS, 3, colors.pill);
-        geometry.dots.push({
-            id,
-            x: marker[0],
-            y: marker[1],
-            radius: NUMBER_RADIUS,
-        });
         write(`${number}`, marker[0], marker[1] + 10, 27, colors.line, {
             weight: 600,
             align: 'center',

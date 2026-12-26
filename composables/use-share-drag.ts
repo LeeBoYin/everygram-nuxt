@@ -1,7 +1,6 @@
 import type { ShareGeometry } from '~/utils/draw-share-image';
 import type { ShareMoves } from '~/utils/share-image-layout';
 
-export type ShareDragTarget = { type: 'label' | 'dot'; id: string };
 type Point = [x: number, y: number];
 
 /** In pixels of the screen: a shorter move is a tap */
@@ -17,129 +16,98 @@ const KEYS: Record<string, Point> = {
     ArrowDown: [0, 1],
 };
 
-/**
- * Moves the labels, dots and numbers of a share image. Only for this image:
- * the tags of the photo stay where they are.
- */
+/** Moves the labels of a share image. Only for this image: nothing is saved. */
 export default function useShareDrag(
     geometry: Readonly<Ref<ShareGeometry | undefined>>,
 ) {
-    /** 0 ~ 1 of the photo, so they are kept when the format changes */
-    const dots = reactive<Record<string, Point>>({});
     const moves = shallowRef<ShareMoves>();
     const isMoving = ref(false);
-    const hasMoves = computed(
-        () => !!moves.value || Object.keys(dots).length > 0,
-    );
-    const reset = () => {
-        moves.value = undefined;
-        Object.keys(dots).forEach((id) => delete dots[id]);
-    };
 
+    /** 0 ~ 1 of the photo, so they are kept when the format changes */
     const toPhoto = (x: number, y: number): Point => {
         const { photo } = geometry.value!;
         return [(x - photo.x) / photo.w, (y - photo.y) / photo.h];
     };
-    const getPosition = ({ type, id }: ShareDragTarget): Point | undefined => {
-        if (type === 'dot') {
-            const dot = geometry.value?.dots.find((item) => item.id === id);
-            return dot && [dot.x, dot.y];
-        }
+    const getPosition = (id: string): Point | undefined => {
         const rect = geometry.value?.hits.find((hit) => hit.id === id)?.rect;
         return rect && [rect.x + rect.w / 2, rect.y + rect.h / 2];
     };
     /** From now on all labels stay where they are, unless one is in the way */
     const keepLabels = () => {
-        if (!geometry.value?.hasMovableLabels) return;
         const labels = { ...moves.value?.labels };
-        for (const { id, rect } of geometry.value.hits) {
+        for (const { id, rect } of geometry.value?.hits ?? []) {
             labels[id] = toPhoto(rect.x + rect.w / 2, rect.y + rect.h / 2);
         }
         moves.value = { labels };
     };
-    const move = ({ type, id }: ShareDragTarget, x: number, y: number) => {
+    const move = (id: string, x: number, y: number) => {
         if (!geometry.value) return;
-        if (type === 'label') {
-            moves.value = {
-                labels: { ...moves.value?.labels, [id]: toPhoto(x, y) },
-                fixed: id,
-            };
-            return;
-        }
-        const { photo } = geometry.value;
-        const radius =
-            geometry.value.dots.find((dot) => dot.id === id)?.radius ?? 0;
-        const clamp = (value: number, start: number, size: number) =>
-            Math.min(Math.max(value, start + radius), start + size - radius);
-        dots[id] = toPhoto(
-            clamp(x, photo.x, photo.w),
-            clamp(y, photo.y, photo.h),
-        );
-        // no label is more important than the dot
-        if (moves.value) moves.value = { labels: moves.value.labels };
+        moves.value = {
+            labels: { ...moves.value?.labels, [id]: toPhoto(x, y) },
+            fixed: id,
+        };
     };
 
-    /** The nearest one, a label if it covers a dot */
-    const findTarget = (x: number, y: number, reach: number) => {
-        const { hits, dots: points, hasMovableLabels } = geometry.value!;
-        const found = [
-            ...(hasMovableLabels ? hits : []).map(({ id, rect }) => ({
-                target: { type: 'label' as const, id },
-                distance: Math.hypot(
-                    Math.max(rect.x - x, 0, x - rect.x - rect.w),
-                    Math.max(rect.y - y, 0, y - rect.y - rect.h),
-                ),
-            })),
-            ...points.map((dot) => ({
-                target: { type: 'dot' as const, id: dot.id },
-                distance: Math.max(
-                    Math.hypot(dot.x - x, dot.y - y) - dot.radius,
-                    0,
-                ),
-            })),
-        ].filter(({ distance }) => distance <= reach);
-        return found.reduce<(typeof found)[number] | undefined>(
-            (best, item) =>
-                !best || item.distance < best.distance ? item : best,
-            undefined,
-        )?.target;
+    /** The nearest label */
+    const findLabel = (x: number, y: number, reach: number) => {
+        let nearest: string | undefined;
+        let best = Infinity;
+        for (const { id, rect } of geometry.value!.hits) {
+            const distance = Math.hypot(
+                Math.max(rect.x - x, 0, x - rect.x - rect.w),
+                Math.max(rect.y - y, 0, y - rect.y - rect.h),
+            );
+            if (distance > reach || distance >= best) continue;
+            nearest = id;
+            best = distance;
+        }
+        return nearest;
     };
 
     let drag:
         | {
               pointerId: number;
-              target: ShareDragTarget;
+              id: string;
               start: Point;
               origin: Point;
               /** Card pixels per pixel of the screen */
               scale: number;
+              /** Before the drag */
+              moves?: ShareMoves;
           }
         | undefined;
     let wasDragged = false;
 
     const onPointerdown = (event: PointerEvent) => {
-        if (drag || !geometry.value || event.button || !event.isPrimary) return;
+        if (drag || event.button || !event.isPrimary) return;
         wasDragged = false;
+        if (!geometry.value?.hasMovableLabels) return;
         const box = (event.currentTarget as Element).getBoundingClientRect();
         const scale = geometry.value.width / box.width;
-        const target = findTarget(
+        const id = findLabel(
             (event.clientX - box.left) * scale,
             (event.clientY - box.top) * scale,
             REACH * scale,
         );
-        const origin = target && getPosition(target);
+        const origin = id && getPosition(id);
         if (!origin) return;
         drag = {
             pointerId: event.pointerId,
-            target,
+            id,
             start: [event.clientX, event.clientY],
             origin,
             scale,
+            moves: moves.value,
         };
     };
     const endDrag = () => {
         drag = undefined;
         isMoving.value = false;
+    };
+    /** Puts the label back: the finger turned out to do something else */
+    const cancelDrag = () => {
+        if (drag && isMoving.value) moves.value = drag.moves;
+        endDrag();
     };
     const onPointermove = (event: PointerEvent) => {
         if (event.pointerId !== drag?.pointerId) return;
@@ -154,8 +122,8 @@ export default function useShareDrag(
             isMoving.value = true;
             wasDragged = true;
         }
-        const { target, origin, scale } = drag;
-        move(target, origin[0] + dx * scale, origin[1] + dy * scale);
+        const { id, origin, scale } = drag;
+        move(id, origin[0] + dx * scale, origin[1] + dy * scale);
     };
     const onPointerup = (event: PointerEvent) => {
         if (event.pointerId === drag?.pointerId) endDrag();
@@ -167,28 +135,27 @@ export default function useShareDrag(
         wasDragged = false;
     };
 
-    const onKeydown = (event: KeyboardEvent, target: ShareDragTarget) => {
+    const onKeydown = (event: KeyboardEvent, id: string) => {
         const direction = KEYS[event.key];
-        const position = getPosition(target);
+        const position = getPosition(id);
         if (!direction || !position || drag) return;
-        if (target.type === 'label' && !geometry.value?.hasMovableLabels)
-            return;
+        if (!geometry.value?.hasMovableLabels) return;
         event.preventDefault();
         keepLabels();
         const step = KEY_STEP * (event.shiftKey ? 5 : 1);
         move(
-            target,
+            id,
             position[0] + direction[0] * step,
             position[1] + direction[1] * step,
         );
     };
 
     return {
-        dots: readonly(dots),
         moves,
         isMoving: readonly(isMoving),
-        hasMoves,
-        reset,
+        /** A finger is on a label */
+        hasTarget: () => !!drag,
+        cancelDrag,
         onKeydown,
         listeners: {
             pointerdown: onPointerdown,
