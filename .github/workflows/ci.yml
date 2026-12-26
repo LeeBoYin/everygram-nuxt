@@ -7,9 +7,9 @@ name: CI
 #     Nobody waits for the run on `develop`: it finds a problem before the release.
 on:
     push:
-        branches: [master, develop]
+        branches: [master, develop, claude/faster-develop-ci-trial]
     pull_request:
-        branches: [master, develop]
+        branches: [master, develop, claude/faster-develop-ci-trial]
     # the full level on any branch, for a risky change
     workflow_dispatch:
 
