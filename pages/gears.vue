@@ -153,8 +153,6 @@
                                     color="neutral"
                                     variant="outline"
                                     size="lg"
-                                    trailing
-                                    icon="i-material-symbols-light-arrow-forward-rounded"
                                     :label="$t('ACTION_CREATE_TRIP_FIRST')"
                                 />
                             </NuxtLink>
