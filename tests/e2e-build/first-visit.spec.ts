@@ -35,3 +35,41 @@ test('a visitor does not load the code of the database', async ({ page }) => {
     expect(iconRequests).toEqual([]);
     expect(pageErrors).toEqual([]);
 });
+
+test('the texts are downloaded once, before the app asks for them', async ({
+    browser,
+}) => {
+    const context = await browser.newContext({
+        locale: 'zh-TW',
+        serviceWorkers: 'block',
+    });
+    const page = await context.newPage();
+    const requests: string[] = [];
+    page.on('request', (request) => {
+        if (request.url().endsWith('/messages.json')) {
+            requests.push(request.url());
+        }
+    });
+    for (const path of ['/', '/public-trips']) {
+        requests.length = 0;
+        await page.goto(path);
+        await expect(
+            page.locator('header').getByRole('button', { name: 'Menu' }).last(),
+        ).toBeVisible();
+        expect(requests).toEqual([
+            expect.stringContaining('/zh-tw/messages.json'),
+        ]);
+        const initiator = await page.evaluate(
+            () =>
+                (
+                    performance
+                        .getEntriesByType('resource')
+                        .find(({ name }) =>
+                            name.endsWith('/messages.json'),
+                        ) as PerformanceResourceTiming
+                ).initiatorType,
+        );
+        expect(initiator).toBe('link');
+    }
+    await context.close();
+});
