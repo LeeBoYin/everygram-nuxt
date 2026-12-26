@@ -25,9 +25,9 @@ test('resolveAuthDomain uses first-party hostname on production and staging doma
     assert.equal(
         resolveAuthDomain({
             configuredAuthDomain: 'everygram.firebaseapp.com',
-            currentHostname: 'develop--everygram.netlify.app',
+            currentHostname: 'staging--everygram.netlify.app',
         }),
-        'develop--everygram.netlify.app',
+        'staging--everygram.netlify.app',
     );
 });
 
