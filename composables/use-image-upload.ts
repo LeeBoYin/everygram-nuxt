@@ -46,10 +46,17 @@ export default function (
                 errorToast(i18n.t('ERROR_IMAGE_FORMAT_NOT_SUPPORTED'));
                 return;
             }
-            compressedFile.value = await encodeImage(file, options);
+            compressedFile.value = await encodeImage(file, options).catch(
+                (error) => {
+                    if (navigator.onLine) throw error;
+                    // It may not be loaded yet. The form keeps the photo, and
+                    // `uploadFile` encodes it once there is a connection.
+                    errorToast(i18n.t('ERROR_UPLOAD_PHOTO'), error);
+                    return file;
+                },
+            );
             options?.onFileCompressed?.(compressedFile.value);
         } catch (error) {
-            // never the original instead: it can contain where it was taken
             errorToast(i18n.t('ERROR_UPLOAD_PHOTO'), error);
             onRemoveFile();
         } finally {

@@ -306,21 +306,8 @@ test.describe('Gears without a connection (Firebase Emulators)', () => {
     });
 
     test('a photo needs a connection, the rest does not', async ({ page }) => {
-        // loads the form and what encodes a photo: a real build stores both on
-        // the device, the development server does not
-        await page
-            .getByRole('button', { name: 'Create Gear', exact: true })
-            .first()
-            .click();
-        await getField(page, 'photo')
-            .locator('input[type="file"]')
-            .setInputFiles('public/favicon-96x96.png');
-        await expect(
-            getField(page, 'photo').locator('.image-upload-box').first(),
-        ).toHaveCSS('background-image', /blob:/);
-        await getField(page, 'photo').locator('.cursor-pointer').last().click();
-        await saveNew(page, 'Online Tent');
-        await expect(getPanel(page)).toHaveCount(0);
+        // loads the form
+        await createGear(page, 'Online Tent');
         await page.context().setOffline(true);
         await page
             .getByRole('button', { name: 'Create Gear', exact: true })

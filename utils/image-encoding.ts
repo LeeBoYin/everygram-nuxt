@@ -15,6 +15,10 @@ const supportsWebpEncoding = (): boolean => {
     return cachedWebpSupport;
 };
 
+const encodedImages = new WeakSet<Blob>();
+/** The image was made by `encodeImage`: it has no EXIF or GPS data */
+export const isEncodedImage = (file: Blob) => encodedImages.has(file);
+
 /**
  * Always encodes again, which also removes EXIF and GPS data. Rejects rather
  * than returning the original.
@@ -35,10 +39,14 @@ export const encodeImage = async (
             retainExif: false,
             quality: constants.LIMIT.jpgQuality,
             // the original comes back if the browser could not encode it
-            success: (result) =>
-                result === file
-                    ? reject(new Error('Failed to encode the image'))
-                    : resolve(result),
+            success: (result) => {
+                if (result === file) {
+                    reject(new Error('Failed to encode the image'));
+                    return;
+                }
+                encodedImages.add(result);
+                resolve(result);
+            },
             error: reject,
         });
     });
