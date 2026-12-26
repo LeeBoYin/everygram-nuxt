@@ -21,6 +21,8 @@
             <div
                 v-if="step"
                 class="flex flex-col overflow-y-auto max-lg:-mx-5 max-lg:-mt-4"
+                @touchstart.passive="onTouchStart"
+                @touchend.passive="onTouchEnd"
             >
                 <div
                     class="relative h-64 lg:h-80 shrink-0 overflow-hidden bg-eg-brown-200 dark:bg-surface-subtle rounded-t-2xl"
@@ -58,9 +60,13 @@
                     <div class="flex items-center justify-between min-h-10">
                         <UButton
                             color="neutral"
-                            variant="ghost"
+                            variant="link"
+                            size="xl"
+                            square
+                            class="text-color-lighter"
                             :class="{ invisible: index === 0 }"
-                            :label="$t('ACTION_PREVIOUS')"
+                            icon="i-material-symbols-light-arrow-back-rounded"
+                            :aria-label="$t('ACTION_PREVIOUS')"
                             @click="index--"
                         />
                         <div class="flex gap-2" aria-hidden="true">
@@ -76,9 +82,14 @@
                             />
                         </div>
                         <UButton
-                            color="secondary"
+                            color="neutral"
+                            variant="link"
+                            size="xl"
+                            square
+                            class="text-color-lighter"
                             :class="{ invisible: isLast }"
-                            :label="$t('ACTION_NEXT')"
+                            icon="i-material-symbols-light-arrow-forward-rounded"
+                            :aria-label="$t('ACTION_NEXT')"
                             @click="index++"
                         />
                     </div>
@@ -108,6 +119,26 @@ const slotName = computed(() => (isLargeScreen.value ? 'content' : 'default'));
 const index = ref(0);
 const step = computed(() => props.steps[index.value]);
 const isLast = computed(() => index.value === props.steps.length - 1);
+// swiping sideways turns the page as well
+const SWIPE_DISTANCE = 50;
+let touchStart: { x: number; y: number } | undefined;
+const onTouchStart = ({ touches }: TouchEvent) => {
+    const [touch] = touches;
+    touchStart =
+        touches.length === 1
+            ? { x: touch!.clientX, y: touch!.clientY }
+            : undefined;
+};
+const onTouchEnd = ({ changedTouches }: TouchEvent) => {
+    const touch = changedTouches[0];
+    if (!touchStart || !touch) return;
+    const dx = touch.clientX - touchStart.x;
+    const dy = touch.clientY - touchStart.y;
+    touchStart = undefined;
+    if (Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) <= Math.abs(dy)) return;
+    const next = index.value + (dx < 0 ? 1 : -1);
+    if (props.steps[next]) index.value = next;
+};
 watch(
     () => props.open,
     (open) => open && (index.value = 0),
