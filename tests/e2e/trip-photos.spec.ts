@@ -4,6 +4,7 @@ import {
     test,
     type Locator,
     type Page,
+    type Response,
 } from '@playwright/test';
 import {
     AUTH_EMULATOR_URL,
@@ -140,6 +141,53 @@ const createObjectsFile = async (page: Page) => {
     };
 };
 
+const PHOTO_LOCATION = 'GPS 25.0330 N, 121.5654 E';
+/**
+ * Smaller than what it is encoded to, and contains where it was taken. As large
+ * as a gear photo: a file which has to be resized is never kept as it is.
+ */
+const createLocatedFile = async (page: Page) => {
+    const dataUrl = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1280;
+        canvas.height = 1280;
+        const context = canvas.getContext('2d')!;
+        for (let i = 0; i < 4000; i++) {
+            context.fillStyle = `hsl(${(i * 47) % 360} 60% 50%)`;
+            context.fillRect((i * 7919) % 1280, (i * 104729) % 1280, 40, 40);
+        }
+        return canvas.toDataURL('image/webp', 0.01);
+    });
+    const image = Buffer.from(dataUrl.split(',')[1]!, 'base64');
+    const toChunk = (name: string, data: Buffer) => {
+        const size = Buffer.alloc(4);
+        size.writeUInt32LE(data.length);
+        const padding = Buffer.alloc(data.length % 2);
+        return Buffer.concat([Buffer.from(name), size, data, padding]);
+    };
+    // the header of a file with EXIF data: flags, then width and height - 1
+    const header = Buffer.alloc(10);
+    header.writeUInt8(0x08, 0);
+    header.writeUIntLE(1279, 4, 3);
+    header.writeUIntLE(1279, 7, 3);
+    // a plain file has only the image after its first 12 bytes
+    const imageChunks =
+        image.toString('latin1', 12, 16) === 'VP8X'
+            ? image.subarray(30)
+            : image.subarray(12);
+    const content = Buffer.concat([
+        Buffer.from('WEBP'),
+        toChunk('VP8X', header),
+        imageChunks,
+        toChunk('EXIF', Buffer.from(PHOTO_LOCATION)),
+    ]);
+    return {
+        name: 'located.webp',
+        mimeType: 'image/webp',
+        buffer: toChunk('RIFF', content),
+    };
+};
+
 // one missing element should not use up the time of the whole test
 test.use({ actionTimeout: 10_000 });
 
@@ -152,6 +200,61 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             );
         }
         test.skip(true, 'Firebase Emulators not running');
+    });
+
+    test('gear photos are uploaded without where they were taken', async ({
+        page,
+    }) => {
+        await signInWithEmulator(page);
+        await page.goto('/gears');
+        const uploads: Response[] = [];
+        page.on('response', (response) => {
+            const isUpload =
+                response.request().method() === 'POST' &&
+                response.url().includes(':9199/');
+            if (isUpload) uploads.push(response);
+        });
+        const file = await createLocatedFile(page);
+        expect(file.buffer.includes(PHOTO_LOCATION)).toBe(true);
+
+        await page
+            .getByRole('button', { name: /Create Gear/i })
+            .first()
+            .click();
+        const panel = page.locator('.form-panel[data-state="open"]');
+        const photoInput = panel.locator('input[type="file"]').first();
+        const preview = panel.locator('.image-upload-box').first();
+
+        // the browser can't encode it: the original is not used instead
+        await page.evaluate(() => {
+            const { toBlob } = HTMLCanvasElement.prototype;
+            HTMLCanvasElement.prototype.toBlob = function (callback) {
+                HTMLCanvasElement.prototype.toBlob = toBlob;
+                callback(null);
+            };
+        });
+        await photoInput.setInputFiles(file);
+        await expect(
+            page.getByText('Failed to upload the photo.').first(),
+        ).toBeVisible();
+        await expect(preview).toHaveCSS('background-image', 'none');
+
+        await photoInput.setInputFiles(file);
+        await expect(preview).toHaveCSS('background-image', /blob:/);
+        await panel.locator('[data-field="name"] input').first().fill('Stove');
+        await panel.locator('[data-field="weight"] input').first().fill('90');
+        await panel.getByRole('button', { name: 'Save', exact: true }).click();
+        await expect(panel).toHaveCount(0);
+        expect(uploads).toHaveLength(1);
+        const { bucket, name } = await uploads[0]!.json();
+        const { origin } = new URL(uploads[0]!.url());
+        const stored = await page.request.get(
+            `${origin}/v0/b/${bucket}/o/${encodeURIComponent(name)}?alt=media`,
+        );
+        const uploaded = await stored.body();
+        expect(uploaded.includes(PHOTO_LOCATION)).toBe(false);
+        // otherwise the original would not have been used in the first place
+        expect(uploaded.length).toBeGreaterThan(file.buffer.length);
     });
 
     test('make a share image of a tagged photo', async ({ page }) => {

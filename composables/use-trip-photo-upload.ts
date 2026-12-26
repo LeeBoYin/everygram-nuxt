@@ -25,7 +25,6 @@ export default function useTripPhotoUpload(tripId: Ref<string>) {
         const image = await encodeImage(file, {
             maxWidth: tripPhotoMaxSide,
             maxHeight: tripPhotoMaxSide,
-            strict: false, // never the original, even if it is smaller
         });
         const size = await getImageSize(image);
         const scale = Math.min(
@@ -35,7 +34,6 @@ export default function useTripPhotoUpload(tripId: Ref<string>) {
         const thumbnail = await encodeImage(image, {
             width: Math.round(size.width * scale),
             height: Math.round(size.height * scale),
-            strict: false,
         });
         const thumbnailSize = await getImageSize(thumbnail);
 
