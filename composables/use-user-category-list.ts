@@ -69,10 +69,22 @@ export default function useUserCategoryList<T extends CategoryConfig>({
     watch(itemCategories, () => {
         moves.value = keepUnheard(moves.value);
     });
+    // The saved list may also be heard of before the backend has answered: the
+    // items of a category which it shows as moved count there right away.
+    const savingMove = shallowRef<CategoryChange>();
+    const unansweredMove = computed(() => {
+        const change = savingMove.value;
+        if (change?.type !== 'delete') return;
+        const isListed = resolve(savedList.value).some(
+            ({ id }) => id === change.id,
+        );
+        return isListed ? undefined : { from: change.id, to: change.moveTo };
+    });
     const shownItemCategories = computed(() =>
-        _mapValues(itemCategories.value, (category, id) =>
-            moves.value[id]?.from === category ? moves.value[id].to : category,
-        ),
+        _mapValues(itemCategories.value, (category, id) => {
+            const move = moves.value[id] ?? unansweredMove.value;
+            return move?.from === category ? move.to : category;
+        }),
     );
     const addMoves = (ids: string[], from: string, to: string) => {
         moves.value = keepUnheard({
@@ -103,6 +115,7 @@ export default function useUserCategoryList<T extends CategoryConfig>({
         unsubscribe = undefined;
         savedList.value = undefined;
         pendingChanges.value = [];
+        savingMove.value = undefined;
         moves.value = {};
         isFetchingCategories.value = true;
     };
@@ -119,6 +132,7 @@ export default function useUserCategoryList<T extends CategoryConfig>({
         }
         const saving = queue.then(async () => {
             if (!navigator.onLine) throw new Error('Offline');
+            savingMove.value = change;
             const result = await saveChange({
                 db: getFirestoreDB(),
                 userId,
@@ -143,6 +157,7 @@ export default function useUserCategoryList<T extends CategoryConfig>({
             return result;
         });
         const finish = () => {
+            savingMove.value = undefined;
             pendingChanges.value = pendingChanges.value.filter(
                 (other) => other !== change,
             );

@@ -137,6 +137,12 @@ test.describe('Gear categories', () => {
                     });
                 }),
         );
+        // the listeners hear of the change before the backend answers
+        await page.route('**/changeGearCategory', async (route) => {
+            const response = await route.fetch();
+            await new Promise((r) => setTimeout(r, 1500));
+            await route.fulfill({ response });
+        });
         await openDelete(page, 'Tools');
         await chooseTarget(page, 'Packs');
         await confirmDelete(page);
