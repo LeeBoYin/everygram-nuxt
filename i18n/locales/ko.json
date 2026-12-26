@@ -199,7 +199,7 @@
     "INFO_IMPORT_CSV_CATEGORIES_DESC": "카테고리 열에는 내 카테고리 이름을 입력하세요. 일치하지 않으면 미분류가 되며, 나중에 바꿀 수 있습니다.",
     "INFO_IMPORT_CSV_GEARS_DESC": "필수 항목은 이름뿐입니다;미리 확인한 뒤 가져올 장비를 선택할 수 있습니다;한 번에 최대 {max}개까지 가져올 수 있습니다",
     "INFO_IMPORT_GEARS_FROM_LIGHTERPACK": "LighterPack에서 장비 {num}개를 불러왔습니다",
-    "INFO_IMPORT_LIGHTERPACK_GEARS_DESC": "불러온 후 미리 보고 가져올 장비를 선택할 수 있습니다;consumable로 표시한 항목은 가져오지 않습니다;한 번에 최대 {max}개의 장비를 가져올 수 있습니다",
+    "INFO_IMPORT_LIGHTERPACK_GEARS_DESC": "불러온 후 미리 보고 가져올 장비를 선택할 수 있습니다;consumable로 표시한 항목은 가져오지 않습니다;한 번에 최대 {max}개의 장비를 가져올 수 있습니다;장비의 이름, 카테고리, 설명, 착용 여부와 직접 설정한 카테고리의 이름은 브랜드와 카테고리를 판단하기 위해 Anthropic이 제공하는 AI 서비스로 전송됩니다. 이름, 이메일 주소, 계정 식별자는 포함되지 않습니다",
     "INFO_IMPORT_LIGHTERPACK_CATEGORIES": "먼저 나만의 카테고리를 설정해 보세요",
     "INFO_IMPORT_LIGHTERPACK_CATEGORIES_DESC": "브랜드는 자동으로 설정되고 장비는 현재 카테고리로 분류됩니다. 모두 나중에 수정할 수 있습니다.",
     "INFO_INVALID_GEAR_REASON_BRAND_LENGTH": "브랜드명이 너무 깁니다",

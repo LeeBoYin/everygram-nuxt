@@ -199,7 +199,7 @@
     "INFO_IMPORT_CSV_CATEGORIES_DESC": "Fill the category column with the names of your categories. Names that don’t match become uncategorized, and you can change them later.",
     "INFO_IMPORT_CSV_GEARS_DESC": "Only the name is required; You can preview and choose what to import; Up to {max} gears at a time",
     "INFO_IMPORT_GEARS_FROM_LIGHTERPACK": "{num} gears found in LighterPack",
-    "INFO_IMPORT_LIGHTERPACK_GEARS_DESC": "Preview the gears after loading, then pick which ones to import;Items marked as consumable are not imported;Import up to {max} gears at a time",
+    "INFO_IMPORT_LIGHTERPACK_GEARS_DESC": "Preview the gears after loading, then pick which ones to import;Items marked as consumable are not imported;Import up to {max} gears at a time;Gear names, categories, descriptions and worn status, plus the names of your custom categories, are sent to an AI service provided by Anthropic to identify brands and categories. Your name, email address and account identifier are not included",
     "INFO_IMPORT_LIGHTERPACK_CATEGORIES": "Set up your own categories first",
     "INFO_IMPORT_LIGHTERPACK_CATEGORIES_DESC": "Brands are set automatically and gears are sorted into your current categories. You can edit both later.",
     "INFO_INVALID_GEAR_REASON_BRAND_LENGTH": "Brand is too long",

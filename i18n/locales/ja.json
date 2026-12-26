@@ -199,7 +199,7 @@
     "INFO_IMPORT_CSV_CATEGORIES_DESC": "カテゴリ欄にはご自身のカテゴリ名を入力してください。一致しないものは「未分類」になり、あとで変更できます。",
     "INFO_IMPORT_CSV_GEARS_DESC": "必須は名前だけです;内容を確認してからインポートするギアを選べます;一度にインポートできるのは{max}件までです",
     "INFO_IMPORT_GEARS_FROM_LIGHTERPACK": "LighterPack から {num} 件を読み込みました",
-    "INFO_IMPORT_LIGHTERPACK_GEARS_DESC": "読み込み後にプレビューして、インポートするギアを選べます;consumable とマークされたアイテムはインポートされません;一度に最大 {max} 件までインポートできます",
+    "INFO_IMPORT_LIGHTERPACK_GEARS_DESC": "読み込み後にプレビューして、インポートするギアを選べます;consumable とマークされたアイテムはインポートされません;一度に最大 {max} 件までインポートできます;ギアの名前、カテゴリ、説明、着用の有無と、カスタマイズしたカテゴリの名前は、ブランドとカテゴリの判定のため、Anthropic が提供する AI サービスに送信されます。氏名、メールアドレス、アカウント識別子は含まれません",
     "INFO_IMPORT_LIGHTERPACK_CATEGORIES": "先に自分のカテゴリを設定するのがおすすめ",
     "INFO_IMPORT_LIGHTERPACK_CATEGORIES_DESC": "ブランドは自動で設定され、ギアは今あるカテゴリに振り分けられます。どちらも後から編集できます。",
     "INFO_INVALID_GEAR_REASON_BRAND_LENGTH": "ブランド名が長すぎます",
