@@ -45,7 +45,8 @@ jobs:
                       groups='[]'
                       files=$(git diff --name-only HEAD^1 HEAD)
                       # what the rules tests and the functions tests read
-                      backend='^(functions/|functions-vision/|utils/|types/|tests/functions/|tests/[^/]+$|firestore\.rules$|storage\.rules$|firebase\.json$|package(-lock)?\.json$|scripts/(emulators|test-functions)\.mjs$|\.github/workflows/ci\.yml$)'
+                      # (something missing here is still tested after the merge)
+                      backend='^(functions/|functions-vision/|utils/(constants|firestore)/|utils/(category-changes|gear-rules|save-category-change|save-gear-import)\.ts$|types/types\.d\.ts$|tests/functions/|tests/[^/]+$|firestore\.rules$|storage\.rules$|firebase\.json$|package-lock\.json$|scripts/(emulators|test-functions)\.mjs$|\.github/workflows/ci\.yml$)'
                       if grep -qE "$backend" <<< "$files"; then
                           groups='["fast"]'
                       fi
