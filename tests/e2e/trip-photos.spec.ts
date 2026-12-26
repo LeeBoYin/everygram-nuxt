@@ -1095,7 +1095,7 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             );
         };
 
-        // 1. the new tag is selected, to be deleted from its card
+        // 1. a new tag doesn't open its card, which has the button to delete it
         await tagButton.tap();
         await tapPhoto(0.3, 0.3);
         const sheet = getOpenDialog(page);
@@ -1126,6 +1126,10 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             .getByRole('button', { name: 'Base Gears' })
             .tap();
         const card = lightbox.locator('.photo-tag-card');
+        await expect(getSlide(page).locator('.photo-tag__dot')).toHaveCount(1);
+        await waitForOnlyLightbox(page);
+        await expect(card).toHaveCount(0);
+        await tapPhoto(0.3, 0.3);
         await expect(card).toContainText('Phone Tent');
         await expect(
             card.getByRole('button', { name: /Remove the tag/ }),

@@ -333,10 +333,12 @@ watch(
     () => (hoveredId.value = undefined),
 );
 
-// a new one shows what was chosen: its label may be hidden
+// a new one shows what was chosen. Not on a phone: its card would have to be
+// closed before the next one can be added
 watch(
     () => props.tags.map(({ id }) => id),
     (ids, oldIds) => {
+        if (props.isCompact) return;
         const newId = ids.find((id) => !oldIds.includes(id));
         if (props.isEditing && newId && ids.length > oldIds.length) {
             emit(
