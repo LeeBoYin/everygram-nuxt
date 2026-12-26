@@ -111,6 +111,23 @@
                                 <p :id="hintId" class="sr-only">
                                     {{ $t('TEXT_MOVE_WITH_ARROW_KEYS') }}
                                 </p>
+                                <!-- below the labels, which are for the keyboard too -->
+                                <button
+                                    v-for="marker in geometry.markers"
+                                    :key="marker.id"
+                                    type="button"
+                                    class="share-editor__marker"
+                                    :class="
+                                        isMoving
+                                            ? 'cursor-grabbing'
+                                            : 'cursor-pointer'
+                                    "
+                                    :style="toPosition(marker)"
+                                    tabindex="-1"
+                                    aria-hidden="true"
+                                    data-testid="share-marker"
+                                    @click="onClickMarker($event, marker.id)"
+                                />
                                 <button
                                     v-for="hit in geometry.hits"
                                     :key="hit.id"
@@ -139,19 +156,31 @@
                                     v-for="ghost in geometry.hidden"
                                     :key="ghost.id"
                                     type="button"
-                                    class="share-editor__ghost"
-                                    :style="{
-                                        left: `${(ghost.x / geometry.width) * 100}%`,
-                                        top: `${(ghost.y / geometry.height) * 100}%`,
-                                    }"
+                                    class="share-editor__marker cursor-pointer"
+                                    :style="toPosition(ghost)"
                                     :aria-label="
                                         $t('ACTION_SHOW_LABEL', {
                                             name: nameOf(ghost.id),
                                         })
                                     "
                                     @pointerdown.stop
-                                    @click="hiddenIds.delete(ghost.id)"
-                                />
+                                    @click="onClickMarker($event, ghost.id)"
+                                >
+                                    <!-- browsers draw a dashed border differently -->
+                                    <svg
+                                        viewBox="0 0 18 18"
+                                        class="share-editor__ghost"
+                                        aria-hidden="true"
+                                    >
+                                        <circle
+                                            cx="9"
+                                            cy="9"
+                                            r="8"
+                                            pathLength="90"
+                                            stroke-dasharray="6.5 3.5"
+                                        />
+                                    </svg>
+                                </button>
                             </template>
                         </div>
                     </div>
@@ -163,7 +192,7 @@
                     <SegmentedSelect
                         v-model="format"
                         :options="formats"
-                        size="lg"
+                        size="xs"
                         class="self-center"
                         :aria-label="$t('LABEL_IMAGE_RATIO')"
                     />
@@ -266,6 +295,7 @@ import {
     SHARE_COLORS,
     type ShareCard,
     type ShareGeometry,
+    type ShareMarker,
     type ShareTheme,
 } from '~/utils/draw-share-image';
 import {
@@ -439,6 +469,36 @@ const toPercent = ({ x, y, w, h }: ShareRect) => {
     };
 };
 
+const toPosition = ({ x, y }: ShareMarker) => {
+    const { width, height } = geometry.value!;
+    return {
+        left: `${(x / width) * 100}%`,
+        top: `${(y / height) * 100}%`,
+    };
+};
+/**
+ * Hides a label, or shows it again. The buttons are larger than what they are
+ * for, and cover each other: the nearest one to the finger counts.
+ */
+const onClickMarker = (event: MouseEvent, id: string) => {
+    const { width, markers, hidden } = geometry.value!;
+    const card = (event.currentTarget as Element).parentElement!;
+    const box = card.getBoundingClientRect();
+    const scale = width / box.width;
+    const getDistance = ({ x, y }: ShareMarker) =>
+        Math.hypot(
+            (event.clientX - box.left) * scale - x,
+            (event.clientY - box.top) * scale - y,
+        );
+    // the keyboard clicks without a place
+    const nearest = event.detail
+        ? [...markers, ...hidden].reduce((best, marker) =>
+              getDistance(marker) < getDistance(best) ? marker : best,
+          ).id
+        : id;
+    if (!hiddenIds.delete(nearest)) hiddenIds.add(nearest);
+};
+
 const themes = computed(() => [
     ...(format.value === 'original'
         ? []
@@ -575,19 +635,22 @@ const contentItems = computed(() => [
     outline: 2px solid var(--ui-secondary);
     outline-offset: 2px;
 }
-.share-editor__ghost {
+.share-editor__marker {
     position: absolute;
+    display: grid;
+    place-items: center;
     width: 44px;
     height: 44px;
     transform: translate(-50%, -50%);
-    cursor: pointer;
 }
-.share-editor__ghost::after {
-    content: '';
-    position: absolute;
-    inset: 13px;
-    border: 2px dashed #fff;
-    border-radius: 9999px;
+.share-editor__ghost {
+    width: 18px;
+    height: 18px;
+    overflow: visible;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2;
+    opacity: 0.85;
     filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.7));
 }
 </style>

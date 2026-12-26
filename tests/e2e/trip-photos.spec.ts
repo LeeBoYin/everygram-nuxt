@@ -515,6 +515,24 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             .click();
         await expect(tent).toBeVisible();
 
+        // so does a tap on its dot or number: the nearest one
+        const markers = editor.getByTestId('share-marker');
+        const showTent = editor.getByRole('button', {
+            name: 'Show the label of Drag Tent',
+        });
+        for (const layout of ['Lines', 'Numbered list']) {
+            await editor.getByRole('tab', { name: 'Post' }).click();
+            await editor.getByRole('button', { name: layout }).click();
+            await expect(markers).toHaveCount(2);
+            const { x, y } = await middleOf(markers.first());
+            await page.mouse.click(x, y);
+            await expect(tent).toHaveCount(0);
+            await expect(stove).toBeVisible();
+            await page.mouse.click(x, y);
+            await expect(showTent).toHaveCount(0);
+            await expect(tent).toBeVisible();
+        }
+
         // opened again, it starts over
         await editor
             .getByRole('button', { name: 'Close', exact: true })
@@ -524,6 +542,23 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await expect(shareButton).toBeEnabled();
         await expectAt(tent, automatic);
         await expectAt(stove, stoveBefore);
+
+        // a reload stays on the same screen
+        await page.reload();
+        await expect(shareButton).toBeEnabled();
+        await editor
+            .getByRole('button', { name: 'Close', exact: true })
+            .click();
+        await expect(editor).toHaveCount(0);
+        await page.reload();
+        await expect(getLabel(page, 'Drag Tent')).toBeVisible();
+        await expect(editor).toHaveCount(0);
+        await waitForOnlyLightbox(page);
+        await page.keyboard.press('Escape');
+        await expect(lightbox).toHaveCount(0);
+        await page.reload();
+        await expect(getThumbnails(page)).toHaveCount(1);
+        await expect(lightbox).toHaveCount(0);
         expect(pageErrors).toEqual([]);
     });
 
@@ -597,6 +632,11 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await expect(page.locator('.status-chip')).toContainText(
             'added to the trip',
         );
+
+        // only the card of the selected tag can remove it
+        await expect(
+            lightbox.getByRole('button', { name: /Remove the tag/ }),
+        ).toHaveCount(1);
 
         // next to the place, ready to type. Clicking elsewhere moves it there.
         await clickPhoto(page, 0.1, 0.1);
@@ -725,6 +765,9 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             'aria-label',
             /Photo Tent 850 g/,
         );
+        // the gear and its photo are still open after a reload
+        await page.reload();
+        await expect(editor.getByTestId('share-image')).toBeEnabled();
         await editor
             .getByRole('button', { name: 'Close', exact: true })
             .click();
@@ -767,6 +810,8 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await expect(
             getLightbox(visitor).getByRole('button', { name: /Tag/ }),
         ).toHaveCount(0);
+        await visitor.reload();
+        await expect(getLabel(visitor, 'Photo Tent')).toBeVisible();
         expect(visitorErrors).toEqual([]);
         await visitorContext.close();
         await page.keyboard.press('Escape');
@@ -1050,7 +1095,7 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             );
         };
 
-        // 1. the new tag is selected, to be deleted from its card
+        // 1. a new tag doesn't open its card, which has the button to delete it
         await tagButton.tap();
         await tapPhoto(0.3, 0.3);
         const sheet = getOpenDialog(page);
@@ -1081,10 +1126,22 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
             .getByRole('button', { name: 'Base Gears' })
             .tap();
         const card = lightbox.locator('.photo-tag-card');
+        await expect(getSlide(page).locator('.photo-tag__dot')).toHaveCount(1);
+        await waitForOnlyLightbox(page);
+        await expect(card).toHaveCount(0);
+        await tapPhoto(0.3, 0.3);
         await expect(card).toContainText('Phone Tent');
         await expect(
             card.getByRole('button', { name: /Remove the tag/ }),
         ).toBeVisible();
+        // a tap next to it only closes the card, the next one adds a tag
+        await tapPhoto(0.7, 0.7);
+        await expect(card).toHaveCount(0);
+        await waitForOnlyLightbox(page);
+        await tapPhoto(0.7, 0.7);
+        await expect(getOpenDialog(page)).toContainText('Select a Gear to Tag');
+        await page.keyboard.press('Escape');
+        await waitForOnlyLightbox(page);
         await lightbox.getByRole('button', { name: 'Done' }).tap();
         await expect(card).toHaveCount(0);
 

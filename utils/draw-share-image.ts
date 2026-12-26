@@ -40,12 +40,18 @@ export type ShareCard = {
     isMoving?: boolean;
 };
 
+/** The middle of a dot or number */
+export type ShareMarker = { id: string; x: number; y: number };
+
 /** In card pixels, for the buttons on top of the canvas */
 export type ShareGeometry = {
     width: number;
     height: number;
     hits: { id: string; rect: ShareRect }[];
-    hidden: { id: string; x: number; y: number }[];
+    /** The dots and numbers on the photo */
+    markers: ShareMarker[];
+    /** Where the dots and numbers of hidden labels were */
+    hidden: ShareMarker[];
     photo: ShareRect;
     /** The rows of a list stay where they are */
     hasMovableLabels: boolean;
@@ -245,6 +251,7 @@ export const drawShareImage = (
         width: CARD_WIDTH,
         height,
         hits: [],
+        markers: [],
         hidden: [],
         photo: { x: 0, y: 0, w: CARD_WIDTH, h: height },
         hasMovableLabels: isOriginal || card.layout === 'lines',
@@ -341,6 +348,7 @@ export const drawShareImage = (
         labels.forEach(({ dot, end }) => lead([dot, end]));
         labels.forEach(({ dot }) => circle(...dot, DOT_RADIUS, 4));
         geometry.hits.push(...labels.map(({ id, rect }) => ({ id, rect })));
+        geometry.markers = labels.map(({ id, dot: [x, y] }) => ({ id, x, y }));
         // the one that is dragged is on top
         const isOnTop = ({ id }: { id: string }) => id === moves?.fixed;
         for (const { id, rect } of [
@@ -467,6 +475,7 @@ export const drawShareImage = (
             weight: 600,
             align: 'center',
         });
+        geometry.markers.push({ id, x: marker[0], y: marker[1] });
         const [x, y] = row;
         write(`${number}`, x, y, 28, colors.muted);
         const detail = fit(tag.detail, LIST_DETAIL_MAX_WIDTH, 28);
