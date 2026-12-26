@@ -25,6 +25,7 @@
             </template>
         </UserPageMobileHeader>
         <SectionTitleBar
+            v-if="!hasNoTrips"
             class="hidden lg:flex lg:sticky lg:z-20 lg:bg-surface-ground/95 lg:backdrop-blur-sm lg:py-3 lg:-my-3"
             style="top: var(--app-header-height)"
         >
@@ -70,49 +71,26 @@
                 </TripCard>
             </NuxtLink>
         </TripList>
-        <template v-else>
-            <div class="bg-surface-card rounded-xl px-4 lg:px-8">
-                <EmptyState
-                    :title="$t('INFO_NO_USER_TRIPS')"
-                    :description="$t('INFO_NO_USER_TRIPS_DESC')"
-                    image-src="/image/empty-camping.webp"
-                >
-                    <template #actions>
-                        <NuxtLink to="/gears">
-                            <UButton
-                                color="neutral"
-                                variant="outline"
-                                size="lg"
-                                trailing
-                                icon="i-material-symbols-light-arrow-forward-rounded"
-                                :label="$t('ACTION_CREATE_GEAR_IN_GEARS')"
-                            />
-                        </NuxtLink>
-                    </template>
-                </EmptyState>
-            </div>
-            <div class="grid grid-cols-12 gap-3 lg:gap-4">
-                <button
-                    type="button"
-                    class="col-span-12 md:col-span-6 lg:col-span-3 h-24 lg:h-56 flex lg:flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-surface-border-strong bg-surface-card/40 text-color-light cursor-pointer hover:bg-surface-card"
-                    @click="onCreateTrip"
-                >
-                    <UIcon
-                        name="i-material-symbols-light-add-rounded"
-                        class="size-7"
+        <div v-else class="bg-surface-card rounded-xl px-4 lg:px-8">
+            <EmptyState
+                :title="$t('INFO_EMPTY_TRIPS_TITLE')"
+                image-src="/image/empty-camping.webp"
+            >
+                <template #actions>
+                    <UButton
+                        color="secondary"
+                        size="lg"
+                        icon="i-material-symbols-light-add-rounded"
+                        :label="$t('ACTION_CREATE_TRIP')"
+                        @click="onCreateTrip"
                     />
-                    {{ $t('ACTION_CREATE_TRIP') }}
-                </button>
-            </div>
-        </template>
+                </template>
+            </EmptyState>
+        </div>
     </div>
     <TripInfoEditorDialog />
     <TripCloneDialog />
-    <OnboardingTour
-        :is-ready="!isFetchingGears"
-        @create-trip="onCreateFirstTrip"
-        @create-gear="onCreateFirstGear"
-    />
+    <OnboardingTour :is-ready="!isFetchingGears" />
     <TripShareDialog :trip="sharingTrip" @close="sharingTripId = undefined" />
     <input
         ref="bannerFileInput"
@@ -141,13 +119,10 @@ const { gearMap, visibleGears, isFetchingGears } = storeToRefs(userGearsStore);
 const userTripsStore = useUserTripsStore();
 const { trips, isFetchingTrips } = storeToRefs(userTripsStore);
 usePageTiming().measureDataReady(() => !isFetchingTrips.value);
-const { onCreateTrip, onCreateFirstTrip, onEditTrip } = useEditTrip();
-const { openCreate } = useGearPanel();
-// the form of a gear belongs to the library
-const onCreateFirstGear = async () => {
-    await navigateTo('/gears');
-    openCreate();
-};
+const hasNoTrips = computed(
+    () => !isFetchingTrips.value && !trips.value.length,
+);
+const { onCreateTrip, onEditTrip } = useEditTrip();
 const { onCloneTrip } = useCloneTrip();
 const { confirmDeleteTrip } = useDeleteTrip();
 const { errorToast } = useErrorToast();

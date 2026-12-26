@@ -256,6 +256,8 @@
     "INFO_NO_GEARS_FROM_LIGHTERPACK": "你的 LighterPack 裝備清單中沒有可以匯入的裝備。",
     "INFO_NO_GEARS_IN_CSV": "檔案中沒有可以匯入的裝備",
     "INFO_NO_GEARS_TO_SELECT": "沒有可選擇的裝備",
+    "INFO_EMPTY_LIBRARY_TITLE": "裝備庫裡還沒有東西",
+    "INFO_EMPTY_TRIPS_TITLE": "有正在規劃的行程嗎？",
     "INFO_NO_USER_GEARS_DESC": "建立你的裝備清單開始規劃你的冒險旅程吧！",
     "INFO_NO_USER_GEARS": "你還沒有任何裝備",
     "INFO_NO_USER_TRIPS_DESC": "建立新的行程開始規劃你的旅程吧！",

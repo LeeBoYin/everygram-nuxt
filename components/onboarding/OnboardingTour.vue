@@ -2,12 +2,22 @@
 <template>
     <OnboardingFeatureTour :open="isOpen" :steps="steps" @close="close">
         <template #media="{ index }">
+            <!-- shrunk to the width of the sheet: CSS `zoom` differs on iOS -->
             <div
                 v-if="index < 2"
-                class="absolute left-1/2 -translate-x-1/2 top-14 lg:top-8 w-[40rem] shadow-lg rounded-2xl"
-                :style="{ zoom: isLargeScreen ? 0.78 : 0.6 }"
+                class="absolute inset-x-4 top-14 lg:inset-x-10 lg:top-8"
             >
-                <HomeKeyFeaturePreview :variant="index ? 'trip' : 'gears'" />
+                <div
+                    class="origin-top-left shadow-lg rounded-2xl"
+                    :style="{
+                        width: `${100 / previewScale}%`,
+                        transform: `scale(${previewScale})`,
+                    }"
+                >
+                    <HomeKeyFeaturePreview
+                        :variant="index ? 'trip' : 'gears'"
+                    />
+                </div>
             </div>
             <div
                 v-else-if="index === 2"
@@ -59,7 +69,7 @@
                 v-else
                 src="/image/empty-camping.webp"
                 alt=""
-                class="h-full mx-auto mix-blend-multiply dark:mix-blend-screen dark:invert dark:hue-rotate-180"
+                class="size-full object-contain mix-blend-multiply dark:mix-blend-screen dark:invert dark:hue-rotate-180"
             />
         </template>
         <template #actions>
@@ -68,7 +78,7 @@
                 size="xl"
                 block
                 :label="$t('ACTION_PREPARE_TRIP')"
-                @click="start('create-trip')"
+                @click="goTo('/trips')"
             />
             <UButton
                 color="neutral"
@@ -76,7 +86,7 @@
                 size="xl"
                 block
                 :label="$t('ACTION_ORGANIZE_GEAR_FIRST')"
-                @click="start('create-gear')"
+                @click="goTo('/gears')"
             />
         </template>
     </OnboardingFeatureTour>
@@ -93,9 +103,9 @@ const props = defineProps<{
     /** The page has loaded */
     isReady: boolean;
 }>();
-const emit = defineEmits<{ 'create-trip': []; 'create-gear': [] }>();
 
 const { isLargeScreen } = useDeviceMeta();
+const previewScale = computed(() => (isLargeScreen.value ? 0.78 : 0.7));
 const { isOpen, openOnce, close } = useOnboarding();
 const { t } = useI18n();
 
@@ -106,12 +116,9 @@ const steps = computed(() =>
     })),
 );
 
-/** Closed first: the form never opens on top of it */
-const start = async (event: 'create-trip' | 'create-gear') => {
+const goTo = async (path: '/trips' | '/gears') => {
     close();
-    await nextTick();
-    if (event === 'create-trip') emit('create-trip');
-    else emit('create-gear');
+    await navigateTo(path);
 };
 
 watch(

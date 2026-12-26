@@ -104,6 +104,7 @@
             <ImportGearsButton :type="isLargeScreen ? 'text' : 'icon'" />
             <!-- create gear (Primary CTA: Sky Blue) -->
             <UButton
+                v-if="visibleGears.length"
                 color="secondary"
                 size="lg"
                 icon="i-material-symbols-light-add-rounded"
@@ -136,20 +137,27 @@
                     class="bg-surface-card rounded-xl px-4 lg:px-8"
                 >
                     <EmptyState
-                        :title="$t('INFO_NO_USER_GEARS')"
-                        :description="$t('INFO_NO_USER_GEARS_DESC')"
+                        :title="$t('INFO_EMPTY_LIBRARY_TITLE')"
                         image-src="/image/empty-gear.webp"
                     >
                         <template #actions>
                             <UButton
-                                color="neutral"
-                                variant="outline"
+                                color="secondary"
                                 size="lg"
-                                trailing
-                                icon="i-material-symbols-light-arrow-forward-rounded"
-                                :label="$t('ACTION_CREATE_TRIP_FIRST')"
-                                @click="onCreateFirstTrip"
+                                icon="i-material-symbols-light-add-rounded"
+                                :label="$t('ACTION_CREATE_GEAR')"
+                                @click="onCreateGear()"
                             />
+                            <NuxtLink to="/trips">
+                                <UButton
+                                    color="neutral"
+                                    variant="outline"
+                                    size="lg"
+                                    trailing
+                                    icon="i-material-symbols-light-arrow-forward-rounded"
+                                    :label="$t('ACTION_CREATE_TRIP_FIRST')"
+                                />
+                            </NuxtLink>
                         </template>
                     </EmptyState>
                 </div>
@@ -171,12 +179,7 @@
     </div>
     <GearPanel ref="gearPanel" docked />
     <GearArchiveDialog />
-    <TripInfoEditorDialog />
-    <OnboardingTour
-        :is-ready="!isFetchingGears"
-        @create-trip="onCreateFirstTrip"
-        @create-gear="onCreateGear()"
-    />
+    <OnboardingTour :is-ready="!isFetchingGears" />
 </template>
 
 <script setup lang="ts">
@@ -194,7 +197,6 @@ const { gearId, openCreate, openGear, toggleGear } = useGearPanel();
 const gearPanel = useTemplateRef('gearPanel');
 const onCreateGear = (options?: Parameters<typeof openCreate>[0]) =>
     gearPanel.value?.closeThen(() => openCreate(options));
-const { onCreateFirstTrip } = useEditTrip();
 // for GearArchive
 const { onArchiveGear } = useArchiveGear();
 // for delete gear

@@ -256,6 +256,8 @@
     "INFO_NO_GEARS_FROM_LIGHTERPACK": "No gears found in your LighterPack gear list.",
     "INFO_NO_GEARS_IN_CSV": "No gears to import in this file",
     "INFO_NO_GEARS_TO_SELECT": "No gears to select",
+    "INFO_EMPTY_LIBRARY_TITLE": "Your gear library is empty",
+    "INFO_EMPTY_TRIPS_TITLE": "Planning a trip?",
     "INFO_NO_USER_GEARS_DESC": "Create your own gear list to start planning your adventure.",
     "INFO_NO_USER_GEARS": "You don't have any gears yet",
     "INFO_NO_USER_TRIPS_DESC": "Create a trip to start planning your adventure",

@@ -256,6 +256,8 @@
     "INFO_NO_GEARS_FROM_LIGHTERPACK": "LighterPack 장비 목록에 가져올 장비가 없습니다.",
     "INFO_NO_GEARS_IN_CSV": "이 파일에는 가져올 장비가 없습니다",
     "INFO_NO_GEARS_TO_SELECT": "선택할 장비가 없습니다",
+    "INFO_EMPTY_LIBRARY_TITLE": "내 장비가 아직 비어 있어요",
+    "INFO_EMPTY_TRIPS_TITLE": "계획 중인 일정이 있나요?",
     "INFO_NO_USER_GEARS_DESC": "장비 목록을 만들고 모험을 계획해 보세요!",
     "INFO_NO_USER_GEARS": "아직 장비가 없습니다",
     "INFO_NO_USER_TRIPS_DESC": "새 일정을 만들고 계획을 시작해 보세요!",

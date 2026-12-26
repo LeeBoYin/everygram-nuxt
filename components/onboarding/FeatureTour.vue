@@ -41,7 +41,7 @@
                         @click="onClose"
                     />
                 </div>
-                <div class="flex flex-col gap-5 px-5 lg:px-8 pt-6 lg:pb-7">
+                <div class="flex flex-col gap-5 px-6 lg:px-8 pt-6 lg:pb-7">
                     <div
                         class="flex flex-col gap-2 text-center min-h-[5.5rem] lg:min-h-[4.5rem]"
                         aria-live="polite"
@@ -57,7 +57,11 @@
                             {{ step.description }}
                         </p>
                     </div>
-                    <div v-if="isLast" class="flex flex-col gap-2">
+                    <!-- side by side on a phone, to keep the sheet from scrolling -->
+                    <div
+                        v-if="isLast"
+                        class="flex flex-row-reverse lg:flex-col gap-2"
+                    >
                         <slot name="actions" />
                     </div>
                     <div class="flex items-center justify-between min-h-10">

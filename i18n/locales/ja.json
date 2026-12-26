@@ -256,6 +256,8 @@
     "INFO_NO_GEARS_FROM_LIGHTERPACK": "LighterPackギアリストにギアが見つかりません。",
     "INFO_NO_GEARS_IN_CSV": "このファイルにインポートできるギアはありません",
     "INFO_NO_GEARS_TO_SELECT": "選択できるギアがありません",
+    "INFO_EMPTY_LIBRARY_TITLE": "マイギアはまだ空です",
+    "INFO_EMPTY_TRIPS_TITLE": "計画中のトリップはありますか？",
     "INFO_NO_USER_GEARS_DESC": "自分のギアリストを作成して冒険を計画しましょう。",
     "INFO_NO_USER_GEARS": "まだギアがありません",
     "INFO_NO_USER_TRIPS_DESC": "トリップを作成して冒険を始めましょう",
