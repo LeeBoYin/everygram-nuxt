@@ -1,5 +1,24 @@
 ## 2026
 
+### 12/26
+
+- **Custom gear and consumable categories**
+  Add, rename, reorder and delete categories, and choose a color and icon for each one.
+- **Redesigned gear page**
+  Open a gear to view and edit all of its details. New “Purchased From” and “Product Link” fields are visible only to you.
+- **Trip photos and gear tags**
+  Add up to 3 photos to each trip and tag the gears in them. “Photos in Action” on a gear's page shows every photo it's tagged in. If a trip is public, its photos are too.
+- **Share tagged photos as images**
+  Turn a tagged trip photo into an image for your Instagram story or post. Choose the layout, background and details to show, and drag the labels to where you want them.
+- **Export your gear library**
+  Download your whole gear library as a CSV file to back it up. Edit it in a spreadsheet and import it again to update many gears at once.
+- **Redesigned trip page**
+  On desktop, click the title, dates or description to edit them in place. You can also change or remove the cover photo right on the page.
+- **Works offline**
+  Once you've signed in and opened Everygram, you can open it without a connection to view and edit your gears and trips. Changes sync when you're back online. Uploading photos and publishing trips still need a connection.
+- **Faster to open**
+  Everygram downloads less when it opens, so your gears and trips appear sooner.
+
 ### 12/22
 
 - **A better mobile and app experience**
