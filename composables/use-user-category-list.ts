@@ -2,8 +2,6 @@ import { collection, doc, onSnapshot } from 'firebase/firestore';
 import { mapValues as _mapValues, pickBy as _pickBy } from 'lodash-es';
 import { CATEGORY_LIMIT } from '~/utils/constants/gear-categories';
 
-type SaveOptions = Parameters<typeof saveGearCategoryChange>[0];
-
 /**
  * The state and actions shared by the stores of the gear and the consumable
  * categories, kept up to date with other devices.
@@ -23,7 +21,7 @@ export default function useUserCategoryList<T extends CategoryConfig>({
     labelPrefix: string;
     /** The categories to use for a saved list */
     resolve: (list: T[] | undefined) => T[];
-    save: (options: SaveOptions) => Promise<SavedCategoryChange>;
+    save: (options: CategorySaveOptions) => Promise<SavedCategoryChange>;
     /** The category of each item which can be moved, by its id in `movedIds` */
     itemCategories: ComputedRef<Record<string, string>>;
 }) {
