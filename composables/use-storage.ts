@@ -1,3 +1,5 @@
+import { encodeImage, isEncodedImage } from '~/utils/image-encoding';
+
 export default function () {
     const isUploading = ref(false);
     const { errorToast } = useErrorToast();
@@ -17,6 +19,8 @@ export default function () {
         try {
             const _fileName = fileName || crypto.randomUUID();
             isUploading.value = true;
+            // never the original of a photo, which can contain where it was taken
+            const image = isEncodedImage(file) ? file : await encodeImage(file);
             const {
                 getStorage,
                 ref: storageRef,
@@ -27,7 +31,7 @@ export default function () {
             const fileRef = storageRef(getStorage(), `${path}/${_fileName}`);
             const snapshot = await uploadBytes(
                 fileRef,
-                file,
+                image,
                 isImmutable
                     ? { cacheControl: 'public, max-age=31536000, immutable' }
                     : undefined,
