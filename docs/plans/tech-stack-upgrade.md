@@ -1,7 +1,7 @@
 # Everygram Tech Stack Upgrade Plan & Architecture Decisions
 
 > Status: Active (Updated: 2026-12-17)
-> Scope: Technical architecture decisions, staged frontend/UI migration roadmap, backend guardrails, and sharing/infrastructure upgrades aligned with the Everygram Product Roadmap.
+> Scope: Technical architecture decisions, staged frontend/UI migration roadmap, backend guardrails, and sharing/infrastructure upgrades aligned with the Everygram PRD.
 
 ## 1. Product Positioning & Cost Constraints
 
@@ -75,7 +75,7 @@ Right after Stage 2 (before touching PrimeVue 3):
 
 ## 4. Firebase / Firestore Guardrails for Roadmap Features
 
-Before implementing the new Product Roadmap features on Firebase, follow these 4 guardrails to avoid hitting Firestore limits or unnecessary costs:
+Before implementing the new PRD features on Firebase, follow these 4 guardrails to avoid hitting Firestore limits or unnecessary costs:
 
 1. **Protect the 1 MiB Document Limit (`userGears` & `trip`)**:
     - **Never** embed Trip Multi-Photos, Gear Tags, Bookmarks, or Gear Kits inside `trip/{tripId}` or `userGears/{uid}`.

@@ -1,14 +1,14 @@
 # 自訂分類 Spec
 
-> 這份 Spec 在功能完成後補寫（2026-12-26），依據 roadmap、PR 與 `develop` 的程式（`4ae96d6`）整理。原因只寫當時留下的紀錄；找不到的標「未記錄」，由程式或前後文推斷的標「推測」。
+> 這份 Spec 在功能完成後補寫（2026-12-26），依據 Roadmap（現在的 [PRD](../../prd.md)）、PR 與 `develop` 的程式（`4ae96d6`）整理。原因只寫當時留下的紀錄；找不到的標「未記錄」，由程式或前後文推斷的標「推測」。
 
 | 項目      | 內容                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 狀態      | 已實作並進 `develop`，待上線                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| 範圍      | 裝備分類（roadmap 編號 2c）與消耗品分類（2d）                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 狀態      | 已併入 `master`（[PR 168](https://github.com/LeeBoYin/everygram-nuxt/pull/168)，2026-12-26）                                                                                                                                                                                                                                                                                                                                                          |
+| 範圍      | 裝備分類（原 Roadmap 編號 2c）與消耗品分類（2d）                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 設計定案  | 裝備 2026-12-23；消耗品與兩台裝置同時修改 2026-12-24                                                                                                                                                                                                                                                                                                                                                                                                  |
 | 設計稿    | Figma，尚未整理，完成後在這裡補上連結                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Prototype | [2c-manage-categories.html](../../plans/prototypes/2c-manage-categories.html)，裝備與消耗品共用                                                                                                                                                                                                                                                                                                                                                       |
+| Prototype | [prototype.html](./prototype.html)，裝備與消耗品共用                                                                                                                                                                                                                                                                                                                                                                                                  |
 | 設計規範  | 共用的顏色與元件樣式以 [design system](../../../pages/design-system.vue)（網站的 `/design-system` 頁面）為準，這裡只寫這個功能特有的規則                                                                                                                                                                                                                                                                                                              |
 | PR        | 後端 [112](https://github.com/LeeBoYin/everygram-nuxt/pull/112)、[114](https://github.com/LeeBoYin/everygram-nuxt/pull/114)、[125](https://github.com/LeeBoYin/everygram-nuxt/pull/125)；畫面 [123](https://github.com/LeeBoYin/everygram-nuxt/pull/123)、[126](https://github.com/LeeBoYin/everygram-nuxt/pull/126)；後續修正 [157](https://github.com/LeeBoYin/everygram-nuxt/pull/157)、[159](https://github.com/LeeBoYin/everygram-nuxt/pull/159) |
 
@@ -32,7 +32,7 @@
 | 子分類               | 會和標籤疊成三層，操作太複雜                                                         |
 | 恢復預設分類         | 很少人會遇到；已有裝備的人恢復後，不知道自訂分類的裝備該歸到哪裡。有使用者反映再評估 |
 | 開始使用前先設定分類 | 新帳號直接帶入預設分類。原因未記錄                                                   |
-| 標籤、裝備排序切換   | 另一個功能，見 roadmap 編號 7                                                        |
+| 標籤、裝備排序切換   | 另一個功能，見[自訂標籤與裝備排序](../tags-sorting/spec.md)                          |
 
 **完成標準**：未記錄。驗收時使用的項目見「7. 驗收」。
 
@@ -187,7 +187,7 @@ flowchart LR
 - **試算表匯入**：用分類名稱比對，找不到就歸到「未分類」；更新既有裝備時保留原本的分類。
 - **離線**：可以打開管理頁，但不能儲存，會顯示「儲存失敗，請再試一次」。
 
-匯入、匯出與行程「從裝備庫加入」的篩選是另外的功能，完整內容目前仍在 [roadmap](../../plans/product-roadmap.md)。
+匯入、匯出與行程「從裝備庫加入」的篩選是另外的功能，見[匯入](../import-gears/spec.md)、[匯出與匯回](../export-import/spec.md)與[從裝備庫加入行程](../select-gears/spec.md)。實作前的規劃與技術備忘原文保留在[原始設計](./original-design.md)。
 
 ## 6. 技術規格
 
