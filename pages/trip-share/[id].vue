@@ -258,9 +258,17 @@
         image-src="/image/empty-not-found.webp"
     >
         <template #actions>
-            <!-- back to home -->
-            <NuxtLink to="/">
-                <UButton color="secondary" :label="$t('ACTION_BACK_TO_HOME')" />
+            <NuxtLink :to="user ? '/gears' : '/'">
+                <UButton
+                    color="secondary"
+                    :label="
+                        $t(
+                            user
+                                ? 'ACTION_BACK_TO_GEARS'
+                                : 'ACTION_BACK_TO_HOME',
+                        )
+                    "
+                />
             </NuxtLink>
         </template>
     </EmptyState>

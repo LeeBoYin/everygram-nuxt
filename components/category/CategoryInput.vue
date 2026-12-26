@@ -33,38 +33,33 @@
         <FieldSheet v-if="isOpen" has-buttons>
             <div
                 ref="list"
-                role="listbox"
-                class="min-h-0 overflow-y-auto overscroll-contain flex flex-col gap-0.5 pb-2"
+                class="field-sheet__list min-h-0 overflow-y-auto overscroll-contain pb-2"
             >
-                <button
-                    v-for="option in options"
-                    :key="option.value"
-                    type="button"
-                    role="option"
-                    tabindex="-1"
-                    :aria-selected="option.value === category"
-                    :class="[
-                        'flex items-center justify-between w-full px-3 py-2 rounded-lg text-left text-base text-color cursor-pointer',
-                        option.value === category
-                            ? 'bg-eg-brown-100 dark:bg-surface-subtle font-medium'
-                            : '',
-                    ]"
-                    @click="select(option.value)"
-                >
-                    <CategoryLabel :kind="kind" :category="option.value" />
-                    <UIcon
-                        v-if="option.value === category"
-                        name="i-material-symbols-light-check-rounded"
-                        class="size-6 shrink-0 text-eg-brown-600 dark:text-[#c4b299]"
-                    />
-                </button>
-                <div class="px-3 py-2 text-sm text-color-light">
-                    {{
-                        $t('INFO_MANAGE_CATEGORIES_HINT', {
-                            page: $t('PAGE_MENU'),
-                        })
-                    }}
+                <div role="listbox" class="flex flex-col gap-0.5">
+                    <button
+                        v-for="option in options"
+                        :key="option.value"
+                        type="button"
+                        role="option"
+                        tabindex="-1"
+                        :aria-selected="option.value === category"
+                        :class="[
+                            'flex items-center justify-between w-full px-3 py-2 rounded-lg text-left text-base text-color cursor-pointer',
+                            option.value === category
+                                ? 'bg-eg-brown-100 dark:bg-surface-subtle font-medium'
+                                : '',
+                        ]"
+                        @click="select(option.value)"
+                    >
+                        <CategoryLabel :kind="kind" :category="option.value" />
+                        <UIcon
+                            v-if="option.value === category"
+                            name="i-material-symbols-light-check-rounded"
+                            class="size-6 shrink-0 text-eg-brown-600 dark:text-[#c4b299]"
+                        />
+                    </button>
                 </div>
+                <CategoryManageHint @leave="close" />
             </div>
             <div
                 v-if="canCreate"

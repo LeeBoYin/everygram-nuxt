@@ -13,7 +13,8 @@ export default function () {
         }: {
             message: string;
             header: string;
-            toastSummary: string;
+            /** Left out if `onAccept` tells the user itself */
+            toastSummary?: string;
             /** `false`: it failed, and has said so itself */
             onAccept: () => unknown;
         }) => {
@@ -26,7 +27,8 @@ export default function () {
                 rejectLabel: i18n.t('ACTION_CANCEL'),
                 acceptLabel: i18n.t('ACTION_DELETE'),
                 accept: async () => {
-                    if ((await onAccept()) !== false) showStatus(toastSummary);
+                    const isDone = (await onAccept()) !== false;
+                    if (isDone && toastSummary) showStatus(toastSummary);
                 },
             });
         },

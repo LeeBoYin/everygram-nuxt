@@ -5,7 +5,10 @@ export default function useSignOut() {
     const userStore = useUserStore();
     const pendingEditsStore = usePendingEditsStore();
 
+    const { finishDeletions } = useUserGearsStore();
+
     const signOut = async () => {
+        await finishDeletions();
         if (
             !pendingEditsStore.failedEdits.length &&
             !(await hasUnsavedLocalData())

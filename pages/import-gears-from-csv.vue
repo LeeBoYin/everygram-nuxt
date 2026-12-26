@@ -84,6 +84,9 @@
                 :empty-description="
                     isAllExisting ? $t('INFO_NOTHING_TO_IMPORT') : undefined
                 "
+                :empty-image-src="
+                    isAllExisting ? '/image/empty-gear.webp' : undefined
+                "
                 @complete="onComplete"
             >
                 <template v-if="isAllExisting" #empty-actions>

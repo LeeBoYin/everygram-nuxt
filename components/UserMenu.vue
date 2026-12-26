@@ -88,6 +88,17 @@
                         />
                         <span>{{ $t('ACTION_USER_SETTINGS') }}</span>
                     </button>
+                    <NuxtLink
+                        to="/gear-categories"
+                        class="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-md text-left text-color hover:bg-surface-hover transition-colors cursor-pointer"
+                        @click="isOpen = false"
+                    >
+                        <UIcon
+                            name="i-material-symbols-light-folder-managed-outline-rounded"
+                            class="size-6 text-color-lighter shrink-0"
+                        />
+                        <span>{{ $t('PAGE_GEAR_CATEGORIES') }}</span>
+                    </NuxtLink>
                     <button
                         type="button"
                         class="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-md text-left text-color hover:bg-surface-hover transition-colors cursor-pointer"
