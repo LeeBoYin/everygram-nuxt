@@ -277,7 +277,10 @@ const cardPosition = computed(() => {
     )[id];
 });
 
-const findTag = (event: MouseEvent, tolerance: number) => {
+const findTag = (
+    event: MouseEvent,
+    { tolerance, isDotOnly }: { tolerance: number; isDotOnly?: boolean },
+) => {
     const { left, top } = (
         event.currentTarget as HTMLElement
     ).getBoundingClientRect();
@@ -295,13 +298,18 @@ const findTag = (event: MouseEvent, tolerance: number) => {
             point.y <= position.top + size.height
         );
     });
-    return labelledTag ?? findTagAt(point, props.tags, props, { tolerance });
+    if (labelledTag) return labelledTag;
+    const tags = isDotOnly
+        ? props.tags.map((tag) => ({ ...tag, shape: undefined }))
+        : props.tags;
+    const { id } = findTagAt(point, tags, props, { tolerance }) ?? {};
+    return props.tags.find((tag) => tag.id === id);
 };
 // not every browser has it on the click event
 const pointerType = ref('mouse');
 const onPointermove = (event: PointerEvent) => {
     if (props.isEditing || event.pointerType === 'touch') return;
-    hoveredId.value = findTag(event, HOVER_TOLERANCE)?.id;
+    hoveredId.value = findTag(event, { tolerance: HOVER_TOLERANCE })?.id;
 };
 const onPointerleave = (event: PointerEvent) => {
     // a finger always leaves
@@ -311,10 +319,12 @@ const toggle = (tag: ViewerTag) =>
     emit('select', tag.id === props.selectedId ? undefined : tag);
 const onClick = (event: MouseEvent) => {
     if (props.isEditing) return;
-    const tag = findTag(
-        event,
-        pointerType.value === 'touch' ? TAP_TOLERANCE : HOVER_TOLERANCE,
-    );
+    const isTouch = pointerType.value === 'touch';
+    const tag = findTag(event, {
+        tolerance: isTouch ? TAP_TOLERANCE : HOVER_TOLERANCE,
+        // a phone shows no outline: nobody could tell which item it is
+        isDotOnly: isTouch && props.isCompact,
+    });
     if (!tag) return; // a click on the photo
     event.stopPropagation();
     toggle(tag);

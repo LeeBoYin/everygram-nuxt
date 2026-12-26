@@ -45,6 +45,22 @@ const getLabel = (page: Page, text: string) =>
     getSlide(page).locator('span.photo-tag__part', { hasText: text });
 /** What a selected tag shows in place of its label */
 const getCard = (page: Page) => page.locator('.photo-lightbox .photo-tag-card');
+/**
+ * The outline of the tag at this place is found a moment after tagging. Until
+ * then the labels of a share image may still move.
+ */
+const waitForOutline = async (page: Page, x: number, y: number) => {
+    const box = await getPhotoBox(page);
+    const hover = (x: number, y: number) =>
+        page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+    await expect(async () => {
+        await hover(0.02, 0.02);
+        await hover(x, y);
+        await expect(getSlide(page).locator('.photo-tag__outline')).toBeVisible(
+            { timeout: 500 },
+        );
+    }).toPass({ timeout: 40_000 });
+};
 const getThumbnails = (scope: Page | Locator) =>
     scope.getByRole('button', { name: /^View photo/ });
 
@@ -92,11 +108,11 @@ const createPhotoFile = async (
     page: Page,
     color: string,
     [width, height]: [number, number],
-    /** The middle of something to tag, relative to the photo */
-    object?: { x: number; y: number },
+    /** The middles of things to tag, relative to the photo */
+    objects: { x: number; y: number }[] = [],
 ) => {
     const dataUrl = await page.evaluate(
-        ({ color, width, height, object }) => {
+        ({ color, width, height, objects }) => {
             const canvas = document.createElement('canvas');
             canvas.width = width;
             canvas.height = height;
@@ -106,7 +122,7 @@ const createPhotoFile = async (
             gradient.addColorStop(1, '#dfe7ea');
             context.fillStyle = gradient;
             context.fillRect(0, 0, width, height);
-            if (object) {
+            for (const object of objects) {
                 const size = width * 0.3;
                 context.fillStyle = '#c0392b';
                 context.fillRect(
@@ -118,7 +134,7 @@ const createPhotoFile = async (
             }
             return canvas.toDataURL('image/png');
         },
-        { color, width, height, object },
+        { color, width, height, objects },
     );
     return {
         name: `${color}.png`,
@@ -414,19 +430,20 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await createGear(page, 'Drag Tent', '850');
         await createGear(page, 'Drag Stove', '90');
         await createTrip(page);
+        const items = [
+            { name: 'Drag Tent', x: 0.3, y: 0.3 },
+            { name: 'Drag Stove', x: 0.6, y: 0.7 },
+        ];
         await page
             .getByTestId('trip-photo-input')
             .setInputFiles([
-                await createPhotoFile(page, '#2f5d50', [1200, 1600]),
+                await createPhotoFile(page, '#2f5d50', [1200, 1600], items),
             ]);
         await expect(getThumbnails(page)).toHaveCount(1, { timeout: 40_000 });
         await getThumbnails(page).first().click();
         const lightbox = getLightbox(page);
         await lightbox.getByRole('button', { name: 'Tag Gears' }).click();
-        for (const [name, x, y] of [
-            ['Drag Tent', 0.3, 0.3],
-            ['Drag Stove', 0.6, 0.7],
-        ] as const) {
+        for (const { name, x, y } of items) {
             await clickPhoto(page, x, y);
             await getOpenDialog(page).getByText(name).click();
             await getOpenDialog(page)
@@ -436,6 +453,7 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         }
         await waitForOnlyLightbox(page);
         await page.keyboard.press('Escape');
+        for (const { x, y } of items) await waitForOutline(page, x, y);
         await lightbox.getByRole('button', { name: 'Share as Image' }).click();
 
         const editor = page.getByTestId('photo-share-editor');
@@ -897,11 +915,7 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         const box = await getPhotoBox(page);
         const hover = (x: number, y: number) =>
             page.mouse.move(box.x + box.width * x, box.y + box.height * y);
-        await expect(async () => {
-            await hover(0.02, 0.02);
-            await hover(BAG.x - 0.1, BAG.y - 0.15); // far from its dot
-            await expect(outline).toBeVisible({ timeout: 500 });
-        }).toPass({ timeout: 40_000 });
+        await waitForOutline(page, BAG.x - 0.1, BAG.y - 0.15); // far from its dot
         // it can be clicked
         await expect(
             getSlide(page).locator('.photo-tag__dot').first(),
@@ -977,7 +991,8 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         ).toBeVisible();
         await visitor.close();
 
-        // 4. on a phone, a tap on the gear shows its tag without the outline
+        // 4. on a phone, which shows no outline, only a tap on the dot or label
+        // counts: elsewhere on the gear it hides everything, like next to it
         const phoneContext = await browser.newContext({
             ...devices['Pixel 7'],
             locale: 'en-US',
@@ -987,11 +1002,18 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await phone.waitForLoadState('networkidle');
         await getThumbnails(phone).first().tap();
         const phoneBox = await getPhotoBox(phone);
-        const tapBag = () =>
+        const tapBag = (dx = 0, dy = 0) =>
             phone.touchscreen.tap(
-                phoneBox.x + phoneBox.width * (BAG.x - 0.1),
-                phoneBox.y + phoneBox.height * (BAG.y - 0.15),
+                phoneBox.x + phoneBox.width * (BAG.x + dx),
+                phoneBox.y + phoneBox.height * (BAG.y + dy),
             );
+        const dots = getSlide(phone).locator('.photo-tag__dot');
+        await expect(dots).toHaveCount(2);
+        await tapBag(-0.1, -0.15);
+        await expect(dots).toHaveCount(0);
+        await expect(getCard(phone)).toHaveCount(0);
+        await tapBag(-0.1, -0.15);
+        await expect(dots).toHaveCount(2);
         await tapBag();
         await expect.poll(() => isDimmed(phone, 'Outline Cup')).toBe(1);
         expect(await isDimmed(phone, 'Outline Bag')).toBe(0);
@@ -1086,15 +1108,12 @@ test.describe('Trip photos and gear tags (Firebase Emulators)', () => {
         await signInWithEmulator(page);
         await createGear(page, 'Phone Tent', '850', { isPhone: true });
         await createTrip(page);
-        await page.getByTestId('trip-photo-input').setInputFiles([
-            // or the outline of its tag, which is found after a moment, is
-            // the whole photo: then there is no place next to the tag
-            await createPhotoFile(page, '#2f5d50', [1500, 2000], {
-                x: 0.3,
-                y: 0.3,
-            }),
-            await createPhotoFile(page, '#27466b', [2000, 1500]),
-        ]);
+        await page
+            .getByTestId('trip-photo-input')
+            .setInputFiles([
+                await createPhotoFile(page, '#2f5d50', [1500, 2000]),
+                await createPhotoFile(page, '#27466b', [2000, 1500]),
+            ]);
         await expect(getThumbnails(page)).toHaveCount(2, { timeout: 30_000 });
         await getThumbnails(page).first().tap();
         const lightbox = getLightbox(page);
