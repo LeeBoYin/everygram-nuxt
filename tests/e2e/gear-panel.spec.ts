@@ -776,9 +776,12 @@ test.describe('Gear panel (Firebase Emulators)', () => {
         await page.addStyleTag({
             content: '#__nuxt { min-height: 3000px }',
         });
+        // one further down the page: the one in the header is at the very top,
+        // and tapping it would scroll back there
         const createButton = page
             .getByRole('button', { name: 'Create Gear' })
-            .first();
+            .filter({ visible: true })
+            .last();
         await expect(createButton).toBeVisible();
         const getScroll = () => page.evaluate(() => window.scrollY);
         await expect
