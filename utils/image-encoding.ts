@@ -15,10 +15,13 @@ const supportsWebpEncoding = (): boolean => {
     return cachedWebpSupport;
 };
 
-/** Always encodes again, which also removes EXIF and GPS data. */
+/**
+ * Always encodes again, which also removes EXIF and GPS data. Rejects rather
+ * than returning the original.
+ */
 export const encodeImage = async (
     file: File | Blob,
-    options?: PhotoCompressorOptions & { strict?: boolean },
+    options?: PhotoCompressorOptions,
 ) => {
     // only loaded for the first photo
     const { default: Compressor } = await import('compressorjs');
@@ -27,10 +30,15 @@ export const encodeImage = async (
             ...options,
             mimeType: supportsWebpEncoding() ? 'image/webp' : 'image/jpeg',
             convertSize: 0, // always re-encode through canvas to strip EXIF/GPS
+            strict: false, // would return the original if it is smaller
             checkOrientation: true,
             retainExif: false,
             quality: constants.LIMIT.jpgQuality,
-            success: resolve,
+            // the original comes back if the browser could not encode it
+            success: (result) =>
+                result === file
+                    ? reject(new Error('Failed to encode the image'))
+                    : resolve(result),
             error: reject,
         });
     });

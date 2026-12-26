@@ -46,15 +46,12 @@ export default function (
                 errorToast(i18n.t('ERROR_IMAGE_FORMAT_NOT_SUPPORTED'));
                 return;
             }
-            compressedFile.value = await encodeImage(file, options).catch(
-                (error) => {
-                    errorToast(error.message);
-                    return file;
-                },
-            );
+            compressedFile.value = await encodeImage(file, options);
             options?.onFileCompressed?.(compressedFile.value);
         } catch (error) {
-            errorToast('Failed to compress image', error);
+            // never the original instead: it can contain where it was taken
+            errorToast(i18n.t('ERROR_UPLOAD_PHOTO'), error);
+            onRemoveFile();
         } finally {
             isCompressing.value = false;
         }
