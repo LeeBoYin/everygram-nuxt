@@ -1,6 +1,7 @@
 import { isEqual as _isEqual } from 'lodash-es';
 import {
     CATEGORY_LIMIT,
+    CATEGORY_MAX_MOVED_ITEMS,
     GEAR_CATEGORY_COLORS,
 } from './constants/gear-categories.ts';
 
@@ -163,9 +164,40 @@ const applyUpdate = (
     });
 };
 
+/** For `restore`: the items moved by deleting it, if they are still there */
+export type RestoredItems = { ids: string[]; movedTo: string };
+
+/** Which items a change moves, and where to */
+export const getMovedItems = <T extends { id: string; category?: string }>(
+    items: T[],
+    change: CategoryChange,
+    restored: RestoredItems | undefined,
+    countItems: (items: T[]) => CategoryCount,
+): { moved: T[]; category: string } => {
+    if (change.type === 'delete') {
+        const moved = items.filter(({ category }) => category === change.id);
+        if (moved.length > CATEGORY_MAX_MOVED_ITEMS) {
+            throw new CategoryError('too-many-items', countItems(moved));
+        }
+        return { moved, category: change.moveTo };
+    }
+    if (change.type === 'restore' && restored) {
+        const ids = new Set(restored.ids);
+        return {
+            // the user may have moved some of them meanwhile
+            moved: items.filter(
+                ({ id, category }) =>
+                    ids.has(id) && (category ?? 'others') === restored.movedTo,
+            ),
+            category: change.category.id,
+        };
+    }
+    return { moved: [], category: 'others' };
+};
+
 /**
  * Applies a change to the latest list and returns the new one, or throws a
- * `CategoryError`. Moving items is left to `saveCategoryChange`.
+ * `CategoryError`. Moving items is left to whoever saves it.
  */
 export const applyCategoryChange = (
     list: CategoryConfig[],

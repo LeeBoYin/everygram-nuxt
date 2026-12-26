@@ -271,9 +271,17 @@ watch(
     { immediate: true },
 );
 
+/** What the new gears are saved as, by the id they have here */
+const newIds = new Map<string, string>();
 const onImport = async () => {
     const isSelected = ({ id }: Gear) => selectedIds.value.has(id);
-    const creates = newGears.value.filter(isSelected);
+    const creates = newGears.value
+        .filter(isSelected)
+        .map(({ id, ...gearData }) => {
+            // kept, in case it was saved although this device heard of an error
+            if (!newIds.has(id)) newIds.set(id, userGearsStore.createGearId());
+            return { id: newIds.get(id)!, gearData };
+        });
     const updates = (props.updates ?? [])
         .filter(({ gear }) => isSelected(gear))
         .map(({ gear, gearData }) => ({ id: gear.id, gearData }));

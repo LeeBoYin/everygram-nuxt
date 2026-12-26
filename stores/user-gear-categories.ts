@@ -9,6 +9,8 @@ export const useUserGearCategoriesStore = defineStore(
     'userGearCategoriesStore',
     () => {
         const { gears } = storeToRefs(useUserGearsStore());
+        const { callFunction } = useCallable();
+        const { $i18n } = useNuxtApp();
         const itemCategories = computed(() =>
             Object.fromEntries(
                 gears.value.map(({ id, category }) => [
@@ -23,7 +25,20 @@ export const useUserGearCategoriesStore = defineStore(
             defaultIds: GEAR_CATEGORY_KEYS,
             labelPrefix: 'GEAR_CATEGORY',
             resolve: resolveGearCategories,
-            save: saveGearCategoryChange,
+            save: async ({ change, restored, ...options }) => {
+                if (change.type !== 'delete' && change.type !== 'restore') {
+                    return saveGearCategoryChange({ ...options, change });
+                }
+                // the backend moves the gears together with it
+                try {
+                    return await callFunction<SavedCategoryChange>(
+                        'changeGearCategory',
+                        { change, restored, locale: $i18n.locale.value },
+                    );
+                } catch (error) {
+                    throw toCategoryError(error);
+                }
+            },
         });
 
         /** Including archived gears and the ones for a single trip */

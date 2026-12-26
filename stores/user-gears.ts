@@ -1,4 +1,4 @@
-import { mapValues as _mapValues } from 'lodash-es';
+import { mapValues as _mapValues, omit as _omit } from 'lodash-es';
 import {
     collection,
     doc,
@@ -8,10 +8,11 @@ import {
     where,
 } from 'firebase/firestore';
 import type { DocumentData } from 'firebase/firestore';
-import { deleteGearDocs, saveGearImport } from '~/utils/save-gear-import';
+import { deleteGearDocs } from '~/utils/save-gear-import';
 
 const RETRY_DELAY_MS = 2000;
 const MAX_RETRY_DELAY_MS = 30_000;
+const IMPORT_WAIT_MS = 3000;
 // offline, new gears have no time from the server yet
 const SNAPSHOT_OPTIONS = { serverTimestamps: 'estimate' } as const;
 
@@ -22,6 +23,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
     const userStore = useUserStore();
     const { saveGearEdit, forgetEdits } = usePendingEditsStore();
     const { user } = storeToRefs(userStore);
+    const { callFunction } = useCallable();
     const gearCollectionRef = collection(db, 'gear');
     // All of the user's gears. Replaced as a whole and never changed in place.
     const gearMap = shallowRef<UserGears>({});
@@ -228,33 +230,55 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         }
     };
 
+    /** For `importGears`, so that trying again does not add a gear twice */
+    const createGearId = () => doc(gearCollectionRef).id;
+
+    /** The listener hears of new gears a moment after they were saved */
+    const waitForGears = (ids: string[]) =>
+        new Promise<void>((resolve) => {
+            const done = () => {
+                clearTimeout(timer);
+                stop();
+                resolve();
+            };
+            const timer = setTimeout(done, IMPORT_WAIT_MS);
+            const stop = watch(gearMap, (map) => {
+                if (ids.every((id) => map[id])) done();
+            });
+            if (ids.every((id) => gearMap.value[id])) done();
+        });
+
     /** Creates and updates up to `LIMIT.importLimit` gears: all or none */
     const importGears = async ({
-        creates = [],
-        updates = [],
-    }: {
-        creates?: EditingGear[];
-        updates?: { id: string; gearData: EditingGear }[];
-    }) => {
+        creates,
+        updates,
+    }: Record<
+        'creates' | 'updates',
+        { id: string; gearData: EditingGear }[]
+    >) => {
         if (!user.value) {
             return;
         }
-        const userId = user.value.uid;
         try {
-            await saveGearImport({
-                db,
-                userId,
-                creates: creates.map((gear) => buildNewGear(userId, gear)),
-                updates,
+            await callFunction('importGears', {
+                creates: creates.map(({ id, gearData }) => ({
+                    id,
+                    gearData: toImportedGear({
+                        ..._omit(constants.EMPTY_GEAR_DATA, 'role'),
+                        ...gearData,
+                    }),
+                })),
+                updates: updates.map(({ id, gearData }) => ({
+                    id,
+                    gearData: toImportedGear(gearData),
+                })),
             });
         } catch (error) {
             console.error(error);
             throw error;
         }
+        await waitForGears(creates.map(({ id }) => id));
     };
-
-    const createGears = (gears: EditingGear[]) =>
-        importGears({ creates: gears });
 
     const updateGear = async ({
         id,
@@ -314,7 +338,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         initialize,
         destroy,
         createGear,
-        createGears,
+        createGearId,
         importGears,
         updateGear,
         deleteGear,

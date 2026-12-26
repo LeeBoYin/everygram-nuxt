@@ -161,6 +161,27 @@ const isCustomGearCategoryId = (
 ): value is CustomGearCategoryId =>
     typeof value === 'string' && /^c_[A-Za-z0-9]{20}$/.test(value);
 
+/** A category as `firestore.rules` accept it in the saved list */
+const isGearCategoryConfig = (value: unknown): value is GearCategoryConfig => {
+    if (!value || typeof value !== 'object') return false;
+    const { id, name, icon, color, ...rest } = value as Record<string, unknown>;
+    const isCustom = isCustomGearCategoryId(id);
+    return (
+        !Object.keys(rest).length &&
+        (isCustom ||
+            (id !== 'others' &&
+                GEAR_CATEGORY_KEYS.includes(id as DefaultGearCategory))) &&
+        // only a default category can be without a name
+        (name === undefined
+            ? !isCustom
+            : typeof name === 'string' &&
+              name.length <= CATEGORY_NAME_MAX_LENGTH &&
+              !!name.trim()) &&
+        GEAR_CATEGORY_ICONS.includes(icon as string) &&
+        GEAR_CATEGORY_COLORS.includes(color as string)
+    );
+};
+
 const getDefaultGearCategories = (): GearCategoryConfig[] =>
     GEAR_CATEGORY_KEYS.flatMap((id) =>
         id === 'others' ? [] : [{ id, ...GEAR_CATEGORIES[id] }],
@@ -194,5 +215,6 @@ export {
     findGearCategory,
     getDefaultGearCategories,
     isCustomGearCategoryId,
+    isGearCategoryConfig,
     resolveGearCategories,
 };

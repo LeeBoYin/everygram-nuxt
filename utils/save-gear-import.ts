@@ -10,6 +10,8 @@ import {
     type DocumentData,
     type Firestore,
 } from 'firebase/firestore';
+import { pick as _pick } from 'lodash-es';
+import { CHECKED_GEAR_FIELDS, toGearUpdateFields } from './gear-rules.ts';
 
 export type GearImport = {
     db: Firestore;
@@ -30,30 +32,20 @@ export type GearImport = {
 const MAX_GEARS = 499;
 
 /** What to write for an update */
-export const toUpdatedFields = (gearData: DocumentData) => {
-    const fields: DocumentData = { ...gearData, updated: serverTimestamp() };
-    if (gearData.isArchived === true && !gearData.archived) {
-        fields.archived = serverTimestamp();
-    } else if (gearData.isArchived === false) {
-        // nothing is left of the archive once it is taken back
-        for (const field of [
-            'isArchived',
-            'archived',
-            'archiveReason',
-            'archiveNote',
-        ]) {
-            fields[field] = undefined;
-        }
-    }
-    // the photo replaces the image of an import from an earlier version
-    if (gearData.photo) fields.imgUrl = undefined;
-    return Object.fromEntries(
-        Object.entries(fields).map(([field, value]) => [
-            field,
-            value === undefined ? deleteField() : value,
-        ]),
-    );
-};
+export const toUpdatedFields = (gearData: DocumentData): DocumentData =>
+    toGearUpdateFields(gearData, {
+        now: serverTimestamp(),
+        remove: deleteField(),
+    });
+
+/** A gear for the function `importGears`, which takes no Firestore times */
+export const toImportedGear = ({
+    archived,
+    ...gearData
+}: Partial<Gear>): Record<string, unknown> => ({
+    ..._pick(gearData, CHECKED_GEAR_FIELDS),
+    ...(archived && { archived: archived.toMillis() }),
+});
 
 /**
  * An update without `userGears`: then only `gear` is written. A missing gear is
@@ -64,10 +56,11 @@ const isNotFound = (error: unknown) =>
 
 /**
  * Creates and updates gears together: all of them, or none. Nothing is read, so
- * it does not have to wait for the server first. An update leaves
- * every other field as it is, e.g. the photo, or what was changed meanwhile on
- * another device. It fails if one of the gears to update was deleted. Returns
- * the ids of the new gears.
+ * it also works offline. An update leaves every other field as it is, e.g. the
+ * photo, or what was changed meanwhile on another device. It fails if one of the
+ * gears to update was deleted. Returns the ids of the new gears.
+ *
+ * Gears from a file or another service are saved by the function `importGears`.
  */
 export const saveGearImport = async ({
     db,

@@ -271,8 +271,10 @@ export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
         /** An `undefined` field is removed */
         gearData: EditingGear;
         isNew?: boolean;
-    }) =>
-        saveEdit({
+    }) => {
+        // the server would refuse it, maybe long after it was made
+        assertValidGear(gearData);
+        return saveEdit({
             type: 'gear',
             docId: gearId,
             title: gearName,
@@ -295,6 +297,7 @@ export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
                     updates: isNew ? [] : [{ id: gearId, gearData }],
                 }),
         });
+    };
 
     const discardFailed = (target: EditTarget) => {
         failedEdits.value.filter(isOf(target)).forEach(removePendingEdit);
