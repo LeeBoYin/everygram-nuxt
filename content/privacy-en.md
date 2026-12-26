@@ -51,10 +51,21 @@ To understand how its features are used, this website collects usage data itself
 4. **Retention**: individual event records are deleted automatically after about 90 days. After that, only totals that cannot identify individuals are kept.
 5. **Your choice**: if the "Global Privacy Control" (GPC) setting is turned on in your browser, this website does not collect the data above.
 
-## 8. Amendments to the Privacy Policy
+## 8. Content You Upload
+
+You can add gear and trip data to this website, and upload a profile picture, gear photos, trip covers, and trip photos. This content is handled as follows:
+
+1. **Purpose**: it is used to provide the features of this website, such as showing your gear and trips, and creating thumbnails, trip share pages, and share preview images.
+2. **Information stored in photos**: trip photos are compressed again on your device, which removes information such as where they were taken (GPS), before they are uploaded. Profile pictures, gear photos, and trip covers are also compressed first, but in a few cases the original file may be uploaded with this information still in it.
+3. **Gear tags**: when you tag gear in a trip photo, the servers of this website automatically analyze the photo to find the outline of the gear, which is used to show the tags. The photo is not sent to an external AI service for this.
+4. **What is public**: trips you have not published are not shown to other users. Once you publish a trip, anyone can see your display name and profile picture, and the trip's name, description, dates, cover, photos and their tags, and its lists of gear and consumables (including the photos and descriptions of the gear). The private notes, prices, acquired dates, places of purchase, and product links of your gear, and your packing progress, are not made public.
+5. **Photo links**: every photo has its own web address, and anyone who has the address can open the photo without signing in. The address keeps working until the photo is deleted, even if the trip is not published or has been unpublished.
+6. **Deletion**: you can delete your gear, your trips, and their photos at any time. When a photo is deleted or replaced, this website automatically deletes the stored file. When you change your profile picture, the old file is not deleted automatically; to have it deleted, please use the contact information at the bottom of this page. Content that others have already saved, as well as copies cached by browsers, search engines, or social platforms, may continue to exist.
+
+## 9. Amendments to the Privacy Policy
 
 This website's privacy policy may be amended at any time in response to needs. The revised terms will be published on the website.
 
-## 9. Contact Information
+## 10. Contact Information
 
 If you have any questions about this website's privacy policy, or wish to request changes or removal of your personal data, please go to the "Feedback" page and fill out the form.
