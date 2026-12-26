@@ -58,6 +58,42 @@ Key SSR routes that must stay healthy on build / Netlify Deploy Preview:
 - Include `[skip netlify]` in intermediate commit messages on refactor branches to conserve Netlify build minutes. Omit `[skip netlify]` only when a Deploy Preview is needed (e.g. stage completion or SSR/Netlify preset checks).
 - **PR description format**: When opening or updating a PR, base the description on **all** commits in the PR (not just the latest ones), summarize what changed and why in **plain Traditional Chinese**, and annotate each bullet with its corresponding **short commit hash** (e.g. ``(`a23355d`)``).
 
+### Release to production (`/release`)
+
+Follow this when the developer asks to release `develop` to `master` (`/release` in Claude Code, `.claude/skills/release/SKILL.md`). Netlify's automatic deploy is the normal path; the local upload is only for when the team's build minutes are used up (the legacy Free plan keeps the live site up but stops new builds until the monthly reset).
+
+1. Run the release checks under **Commands & Verification** on the release PR (`develop` into `master`). If the `develop` site cannot build because the minutes are used up, check on a draft deploy instead (steps under **Local build and upload**, from `origin/develop`).
+2. **Confirm with the developer before merging**: list what goes live, including functions and rules, and wait for a clear yes. Merging publishes.
+3. Merge, then wait for Netlify's production deploy of the merge commit (`netlify api listSiteDeploys`). When it is `ready`, check the SSR routes on `https://everygram.app` and finish.
+4. Use the local path **only** when Netlify did not build because the build minutes are used up. A failed build, a deploy still running, or a reason you cannot confirm means stop and report: never upload around a real failure. We have not yet seen how Netlify records a build refused for minutes; the first time, show the developer what you found and add it here.
+5. Report which path was used and what was released.
+
+#### Local build and upload
+
+It needs `netlify-cli`, Node 24 and access to the `everygram` Netlify site. Check with `netlify status`. If you are not logged in or have no access, stop and ask the developer; `netlify login` is their step, and tokens never go into the chat. Functions and rules deploy through GitHub Actions at merge time, so do this right away or the live frontend lags behind the backend.
+
+1. Build from a clean checkout of `origin/master`, never from your working folder (it may hold another branch, local changes or a `.env` that would be built in):
+
+    ```bash
+    git fetch origin master
+    git worktree add --detach ../everygram-release origin/master
+    cd ../everygram-release && npm ci
+    ```
+
+2. Make a draft deploy (the live site does not change), then check the SSR routes and that real data loads on the draft URL. It uses production data, so only read:
+
+    ```bash
+    netlify deploy --build --context production --skip-functions-cache --site everygram
+    ```
+
+3. **Confirm with the developer again**, with the draft URL and the check results. Then publish and check the SSR routes on `https://everygram.app`:
+
+    ```bash
+    netlify deploy --build --prod --context production --skip-functions-cache --site everygram
+    ```
+
+4. Remove the checkout (`git worktree remove --force ../everygram-release`).
+
 ## Efficiency & Collaboration Guidelines
 
 - **Deterministic tools first**: for bulk syntax/class migrations (e.g. PrimeFlex → Tailwind), run CLI/codemod tools (`primeclt pf2tw`) first and reserve agent edits for remaining edge cases.
