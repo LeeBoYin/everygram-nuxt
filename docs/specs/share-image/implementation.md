@@ -1,8 +1,8 @@
 # 行程照片：裝備標註分享圖
 
 > 狀態：已實作（2026-12-25），真機驗證尚未完成
-> 前置功能：[trip-photos.md](./trip-photos.md)、[trip-photo-shapes.md](./trip-photo-shapes.md)
-> 操作示意：[prototypes/trip-photo-share-image.html](./prototypes/trip-photo-share-image.html)（用瀏覽器打開；照片與裝備是假資料）
+> 前置功能：[trip-photos.md](../../plans/trip-photos.md)、[trip-photo-shapes.md](../../plans/trip-photo-shapes.md)
+> 操作示意：[prototypes/trip-photo-share-image.html](../../plans/prototypes/trip-photo-share-image.html)（用瀏覽器打開；照片與裝備是假資料）
 
 ## 1. 範圍
 
@@ -170,5 +170,5 @@
 
 ## 11. 之後再做
 
-- 使用紀錄（例如分享了哪種比例）：需要同時改 Cloud Functions 的事件清單，等 [event-tracking.md](./event-tracking.md) 上線後再加。
+- 使用紀錄（例如分享了哪種比例）：需要同時改 Cloud Functions 的事件清單，等 [event-tracking.md](../event-tracking/implementation.md) 上線後再加。
 - 整個行程的統計圖卡、訪客製作。

@@ -29,7 +29,7 @@
 
 ## 事件追蹤（`recordEvents`、`aggregateAnalytics`）
 
-規格在 `docs/plans/event-tracking.md`。這兩個 function 在 `functions/`，跟著一般流程部署。事件清單在 `utils/constants/analytics-schema.ts`，只改它也會觸發部署；**新事件要後端先部署**，否則會被 `recordEvents` 丟掉。
+規格在 `docs/specs/event-tracking/implementation.md`。這兩個 function 在 `functions/`，跟著一般流程部署。事件清單在 `utils/constants/analytics-schema.ts`，只改它也會觸發部署；**新事件要後端先部署**，否則會被 `recordEvents` 丟掉。
 
 以下指令都在本機執行。
 
