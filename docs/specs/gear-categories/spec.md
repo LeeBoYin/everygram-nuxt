@@ -7,7 +7,9 @@
 | 狀態      | 已實作並進 `develop`，待上線                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | 範圍      | 裝備分類（roadmap 編號 2c）與消耗品分類（2d）                                                                                                                                                                                                                                                                                                                                                                                                         |
 | 設計定案  | 裝備 2026-12-23；消耗品與兩台裝置同時修改 2026-12-24                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 設計稿    | Figma，尚未整理，完成後在這裡補上連結                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Prototype | [2c-manage-categories.html](../../plans/prototypes/2c-manage-categories.html)，裝備與消耗品共用                                                                                                                                                                                                                                                                                                                                                       |
+| 設計規範  | 共用的顏色與元件樣式以 [design system](../../../pages/design-system.vue)（網站的 `/design-system` 頁面）為準，這裡只寫這個功能特有的規則                                                                                                                                                                                                                                                                                                              |
 | PR        | 後端 [112](https://github.com/LeeBoYin/everygram-nuxt/pull/112)、[114](https://github.com/LeeBoYin/everygram-nuxt/pull/114)、[125](https://github.com/LeeBoYin/everygram-nuxt/pull/125)；畫面 [123](https://github.com/LeeBoYin/everygram-nuxt/pull/123)、[126](https://github.com/LeeBoYin/everygram-nuxt/pull/126)；後續修正 [157](https://github.com/LeeBoYin/everygram-nuxt/pull/157)、[159](https://github.com/LeeBoYin/everygram-nuxt/pull/159) |
 
 ## 1. 需求
@@ -104,7 +106,7 @@ flowchart LR
 
 ## 4. 畫面
 
-以下是完成後的實際畫面，2026-12-26 在本機用測試資料截取，事後補上。設計階段的畫面見開頭的 prototype。
+正式設計稿以 Figma 為準，這裡放定案畫面的截圖，設計改了要一起更新。Figma 還沒整理，所以目前放的是完成後的實際畫面，2026-12-26 在本機用測試資料截取，事後補上。設計階段的畫面見開頭的 prototype。
 
 ### 手機：管理分類（wireflow）
 
