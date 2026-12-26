@@ -1,7 +1,7 @@
 <!-- a page to list all gear the user has -->
 <template>
     <GearListSkeleton v-if="isFetchingGears" />
-    <div v-else-if="visibleGears.length" class="flex flex-col gap-4 lg:gap-6">
+    <div v-else class="flex flex-col gap-4 lg:gap-6">
         <!-- mobile header actions & subtitle -->
         <UserPageMobileHeader>
             <template #subtitle>
@@ -131,6 +131,36 @@
             @create="onCreateGear({ category: $event })"
         >
             <template #before-categories>
+                <div
+                    v-if="!visibleGears.length && !isFiltered"
+                    class="bg-surface-card rounded-xl px-4 lg:px-8"
+                >
+                    <EmptyState
+                        :title="$t('INFO_NO_USER_GEARS')"
+                        :description="$t('INFO_NO_USER_GEARS_DESC')"
+                        image-src="/image/empty-gear.webp"
+                    >
+                        <template #actions>
+                            <UButton
+                                color="neutral"
+                                variant="outline"
+                                size="lg"
+                                icon="i-material-symbols-light-replay-rounded"
+                                :label="$t('ACTION_SEE_FEATURES_AGAIN')"
+                                @click="openOnboarding"
+                            />
+                            <UButton
+                                color="neutral"
+                                variant="outline"
+                                size="lg"
+                                trailing
+                                icon="i-material-symbols-light-arrow-forward-rounded"
+                                :label="$t('ACTION_CREATE_TRIP_FIRST')"
+                                @click="onCreateFirstTrip"
+                            />
+                        </template>
+                    </EmptyState>
+                </div>
                 <TapePanel
                     v-if="
                         !isFiltered &&
@@ -147,25 +177,14 @@
             </template>
         </GearLibrarySections>
     </div>
-    <EmptyState
-        v-else
-        :title="$t('INFO_NO_USER_GEARS')"
-        :description="$t('INFO_NO_USER_GEARS_DESC')"
-        image-src="/image/empty-gear.webp"
-    >
-        <template #actions>
-            <UButton
-                color="secondary"
-                icon="i-material-symbols-light-add-rounded"
-                class="rounded-lg"
-                :label="$t('ACTION_CREATE_GEAR')"
-                @click="onCreateGear()"
-            />
-            <ImportGearsButton type="text" />
-        </template>
-    </EmptyState>
     <GearPanel ref="gearPanel" docked />
     <GearArchiveDialog />
+    <TripInfoEditorDialog />
+    <OnboardingTour
+        :is-new-user="!isFetchingGears && !visibleGears.length"
+        @create-trip="onCreateFirstTrip"
+        @create-gear="onCreateGear()"
+    />
 </template>
 
 <script setup lang="ts">
@@ -183,6 +202,8 @@ const { gearId, openCreate, openGear, toggleGear } = useGearPanel();
 const gearPanel = useTemplateRef('gearPanel');
 const onCreateGear = (options?: Parameters<typeof openCreate>[0]) =>
     gearPanel.value?.closeThen(() => openCreate(options));
+const { onCreateFirstTrip } = useEditTrip();
+const { open: openOnboarding } = useOnboarding();
 // for GearArchive
 const { onArchiveGear } = useArchiveGear();
 // for delete gear

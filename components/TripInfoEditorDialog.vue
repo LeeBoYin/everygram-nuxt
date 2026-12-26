@@ -65,6 +65,7 @@ const {
     isAddingTrip,
     isEditingTrip,
     editingTrip,
+    isOpeningNewTrip,
 } = useEditTrip();
 const { errorToast } = useErrorToast();
 const { isLargeScreen } = useDeviceMeta();
@@ -204,6 +205,7 @@ const submit = async () => {
         if (createdTrip) {
             emit('complete-create', createdTrip);
         }
+        if (isOpeningNewTrip.value) await navigateTo(`/trip/${tripId}`);
         analyticsUtils.log(constants.ANALYTICS_EVENTS.CREATE_TRIP, {
             date_mode: tripData.dateMode,
         });

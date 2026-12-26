@@ -219,7 +219,63 @@ export function buildClonedTripData(
     return tripData;
 }
 
+/** The source without the gear the target trip already has, in either list */
+export function withoutGearsOf(sourceTrip: Trip, targetTrip: Trip): Trip {
+    const taken = new Set(
+        [targetTrip.gears, targetTrip.wornGears].flatMap((tripGears) =>
+            Object.entries(tripGears ?? {}).map(([id, gear]) => gear?.id || id),
+        ),
+    );
+    const rest = (tripGears: Record<string, TripGear> | undefined) =>
+        Object.fromEntries(
+            Object.entries(tripGears ?? {}).filter(
+                ([id, gear]) => !taken.has(gear?.id || id),
+            ),
+        );
+    return {
+        ...sourceTrip,
+        gears: rest(sourceTrip.gears),
+        wornGears: rest(sourceTrip.wornGears),
+    };
+}
+
+/**
+ * Builds the update which adds the content of another trip to a trip. Only
+ * adds: what the trip has stays as it is. Same rules as cloning.
+ */
+export function buildImportedTripData(
+    sourceTrip: Trip,
+    targetTrip: Trip,
+    gearMap: Record<string, Gear>,
+    options: Pick<
+        CloneTripOptions,
+        | 'includeBaseGears'
+        | 'includeWornGears'
+        | 'includeConsumables'
+        | 'includeArchivedGears'
+        | 'generateId'
+    >,
+): Record<string, TripGear | Consumable> {
+    const { gears, wornGears, consumables } = buildClonedTripData(
+        withoutGearsOf(sourceTrip, targetTrip),
+        gearMap,
+        { ...options, title: '', includeDescription: false },
+    );
+    // one key per item, so nothing else in the trip is written
+    return Object.fromEntries(
+        Object.entries({ gears, wornGears, consumables }).flatMap(
+            ([field, items]) =>
+                Object.entries(items ?? {}).map(([id, item]) => [
+                    `${field}.${id}`,
+                    item,
+                ]),
+        ),
+    );
+}
+
 export default {
+    withoutGearsOf,
+    buildImportedTripData,
     buildClonedTripTitle,
     analyzeTripCloneSource,
     buildClonedTripData,

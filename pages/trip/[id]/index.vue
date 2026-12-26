@@ -75,6 +75,17 @@
             <TripPackingCard :trip="trip" :gear-map="gearMap" />
         </template>
         <template #main>
+            <UButton
+                v-if="importSources.length"
+                color="neutral"
+                variant="outline"
+                size="xl"
+                block
+                class="bg-surface-card"
+                icon="i-material-symbols-light-content-copy-outline-rounded"
+                :label="$t('ACTION_IMPORT_TRIP_GEARS')"
+                @click="closeGearPanelThen(() => (isImporting = true))"
+            />
             <TripGearSection
                 section="gears"
                 :summary="sections.gears"
@@ -157,6 +168,12 @@
     <TripInfoEditorDialog />
     <TripCloneDialog />
     <ConsumablePanel :trip-id="tripId" />
+    <TripImportGearDialog
+        v-if="trip"
+        v-model:open="isImporting"
+        :trip="trip"
+        :sources="importSources"
+    />
 </template>
 
 <script setup lang="ts">
@@ -194,6 +211,15 @@ const sections = useTripSections(
     useConsumableCategoryList().categoryKeys,
 );
 const gearPanel = useTemplateRef('gearPanel');
+// newest first, the ones without a date before them
+const importSources = computed(() =>
+    trips.value
+        .filter(({ id }) => id !== tripId.value)
+        .sort((a, b) =>
+            (b.startDate || '9999').localeCompare(a.startDate || '9999'),
+        ),
+);
+const isImporting = ref(false);
 /** Every dialog of this page opens through it: never on top of the panel */
 const closeGearPanelThen = (next: () => void) =>
     gearPanel.value ? gearPanel.value.closeThen(next) : next();
