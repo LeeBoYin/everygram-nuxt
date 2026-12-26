@@ -1,14 +1,14 @@
 # 公開行程頁 Spec
 
-> 這份 Spec 在功能完成後補寫（2026-12-26），依據 roadmap、決策紀錄、PR 與 `develop` 的程式整理。原因只寫當時留下的紀錄；找不到的標「未記錄」，推斷的標「推測」。「細節規則」多半搬自 roadmap 的定案內容，裡面的「一、2」等編號指原本 roadmap 的章節；沒有逐條和程式比對，不一致時以程式為準。
+> 這份 Spec 在功能完成後補寫（2026-12-26），依據 Roadmap（現在的 [PRD](../../prd.md)）、決策紀錄、PR 與 `develop` 的程式整理。原因只寫當時留下的紀錄；找不到的標「未記錄」，推斷的標「推測」。
 
-| 項目     | 內容                                                                                                                                                                             |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 狀態     | 已併入 `master`（[PR 168](https://github.com/LeeBoYin/everygram-nuxt/pull/168)，2026-12-26）                                                                                     |
-| 範圍     | 公開行程頁、公開行程廣場、發布與取消發布                                                                                                                                         |
-| 設計稿   | Figma，尚未整理，完成後在這裡補上連結                                                                                                                                            |
-| 設計規範 | 共用的顏色與元件樣式以 [design system](../../../pages/design-system.vue)（網站的 `/design-system`）為準                                                                          |
-| PR       | [93](https://github.com/LeeBoYin/everygram-nuxt/pull/93)、[134](https://github.com/LeeBoYin/everygram-nuxt/pull/134)、[144](https://github.com/LeeBoYin/everygram-nuxt/pull/144) |
+| 項目     | 內容                                                                                                                                                                                                                                         |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 狀態     | 已併入 `master`（[PR 168](https://github.com/LeeBoYin/everygram-nuxt/pull/168)，2026-12-26）                                                                                                                                                 |
+| 範圍     | 公開行程頁、公開行程廣場、發布與取消發布                                                                                                                                                                                                     |
+| 設計稿   | Figma，尚未整理，完成後在這裡補上連結                                                                                                                                                                                                        |
+| 設計規範 | 共用的顏色與元件樣式以 [design system](../../../pages/design-system.vue)（網站的 `/design-system`）為準                                                                                                                                      |
+| PR       | [93](https://github.com/LeeBoYin/everygram-nuxt/pull/93)、[134](https://github.com/LeeBoYin/everygram-nuxt/pull/134)、[144](https://github.com/LeeBoYin/everygram-nuxt/pull/144)、[148](https://github.com/LeeBoYin/everygram-nuxt/pull/148) |
 
 ## 1. 需求
 

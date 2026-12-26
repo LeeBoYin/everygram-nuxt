@@ -1,7 +1,7 @@
 # 自家事件追蹤與 Admin 事件分析（Event Tracking）實作規格
 
 > 狀態：已實作（PR 129、136），規格定案於 2026-12-24
-> 產品決策來源：[product-roadmap.md](../../plans/product-roadmap.md)「一、9」
+> 產品決策來源：[Spec](./spec.md)
 > 埋點位置已對照 2026-12-24 的 `develop`（含 PR 122～124）。
 > 實作時如果發現和本文件不一致，先停下來問，確認後程式和文件一起改。
 

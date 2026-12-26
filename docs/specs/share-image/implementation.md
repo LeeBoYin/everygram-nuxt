@@ -1,8 +1,8 @@
 # 行程照片：裝備標註分享圖
 
 > 狀態：已實作（2026-12-25），真機驗證尚未完成
-> 前置功能：[trip-photos.md](../../plans/trip-photos.md)、[trip-photo-shapes.md](../../plans/trip-photo-shapes.md)
-> 操作示意：[prototypes/trip-photo-share-image.html](../../plans/prototypes/trip-photo-share-image.html)（用瀏覽器打開；照片與裝備是假資料）
+> 前置功能：[行程照片與標註](../trip-photos/spec.md)
+> 操作示意：[prototype.html](./prototype.html)（用瀏覽器打開；照片與裝備是假資料）
 
 ## 1. 範圍
 
@@ -163,7 +163,7 @@
 1. **排版函式**與單元測試。
 2. **繪圖與編輯畫面**。
 3. **分享、下載與錯誤處理**，四種語言。
-4. **驗證**，並更新本文件與 `product-roadmap.md` 1.3 節。
+4. **驗證**，並更新本文件與 [spec.md](./spec.md)。
 5. **真機驗證**：合併進 `develop` 後，在 `develop` 的預覽站用 iPhone 與 Android 測「讀取 → 產圖 → 分享到 IG」，通過才上正式站。
 
 原本要先做風險驗證；讀取照片的 CORS 問題解決後，剩下的分享風險只影響分享那一步（有下載當備案），所以改到最後驗證（2026-12-25）。

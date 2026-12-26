@@ -16,7 +16,7 @@
 
 ### `functions-vision/`（裝備輪廓）
 
-獨立的 codebase（`firebase.json` 的 `vision`），說明見 [trip-photo-shapes.md](./plans/trip-photo-shapes.md)。
+獨立的 codebase（`firebase.json` 的 `vision`），說明見 [shapes.md](./specs/trip-photos/shapes.md)。
 
 | 項目       | 說明                                                                                                                              |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------- |

@@ -5,7 +5,7 @@ type Point = { x: number; y: number };
 export type TagShape = Pick<TripPhotoShape, 'score' | 'box' | 'outline'>;
 type ShapedTag = Point & { id: string; shape?: TagShape };
 
-// see docs/plans/trip-photo-shapes.md
+// see docs/specs/trip-photos/shapes.md
 const MIN_OUTLINE_SCORE = 0.96;
 const MIN_BOX_SCORE = 0.8;
 
