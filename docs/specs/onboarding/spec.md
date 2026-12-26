@@ -9,6 +9,7 @@
 | 設計定案 | 2026-12-26                                                                                              |
 | 設計稿   | Figma，尚未整理，完成後在這裡補上連結                                                                   |
 | 設計規範 | 共用的顏色與元件樣式以 [design system](../../../pages/design-system.vue)（網站的 `/design-system`）為準 |
+| PR       | [175](https://github.com/LeeBoYin/everygram-nuxt/pull/175)                                              |
 
 ## 1. 需求
 
