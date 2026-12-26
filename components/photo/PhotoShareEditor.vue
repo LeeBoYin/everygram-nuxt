@@ -32,44 +32,26 @@
                         :aria-label="$t('ACTION_CLOSE')"
                         @click="close"
                     />
-                    <div class="flex items-center min-w-0">
-                        <UButton
-                            color="neutral"
-                            variant="ghost"
-                            size="md"
-                            class="min-w-0"
-                            :icon="
+                    <UButton
+                        color="neutral"
+                        variant="ghost"
+                        size="md"
+                        class="min-w-0"
+                        :icon="
+                            hasLabels
+                                ? 'i-material-symbols-light-visibility-off-outline-rounded'
+                                : 'i-material-symbols-light-visibility-outline-rounded'
+                        "
+                        :label="
+                            $t(
                                 hasLabels
-                                    ? 'i-material-symbols-light-visibility-off-outline-rounded'
-                                    : 'i-material-symbols-light-visibility-outline-rounded'
-                            "
-                            :label="
-                                $t(
-                                    hasLabels
-                                        ? 'ACTION_HIDE_ALL_LABELS'
-                                        : 'ACTION_SHOW_ALL_LABELS',
-                                )
-                            "
-                            :disabled="!geometry || hasError"
-                            @click="toggleLabels"
-                        />
-                        <UTooltip
-                            v-if="hasMoves"
-                            :text="$t('ACTION_RESET_POSITIONS')"
-                        >
-                            <UButton
-                                color="neutral"
-                                variant="ghost"
-                                size="xl"
-                                square
-                                class="size-11 justify-center"
-                                icon="i-material-symbols-light-restart-alt-rounded"
-                                :aria-label="$t('ACTION_RESET_POSITIONS')"
-                                data-testid="share-reset"
-                                @click="reset"
-                            />
-                        </UTooltip>
-                    </div>
+                                    ? 'ACTION_HIDE_ALL_LABELS'
+                                    : 'ACTION_SHOW_ALL_LABELS',
+                            )
+                        "
+                        :disabled="!geometry || hasError"
+                        @click="toggleLabels"
+                    />
                     <UButton
                         v-if="!isLargeScreen"
                         color="secondary"
@@ -91,7 +73,11 @@
                     <span v-else class="size-11" aria-hidden="true" />
                 </header>
 
-                <div ref="stage" class="flex-1 min-h-0 mx-4 mb-4">
+                <div
+                    ref="stage"
+                    class="share-editor__stage relative flex-1 min-h-0 mx-4 mb-4 touch-none"
+                    @click.capture="onZoomClickCapture"
+                >
                     <div
                         v-if="hasError"
                         role="alert"
@@ -106,9 +92,9 @@
                             @click="retry"
                         />
                     </div>
-                    <div v-else class="grid place-items-center size-full">
+                    <div v-else class="contents">
                         <div
-                            class="relative rounded-lg shadow-lg ring-1 ring-black/5 dark:ring-surface-border-strong touch-none"
+                            class="absolute rounded-lg shadow-lg ring-1 ring-black/5 dark:ring-surface-border-strong"
                             :class="{ 'cursor-grabbing': isMoving }"
                             :style="cardStyle"
                             data-testid="share-card"
@@ -126,37 +112,6 @@
                                     {{ $t('TEXT_MOVE_WITH_ARROW_KEYS') }}
                                 </p>
                                 <button
-                                    v-for="dot in geometry.dots"
-                                    :key="`dot-${dot.id}`"
-                                    type="button"
-                                    class="absolute rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                                    :class="
-                                        isMoving
-                                            ? 'cursor-grabbing'
-                                            : 'cursor-grab'
-                                    "
-                                    :style="
-                                        toPercent({
-                                            x: dot.x - dot.radius - 6,
-                                            y: dot.y - dot.radius - 6,
-                                            w: dot.radius * 2 + 12,
-                                            h: dot.radius * 2 + 12,
-                                        })
-                                    "
-                                    :aria-label="
-                                        $t('ACTION_MOVE_POINT', {
-                                            name: nameOf(dot.id),
-                                        })
-                                    "
-                                    :aria-describedby="hintId"
-                                    @keydown="
-                                        onKeydown($event, {
-                                            type: 'dot',
-                                            id: dot.id,
-                                        })
-                                    "
-                                />
-                                <button
                                     v-for="hit in geometry.hits"
                                     :key="hit.id"
                                     type="button"
@@ -172,12 +127,7 @@
                                             ? hintId
                                             : undefined
                                     "
-                                    @keydown="
-                                        onKeydown($event, {
-                                            type: 'label',
-                                            id: hit.id,
-                                        })
-                                    "
+                                    @keydown="onKeydown($event, hit.id)"
                                     :aria-label="
                                         $t('ACTION_HIDE_LABEL', {
                                             name: nameOf(hit.id),
@@ -306,6 +256,11 @@
 </template>
 
 <script setup lang="ts">
+import type {
+    ShareTagDetail,
+    ViewerPhoto,
+} from '~/composables/use-photo-tag-labels';
+import { getContainedRect } from '~/utils/photo-tags';
 import { swapScreens } from '~/utils/swap-screens';
 import {
     SHARE_COLORS,
@@ -324,17 +279,8 @@ import {
     type ShareRect,
 } from '~/utils/share-image-layout';
 
-export type ShareTagDetail = {
-    name: string;
-    /** Empty without one */
-    brand: string;
-    /** Of one of them */
-    weight: number;
-    quantity: number;
-};
-
 const props = defineProps<{
-    photo: import('~/composables/use-photo-tag-labels').ViewerPhoto;
+    photo: ViewerPhoto;
     /** By the id of the tag */
     details: Record<string, ShareTagDetail>;
     title: string;
@@ -377,11 +323,10 @@ const nameOf = (id: string) => props.details[id]?.name ?? '';
 // the image that is drawn, see `useShareImage` below
 const drawn = shallowRef<ShareGeometry>();
 const {
-    dots: movedDots,
     moves,
     isMoving,
-    hasMoves,
-    reset,
+    hasTarget,
+    cancelDrag,
     onKeydown,
     listeners,
     onClickCapture,
@@ -391,16 +336,12 @@ const hintId = useId();
 const card = computed<ShareCard>(() => {
     const tags = props.photo.tags.filter(({ id }) => props.details[id]);
     const visible = tags.filter(({ id }) => !hiddenIds.has(id));
-    const toAnchor = ({ id, x, y, shape }: (typeof tags)[number]) => {
-        const moved = movedDots[id];
-        return {
-            id,
-            x: moved?.[0] ?? x,
-            y: moved?.[1] ?? y,
-            box: shape?.box,
-            origin: moved && ([x, y] as [number, number]),
-        };
-    };
+    const toAnchor = ({ id, x, y, shape }: (typeof tags)[number]) => ({
+        id,
+        x,
+        y,
+        box: shape?.box,
+    });
     const isFramed = format.value !== 'original';
     return {
         format: format.value,
@@ -464,15 +405,30 @@ watch(stage, (element, _, onCleanup) => {
     observer.observe(element);
     onCleanup(() => observer.disconnect());
 });
-const cardStyle = computed(() => {
-    if (!geometry.value) return { width: '0', height: '0' };
-    const ratio = geometry.value.height / geometry.value.width;
-    const width = Math.min(
-        stageSize.value.width,
-        stageSize.value.height / ratio,
-    );
-    return { width: `${width}px`, height: `${width * ratio}px` };
+const {
+    rect: cardRect,
+    resetZoom,
+    onClickCapture: onZoomClickCapture,
+} = usePinchZoom({
+    box: stage,
+    boxSize: stageSize,
+    baseRect: computed(() =>
+        getContainedRect(
+            stageSize.value,
+            geometry.value ?? { width: 0, height: 0 },
+        ),
+    ),
+    // a finger on a label moves the label
+    canPan: () => !hasTarget(),
+    onPinch: cancelDrag,
 });
+watch([format, stageSize], resetZoom);
+const cardStyle = computed(() => ({
+    left: `${cardRect.value.left}px`,
+    top: `${cardRect.value.top}px`,
+    width: `${cardRect.value.width}px`,
+    height: `${cardRect.value.height}px`,
+}));
 const toPercent = ({ x, y, w, h }: ShareRect) => {
     const { width, height } = geometry.value!;
     return {
@@ -568,6 +524,10 @@ const contentItems = computed(() => [
 }
 :global(.dark .share-editor) {
     background: #3a3530;
+}
+/* zoomed, the card may use the space around it, but not cover the buttons */
+.share-editor__stage {
+    clip-path: inset(-0.5rem -1rem -1rem);
 }
 /* see `swapScreens` */
 @supports (-webkit-touch-callout: none) {

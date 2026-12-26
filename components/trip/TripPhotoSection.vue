@@ -87,13 +87,13 @@
         >
             <template #actions>
                 <UButton
-                    v-if="isEditing"
+                    v-if="isEditing && !isLargeScreen"
                     color="neutral"
-                    variant="solid"
+                    variant="ghost"
                     :label="$t('ACTION_DONE')"
                     @click="isEditing = false"
                 />
-                <template v-else>
+                <template v-else-if="!isEditing">
                     <UTooltip
                         v-if="viewerPhoto?.tags.length"
                         :text="$t('ACTION_SHARE_PHOTO')"
@@ -132,14 +132,25 @@
                     "
                     @click="isEditing = true"
                 />
-                <template v-else-if="isFull">
-                    {{
-                        $t('INFO_TAGS_FULL', {
-                            max: constants.LIMIT.maxTagsPerPhoto,
-                        })
-                    }}
-                </template>
-                <template v-else>{{ $t('INFO_TAG_HINT') }}</template>
+                <div v-else class="flex items-center gap-4">
+                    <template v-if="isFull">
+                        {{
+                            $t('INFO_TAGS_FULL', {
+                                max: constants.LIMIT.maxTagsPerPhoto,
+                            })
+                        }}
+                    </template>
+                    <template v-else-if="!isLargeScreen">
+                        {{ $t('INFO_TAG_HINT') }}
+                    </template>
+                    <UButton
+                        v-if="isLargeScreen"
+                        color="neutral"
+                        class="shrink-0"
+                        :label="$t('ACTION_DONE')"
+                        @click="isEditing = false"
+                    />
+                </div>
             </template>
         </PhotoLightbox>
         <LazyPhotoShareEditor
@@ -171,12 +182,14 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const { isLargeScreen } = useDeviceMeta();
 const { gearMap } = storeToRefs(useUserGearsStore());
 const store = useUserTripPhotos();
 const { pendingIds, freeCount, uploadPhotos } = useTripPhotoUpload(
     computed(() => props.trip.id),
 );
-const { toViewerPhoto, getTaggableItems } = usePhotoTagLabels();
+const { toViewerPhoto, getTaggableItems, getShareDetails } =
+    usePhotoTagLabels();
 const { showStatus } = useStatusChip();
 const { errorToast } = useErrorToast();
 const confirm = useConfirmDialog();
@@ -288,33 +301,8 @@ const menuItems = computed<AppMenuItem[]>(() => [
 
 const isSharing = ref(false);
 const viewerPhoto = computed(() => photos.value[index.value]);
-/** What the share image shows of each tag */
 const shareDetails = computed(() =>
-    Object.fromEntries(
-        (viewerPhoto.value?.tags ?? []).map(
-            ({ id, type, itemId, name, brand }) => {
-                const { gears, wornGears, consumables } = props.trip;
-                const item =
-                    type === 'gear'
-                        ? gearMap.value[itemId]
-                        : consumables[itemId];
-                const quantity =
-                    type === 'gear'
-                        ? (gears[itemId]?.quantity ?? 0) +
-                          (wornGears[itemId]?.quantity ?? 0)
-                        : (consumables[itemId]?.quantity ?? 1);
-                return [
-                    id,
-                    {
-                        name,
-                        brand,
-                        weight: Number(item?.weight) || 0,
-                        quantity,
-                    },
-                ];
-            },
-        ),
-    ),
+    getShareDetails(viewerPhoto.value?.tags ?? [], props.trip),
 );
 
 const pendingPosition = ref<Position>();

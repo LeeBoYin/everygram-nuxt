@@ -22,7 +22,8 @@
                     :class="barClass"
                     class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 lg:px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top,0px))]"
                 >
-                    <div>
+                    <!-- as high as its button: the photo keeps its size -->
+                    <div class="min-h-11">
                         <UButton
                             v-if="!isEditing"
                             color="neutral"

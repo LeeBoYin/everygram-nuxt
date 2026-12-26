@@ -42,8 +42,6 @@ export type ShareAnchor = {
     x: number;
     y: number;
     box?: [left: number, top: number, right: number, bottom: number];
-    /** Where it was, if the user has moved its dot */
-    origin?: Point;
 };
 /** Labels which the user has placed */
 export type ShareMoves = {
@@ -175,14 +173,8 @@ export const layoutList = (
         w,
         h,
     };
-    // a moved number stays the same number
-    const originOf = ({ origin, x, y }: ShareAnchor) => origin ?? [x, y];
     const entries = [...anchors]
-        .sort((a, b) => {
-            const [ax, ay] = originOf(a);
-            const [bx, by] = originOf(b);
-            return ay - by || ax - bx || a.id.localeCompare(b.id);
-        })
+        .sort((a, b) => a.y - b.y || a.x - b.x || a.id.localeCompare(b.id))
         .map((anchor, index): ListEntry => {
             const column = index < rows ? 0 : 1;
             return {
@@ -382,8 +374,8 @@ const SEARCH_STEP = 14;
 const SEARCH_DIRECTIONS = 24;
 
 /**
- * Labels where the user has put them. The ones that are covered by the label or
- * the dot which was moved last go to the nearest empty place, all others stay.
+ * Labels where the user has put them. The ones that are covered by the label
+ * which was moved last go to the nearest empty place, all others stay.
  */
 export const layoutMoved = (
     labels: { id: string; dot: Point; center: Point; w: number; h: number }[],
@@ -394,8 +386,7 @@ export const layoutMoved = (
         isMoving,
     }: {
         bounds: ShareRect;
-        /** `isMoved`: by the user, it should not be covered */
-        dots: { point: Point; isMoved: boolean }[];
+        dots: Point[];
         fixed?: string;
         /** Nothing makes room before the user lets go */
         isMoving: boolean;
@@ -413,12 +404,11 @@ export const layoutMoved = (
     const rects = new Map(
         labels.map((label) => [label.id, toRect(label.center, label)]),
     );
-    const dotRects = dots.map(({ point, isMoved }) => ({
-        x: point[0] - DOT_SIZE / 2,
-        y: point[1] - DOT_SIZE / 2,
+    const dotRects = dots.map(([x, y]) => ({
+        x: x - DOT_SIZE / 2,
+        y: y - DOT_SIZE / 2,
         w: DOT_SIZE,
         h: DOT_SIZE,
-        isMoved,
     }));
 
     const findPlace = (label: (typeof labels)[number]) => {
@@ -466,9 +456,9 @@ export const layoutMoved = (
         for (const label of labels) {
             if (label.id === fixed) continue;
             const rect = rects.get(label.id)!;
-            const isCovered =
-                settled.some(({ id }) => overlap(rect, rects.get(id)!)) ||
-                dotRects.some((dot) => dot.isMoved && overlap(rect, dot));
+            const isCovered = settled.some(({ id }) =>
+                overlap(rect, rects.get(id)!),
+            );
             if (isCovered) rects.set(label.id, findPlace(label));
             settled.push(label);
         }

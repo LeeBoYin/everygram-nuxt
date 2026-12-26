@@ -27,6 +27,19 @@
             :highlight="highlight"
             @close="isOpen = false"
         >
+            <template v-if="current" #actions>
+                <UTooltip :text="$t('ACTION_SHARE_PHOTO')">
+                    <UButton
+                        color="neutral"
+                        variant="ghost"
+                        size="lg"
+                        square
+                        icon="i-material-symbols-light-ios-share-rounded"
+                        :aria-label="$t('ACTION_SHARE_PHOTO')"
+                        @click="isSharing = true"
+                    />
+                </UTooltip>
+            </template>
             <template v-if="current" #footer>
                 <NuxtLink
                     :to="`/trip/${current.trip.id}`"
@@ -41,6 +54,13 @@
                 </NuxtLink>
             </template>
         </PhotoLightbox>
+        <LazyPhotoShareEditor
+            v-if="isSharing && current"
+            :photo="current.photo"
+            :details="getShareDetails(current.photo.tags, current.trip)"
+            :title="current.trip.title"
+            @close="isSharing = false"
+        />
     </div>
 </template>
 
@@ -58,7 +78,8 @@ const emit = defineEmits<{ close: [event: Event] }>();
 
 const { gearMap } = storeToRefs(useUserGearsStore());
 const store = useUserTripPhotos();
-const { toViewerPhoto, getTaggableItems } = usePhotoTagLabels();
+const { toViewerPhoto, getTaggableItems, getShareDetails } =
+    usePhotoTagLabels();
 
 const MAX_COLLAPSED = 6; // two rows
 const isExpanded = ref(false);
@@ -81,6 +102,7 @@ const items = computed(() =>
 const photos = computed(() => items.value.map(({ photo }) => photo));
 
 const isOpen = ref(false);
+const isSharing = ref(false);
 const index = ref(0);
 const current = computed(() => items.value[index.value]);
 const openPhoto = (photoIndex: number) => {
@@ -94,6 +116,7 @@ watch(
     () => props.gearId,
     () => {
         isOpen.value = false;
+        isSharing.value = false;
         isExpanded.value = false;
     },
 );

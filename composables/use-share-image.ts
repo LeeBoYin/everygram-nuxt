@@ -43,7 +43,8 @@ const loadPhoto = async (url: string) => {
 
 /**
  * Draws the card on `canvas` whenever it changes, and keeps the file of it
- * ready: `navigator.share()` has to follow the tap at once.
+ * ready: `navigator.share()` has to follow the tap at once. Meanwhile `file` is
+ * the previous one, so the button doesn't change with every move of a label.
  */
 export default function useShareImage(
     canvas: Readonly<Ref<HTMLCanvasElement | null | undefined>>,
@@ -53,7 +54,9 @@ export default function useShareImage(
     const { t } = useI18n();
     const { errorToast } = useErrorToast();
 
+    /** Of the latest settings, or still of the ones before them */
     const file = shallowRef<File>();
+    let isOutdated = true;
     const geometry = shallowRef<ShareGeometry>();
     const hasError = ref(false);
     const hasShareFailed = ref(false);
@@ -81,11 +84,26 @@ export default function useShareImage(
     // only the file of the latest settings counts
     let version = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const createFile = async () => {
+        clearTimeout(timer);
+        const current = version;
+        const blob = await new Promise<Blob | null>((resolve) =>
+            canvas.value!.toBlob(resolve, 'image/jpeg', 0.92),
+        );
+        if (current !== version) return;
+        if (!blob) {
+            file.value = undefined;
+            hasError.value = true;
+            return;
+        }
+        file.value = new File([blob], 'everygram.jpg', { type: 'image/jpeg' });
+        isOutdated = false;
+    };
     watch(
         [canvas, assets, () => toValue(card)],
         ([element, images, settings]) => {
-            file.value = undefined;
-            const current = ++version;
+            isOutdated = true;
+            version++;
             clearTimeout(timer);
             if (!element || !images) return;
             try {
@@ -97,26 +115,10 @@ export default function useShareImage(
                 );
                 // a file for every step of a drag would make it slow
                 if (settings.isMoving) return;
-                timer = setTimeout(
-                    () =>
-                        element.toBlob(
-                            (blob) => {
-                                if (current !== version) return;
-                                if (!blob) {
-                                    hasError.value = true;
-                                    return;
-                                }
-                                file.value = new File([blob], 'everygram.jpg', {
-                                    type: 'image/jpeg',
-                                });
-                            },
-                            'image/jpeg',
-                            0.92,
-                        ),
-                    FILE_DELAY,
-                );
+                timer = setTimeout(createFile, FILE_DELAY);
             } catch (error) {
                 console.error(error);
+                file.value = undefined;
                 hasError.value = true;
             }
         },
@@ -143,7 +145,9 @@ export default function useShareImage(
         setTimeout(() => URL.revokeObjectURL(url), 10_000);
     };
     const share = async () => {
-        if (!file.value) return;
+        // tapped right after a change: only takes a moment
+        if (isOutdated && canvas.value) await createFile();
+        if (!file.value || isOutdated) return;
         if (!canShare.value) return download();
         try {
             // only the file: iOS may fail with a text or url next to it

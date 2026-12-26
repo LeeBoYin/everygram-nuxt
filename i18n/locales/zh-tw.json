@@ -431,8 +431,6 @@
     "ACTION_SHOW_LABEL": "顯示「{name}」的標籤",
     "ACTION_SHOW_ALL_LABELS": "顯示所有標籤",
     "ACTION_HIDE_ALL_LABELS": "隱藏所有標籤",
-    "ACTION_RESET_POSITIONS": "重設位置",
-    "ACTION_MOVE_POINT": "移動「{name}」的位置點",
     "TEXT_MOVE_WITH_ARROW_KEYS": "拖曳或用方向鍵移動",
     "LABEL_IMAGE_RATIO": "圖片比例",
     "LABEL_SHARE_FORMAT_STORY": "限動",
