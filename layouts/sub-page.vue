@@ -45,7 +45,6 @@
             <AppFooter />
         </div>
         <!-- dialogs available in all sub pages -->
-        <UserSettingsDialog />
     </div>
 </template>
 

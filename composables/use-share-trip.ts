@@ -1,4 +1,4 @@
-import { waitForPendingWrites } from 'firebase/firestore';
+import { waitForPendingWrites } from '~/utils/firestore/lazy';
 
 const PENDING_WRITES_TIMEOUT_MS = 5000;
 

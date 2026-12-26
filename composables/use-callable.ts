@@ -13,6 +13,7 @@ export default function useCallable() {
     ): Promise<T> => {
         const { getFunctions, httpsCallable } =
             await import('firebase/functions');
+        await startAppCheck();
         const callable = httpsCallable<unknown, T>(
             getFunctions(undefined, REGION),
             name,

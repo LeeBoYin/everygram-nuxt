@@ -8,7 +8,7 @@ import {
     persistentMultipleTabManager,
     terminate,
     waitForPendingWrites,
-} from 'firebase/firestore';
+} from './firestore/lazy.ts';
 
 /**
  * The user's data is kept on the device, so the app can show it before the
@@ -41,6 +41,9 @@ const write = (key: string, value: string | null) => {
         // see `read`
     }
 };
+
+/** The user has signed out, but the data is still on the device */
+export const isClearingLocalData = () => read(CLEAR_KEY) !== null;
 
 /** To be called once, before anything else uses Firestore. */
 export const initializeLocalData = async (app: FirebaseApp) => {

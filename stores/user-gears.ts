@@ -6,7 +6,7 @@ import {
     serverTimestamp,
     query,
     where,
-} from 'firebase/firestore';
+} from '~/utils/firestore/lazy';
 import type { DocumentData } from 'firebase/firestore';
 import { deleteGearDocs } from '~/utils/save-gear-import';
 
@@ -19,12 +19,12 @@ const SNAPSHOT_OPTIONS = { serverTimestamps: 'estimate' } as const;
 type Docs = Record<string, DocumentData>;
 
 export const useUserGearsStore = defineStore('userGearsStore', () => {
-    const db = firebaseUtils.getFirestoreDB();
+    const { getFirestoreDB } = firebaseUtils;
     const userStore = useUserStore();
     const { saveGearEdit, forgetEdits } = usePendingEditsStore();
     const { user } = storeToRefs(userStore);
+    const getGearCollectionRef = () => collection(getFirestoreDB(), 'gear');
     const { callFunction } = useCallable();
-    const gearCollectionRef = collection(db, 'gear');
     // All of the user's gears. Replaced as a whole and never changed in place.
     const gearMap = shallowRef<UserGears>({});
     const gears = computed(() => Object.values(gearMap.value));
@@ -126,7 +126,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         };
         const listenToEarlierCopy = () => {
             unsubscribeEarlierCopy = onSnapshot(
-                doc(db, 'userGears', userId),
+                doc(getFirestoreDB(), 'userGears', userId),
                 { source: 'cache' },
                 (snapshot) => {
                     earlierCopy = snapshot.data(SNAPSHOT_OPTIONS)?.gears;
@@ -148,7 +148,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         const listen = () => {
             unsubscribe.value = onSnapshot(
                 query(
-                    gearCollectionRef,
+                    getGearCollectionRef(),
                     where(`role.${userId}`, '==', constants.ROLES.OWNER),
                 ),
                 // to know when the data of the device is up to date
@@ -216,7 +216,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         try {
             const newGear = buildNewGear(user.value.uid, editingGear);
             const { role: _role, created: _created, ...gearData } = newGear;
-            const { id: gearId } = doc(gearCollectionRef);
+            const { id: gearId } = doc(getGearCollectionRef());
             await saveGearEdit({
                 gearId,
                 gearName: gearData.name,
@@ -231,7 +231,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
     };
 
     /** For `importGears`, so that trying again does not add a gear twice */
-    const createGearId = () => doc(gearCollectionRef).id;
+    const createGearId = () => doc(getGearCollectionRef()).id;
 
     /** The listener hears of new gears a moment after they were saved */
     const waitForGears = (ids: string[]) =>
@@ -319,7 +319,7 @@ export const useUserGearsStore = defineStore('userGearsStore', () => {
         // it would wait for the connection instead of failing
         if (!navigator.onLine) throw new Error('Offline');
         try {
-            await deleteGearDocs(db, userId, id);
+            await deleteGearDocs(getFirestoreDB(), userId, id);
             forgetEdits({ type: 'gear', docId: id });
         } catch (error) {
             console.error(error);

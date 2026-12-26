@@ -39,29 +39,9 @@
         aria-label="Menu"
         @click="isOpenUserMenu = !isOpenUserMenu"
     />
-    <BottomSheet :isOpen="isOpenUserMenu" @close="isOpenUserMenu = false">
-        <MobileMenuContent
-            @close="isOpenUserMenu = false"
-            @open-locale="onOpenLocaleMenu"
-            @open-theme="onOpenThemeMenu"
-            @open-install="onOpenInstallSheet"
-        />
-    </BottomSheet>
-    <PwaInstallSheet
-        :isOpen="isOpenInstallSheet"
-        @close="isOpenInstallSheet = false"
-    />
-    <LocaleMenuBottomSheet
-        :isOpen="isOpenLocaleMenu"
-        show-back
-        @back="onBackFromLocaleMenu"
-        @close="isOpenLocaleMenu = false"
-    />
-    <ThemeMenuBottomSheet
-        :isOpen="isOpenThemeMenu"
-        show-back
-        @back="onBackFromThemeMenu"
-        @close="isOpenThemeMenu = false"
+    <LazyUserMobileMenuSheets
+        v-if="hasSheets"
+        v-model:isOpen="isOpenUserMenu"
     />
 </template>
 
@@ -81,32 +61,13 @@ const userInfo = computed<UserInfo | null>(() =>
         : null,
 );
 const isOpenUserMenu = ref(false);
-const isOpenLocaleMenu = ref(false);
-const isOpenThemeMenu = ref(false);
-const isOpenInstallSheet = ref(false);
 
-const onOpenInstallSheet = () => {
-    isOpenUserMenu.value = false;
-    isOpenInstallSheet.value = true;
-};
-
-const onOpenLocaleMenu = () => {
-    isOpenUserMenu.value = false;
-    isOpenLocaleMenu.value = true;
-};
-
-const onBackFromLocaleMenu = () => {
-    isOpenLocaleMenu.value = false;
-    isOpenUserMenu.value = true;
-};
-
-const onOpenThemeMenu = () => {
-    isOpenUserMenu.value = false;
-    isOpenThemeMenu.value = true;
-};
-
-const onBackFromThemeMenu = () => {
-    isOpenThemeMenu.value = false;
-    isOpenUserMenu.value = true;
-};
+// Not part of the first page that a visitor loads. It is there right after, so
+// the menu still opens at once.
+const hasSheets = ref(false);
+watch(isOpenUserMenu, () => (hasSheets.value = true));
+onMounted(async () => {
+    await waitForPageLoad();
+    hasSheets.value = true;
+});
 </script>

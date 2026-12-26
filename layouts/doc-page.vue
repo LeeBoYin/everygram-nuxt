@@ -76,7 +76,6 @@
             </div>
         </div>
         <AppFooter />
-        <UserSettingsDialog />
     </div>
 </template>
 

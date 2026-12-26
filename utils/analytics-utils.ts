@@ -1,7 +1,6 @@
 // Sends the usage events to `recordEvents`. Collecting them must never get in
 // the user's way: nothing here throws, is awaited by the caller or shows.
 import { getApp } from 'firebase/app';
-import { getToken, onTokenChanged, type AppCheck } from 'firebase/app-check';
 import { getAuth, onIdTokenChanged, type User } from 'firebase/auth';
 import {
     BATCH_MAX_EVENTS,
@@ -14,6 +13,7 @@ import {
     type SendTokens,
 } from './analytics-queue.ts';
 import { getSessionPlatform, getSessionReferrer } from './analytics-session.ts';
+import { startAppCheck } from './app-check.ts';
 import { isStandaloneDisplay, waitForAuthReady } from './auth-utils.ts';
 import type {
     AnalyticsEventName,
@@ -26,7 +26,12 @@ const FLUSH_DELAY_MS = 10_000;
 const TOKEN_TIMEOUT_MS = 10_000;
 
 const queue = createEventQueue(() => crypto.randomUUID());
-let appCheck: AppCheck | undefined;
+/** The parts of App Check that are used here, it is not loaded at first */
+type AppCheckTokens = {
+    getToken: (forceRefresh: boolean) => Promise<{ token: string }>;
+    onTokenChanged: (listener: (result: { token: string }) => void) => void;
+};
+let appCheck: AppCheckTokens | undefined;
 // kept in memory: a page being hidden has no time to get them
 let appCheckToken = '';
 let idToken: { uid: string; token: string } | undefined;
@@ -102,8 +107,9 @@ const withTimeout = <T>(promise: Promise<T>): Promise<T> =>
     ]);
 
 const fetchAppCheckToken = async (forceRefresh: boolean) => {
+    await startAppCheck();
     if (!appCheck) return '';
-    const { token } = await withTimeout(getToken(appCheck, forceRefresh));
+    const { token } = await withTimeout(appCheck.getToken(forceRefresh));
     appCheckToken = token;
     return token;
 };
@@ -206,6 +212,14 @@ const sendNow = () => {
     }
 };
 
+const listenToAppCheck = () => {
+    if (!appCheck) return;
+    appCheck.onTokenChanged(({ token }) => {
+        appCheckToken = token;
+    });
+    fetchAppCheckToken(false).catch(() => {});
+};
+
 const listen = () => {
     if (isListening) return;
     isListening = true;
@@ -220,12 +234,7 @@ const listen = () => {
             })
             .catch(() => {});
     });
-    if (appCheck) {
-        onTokenChanged(appCheck, ({ token }) => {
-            appCheckToken = token;
-        });
-    }
-    fetchAppCheckToken(false).catch(() => {});
+    listenToAppCheck();
 };
 
 const log = (
@@ -295,9 +304,10 @@ const endSession = () => {
     }
 };
 
-/** Set by the Firebase plugin, without it nothing is sent. */
-const setAppCheck = (instance: AppCheck) => {
+/** Set once App Check has started, without it nothing is sent. */
+const setAppCheck = (instance: AppCheckTokens) => {
     appCheck = instance;
+    if (isListening) listenToAppCheck();
 };
 
 export default {

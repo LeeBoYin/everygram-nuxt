@@ -18,12 +18,14 @@
         <SignInCover />
         <LazyGearCardDialog />
         <LazyExportGearsDialog />
+        <LazyUserSettingsDialog v-if="hasOpenedUserSettings" />
     </UApp>
 </template>
 
 <script setup lang="ts">
 const i18n = useI18n();
 const { hasOpened: hasPendingEdits } = usePendingEditsDialog();
+const { hasOpened: hasOpenedUserSettings } = useUserSettingsDialog();
 const colorMode = useColorMode();
 const navTransition = useState<'push' | 'pop' | null>(
     'eg-nav-transition',

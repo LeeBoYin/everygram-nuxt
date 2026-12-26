@@ -4,10 +4,10 @@ import {
     updateDoc,
     doc,
     serverTimestamp,
-} from 'firebase/firestore';
+} from '~/utils/firestore/lazy';
 
 export const useUserMetaStore = defineStore('userMetaStore', () => {
-    const db = firebaseUtils.getFirestoreDB();
+    const { getFirestoreDB } = firebaseUtils;
     const userStore = useUserStore();
     const { user } = storeToRefs(userStore);
     const userMeta = ref<UserMeta | null>(null);
@@ -17,7 +17,7 @@ export const useUserMetaStore = defineStore('userMetaStore', () => {
         if (isInitialized.value) return;
         if (!user.value) return;
 
-        const docRef = doc(db, 'userMeta', user.value.uid);
+        const docRef = doc(getFirestoreDB(), 'userMeta', user.value.uid);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
             userMeta.value = docSnap.data() as UserMeta;
@@ -62,7 +62,7 @@ export const useUserMetaStore = defineStore('userMetaStore', () => {
 
     const updateUserMeta = async (userMetaData: Partial<UserMeta>) => {
         if (!user.value || !userMeta.value) return;
-        const docRef = doc(db, 'userMeta', user.value.uid);
+        const docRef = doc(getFirestoreDB(), 'userMeta', user.value.uid);
         await updateDoc(docRef, {
             ...userMetaData,
             lastUpdated: serverTimestamp(),

@@ -1,4 +1,4 @@
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, getDocs, query, where } from '~/utils/firestore/lazy';
 
 // the numbers of /admin/performance: one document per day and environment,
 // computed every night

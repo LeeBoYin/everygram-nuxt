@@ -10,7 +10,7 @@ import {
     updateDoc,
     where,
     writeBatch,
-} from 'firebase/firestore';
+} from '~/utils/firestore/lazy';
 import { sortBy as _sortBy } from 'lodash-es';
 import { getFreeSlots, isTagOf, toTagFields } from '~/utils/photo-tags';
 
@@ -22,10 +22,10 @@ type TagItem = Pick<TripPhotoTag, 'type' | 'itemId'>;
  * `useUserTripPhotos`.
  */
 export const useUserTripPhotosStore = defineStore('userTripPhotosStore', () => {
-    const db = firebaseUtils.getFirestoreDB();
+    const { getFirestoreDB } = firebaseUtils;
     const { user } = storeToRefs(useUserStore());
-    const photoCollectionRef = collection(db, 'tripPhoto');
-    const tripCollectionRef = collection(db, 'trip');
+    const getPhotoRef = (id: string) => doc(getFirestoreDB(), 'tripPhoto', id);
+    const getTripRef = (id: string) => doc(getFirestoreDB(), 'trip', id);
 
     const photos = ref<TripPhoto[]>([]);
     const isReady = ref(false);
@@ -34,7 +34,10 @@ export const useUserTripPhotosStore = defineStore('userTripPhotosStore', () => {
     const start = () => {
         if (unsubscribe || !user.value) return;
         unsubscribe = onSnapshot(
-            query(photoCollectionRef, where('ownerUid', '==', user.value.uid)),
+            query(
+                collection(getFirestoreDB(), 'tripPhoto'),
+                where('ownerUid', '==', user.value.uid),
+            ),
             (snapshot) => {
                 photos.value = snapshot.docs.map(
                     (doc) => ({ ...doc.data(), id: doc.id }) as TripPhoto,
@@ -76,7 +79,7 @@ export const useUserTripPhotosStore = defineStore('userTripPhotosStore', () => {
     ) => {
         if (!user.value) return;
         const last = getPhotosOfTrip(photo.tripId).at(-1);
-        await setDoc(doc(photoCollectionRef, id), {
+        await setDoc(getPhotoRef(id), {
             ...photo,
             ownerUid: user.value.uid,
             order: last ? last.order + 1 : 0,
@@ -87,17 +90,17 @@ export const useUserTripPhotosStore = defineStore('userTripPhotosStore', () => {
         });
     };
 
-    const deletePhoto = (id: string) => deleteDoc(doc(photoCollectionRef, id));
+    const deletePhoto = (id: string) => deleteDoc(getPhotoRef(id));
 
     const movePhotoTo = async (photo: TripPhoto, target: number) => {
         const siblings = getPhotosOfTrip(photo.tripId);
         const index = siblings.findIndex(({ id }) => id === photo.id);
         if (index < 0 || !siblings[target]) return;
         siblings.splice(target, 0, ...siblings.splice(index, 1));
-        const batch = writeBatch(db);
+        const batch = writeBatch(getFirestoreDB());
         siblings.forEach(({ id, order }, newOrder) => {
             if (order === newOrder) return;
-            batch.update(doc(photoCollectionRef, id), {
+            batch.update(getPhotoRef(id), {
                 order: newOrder,
                 updated: serverTimestamp(),
             });
@@ -114,7 +117,7 @@ export const useUserTripPhotosStore = defineStore('userTripPhotosStore', () => {
     };
 
     const setTags = (id: string, tags: TripPhotoTag[]) =>
-        updateDoc(doc(photoCollectionRef, id), {
+        updateDoc(getPhotoRef(id), {
             ...toTagFields(tags),
             updated: serverTimestamp(),
         });
@@ -130,13 +133,13 @@ export const useUserTripPhotosStore = defineStore('userTripPhotosStore', () => {
     ) => {
         const tags = [...(getPhoto(photo.id) ?? photo).tags, tag];
         if (tags.length > constants.LIMIT.maxTagsPerPhoto) return;
-        const batch = writeBatch(db);
-        batch.update(doc(photoCollectionRef, photo.id), {
+        const batch = writeBatch(getFirestoreDB());
+        batch.update(getPhotoRef(photo.id), {
             ...toTagFields(tags),
             updated: serverTimestamp(),
         });
         if (section && tag.type === 'gear') {
-            batch.update(doc(tripCollectionRef, photo.tripId), {
+            batch.update(getTripRef(photo.tripId), {
                 [`${section}.${tag.itemId}`]: { id: tag.itemId, quantity: 1 },
                 updated: serverTimestamp(),
             });
@@ -182,15 +185,15 @@ export const useUserTripPhotosStore = defineStore('userTripPhotosStore', () => {
         item: TagItem,
     ) => {
         const data = { [`${section}.${item.itemId}`]: deleteField() };
-        const batch = writeBatch(db);
-        batch.update(doc(tripCollectionRef, tripId), {
+        const batch = writeBatch(getFirestoreDB());
+        batch.update(getTripRef(tripId), {
             ...data,
             updated: serverTimestamp(),
         });
         for (const { id, tags } of getPhotosOfTrip(tripId)) {
             const rest = tags.filter((tag) => !isTagOf(tag, item));
             if (rest.length === tags.length) continue;
-            batch.update(doc(photoCollectionRef, id), {
+            batch.update(getPhotoRef(id), {
                 ...toTagFields(rest),
                 updated: serverTimestamp(),
             });

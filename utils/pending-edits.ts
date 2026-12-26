@@ -1,4 +1,4 @@
-import { FieldValue, Timestamp, deleteField } from 'firebase/firestore';
+import { deleteField, getFirestoreSdk } from './firestore/lazy.ts';
 import { get as _get, isEqual as _isEqual } from 'lodash-es';
 
 /**
@@ -85,12 +85,14 @@ export const clearPendingEdits = (userId: string) =>
 /** The data of a write. Times are left out: the server sets them. */
 export const toPendingChanges = (
     data: Record<string, unknown>,
-): PendingChange[] =>
-    Object.entries(data).flatMap(([path, value]) => {
+): PendingChange[] => {
+    const { FieldValue, Timestamp } = getFirestoreSdk();
+    return Object.entries(data).flatMap(([path, value]) => {
         if (value instanceof Timestamp) return [];
         if (!(value instanceof FieldValue)) return [{ path, value }];
         return value.isEqual(deleteField()) ? [{ path }] : [];
     });
+};
 export const fromPendingChanges = (changes: PendingChange[]) =>
     Object.fromEntries(
         changes.map((change) => [

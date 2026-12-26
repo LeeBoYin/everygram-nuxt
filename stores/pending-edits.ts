@@ -6,7 +6,7 @@ import {
     setDoc,
     updateDoc,
     waitForPendingWrites,
-} from 'firebase/firestore';
+} from '~/utils/firestore/lazy';
 import { groupBy as _groupBy } from 'lodash-es';
 import { saveGearImport, toUpdatedFields } from '~/utils/save-gear-import';
 
@@ -27,7 +27,7 @@ const isOf = (target: EditTarget) => (edit: PendingEdit) =>
  * confirmed, see `utils/pending-edits.ts`.
  */
 export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
-    const db = firebaseUtils.getFirestoreDB();
+    const { getFirestoreDB } = firebaseUtils;
     const { user } = storeToRefs(useUserStore());
     const appVersion = useRuntimeConfig().public.APP_VERSION as string;
 
@@ -68,7 +68,8 @@ export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
         })),
     );
 
-    const getRef = ({ type, docId }: EditTarget) => doc(db, type, docId);
+    const getRef = ({ type, docId }: EditTarget) =>
+        doc(getFirestoreDB(), type, docId);
 
     /** `undefined` if it can't be known now, `null` if it doesn't exist */
     const readFromServer = async (target: EditTarget) => {
@@ -118,7 +119,7 @@ export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
         isChecking = true;
         try {
             // takes until there is a connection
-            await waitForPendingWrites(db);
+            await waitForPendingWrites(getFirestoreDB());
             for (const group of Object.values(_groupBy(earlier, getEditKey))) {
                 await checkEdits(
                     group[0]!,
@@ -282,7 +283,7 @@ export const usePendingEditsStore = defineStore('pendingEditsStore', () => {
             isNew,
             write: (userId) =>
                 saveGearImport({
-                    db,
+                    db: getFirestoreDB(),
                     userId,
                     creates: isNew
                         ? [

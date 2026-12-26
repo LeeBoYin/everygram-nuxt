@@ -1,5 +1,6 @@
+import type { DocumentData, FieldPath, Firestore } from 'firebase/firestore';
 import {
-    FieldPath,
+    getFirestoreSdk,
     collection,
     deleteDoc,
     deleteField,
@@ -7,9 +8,7 @@ import {
     serverTimestamp,
     updateDoc,
     writeBatch,
-    type DocumentData,
-    type Firestore,
-} from 'firebase/firestore';
+} from './firestore/lazy.ts';
 import { pick as _pick } from 'lodash-es';
 import { CHECKED_GEAR_FIELDS, toGearUpdateFields } from './gear-rules.ts';
 
@@ -85,7 +84,9 @@ export const saveGearImport = async ({
         const gearRef = id ? doc(db, 'gear', id) : doc(collection(db, 'gear'));
         batch.set(gearRef, gearData);
         userGears[gearRef.id] = { ...gearData, id: gearRef.id };
-        mergeFields.push(new FieldPath('gears', gearRef.id));
+        mergeFields.push(
+            new (getFirestoreSdk().FieldPath)('gears', gearRef.id),
+        );
         createdIds.push(gearRef.id);
     }
     for (const { id, gearData } of updates) {
@@ -94,7 +95,9 @@ export const saveGearImport = async ({
         gearBatch.update(doc(db, 'gear', id), fields);
         userGears[id] = fields;
         for (const field of Object.keys(fields)) {
-            mergeFields.push(new FieldPath('gears', id, field));
+            mergeFields.push(
+                new (getFirestoreSdk().FieldPath)('gears', id, field),
+            );
         }
     }
     const userGearsRef = doc(db, 'userGears', userId);
@@ -107,7 +110,10 @@ export const saveGearImport = async ({
         const [first, ...rest] = updates.flatMap(({ id }) =>
             Object.entries(userGears[id]!).map(
                 ([field, value]) =>
-                    [new FieldPath('gears', id, field), value] as const,
+                    [
+                        new (getFirestoreSdk().FieldPath)('gears', id, field),
+                        value,
+                    ] as const,
             ),
         );
         batch.update(userGearsRef, first![0], first![1], ...rest.flat());
@@ -126,7 +132,10 @@ export const deleteGearDocs = async (
     id: string,
 ): Promise<void> => {
     const userGearsRef = doc(db, 'userGears', userId);
-    const removed = [new FieldPath('gears', id), deleteField()] as const;
+    const removed = [
+        new (getFirestoreSdk().FieldPath)('gears', id),
+        deleteField(),
+    ] as const;
     const batch = writeBatch(db);
     batch.delete(doc(db, 'gear', id));
     batch.update(userGearsRef, ...removed);

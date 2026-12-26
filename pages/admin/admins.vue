@@ -165,7 +165,7 @@
 </template>
 
 <script setup lang="ts">
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs } from '~/utils/firestore/lazy';
 
 definePageMeta({
     layout: 'admin',

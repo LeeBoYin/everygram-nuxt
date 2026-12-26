@@ -1,4 +1,4 @@
-import { Timestamp } from 'firebase/firestore';
+import { getFirestoreSdk } from '~/utils/firestore/lazy';
 import {
     csvDateToDate,
     parseCsvGearRows,
@@ -159,7 +159,9 @@ export default function useGearCsv() {
     const toArchiveData = (gear: CsvGear): EditingGear => ({
         // without a date, it is set when saving
         archived: gear.archivedDate
-            ? Timestamp.fromDate(csvDateToDate(gear.archivedDate))
+            ? getFirestoreSdk().Timestamp.fromDate(
+                  csvDateToDate(gear.archivedDate),
+              )
             : undefined,
         archiveReason: gear.archiveReason as GearArchiveReason | undefined,
         archiveNote: gear.archiveNote,
@@ -173,7 +175,7 @@ export default function useGearCsv() {
                   isArchived: true,
                   archived: gear.archivedDate
                       ? toArchiveData(gear).archived
-                      : Timestamp.now(),
+                      : getFirestoreSdk().Timestamp.now(),
               }
             : {}),
         source: 'csv',

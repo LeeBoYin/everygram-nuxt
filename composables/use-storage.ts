@@ -1,12 +1,4 @@
-import {
-    getStorage,
-    ref as storageRef,
-    uploadBytes,
-    getDownloadURL,
-} from 'firebase/storage';
-
 export default function () {
-    const storage = getStorage();
     const isUploading = ref(false);
     const { errorToast } = useErrorToast();
     const uploadFile = async ({
@@ -25,7 +17,14 @@ export default function () {
         try {
             const _fileName = fileName || crypto.randomUUID();
             isUploading.value = true;
-            const fileRef = storageRef(storage, `${path}/${_fileName}`);
+            const {
+                getStorage,
+                ref: storageRef,
+                uploadBytes,
+                getDownloadURL,
+            } = await import('firebase/storage');
+            await startAppCheck();
+            const fileRef = storageRef(getStorage(), `${path}/${_fileName}`);
             const snapshot = await uploadBytes(
                 fileRef,
                 file,

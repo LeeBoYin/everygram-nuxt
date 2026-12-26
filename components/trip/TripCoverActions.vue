@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { deleteField } from 'firebase/firestore';
+import { deleteField } from '~/utils/firestore/lazy';
 
 const props = defineProps<{ trip: Trip }>();
 

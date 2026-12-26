@@ -300,10 +300,17 @@ test.describe('Data kept on the device (Firebase Emulators)', () => {
         await expect(phone.getByText('Phone gear')).toBeVisible();
         expect(requests).toEqual([]);
 
-        // signed out, it is ready before the button is pressed
-        await phone.evaluate(() => localStorage.clear());
-        await phone.goto('/');
-        await expect.poll(() => requests.length).toBeGreaterThan(0);
         await context.close();
+
+        // for a visitor, it is ready before the button is pressed
+        const visitorContext = await browser.newContext({
+            ...iPhone,
+            locale: 'en-US',
+        });
+        const visitor = await visitorContext.newPage();
+        const request = visitor.waitForRequest('https://apis.google.com/**');
+        await visitor.goto('/');
+        await request;
+        await visitorContext.close();
     });
 });

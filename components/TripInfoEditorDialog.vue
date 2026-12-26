@@ -55,7 +55,7 @@
 
 <script setup lang="ts">
 import useVuelidate from '@vuelidate/core';
-import { deleteField } from 'firebase/firestore';
+import { deleteField } from '~/utils/firestore/lazy';
 import { pick as _pick } from 'lodash-es';
 
 const {

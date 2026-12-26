@@ -1,4 +1,4 @@
-import { deleteField } from 'firebase/firestore';
+import { deleteField } from '~/utils/firestore/lazy';
 
 type Field = 'title' | 'dates' | 'description';
 

@@ -7,7 +7,7 @@ import {
     orderBy,
     query,
     where,
-} from 'firebase/firestore';
+} from '~/utils/firestore/lazy';
 
 // the event statistics of /admin/events. Everything is computed every night,
 // the page only reads it
